@@ -21,7 +21,7 @@ export function songLlms(slug: string, code: string, hasLinerNotes = false) {
     `- Play and edit: ${SITE_URL}/s/${slug}`,
     `- Source (plain text): ${SITE_URL}/songs/${slug}.js`,
     `- Embed: ${SITE_URL}/embed/${slug} (oEmbed: ${SITE_URL}/oembed/${slug}.json)`,
-    `- How songs work: ${SITE_URL}/llms.txt and ${SITE_URL}/guide#agents`,
+    `- How songs work: ${SITE_URL}/llms.txt and ${SITE_URL}/guide/for-agents`,
   ]
   if (hasLinerNotes) lines.push('- Liner notes (Markdown) ' + SITE_URL + '/songs/' + slug + '.notes.md')
   if (credits.length) lines.push('', '## Credits', '', ...credits.map(c => `- ${c.name}${c.note ? ` (${c.note})` : ''}${c.ai ? ' · AI' : ''}`))

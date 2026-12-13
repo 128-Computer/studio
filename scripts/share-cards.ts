@@ -10,7 +10,7 @@ import {buildAtlas} from '../lib/server/shareAtlas.ts'
 
 export async function prepareShareCards(root: string, out: string) {
   const dir = join(out, 'functions')
-  const routes = ['gist', 'gh', 'p', 'r']
+  const routes = ['gist', 'gh', 'p', 'r', 'github.com', 'gist.github.com', 'raw.githubusercontent.com', 'gist.githubusercontent.com']
   for (const sub of [...routes, 'share-card']) await mkdir(join(dir, sub), {recursive: true})
   for (const [file, dest] of [['lib/shareCard.ts', '_shareCard.ts'], ['lib/githubSource.ts', '_githubSource.ts'], ['lib/brand.ts', '_brand.ts']]) {
     await copyFile(join(root, file), join(dir, dest))

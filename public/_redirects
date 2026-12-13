@@ -7,4 +7,10 @@
 /poster/* /share.html 200
 /gh/* / 200
 /gist/* / 200
+/github.com/* / 200
+/gist.github.com/* / 200
+/raw.githubusercontent.com/* / 200
+/gist.githubusercontent.com/* / 200
+/strudel.cc / 200
+/strudel.cc/* / 200
 /community/* /community/_fallback.html 200

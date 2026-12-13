@@ -14,6 +14,7 @@ export default function Tooltips({host}: {host?: Window}) {
   const [tip, setTip] = useState(null)
   const box = useRef(null)
 
+  useEffect(() => { Reflect.set(window, '__128up', true) }, [])
   useEffect(() => {
     const target = host ?? window
     let el: HTMLElement | null = null, timer = 0, shownAt = 0, hiddenAt = -1e9

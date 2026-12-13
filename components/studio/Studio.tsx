@@ -60,6 +60,7 @@ import {track} from '../../lib/account'
 import {guestOrigin, guestUrlFor, isFramed, isGuest, mainOrigin, tellParent} from '../../lib/guest'
 import SandboxFrame from './SandboxFrame'
 import {songLink} from '../../lib/songImport'
+import {isOpening} from '../../lib/prepaint'
 
 const HistorySheet = dynamic(() => import('./HistorySheet'))
 const MasterSheet = dynamic(() => import('../mixer/MasterSheet'))
@@ -524,7 +525,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     const own = songFromLocation()
     if (slug) open(slug, {push: false, text: initialCode ?? undefined})
     else if (own && initialSongs.some(song => song.slug === own)) open(own, {push: false})
-    else if (location.pathname.startsWith('/r/') && !parseGitHubPath(location.pathname) && !location.hash) say('This song link is incomplete or unavailable.')
+    else if (location.pathname.startsWith('/r/') && !parseGitHubPath(location.pathname) && !location.hash) { setOpening(false); say('This song link is incomplete or unavailable.') }
     else if (isLocal(own) && getLocal(own) != null) { history.replaceState(null, '', songUrl(own) + location.hash); open(own, {push: false}) }
     else if (isLocal(own)) history.replaceState(null, '', '/')
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -572,17 +573,35 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     if (away) { history.pushState(null, '', studioPath(src)); openSandbox(away); return }
     const id = toast.loading('Opening from GitHub…', {description: describeGitHub(src)})
     fetchGitHubSong(src).then(s => { toast.dismiss(id); sharedSource.current = {code: s.code, source: src}; bring(s.code, s.title, {shared: true, from: s.from, community}) })
-      .catch(e => toast.error("Can't open that song from GitHub", {id, description: e.message}))
+      .catch(e => { setOpening(false); toast.error("Can't open that song from GitHub", {id, description: e.message}) })
   }, [bring])
   openGitHubRef.current = openGitHub
+  const [opening, setOpening] = useState(false)
+  useLayoutEffect(() => {
+    if (!isOpening()) return
+    setOpening(true)
+    const t = setTimeout(() => setOpening(false), 20000)
+    return () => clearTimeout(t)
+  }, [])
+  useEffect(() => { if (sandbox || slug || error) { setOpening(false); document.documentElement.removeAttribute('data-opening') } }, [sandbox, slug, error])
+  const startOpened = useRef(false)
   useEffect(() => {
+    if (startOpened.current) return
+    startOpened.current = true
+    if (/^\/strudel\.cc(\/|$)/.test(location.pathname)) {
+      const link = songLink('https://strudel.cc/' + location.search + location.hash)
+      if (link?.kind === 'strudel') return void bring(link.code, link.title, {shared: true, from: 'strudel.cc'})
+      setOpening(false)
+      toast.error("Can't open that link", {description: link?.kind === 'unsupported' ? link.message : 'Put 128.computer/ in front of a strudel.cc address.'})
+      return
+    }
     const src = parseGitHubPath(location.pathname)
     if (!src) return
     const away = guestUrlFor(location.pathname + location.search)
     if (away) return openSandbox(away)
     history.replaceState(null, '', '/')
     openGitHub(src)
-  }, [openGitHub])
+  }, [openGitHub]) // eslint-disable-line react-hooks/exhaustive-deps
   // Picked songs come from the index, so the check can say so.
   const openCommunity = useCallback((s: CommunitySong) => {
     track('community_open')
@@ -1019,6 +1038,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     <StudioMetadata song={current} browse={browse} detail={!!detail} privateSong={!!slug && !current}/>
     <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
+    {opening && !sandbox && !slug && !error && <div className="openingCover">Opening song…</div>}
     {sandbox ? <SandboxFrame src={sandbox} onKeep={s => bring(s.code, s.title, {shared: true, keep: true})} onLeave={() => home()} onSidebar={() => setSidebar(v => !v)}/>
     : framed && !slug ? <div className="main"><div className="surface welcomeSurface"><div className="loading"><div><div className="spinner"/>Loading song…</div></div></div></div>
     : !slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} loadingCue={!!cued && (previewSource === null || eng.starting)} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :

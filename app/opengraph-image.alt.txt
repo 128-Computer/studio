@@ -1,1 +1,1 @@
-128.computer: music written in code. Songs in Strudel, by you and your agents.
+128.computer: write music with AI, in code. Bring your own agent.

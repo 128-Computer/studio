@@ -121,7 +121,7 @@ export async function perform(music: Music, name: string, input: unknown): Promi
       example: c.example, packs: c.packs, plugins: c.plugins.map(p => p.id),
       workflow: 'Look up exact calls. Use preview_song with the complete new version, then give the user the returned URL unchanged. They review and play in the guest player. Only the user can keep it. For revisions, work from the source in this conversation.',
       privacy: 'No direct access to your studio or files. With connect_studio the listener can grant measurements on one song. Source, mixer, playback and clips require permission. Edits require review. Anyone with a preview link can read its source.',
-      guide: site + '/guide#remote-mcp', reference: site + '/llms-full.txt'
+      guide: site + '/guide/agent#remote-mcp', reference: site + '/llms-full.txt'
     }
     case 'list_songs': return find(c.songs.map(({code, ...summary}) => summary), query, offset)
     case 'read_song': {

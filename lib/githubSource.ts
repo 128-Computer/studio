@@ -16,7 +16,15 @@ export const COMMUNITY = {owner: '128-Computer', repo: 'community'}
 
 const safePath = (parts: string[]) => parts.length > 0 && parts.every(p => p && p !== '.' && p !== '..' && /^[\w.@ -]+$/.test(p))
 
+// Putting 128.computer/ in front of a GitHub address opens the song and keeps the source in the address bar.
+export const SOURCE_HOSTS = ['github.com', 'gist.github.com', 'raw.githubusercontent.com', 'gist.githubusercontent.com']
+
 export function parseGitHubPath(pathname: string): GitHubSource | null {
+  const host = pathname.split('/')[1]
+  if (SOURCE_HOSTS.includes(host)) {
+    const path = studioPathFor('https:/' + pathname)
+    return path ? parseGitHubPath(path) : null
+  }
   const parts = pathname.split('/').filter(Boolean).map(p => { try { return decodeURIComponent(p) } catch { return '' } })
   if (parts[0] === 'gh' && parts.length >= 5) {
     const [, owner, repo, ref, ...rest] = parts

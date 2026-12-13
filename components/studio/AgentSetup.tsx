@@ -14,7 +14,7 @@ export function RemoteConnector() {
   return <div className="remoteConnector">
     <input ref={field} value="https://128.computer/mcp" aria-label="Remote MCP URL" readOnly onFocus={e => e.target.select()}/>
     <Button onPress={copyUrl}>{copied ? 'Copied' : 'Copy URL'}</Button>
-    <a href="/guide#remote-mcp" target="_blank" rel="noopener noreferrer">Setup</a>
+    <a href="/guide/agent#remote-mcp" target="_blank" rel="noopener noreferrer">Setup</a>
   </div>
 }
 

@@ -62,11 +62,14 @@ export async function prepareMcp(root: string, out: string) {
     'export const connector = (request: Request, ctx?: Context) => handle(request, {...music, db: ctx?.env.DB})',
     'export const api = (request: Request, ctx?: Context) => handle(request, {...music, db: ctx?.env.DB}, true)',
   ].join('\n'))
-  await writeFile(join(dir, 'mcp.ts'), "import {connector} from './_platform.ts'\nexport const POST = connector\nexport const OPTIONS = connector\n")
+  // A person who opens the connector URL gets the setup guide. MCP clients that ask for a stream get a plain 405.
+  await writeFile(join(dir, 'mcp.ts'), "import {connector} from './_platform.ts'\nexport const POST = connector\nexport const OPTIONS = connector\nexport const GET = (request: Request) => /text\\/html/.test(request.headers.get('accept') ?? '')\n  ? new Response(null, {status: 302, headers: {location: '/guide/agent#remote-mcp'}})\n  : new Response('Use POST for MCP requests.', {status: 405, headers: {allow: 'POST, OPTIONS', 'content-type': 'text/plain'}})\n")
   await writeFile(join(dir, 'api/v1.ts'), "import {api} from '../_platform.ts'\nexport const GET = api\nexport const POST = api\nexport const OPTIONS = api\n")
 
   // Exercise the exact published modules in memory, without a network listener.
   const route = await import(pathToFileURL(resolve(dir, 'mcp.ts')).href)
+  assert.equal((await route.GET(new Request('https://128.computer/mcp', {headers: {accept: 'text/html'}}))).headers.get('location'), '/guide/agent#remote-mcp')
+  assert.equal((await route.GET(new Request('https://128.computer/mcp', {headers: {accept: 'text/event-stream'}}))).status, 405)
   const res = await route.POST(new Request('https://128.computer/mcp', {
     method: 'POST', headers: {'content-type': 'application/json', accept: 'application/json, text/event-stream'},
     body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name: 'preview_song', arguments: {code: data.example}}}),

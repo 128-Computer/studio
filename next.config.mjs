@@ -42,7 +42,7 @@ export default {
         {source: '/' + view + '/:kind(gh|gist)/:path*', destination: '/share'},
         {source: '/' + view + '/:key(snapshot|[a-fA-F0-9]{20,40})', destination: '/share'},
       ]),
-      {source: '/my/:id', destination: '/'}, {source: '/folder/:id', destination: '/'}, {source: '/local/:folder/:id', destination: '/'}, {source: '/gh/:path*', destination: '/'}, {source: '/gist/:path*', destination: '/'}, {source: '/api/:path*', destination: 'http://127.0.0.1:' + (process.env.FUNCTIONS_PORT || 3129) + '/api/:path*'}]
+      {source: '/my/:id', destination: '/'}, {source: '/folder/:id', destination: '/'}, {source: '/local/:folder/:id', destination: '/'}, {source: '/gh/:path*', destination: '/'}, ...['github.com', 'gist.github.com', 'raw.githubusercontent.com', 'gist.githubusercontent.com', 'strudel.cc'].map(h => ({source: '/' + h + '/:path*', destination: '/'})), {source: '/strudel.cc', destination: '/'}, {source: '/gist/:path*', destination: '/'}, {source: '/api/:path*', destination: 'http://127.0.0.1:' + (process.env.FUNCTIONS_PORT || 3129) + '/api/:path*'}]
   }}),
   devIndicators: false,
   poweredByHeader: false,

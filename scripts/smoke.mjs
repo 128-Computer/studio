@@ -1307,7 +1307,8 @@ try {
   assert.match(await page.evaluate(() => window.copiedLink), /s\("step:1"\)/)
   assert.equal(await page.locator('.welcome').evaluate(el => el.scrollWidth <= el.clientWidth), true)
   console.log('Plugin examples, on-demand samples and Strudel snippets passed')
-  for (const path of ['/guide', '/about', '/stickers', '/poster/iron-bend']) {
+  let guideShots = 0
+  for (const path of ['/guide', '/guide/studio', '/guide/agent', '/guide/songs', '/guide/github', '/guide/more', '/guide/for-agents', '/about', '/stickers', '/poster/iron-bend']) {
     const beforeVisit = requests.length
     await visit(path)
     if (path === '/about') {
@@ -1322,14 +1323,17 @@ try {
       await page.getByRole('button', {name: 'Play Iron Bend'}).waitFor()
       assert.ok(Number(await position.inputValue()) >= 38)
     }
-    if (path === '/guide') {
+    if (path.startsWith('/guide')) {
       const images = page.locator('.guideShot img')
-      assert.equal(await images.count(), 13)
+      guideShots += await images.count()
       assert.equal(await images.evaluateAll(nodes => nodes.every(img =>
         img.alt && img.closest('a')?.href === img.src && img.closest('figure')?.querySelector('figcaption')?.textContent)), true)
-      assert.equal(await page.locator('.guideShot img[src="/guide/mastering.png"]').count(), 1)
       await images.evaluateAll(nodes => Promise.all(nodes.map(img => { img.loading = 'eager'; return img.decode() })))
       assert.equal(await page.locator('.guide').evaluate(el => el.scrollWidth <= el.clientWidth), true)
+    }
+    if (path === '/guide/studio') assert.equal(await page.locator('.guideShot img[src="/guide/mastering.png"]').count(), 1)
+    if (path === '/guide/more') assert.equal(guideShots, 13)
+    if (path === '/guide/agent') {
       const setup = page.locator('.guideSetup')
       await setup.getByText('See the prompt').click()
       await setup.getByLabel('What should your AI make?').fill('Keep the piano')

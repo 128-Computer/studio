@@ -129,7 +129,7 @@ export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, 
       {onTour && <p className="emptySongTour"><button type="button" onClick={onLesson}>Try a guided song</button> or <button type="button" onClick={onTour}>Take the tour</button></p>}
     </div>
     <div className="emptySongAgent">
-      <div><b>Writing with an agent?</b><span>Give it this, then paste what it writes back. Or point it at <a href="/llms.txt" target="_blank">/llms.txt</a>, and see <a href="/guide#agents">the guide for agents</a>.</span></div>
+      <div><b>Writing with an agent?</b><span>Give it this, then paste what it writes back. Or point it at <a href="/llms.txt" target="_blank">/llms.txt</a>, and see <a href="/guide/for-agents">the guide for agents</a>.</span></div>
       <AgentBrief newSong value={brief} onChange={changeBrief}/>
       <pre>{prompt}</pre>
       <Button onPress={() => navigator.clipboard.writeText(prompt).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) })}>{copied ? 'Copied' : 'Copy prompt'}</Button>

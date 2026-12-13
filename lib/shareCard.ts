@@ -31,7 +31,7 @@ export function readMeta(code: string, fallbackTitle: string, by = ''): Meta {
 const time = (s: number) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
 export function describeSong(m: Meta) {
   const facts = [m.genre, m.key, m.bpm && m.bpm + ' BPM', m.bars && m.bpm && time(m.bars * 240 / m.bpm)].filter(Boolean).join(' · ')
-  return `${facts ? facts + '. ' : ''}${m.by ? 'By ' + m.by + '. ' : ''}A song written in Strudel code. Open it in 128.computer to play, mix and remix it.`
+  return `${facts ? facts + '. ' : ''}${m.by ? 'By ' + m.by + '. ' : ''}A song written in code. Open it in 128.computer to play, mix and remix it with your AI.`
 }
 
 // ─── Drawing ───────────────────────────────────────────────
@@ -330,7 +330,7 @@ export function shareHandlers(deps: ShareDeps) {
   const page = async (request: Request) => {
     const url = new URL(request.url)
     const src = deps.parse(url.pathname)
-    const html = (body: string) => new Response(body, {headers: {...HEADERS, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300'}})
+    const html = (body: string) => new Response(body, {headers: {...HEADERS, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=60, must-revalidate'}})
     const shell = url.pathname.startsWith('/p/') ? deps.listener ?? deps.shell : deps.shell
     // The framed player fetches the song itself. It never needs link previews.
     if (url.hostname === 'play.128.computer') return html(shell)

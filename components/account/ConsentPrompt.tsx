@@ -39,7 +39,7 @@ export default function ConsentPrompt({profile}: {profile: Profile}) {
       <span>Email me about new features and community songs</span>
     </label>}
     <p className={styles.note}>{profile.has_email && <>Updates go to {profile.email || 'your verified GitHub email'}. Change this in <b>Account → Email updates</b>. </>}
-      <a href="/guide#github" target="_blank" rel="noopener">GitHub guide</a> · <a href="/privacy#email" target="_blank" rel="noopener">Privacy</a></p>
+      <a href="/guide/github" target="_blank" rel="noopener">GitHub guide</a> · <a href="/privacy#email" target="_blank" rel="noopener">Privacy</a></p>
     {error && <p role="alert">Couldn’t save your choice. Try again or change it in Account later.</p>}
     <footer className={styles.footer}>
       {profile.has_email && optIn && <Button isDisabled={busy} onPress={() => finish(false)}>No thanks</Button>}

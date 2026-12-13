@@ -33,7 +33,7 @@ Reuse one 128 Computer tab across edits. If a request returns HTTP 429, pause an
 Bring your own agent: any agent that can use a browser or write a file can write a song. Local first, with no account and no server:
 
 - **Browser (any agent with a browser tool):** window.oneTwentyEight in the page: open the site with a browser tool and call \`window.oneTwentyEight.help()\`. It reads and writes the open song (\`song()\`, \`write(code)\`, \`create(code)\`, \`save()\`), plays and seeks, reports live levels per track (\`levels()\`), renders the song offline and returns loudness per bar (\`listen()\`), and lists sounds and plugins (\`sounds()\`, \`plugins()\`). Nothing to install.
-- **Folder mode (Chrome, Edge, Arc):** the person opens a folder on their computer in 128 Computer. Every \`<slug>.js\` in it is a song you write directly; 128 Computer plays each save live. \`samples/\` holds audio with a \`<name>.json\` sidecar (\`license\` required, SPDX or "own work"), \`plugins/<id>/\` holds plugins. In \`.128/\`: write \`agent.json\` ({who, song, track, note, status}) to show what you're doing, read \`studio.json\` for the open song, playhead, levels and the last error with line and column, and append commands (play, stop, seek <bar>, open <slug>, solo <track>, loop <from> <to>, share) to \`commands.jsonl\`. Details: ${SITE_URL}/guide#agent-folder
+- **Folder mode (Chrome, Edge, Arc):** the person opens a folder on their computer in 128 Computer. Every \`<slug>.js\` in it is a song you write directly; 128 Computer plays each save live. \`samples/\` holds audio with a \`<name>.json\` sidecar (\`license\` required, SPDX or "own work"), \`plugins/<id>/\` holds plugins. In \`.128/\`: write \`agent.json\` ({who, song, track, note, status}) to show what you're doing, read \`studio.json\` for the open song, playhead, levels and the last error with line and column, and append commands (play, stop, seek <bar>, open <slug>, solo <track>, loop <from> <to>, share) to \`commands.jsonl\`. Details: ${SITE_URL}/guide/for-agents#agent-folder
 - **Web chat**: use the public HTTPS MCP connector at https://128.computer/mcp with no sign-in. Start with get_started and return a preview_song guest link for shareable drafts. Discover the same JSON tools at https://128.computer/api/v1. To work in a studio tab call connect_studio and show only its approval URL. Keep the session key private. After approval call studio_status and studio_request. The user chooses the song and permissions. No repository access.
 - **Without a connector or folder**: offer a JavaScript file to drop into the app.
 
@@ -48,15 +48,15 @@ Try the [guided song](${SITE_URL}/s/demo?lesson=1) or inspect each bundled plugi
 ## Docs
 
 - [Strudel reference](${SITE_URL}/strudel-reference.json) with installed versions, parameters, aliases, examples and live routing
-- [Runtime discovery](${SITE_URL}/guide#agent-strudel) for sounds, previews, controls and devices
+- [Runtime discovery](${SITE_URL}/guide/for-agents#agent-strudel) for sounds, previews, controls and devices
 
 - [How to use 128.computer](${SITE_URL}/guide): the guide for people, with keyboard shortcuts
-- [For agents](${SITE_URL}/guide#agents): the song file contract, sounds, live editing and presence
+- [For agents](${SITE_URL}/guide/for-agents): the song file contract, sounds, live editing and presence
 - [Production skills](${SITE_URL}/SKILL.md) · [Download all seven](${SITE_URL}/128-skills.zip)
 - [Set up an AI producer](${SITE_URL}/producer.txt) for folder, browser and chat sessions
-- [Producing a song](${SITE_URL}/guide#agent-production): reference study, sample selection, arrangement and native audio review
-- [Folder protocol](${SITE_URL}/guide#agent-folder): songs, samples, plugins and the .128/ files for agent.json, studio.json and commands.jsonl
-- [Sample metadata and plugins](${SITE_URL}/guide#agent-formats): the sidecar and plugin manifest formats
+- [Producing a song](${SITE_URL}/guide/for-agents#agent-production): reference study, sample selection, arrangement and native audio review
+- [Folder protocol](${SITE_URL}/guide/for-agents#agent-folder): songs, samples, plugins and the .128/ files for agent.json, studio.json and commands.jsonl
+- [Sample metadata and plugins](${SITE_URL}/guide/for-agents#agent-formats): the sidecar and plugin manifest formats
 - [Full agent guide](${SITE_URL}/llms-full.txt): everything for agents in one plain-text file, including the complete song-writing guide, mastering and render tooling
 - [About](${SITE_URL}/about): what 128.computer is
 

@@ -1,6 +1,6 @@
 # 128.computer · Start here
 
-Open [the guide](https://128.computer/guide#agent) and copy a setup prompt for your AI. A chat can use [the instructions](../SKILL.md) directly. If it cannot open links, attach the relevant Markdown files or paste their contents. Keep private material local.
+Open [the guide](https://128.computer/guide/agent) and copy a setup prompt for your AI. A chat can use [the instructions](../SKILL.md) directly. If it cannot open links, attach the relevant Markdown files or paste their contents. Keep private material local.
 
 For file agents, unzip into a dedicated folder and point the agent to SKILL.md. For optional Codex discovery, inspect the files, then copy the seven adjacent strudel-* folders from skills/ into your Codex skills directory (normally `~/.codex/skills/`). Preserve any existing customizations. Start a fresh session and ask for `$strudel-producer`. Other agents can read the files directly. The website never installs skills on your computer.
 
@@ -63,7 +63,7 @@ To try the reply, choose **New song → Paste code**. Paste only the JavaScript,
 In the 128 Computer tab, call `oneTwentyEight.githubStatus()`. A connected account can save a commit with permission. A remembered login may need to reconnect. The file agent equivalent is `capabilities.github` in the connected folder’s `.128/studio.json`. Check the snapshot time. Neither check proves write access.
 
 ## Connect a web chat
-Add `https://128.computer/mcp` as a remote MCP connector with no sign-in. Start with `get_started`. Search public sounds, plugins and reference songs, then use `preview_song` to turn a complete draft into a guest link. Only send material you can share. Anyone with the link can read the code. The connector has no access to your GitHub, browser, files or recordings. [Setup and API](https://128.computer/guide#remote-mcp).
+Add `https://128.computer/mcp` as a remote MCP connector with no sign-in. Start with `get_started`. Search public sounds, plugins and reference songs, then use `preview_song` to turn a complete draft into a guest link. Only send material you can share. Anyone with the link can read the code. The connector has no access to your GitHub, browser, files or recordings. [Setup and API](https://128.computer/guide/agent#remote-mcp).
 
 ## Optional GitHub indicator
 

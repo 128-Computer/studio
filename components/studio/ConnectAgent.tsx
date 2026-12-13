@@ -23,7 +23,7 @@ Run await oneTwentyEight.ready() and check oneTwentyEight.capabilities(). Use on
 After oneTwentyEight.write(the whole file), check the result and run await oneTwentyEight.analyze() before rendering. Review crowded bars, then measure with await oneTwentyEight.listen() and hear the audio. Put // @by <your name> at the top. Don't play audio out loud unless I ask; I'm listening in my own tab. When it's good, oneTwentyEight.save() keeps it in my browser.`
 }
 
-const docsLine = origin => `Docs: ${origin}/llms.txt is the index, ${origin}/guide#agents is the song file contract, and ${origin}/llms-full.txt has everything in one file.`
+const docsLine = origin => `Docs: ${origin}/llms.txt is the index, ${origin}/guide/for-agents is the song file contract, and ${origin}/llms-full.txt has everything in one file.`
 
 export function folderText({origin, meta, slug, dir, name}) {
   const where = dir || `the folder "${name}" (ask me for its full path)`
@@ -42,7 +42,7 @@ Talk to 128 Computer through .128/ in that folder:
 - If capabilities.strudel is 1, append capabilities, methods filter, describe lpf, instruments electric guitar or listen as individual commands. Check the matching new results in commands.recent.
 - For a major edit, optionally send checkpoint Before drum rewrite while this song is open. Check capabilities.history and the matching result in commands.recent. 128 Computer manages .128/history/ for you.
 
-${docsLine(origin)} The folder protocol is at ${origin}/guide#agent-folder-mode. Read two or three songs before you write.
+${docsLine(origin)} The folder protocol is at ${origin}/guide/agent#agent-folder-mode. Read two or three songs before you write.
 
 Keep everything in the folder and don't play audio out loud yourself; I'm listening here.`
 }

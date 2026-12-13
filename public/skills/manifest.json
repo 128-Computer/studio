@@ -1,7 +1,7 @@
 {
   "version": 1,
   "sha256": {
-    "SKILL.md": "f4ce4f16eaba3357e7a2081aea637f379dbc85a76ce38cb5107d8e5192902956",
+    "SKILL.md": "8723d94f83f7caf51ba108b1c4a0e7f62dc359743b45a4140f6f6c7f62ee0123",
     "guide/agent.png": "236e7be702c1f85304ba0b0f837f62c3b6366de3356b94a3748e09b5e0439408",
     "guide/bring.png": "80d5b5af0e8adce7dff2ddf29556012717f3ee6133ca77c6c7ab5bd523676a6e",
     "guide/code.png": "9b34ec8e372c4e6995820c60c2200fb74999b7e0836f03c6841c373c7b0eedec",
@@ -15,7 +15,7 @@
     "guide/sounds.png": "79b5fe4dcb3228870bafb4c4e8931abbcd84b2dfb852d9a3067db9b5cd7db759",
     "guide/stage.png": "99cd5688ecf12e8cfdfdf4dbd7c04c070ec6885e5dfb101efbb4a2d9624ebe51",
     "guide/visual.png": "55fc8b51396e67e1b79317d8467e8d374e37d87d00170991a879dc548bc6eaf6",
-    "skills/README.md": "a443e8b833e4b65094417770029e73709c4a0562422b6288db0da3c988841cbf",
+    "skills/README.md": "afff9aa8d826d73cec0626bb2d8479801628bb606e208b02f07f99349c023b2b",
     "skills/first-light.js": "58f229a858ecab41c83d390878480e7f8384b492181919a3b89ea6a89d4a4f2f",
     "skills/github-extension/manifest.json": "48da34d4621eaa29caf3d4a043dca2d901e12c642b1f2b27debc319f36f8b38b",
     "skills/github-extension/status.html": "8ec450e62ae4d325564af7523251c6425351d24f92e468eb3b290d81fc6b1df0",
@@ -31,7 +31,7 @@
     "skills/strudel-mix/SKILL.md": "232f8ddf7d2881ae8b9a24736b6d50edbf11b718e0e7b59804f641b8811a303f",
     "skills/strudel-mix/agents/openai.yaml": "9174878ff74ea4b06ebb20e132c6d541e96a80478b00999095427df7d5b1df52",
     "skills/strudel-mix/scripts/study.py": "dfe966e452783b79ff7c0c7386793e1aac9eb019398bc76c2cd4d0ea1b747ca1",
-    "skills/strudel-producer/SKILL.md": "ceb0bd1926205d64e49a914edc6804a675743640b06ac8dd18b784dc4b0d141b",
+    "skills/strudel-producer/SKILL.md": "f8fd8a991755bd20a7458cf49de42ad4828a6e10497282667aa36863b9401f47",
     "skills/strudel-producer/agents/openai.yaml": "7ef6b371bc6a42517bf14f8dd4faaff55d66e3f2b999c474e9f1933efff29375",
     "skills/strudel-producer/references/memory.md": "67ad2d2d3118b79f83d5379d0551d731befde8860b1e8bd3a8562511db5818e8",
     "skills/strudel-reference/SKILL.md": "b17a1a3eb673cb6659367bbfcf246a4759ad7a53da36964c51a70affd9087be5",
@@ -39,6 +39,6 @@
     "skills/strudel-reference/references/studies.md": "ba485ff5e9f37ca7d61f922063c650c42aed8a73a6585e619d5cad07827f382e",
     "skills/strudel-samples/SKILL.md": "524581a53affd77d21b1f78959e1df8de7e57d71ab8cee2192877e1f57329587",
     "skills/strudel-samples/agents/openai.yaml": "0eff7d896e72cc0450588de0d90ef5617b90e7a175d152ac87d574a892a0a13b",
-    "128-skills.zip": "80da01c74b1d17de42246b2e2efdbf6aa60e058241b60b0c1fc46769ecbb18e9"
+    "128-skills.zip": "07662cde851b666545c9c807cd8a9914a12e188ae360614e2b76d6c7093f41ff"
   }
 }

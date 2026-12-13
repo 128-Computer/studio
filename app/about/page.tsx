@@ -54,7 +54,7 @@ export default async function About() {
         <h2>Writing together</h2>
         <div>
           <p>Try giving your agent a bar number. “Drop the kick for bars 7 and 8. Bring it back on bar 9.” When you connect a folder, you can hear the result as soon as the agent saves the file.</p>
-          <p>You and your agent edit the same file. Keep the new drum break, undo it or move it to the bridge. Start with the <a href="/guide#agent">setup guide</a> and give your agent <a href="/llms.txt">llms.txt</a> for the song format and mixing tools.</p>
+          <p>You and your agent edit the same file. Keep the new drum break, undo it or move it to the bridge. Start with the <a href="/guide/agent">setup guide</a> and give your agent <a href="/llms.txt">llms.txt</a> for the song format and mixing tools.</p>
           <p>You can start without an account. Save in your browser, work in a local folder or connect GitHub to save to a repository you choose. See <a href="/privacy">what we store</a>.</p>
         </div>
       </section>
@@ -62,7 +62,7 @@ export default async function About() {
       <section className={styles.row} id="source">
         <h2>Open source</h2>
         <div>
-          <p>Browse the <a href={SOURCE_URL || 'https://github.com/128-Computer/studio'}>128 Computer code</a> and <a href="https://github.com/128-Computer/library">sound library</a> on GitHub. You can <a href="/guide#contribute">contribute a plugin or sound pack</a> or share a song with the <a href="/community">community</a>.</p>
+          <p>Browse the <a href={SOURCE_URL || 'https://github.com/128-Computer/studio'}>128 Computer code</a> and <a href="https://github.com/128-Computer/library">sound library</a> on GitHub. You can <a href="/guide/github#contribute">contribute a plugin or sound pack</a> or share a song with the <a href="/community">community</a>.</p>
           {process.env.NEXT_PUBLIC_BUNDLED_SOURCE === '1' && <p>Download the <a href="/source/128-computer.tar.gz" download>source archive</a> and <a href="/source/room-takes.tar.gz" download>Room Takes samples</a>.</p>}
         </div>
       </section>

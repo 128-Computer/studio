@@ -32,11 +32,12 @@ assert.ok((await read('producer.txt')).includes('native audio'))
 assert.equal(await read('AGENTS.md'), await readFile('public/AGENTS.md', 'utf8'))
 const skills = await json('skills/manifest.json')
 assert.ok(!files.has('skills/github-status.py') && !Object.hasOwn(skills.sha256, 'skills/github-status.py'))
-for (const path of ['guide.html', 'AGENTS.md', 'llms.txt', 'skills/README.md']) {
+for (const path of ['guide/agent.html', 'AGENTS.md', 'llms.txt', 'skills/README.md']) {
   assert.ok((await read(path)).includes('https://128.computer/mcp'), 'Missing remote connector in ' + path)
 }
 // Both guides should ship the same screenshots, including offline enlargement links.
-const guideShots = [...(await read('guide.html')).matchAll(/href="\/(guide\/[\w-]+\.png)"/g)].map(m => m[1])
+const guidePages = ['guide.html', ...['studio', 'agent', 'songs', 'github', 'more', 'for-agents'].map(p => `guide/${p}.html`)]
+const guideShots = (await Promise.all(guidePages.map(read))).flatMap(html => [...html.matchAll(/href="\/(guide\/[\w-]+\.png)"/g)].map(m => m[1]))
 const offlineShots = [...(await read('skills/README.md')).matchAll(/!\[[^\]]+\]\(\.\.\/(guide\/[\w-]+\.png)\)/g)].map(m => m[1])
 exact(guideShots, offlineShots)
 exact(offlineShots, Object.keys(skills.sha256).filter(path => path.startsWith('guide/')))

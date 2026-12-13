@@ -36,3 +36,11 @@ test('unlabeled Strudel code gets one track per pattern and a tempo', () => {
   assert.equal(parseMeta(fromStrudel('setcpm(30)\ns("bd")').code).bpm, 120)
   assert.equal(labelTracks('// only a comment'), '// only a comment')
 })
+
+test('128.computer/ in front of a GitHub address opens that song', async () => {
+  const {parseGitHubPath} = await import('../lib/githubSource.ts')
+  assert.deepEqual(parseGitHubPath('/gist.github.com/Jameswlepage/d7ce1fab4cb56b7a3573a6ab33229369'), {kind: 'gist', id: 'd7ce1fab4cb56b7a3573a6ab33229369'})
+  assert.deepEqual(parseGitHubPath('/github.com/o/r/blob/main/songs/a.js'), {kind: 'repo', owner: 'o', repo: 'r', ref: 'main', path: 'songs/a.js'})
+  assert.deepEqual(parseGitHubPath('/raw.githubusercontent.com/o/r/main/a.strudel'), {kind: 'repo', owner: 'o', repo: 'r', ref: 'main', path: 'a.strudel'})
+  assert.equal(parseGitHubPath('/github.com/o/r'), null)
+})

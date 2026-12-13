@@ -55,3 +55,16 @@
   .guideSkills > div { grid-template-columns: 1fr; }
   .guideSetup { padding: 12px; }
 }
+
+.guide .aboutBand h1.guidePageTitle { font-size: min(8vw, 72px); }
+.guidePages { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 32px 0 8px; }
+@media (min-width: 640px) { .guidePages { grid-template-columns: 1fr 1fr; } }
+.guidePages a { display: grid; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--fill); color: var(--label); text-decoration: none; }
+.guidePages a:hover { background: var(--fill-2); }
+.guidePages b { font-size: 16px; }
+.guidePages span { font-size: 13.5px; color: var(--label-2); }
+.guidePages .guidePageNumber { font: 500 11px var(--mono); color: var(--label-3); }
+.guidePager { display: flex; justify-content: space-between; gap: 16px; padding-top: 0 !important; }
+.guidePager a { display: grid; gap: 2px; text-decoration: none; color: var(--label); font-weight: 600; }
+.guidePager a.next { text-align: right; margin-left: auto; }
+.guidePager span { font: 500 11px var(--mono); color: var(--label-3); text-transform: uppercase; }

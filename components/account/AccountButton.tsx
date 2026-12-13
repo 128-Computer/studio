@@ -112,7 +112,7 @@ function Help() {
     <button type="button" className={styles.helpButton} aria-label="Why sign in?" aria-expanded={open} aria-controls={id} onClick={() => setOpen(o => !o)}>?</button>
     {open && <span id={id} role="tooltip" className={styles.helpCard}>
       Save songs and their samples to your own GitHub repositories, open them from any browser and submit them to the community.{' '}
-      <a href="/guide#share" target="_blank" rel="noopener">How it works</a>
+      <a href="/guide/songs#share" target="_blank" rel="noopener">How it works</a>
     </span>}
   </span>
 }
