@@ -1,21 +1,29 @@
 .welcome { height: 100%; overflow-y: auto; padding: 28px 32px; }
-.welcomeHead { container: library-head / inline-size; display: flex; align-items: flex-end; gap: 12px 24px; justify-content: space-between; flex-wrap: wrap; }
-.welcomeIntro { min-width: 0; }
-.welcomeTitle { display: flex; align-items: center; gap: 10px; }
+.welcomeHead { container: library-head / inline-size; }
+.welcomeBar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.welcomeTitle { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; }
 .welcomeTitle .tourStart { flex: none; color: var(--accent-text); }
 .welcomeHead h1, .welcomeHead .catalogHeading { margin: 0; overflow-wrap: anywhere; font-size: 26px; font-weight: 700; letter-spacing: -.4px; }
-.welcomeHead p { margin: 6px 0 0; color: var(--label-2); max-width: 520px; text-wrap: balance; }
-.welcomeActions { display: flex; gap: 6px; align-items: center; }
+.welcomeHead p { margin: 6px 0 0; color: var(--label-2); max-width: 78ch; text-wrap: pretty; }
+.welcomeActions { margin-left: auto; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .welcomeActions a.button { text-decoration: none; }
-/* When the library is narrow, give the links and playback their own row. */
-@container library-head (max-width: 880px) {
-  .welcomeIntro, .welcomeActions { width: 100%; }
-  .welcomeHead p { max-width: none; }
-  .welcomeTitle .tourStart { margin-left: auto; margin-right: -9px; }
-  .welcomeActions { gap: 0; }
-  .welcomeActions .button { white-space: nowrap; }
-  .welcomeActions .button:first-child { margin-left: -9px; }
-  .welcomeActions .primary { margin-left: auto; }
+/* Only the title and controls determine whether the bar fits. */
+@container library-head (width < 840px) {
+  .welcomeActions { gap: 4px; }
+  .welcomeActions .quiet { padding-inline: 7px; }
+}
+@container library-head (660px <= width < 740px) {
+  .welcomeBar, .welcomeTitle { gap: 6px; }
+  .welcomeActions { gap: 3px; }
+  .welcomeActions .quiet svg { display: none; }
+  .welcomeHead .welcomeBar .button { padding-inline: 6px; }
+}
+@container library-head (width < 660px) {
+  .welcomeTitle, .welcomeActions { width: 100%; }
+  .welcomeTitle .tourStart { margin-left: auto; padding-right: 0; }
+  .welcomeHead p { margin-top: 10px; }
+  .welcomeActions :is(.welcomeNew, .primary) { margin-left: auto; }
+  .welcomeActions .welcomeNew + .primary { margin-left: 0; }
 }
 .welcomeTools { display: flex; align-items: center; gap: 10px; }
 .welcomeTools .welcomeSearch { flex: 1; margin: 22px 0 18px; max-width: 280px; }
@@ -68,9 +76,7 @@
   .welcomeSection h2 { scroll-margin-top: 12px; }
 }
 
-/* Finder-style project browser. The scrolling surface owns the sticky
-   header so the page and the list never need nested scroll bars. */
-@container library-head (width < 540px) {
+@container library-head (width < 560px) {
   .welcomeHead .welcomeActions { display: grid; grid-template-columns: repeat(4, auto); gap: 5px; }
   .welcomeHead .welcomeActions .button { justify-content: center; margin: 0; padding-inline: 0; }
   .welcomeActions :is(.primary, .welcomeNew) { grid-column: 1 / -1; }

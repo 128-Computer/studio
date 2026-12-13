@@ -167,6 +167,20 @@ try {
   assert.equal(await libraryRows.count(), Math.min(24, libraryCount))
   assert.equal(await page.locator('.sidebar .songRow[href="/s/iron-bend"]').count(), 1)
   const archiveSearch = page.getByRole('searchbox', {name: 'Filter songs'})
+  // Introductory copy should never push the actions off the title row.
+  for (const width of [1366, 1024]) {
+    await page.setViewportSize({width, height: 850})
+    const aligned = await page.locator('.welcomeHead').evaluate(header => {
+      const title = header.querySelector('h1').getBoundingClientRect()
+      const center = title.y + title.height / 2
+      const actions = header.querySelectorAll('.welcomeActions .button')
+      return actions.length > 0 && [...actions].every(button => {
+        const box = button.getBoundingClientRect()
+        return Math.abs(box.y + box.height / 2 - center) < 1 && box.right <= header.getBoundingClientRect().right + 1
+      })
+    })
+    assert.ok(aligned, 'Library actions should align with the title at ' + width + 'px')
+  }
   // On a phone the title owns the menu and both song actions share a row.
   for (const width of [320, 390]) {
     await page.setViewportSize({width, height: 680})

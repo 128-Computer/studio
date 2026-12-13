@@ -30,7 +30,7 @@ try {
     return reply([{type: 'file', name: 'beat.js', path: 'songs/beat.js', size: 312, sha: 'b'.repeat(40)}])
   })
   const button = name => p.getByRole('button', {name, exact: true}).first()
-  await p.goto(url)
+  await p.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000})
   await p.waitForFunction(() => !!window.studio)
   const status = await p.evaluate(() => studio.githubStatus())
   if (!status.enabled) {

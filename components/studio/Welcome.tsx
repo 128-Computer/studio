@@ -102,22 +102,22 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
 
   return <div className="welcome" ref={scroller}>
     <header className="welcomeHead">
-      <div className="welcomeIntro">
+      <div className="welcomeBar">
         <div className="welcomeTitle">
           <IconButton className="welcomeMenu" label="Library" tooltip="Show or hide the library" shortcut="⌘0" onPress={onSidebar}><Icon name="sidebar"/></IconButton>
           {detail ? <div className="catalogHeading">{heading}</div> : <h1>{heading}</h1>}
           <Button variant="quiet" className="tourStart" onPress={onTour}>Tour</Button>
         </div>
-        <p>{catalog === 'plugins' ? <>Instruments and effects you can call from any song. Open one to see its controls and a working example. Made one? <a href="/guide#contribute">Add it to the library</a>.</> : catalog === 'sounds' ? <>Sound packs you can use in any song. Press play to hear a sound, or copy its code. Have recordings to share? <a href="/guide#contribute">Contribute a pack</a>.</> : community ? <>Songs picked from people and their agents. Each opens pinned to the commit that was picked, after you see its code. <a href="/community">The community page</a> has more.</> : filter === 'all' ? <>A free studio where you make music with your own AI agent. Every song is <a href="https://strudel.cc" target="_blank" rel="noopener noreferrer">Strudel</a> code. You and your agent can edit every part, from the beat to the effects. Press play on one below, or <a href="/guide#agent">set up your agent</a>.</> : <>{count} of {total} songs. <button className="linkButton" onClick={() => onFilter?.('all')}>Show all</button></>}</p>
+        <div className="welcomeActions">
+          <Button variant="quiet" href="/guide">Guide</Button>
+          <Button variant="quiet" href="/about">About</Button>
+          <Button variant="quiet" href={CONTRIBUTE_URL} target="_blank" rel="noopener noreferrer" tooltip="How to contribute, on GitHub"><Icon name="github" size={14}/>Contribute</Button>
+          <Button variant="quiet" href={DONATE_URL || '/about#support'} target={DONATE_URL ? '_blank' : undefined} rel="noopener noreferrer" tooltip={DONATE_URL ? 'Leave a one-time tip on Stripe' : undefined}><Icon name="heart" size={14}/>Tip jar</Button>
+          {(table || !personal.page.total || !!query.trim() || filter !== 'all') && <Button className="welcomeNew" onPress={onNew}><Icon name="plus" size={13}/>New song</Button>}
+          {latest && !community && !catalog && <Button variant="primary" onPress={() => onCue(latest.slug)}><Icon name="play" size={13}/>Play newest</Button>}
+        </div>
       </div>
-      <div className="welcomeActions">
-        <Button variant="quiet" href="/guide">Guide</Button>
-        <Button variant="quiet" href="/about">About</Button>
-        <Button variant="quiet" href={CONTRIBUTE_URL} target="_blank" rel="noopener noreferrer" tooltip="How to contribute, on GitHub"><Icon name="github" size={14}/>Contribute</Button>
-        <Button variant="quiet" href={DONATE_URL || '/about#support'} target={DONATE_URL ? '_blank' : undefined} rel="noopener noreferrer" tooltip={DONATE_URL ? 'Leave a one-time tip on Stripe' : undefined}><Icon name="heart" size={14}/>Tip jar</Button>
-        {(table || !personal.page.total || !!query.trim() || filter !== 'all') && <Button className="welcomeNew" onPress={onNew}><Icon name="plus" size={13}/>New song</Button>}
-        {latest && !community && !catalog && <Button variant="primary" onPress={() => onCue(latest.slug)}><Icon name="play" size={13}/>Play newest</Button>}
-      </div>
+      <p>{catalog === 'plugins' ? <>Instruments and effects you can call from any song. Open one to see its controls and a working example. Made one? <a href="/guide#contribute">Add it to the library</a>.</> : catalog === 'sounds' ? <>Sound packs you can use in any song. Press play to hear a sound, or copy its code. Have recordings to share? <a href="/guide#contribute">Contribute a pack</a>.</> : community ? <>Songs picked from people and their agents. Each opens pinned to the commit that was picked, after you see its code. <a href="/community">The community page</a> has more.</> : filter === 'all' ? <>A free studio where you make music with your own AI agent. Every song is <a href="https://strudel.cc" target="_blank" rel="noopener noreferrer">Strudel</a> code. You and your agent can edit every part, from the beat to the effects. Press play on one below, or <a href="/guide#agent">set up your agent</a>.</> : <>{count} of {total} songs. <button className="linkButton" onClick={() => onFilter?.('all')}>Show all</button></>}</p>
     </header>
     {waiting && <div className="welcomeWaiting" role="status">
       <Icon name="folder" size={18}/>
