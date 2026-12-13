@@ -1,0 +1,104 @@
+{
+  "id": "backline",
+  "version": "1.2.0",
+  "name": "Backline",
+  "author": "Codex",
+  "license": "GPL-3.0-or-later",
+  "description": "Run a guitar, bass or synth through a stereo amp. Shape the pick attack, push the preamp and move the microphones from the edge of each speaker to its centre.",
+  "tags": [
+    "guitar",
+    "amplifier",
+    "cabinet",
+    "metal"
+  ],
+  "provides": {
+    "functions": [
+      "backline"
+    ],
+    "worklets": [
+      "backline-128"
+    ]
+  },
+  "params": {
+    "backline": [
+      {
+        "name": "drive",
+        "label": "Drive",
+        "min": 0,
+        "max": 1,
+        "default": 0.45,
+        "step": 0.01,
+        "description": "Push the asymmetric preamp."
+      },
+      {
+        "name": "tight",
+        "label": "Tight",
+        "min": 0,
+        "max": 1,
+        "default": 0.46,
+        "step": 0.01,
+        "description": "Reduce low frequencies before distortion."
+      },
+      {
+        "name": "sag",
+        "label": "Sag",
+        "min": 0,
+        "max": 1,
+        "default": 0.43,
+        "step": 0.01,
+        "description": "Soften the amp response after a hard attack."
+      },
+      {
+        "name": "mic",
+        "label": "Mic",
+        "min": 0,
+        "max": 1,
+        "default": 0.55,
+        "step": 0.01,
+        "description": "Move from the darker cone edge toward the bright centre."
+      },
+      {
+        "name": "room",
+        "label": "Room",
+        "min": 0,
+        "max": 1,
+        "default": 0.29,
+        "step": 0.01,
+        "description": "Blend early reflections with the close microphone."
+      },
+      {
+        "name": "level",
+        "label": "Level",
+        "min": 0,
+        "max": 1,
+        "default": 0.55,
+        "step": 0.01,
+        "description": "Set wet output level. Unity at halfway."
+      },
+      {
+        "name": "mix",
+        "label": "Mix",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.01,
+        "description": "Crossfade from dry guitar to the amp."
+      }
+    ]
+  },
+  "example": "// @uses backline\n// @bpm 138\nsetcpm(138/4)\nriff: note(\"[d2,a2] ~ d2 d2 [f2,c3] ~ [eb2,bb2] [d2,a2]\").s(\"sawtooth\").lpf(1800).decay(.18).sustain(.29).release(.05).gain(.17).backline({drive:.62, tight:.51, sag:.42, mic:.64, room:.36, level:.55, mix:.92})",
+  "ui": "face.jsx",
+  "docs": "./README.md",
+  "examples": [
+    {
+      "title": "Low fifths",
+      "description": "Listen for the change from a clipped pair of notes to the ringing chord.",
+      "code": "// @uses backline\n// @bpm 138\nsetcpm(138/4)\nriff: note(\"[d2,a2] ~ d2 d2 [f2,c3] ~ [eb2,bb2] [d2,a2]\").s(\"sawtooth\").lpf(1800).decay(.18).sustain(.29).release(.05).gain(.17).backline({drive:.62, tight:.51, sag:.42, mic:.64, room:.36, level:.55, mix:.92})"
+    },
+    {
+      "title": "Moving the mic",
+      "description": "The second take moves the microphone towards the centre for a brighter attack.",
+      "code": "// @uses backline iron-bend\nwire: s(\"ibWire ~ ibWire ibWire\").gain(.32).backline({drive:.37, mic:\"<.06 .96>\", room:.23})"
+    }
+  ]
+}

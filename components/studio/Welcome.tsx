@@ -18,6 +18,7 @@ import {setSetting, useSettings} from '../../lib/storage/settings'
 import * as folder from '../../lib/storage/folder'
 import type {LibrarySong} from '../../lib/contracts'
 import {newest, sortSongs, type SongColumn} from '../../lib/song/sort'
+import {useSongDrag} from './SongDrag'
 import SongTable from './SongTable'
 import {SongPages, useSongPage, type CollectionPosition} from './SongPages'
 import {songUrl} from '../../lib/songUrl'
@@ -45,6 +46,7 @@ function useCollection(songs: LibrarySong[], q: string, source: string, saved?: 
 }
 
 export default function Welcome({folderMenu, archive, projects, query, setQuery, waiting = null, onTour, onNotes, songs: all, mine = [], filter = 'all', detail = null, catalog: catalogData = undefined, onFilter, onNew, onRemove, onOpen, onCommunity, onSidebar, cued, eng, onCue, onStop, menuFor, renaming, onRename, onRenameEnd}) {
+  const drag = useSongDrag()
   const dir = folder.useFolder()
   const table = useSettings().libraryView === 'table'
   const {latest, count, total} = projects
@@ -81,7 +83,7 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
   const list = {menuFor, renaming, onRename, onRenameEnd, cued, onOpen, onCue}
   function collection(group: ReturnType<typeof useCollection>, label: string, name: string, local = false) {
     const {page, position, onSort} = group
-    return <>
+    const contents = <>
       <div className="welcomeSection">
         <h2 ref={page.heading} tabIndex={-1} title={name} {...(group === connected ? folderMenu(name) : {})}>{name}</h2>
         <SongPages page={page} label={label}/>
@@ -95,6 +97,7 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
           {!page.total && <div className="empty welcomeEmpty"><Sticker name="headphones" size={88} tilt={-8}/><p>{query.trim() ? 'No songs match “' + query + '”.' : 'No songs in this view.'}</p></div>}
         </div>}
     </>
+    return group === library ? contents : <div className="songCollection" {...drag.target(local ? null : dir.name, 'collection')}>{contents}</div>
   }
 
   return <div className="welcome" ref={scroller}>
@@ -130,7 +133,7 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
           {id: 'grid', label: 'Grid view', tooltip: 'Grid view', hideLabel: true, icon: <Icon name="grid" size={16}/>},
           {id: 'table', label: 'Table view', tooltip: 'Table view', hideLabel: true, icon: <Icon name="rows" size={17}/>},
         ]}/>
-      {dir.supported && <FolderPicker dir={dir} folderMenu={folderMenu}/>}
+      {dir.supported && <div className="folderDestination" {...(dir.status === 'open' ? drag.target(dir.name, 'picker') : {})}><FolderPicker dir={dir} folderMenu={folderMenu}/></div>}
       <div className="welcomeStickers"/>
     </div>
     {dir.status === 'open' && connected.page.total > 0 && collection(connected, 'folder', dir.name)}
@@ -174,10 +177,11 @@ function FolderPicker({dir, folderMenu}) {
 }
 
 function Card({s, original = undefined, onNotes, cued, eng, onOpen, onCue, onRemove = undefined, menuFor, renaming, onRename, onRenameEnd}) {
+  const drag = useSongDrag()
   const on = s.slug === cued, playing = on && eng.playing
   const length = s.bars && s.bpm ? formatTime(s.bars * 240 / s.bpm) : ''
   const detail = original ? 'Remix of ' + original : s.genre || (length ? '' : s.file || 'In this browser')
-  return <div className={'songCard' + (on ? ' cued' : '')} {...(menuFor ? contextMenu(() => menuFor(s, 'welcome'), {label: s.title}) : {})}>
+  return <div {...(renaming?.id === s.slug ? {} : drag.source(s))} className={'songCard' + (on ? ' cued' : '')} {...(menuFor ? contextMenu(() => menuFor(s, 'welcome'), {label: s.title}) : {})}>
     <div className="songCardArt">
       <NavLink className="songCardOpen" href={songUrl(s.slug)} onOpen={() => onOpen(s.slug)} aria-label={`Open ${s.title}`}><LiveCover song={s} playing={playing} size="large" res="card"/></NavLink>
       <IconButton plain className="songCardPlay" label={playing ? `Pause ${s.title}` : `Play ${s.title}`} tooltip={playing ? 'Pause' : 'Play'} shortcut={on ? 'Space' : undefined} placement="top" onPress={() => onCue(s.slug)}>
@@ -231,6 +235,7 @@ function CardCredit({song}: {song: ReturnType<typeof parseMeta>}) {
 }
 
 function NowPlaying({song, eng, onOpen, onToggle, onStop}) {
+  const drag = useSongDrag()
   const bar = useRef(null), sect = useRef(null), fill = useRef(null)
   useEffect(() => {
     const tick = () => {
@@ -244,7 +249,7 @@ function NowPlaying({song, eng, onOpen, onToggle, onStop}) {
   }, [song])
   return <div className="nowPlaying" role="region" aria-label="Now playing">
     <Drummer size={46}/>
-    <div className="nowText"><b>{song.title}</b><span><span ref={sect}/> · Bar <span ref={bar}>001.1</span></span></div>
+    <div className="nowText" {...drag.source(song)}><b>{song.title}</b><span><span ref={sect}/> · Bar <span ref={bar}>001.1</span></span></div>
     <div className="nowTrack"><i ref={fill}/></div>
     <IconButton label={eng.playing ? 'Pause' : 'Play'} tooltip="Play or pause" shortcut="Space" placement="top" onPress={onToggle}><Icon name={eng.playing ? 'pause' : 'play'} size={17}/></IconButton>
     <IconButton label="Stop" placement="top" onPress={onStop}><Icon name="stop" size={16}/></IconButton>

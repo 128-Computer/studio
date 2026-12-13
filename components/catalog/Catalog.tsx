@@ -10,7 +10,7 @@ type Props = {section: 'plugins' | 'sounds', title?: string, count: string, chil
 // own view; a plugin or pack page shows its details there.
 export default async function Catalog({section, title, count, children, data}: Props) {
   const name = section === 'plugins' ? 'Plugins' : 'Sounds'
-  const page = title ? <div className={css.body + ' ' + css.shellBody}>
+  const page = title ? <div key={section + title} className={css.body + ' ' + css.shellBody}>
     <a href={'/' + section} className={css.shellBack}>← {name}</a>
     <h2 className={css.shellTitle}>{title}</h2>
     <p className={css.shellCount}>{count}</p>

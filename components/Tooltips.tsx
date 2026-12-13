@@ -10,11 +10,12 @@ import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 
 const DELAY = 520, WARM = 700, GAP = 7, EDGE = 8
 
-export default function Tooltips() {
+export default function Tooltips({host}: {host?: Window}) {
   const [tip, setTip] = useState(null)
   const box = useRef(null)
 
   useEffect(() => {
+    const target = host ?? window
     let el: HTMLElement | null = null, timer = 0, shownAt = 0, hiddenAt = -1e9
     function adopt(t) {
       const title = t.getAttribute('title')
@@ -79,38 +80,39 @@ export default function Tooltips() {
       } else hide()
     }
     function out(e) { if (el?.contains(e.target) && !el.contains(e.relatedTarget)) hide() }
-    addEventListener('pointerover', over, true)
-    addEventListener('pointerout', out, true)
-    addEventListener('pointerdown', hide, true)
-    addEventListener('gotpointercapture', drag, true)
-    addEventListener('lostpointercapture', hide, true)
-    addEventListener('focusin', focus, true)
-    addEventListener('focusout', out, true)
-    addEventListener('keydown', key, true)
-    addEventListener('resize', hide)
-    addEventListener('scroll', hide, true)
-    addEventListener('blur', hide)
+    target.addEventListener('pointerover', over, true)
+    target.addEventListener('pointerout', out, true)
+    target.addEventListener('pointerdown', hide, true)
+    target.addEventListener('gotpointercapture', drag, true)
+    target.addEventListener('lostpointercapture', hide, true)
+    target.addEventListener('focusin', focus, true)
+    target.addEventListener('focusout', out, true)
+    target.addEventListener('keydown', key, true)
+    target.addEventListener('resize', hide)
+    target.addEventListener('scroll', hide, true)
+    target.addEventListener('blur', hide)
     return () => {
       clearTimeout(timer)
-      removeEventListener('pointerover', over, true)
-      removeEventListener('pointerout', out, true)
-      removeEventListener('pointerdown', hide, true)
+      target.removeEventListener('pointerover', over, true)
+      target.removeEventListener('pointerout', out, true)
+      target.removeEventListener('pointerdown', hide, true)
       updates.disconnect()
-      removeEventListener('gotpointercapture', drag, true)
-      removeEventListener('lostpointercapture', hide, true)
-      removeEventListener('focusin', focus, true)
-      removeEventListener('focusout', out, true)
-      removeEventListener('keydown', key, true)
-      removeEventListener('resize', hide)
-      removeEventListener('scroll', hide, true)
-      removeEventListener('blur', hide)
+      target.removeEventListener('gotpointercapture', drag, true)
+      target.removeEventListener('lostpointercapture', hide, true)
+      target.removeEventListener('focusin', focus, true)
+      target.removeEventListener('focusout', out, true)
+      target.removeEventListener('keydown', key, true)
+      target.removeEventListener('resize', hide)
+      target.removeEventListener('scroll', hide, true)
+      target.removeEventListener('blur', hide)
     }
-  }, [])
+  }, [host])
 
   // Place below the target, or above when there's no room; clamp to the window.
   useLayoutEffect(() => {
     const b = box.current
     if (!tip || !b) return
+    const {innerWidth, innerHeight} = host ?? window
     const {rect} = tip, w = b.offsetWidth, h = b.offsetHeight
     let top = rect.bottom + GAP
     let below = true
@@ -120,7 +122,7 @@ export default function Tooltips() {
     b.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`
     b.dataset.side = below ? 'below' : 'above'
     b.style.visibility = 'visible'
-  }, [tip])
+  }, [tip, host])
 
   if (!tip) return null
   return <div ref={box} className="tooltip" role="tooltip" style={{visibility: 'hidden'}}>

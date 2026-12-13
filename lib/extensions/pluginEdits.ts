@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Put a plugin on a track: declare it with // @uses and append its call,
-// with the manifest's defaults, to the end of the track's expression.
+// Instrument changes target the note source. Effect calls append to the chain.
 
+import {findCalls} from './pluginParams.ts'
 import type {PluginManifest, Track} from '../contracts'
 
 export const PLUGIN_MIME = 'text/x-128-plugin'
@@ -31,9 +31,42 @@ export function declareUse(code: string, id: string) {
   return lines.join('\n')
 }
 
-export function addPluginToTrack(code: string, t: Track, manifest: Action, fn?: string, meta?: {bars: number}) {
+// One role per method. A package can expose both an instrument and an effect.
+export const isInstrument = (m: PluginManifest, fn?: string) => !!fn && !!m.instruments?.includes(fn)
+
+export function instrumentTrack(code: string, m: PluginManifest, fn: string, ids: string[]) {
+  const base = 'part' + m.id.replace(/(^|-)([a-z0-9])/g, (_, space, c) => c.toUpperCase())
+  let id = base
+  for (let i = 2; ids.includes(id); i++) id = base + i
+  const line = id + ': note("e2 ~ [g2 a2] ~").' + fn + '().gain(.25)'
+  return {id, code: declareUse(code.trimEnd() + '\n\n// ' + m.name + '\n' + line + '\n', m.id)}
+}
+
+export function swapInstrument(code: string, t: Track, call: Call, m: PluginManifest, fn: string) {
+  const at = t.start + call.at, end = t.start + call.close + 1
+  return declareUse(code.slice(0, at) + '.' + fn + '()' + code.slice(end), m.id)
+}
+
+export function addPluginToTrack(code: string, t: Track, manifest: Action, fn?: string, meta?: {bars: number}, plugins: PluginManifest[] = []) {
   const call = pluginCall(manifest, fn, meta)
   const block = code.slice(t.start, t.end)
+  if (!('native' in manifest) && fn && isInstrument(manifest, fn)) {
+    const registry = [...new Set([...plugins, manifest].flatMap(p => p.instruments ?? []))]
+    const sources = registry.flatMap(name => [name, name + 'Off'].flatMap(method => findCalls(block, method).map(call => ({call, name}))))
+    const notes = findCalls(block, 'note', true)
+    // A drop onto a whole stack must never collapse independent layers.
+    if (sources.length > 1 || notes.length > 1 || findCalls(block, 'stack', true).length) return null
+    if (sources.length === 1) {
+      if (sources[0].name === fn) return code
+      return swapInstrument(code, t, sources[0].call, manifest, fn)
+    }
+    const sample = [...findCalls(block, 's'), ...findCalls(block, 'sound')]
+    if (sample.length > 1) return null
+    const source = sample[0] ?? notes[0] ?? findCalls(block, 's', true)[0]
+    if (!source) return null
+    const at = t.start + source.close + 1
+    return declareUse(code.slice(0, at) + '.' + fn + '()' + code.slice(at), manifest.id)
+  }
   const lines = block.split('\n')
   let k = lines.length - 1
   while (k >= 0 && (!lines[k].trim() || lines[k].trim().startsWith('//'))) k--
@@ -51,6 +84,15 @@ export function undeclareUse(code: string, id: string) {
     const ids = l.replace(/^\/\/\s*@uses\s+/, '').split(/[\s,]+/).filter(x => x && x.split('@')[0].toLowerCase() !== id)
     return ids.length ? ['// @uses ' + ids.join(' ')] : []
   }).join('\n')
+}
+
+// Only swap neighbouring calls on the same receiver. Never cross an
+// intervening expression, inline comment, branch or closing bracket.
+export function reorderEffects(code: string, t: Track, first: Call, second: Call) {
+  const a = t.start + first.at, b = t.start + first.close + 1
+  const c = t.start + second.at, d = t.start + second.close + 1
+  if (b > c || code.slice(b, c).trim() || d > t.end) return null
+  return code.slice(0,a) + code.slice(c,d) + code.slice(b,c) + code.slice(a,b) + code.slice(d)
 }
 
 export function removePluginCall(code: string, t: Track, call: Call, manifest: PluginManifest) {

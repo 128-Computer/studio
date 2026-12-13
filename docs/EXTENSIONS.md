@@ -52,7 +52,21 @@ The Studio Plugins sidebar lists folder plugins under the connected folder’s n
 
 The setup API also exposes `sound` for instruments, `worklet` for DSP, `effect` for per-voice processing and `register` for Pattern functions. See [LoFi](../plugins/lofi/index.js) for a chain and [Fold Synth](../plugins/fold-synth/index.js) for an instrument. A bundled plugin can supply `face.jsx` and `art/`. The typed manifest lives in `lib/contracts.ts` and the loader in `lib/extensions/plugins.ts`.
 
+### Plugin windows
+
+In the rack, the diagonal arrow opens a resizable browser window. The overlapping rectangles float the panel inside Studio. You can also detach a floating panel from its title bar. **Dock** brings it back. Allow pop-ups for this site if the browser blocks them. Keep the studio open to run the audio engine. Switching songs closes its plugin windows.
+
+Use the face's `frame` subscription for animation. It follows the window that displays the face. For custom DOM work, use the element's `ownerDocument` and its `defaultView`.
+
 ### Instruments, track inserts and sidechains
+
+List source methods under `"instruments": ["fretboard"]` in plugin.json. Each name must also appear in `provides.functions` and have a parameter list. Other methods remain effects. Fold Synth supplies both roles. The instrument selector replaces one source and keeps the notes and downstream effects. For a stack, select the individual layer. Use **New track** in the plugin browser to start a note pattern.
+
+Fretboard uses a third argument to `chain(name, build, voiceChords)`. This optional function receives the queried haps after parameter evaluation and returns a new array with string assignments. Group by onset and keep the original timing and context. Use `meter.onNote((value, duration) => …)` for each note of a chord. Duration is in seconds. A face for an instrument call receives its own layer. Return the unsubscribe function from a React effect.
+
+On a user gesture, `meter.audition(value)` plays a dry note. For a playable face, `meter.play(value, onVoice)` takes the first matching event in the current bar and reuses its track inserts. A rest without a matching event gives a dry preview. The optional callback gets the sound factory result for that note. Fretboard exposes `bend(semitones)` there so dragging one held string changes only its own worklet.
+
+`kit.Surface` accepts `relative` for two normalized controls. It starts from their current values and adds horizontal and upward travel. Backline uses this to drag the microphone without jumping on pointer down. The optional `toggleBypass` callback on a face operates the same bypass switch as the rack.
 
 A chain can return `instrument(value, soundName, params)` to keep a sample available as `value.pluginSource` while a registered sound plays instead. A sound factory can be asynchronous. Check `isSample(source)` before using `await buffer(source)`. See Anima for a sample-driven resonator and Rupture for slice playback.
 

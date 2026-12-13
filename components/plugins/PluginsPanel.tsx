@@ -3,13 +3,16 @@
 import {useEffect, useMemo, useState} from 'react'
 import Icon from '../Icon'
 import HelpLink from '../docs/HelpLink'
-import {IconButton, Button, SearchField, Img} from '../ui'
+import {IconButton, Button, SearchField, Img, SegmentedControl} from '../ui'
+import PluginReview from './PluginReview'
 import PluginHelp from './PluginHelp'
 import PluginFace from './Face'
+import {useFolder, reviewFolderPlugin} from '../../lib/storage/folder'
+import {matchesPlugin, PLUGIN_ROLES, pluginMethods} from '../../lib/extensions/manifest'
 import {unitsIn} from '../../lib/extensions/pluginUi'
 import {NATIVE_EFFECTS} from '../../lib/extensions/nativeEffects'
 import {parseMeta, splitTracks} from '../../lib/song/parse'
-import {PLUGIN_MIME, pluginCall} from '../../lib/extensions/pluginEdits'
+import {PLUGIN_MIME, pluginCall, isInstrument} from '../../lib/extensions/pluginEdits'
 
 const NATIVE = NATIVE_EFFECTS.map(e => ({...e, id: 'native:' + e.id, native: true as const}))
 const GROUPS = [...new Set(NATIVE.map(e => e.group))]
@@ -29,17 +32,25 @@ function Thumb({m, priority}) {
 }
 
 export default function PluginsPanel({onClose, code = '', selected, onAdd}) {
-  const [list, setList] = useState(null)
+  const [list, setList] = useState([])
+  const folder = useFolder()
+  // Only use validated metadata here. Folder JSON cannot supply a native
+  // effect, a remote thumbnail or a face that runs while browsing.
+  const local = useMemo(() => folder.plugins.map(({id, name, description, author, tags, provides, instruments, params, docs, state}) =>
+    ({id, name, description, author, tags, provides, instruments, params, docs, state})), [folder.plugins])
+  const [role, setRole] = useState('all')
   const [q, setQ] = useState('')
   useEffect(() => { fetch('/plugins.json').then(r => r.json()).then(setList).catch(() => setList([])) }, [])
-  useEffect(() => installPluginDrop([...(list ?? []), ...NATIVE], onAdd), [list, onAdd])
+  useEffect(() => installPluginDrop([...local.filter(p => p.state === 'allowed'), ...list, ...NATIVE], onAdd), [local, list, onAdd])
   const meta = useMemo(() => parseMeta(code), [code])
   const tracks = useMemo(() => splitTracks(code), [code])
   const target = tracks.find(t => t.id === selected)
   const usedOn = m => tracks.filter(t => (m.provides?.functions ?? []).some(f => code.slice(t.start, t.end).includes(`.${f}(`))).map(t => t.name)
-  const match = p => !q || (p.name + ' ' + p.description + ' ' + (p.tags ?? []).join(' ') + ' ' + (p.group ?? '') + ' ' + (p.native ? p.call(meta) : '')).toLowerCase().includes(q.toLowerCase())
-  const shown = (list ?? []).filter(match)
-  const natives = NATIVE.filter(match)
+  const methods = p => pluginMethods(p, role)
+  const show = p => matchesPlugin(p, q) && (role === 'all' || methods(p).length > 0)
+  const fromFolder = local.filter(show)
+  const shown = list.filter(show)
+  const natives = role === 'instrument' ? [] : NATIVE.filter(p => !q || [p.name, p.description, p.group, p.call(meta)].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
   const drag = (e, p, fn?: string) => {
     e.dataTransfer.setData(PLUGIN_MIME, JSON.stringify({id: p.id, fn}))
     e.dataTransfer.setData('text/plain', pluginCall(p, fn, meta))
@@ -47,28 +58,44 @@ export default function PluginsPanel({onClose, code = '', selected, onAdd}) {
     document.documentElement.classList.add('pluginDragging')
   }
   const undrag = () => document.documentElement.classList.remove('pluginDragging')
+  const row = (p, i, fromDisk) => {
+    const locked = fromDisk && p.state !== 'allowed'
+    const choices = methods(p)
+    const fn = !locked && choices[0]
+    const used = usedOn(p)
+    return <div key={p.id} className="pluginRow" draggable={!!fn}
+      onDragStart={e => fn && drag(e, p, fn)} onDragEnd={undrag}>
+      {!fromDisk && <Thumb m={p} priority={i < 3}/>}
+      <div className="pluginRowText">
+        <b>{p.name} <PluginHelp plugin={p}/></b>
+        <small>{[...new Set(choices.map(f => isInstrument(p, f) ? 'Instrument' : 'Effect'))].join(' · ')}</small>
+        {p.description && <span>{p.description}</span>}
+        {fromDisk && <code>{fn ? pluginCall(p, fn) : `// @uses ${p.id}`}</code>}
+        {used.length > 0 && <small>On {used.join(', ')}</small>}
+      </div>
+      {locked && <PluginReview plugin={p} onReview={reviewFolderPlugin}/>}
+      {fn && choices.map(f => <div className="pluginChoices" key={f}>
+        {target && <Button className="pluginAdd" onPress={() => onAdd?.(target.id, p, f)}>
+          {isInstrument(p, f) ? 'Use on ' : choices.length > 1 ? '.' + f + ' on ' : 'Add to '}{target.name}
+        </Button>}
+        {isInstrument(p, f) && <Button className="pluginAdd" onPress={() => onAdd?.(null, p, f)}><Icon name="plus" size={12}/>New track</Button>}
+      </div>)}
+    </div>
+  }
   return <aside className="soundsPanel pluginsPanel" aria-label="Plugins">
     <div className="soundsPanelHead">
       <SearchField label="Search plugins" value={q} onChange={setQ}/>
       <a href="/plugins" className="catalogLink" target="_blank" rel="noopener" aria-label="Browse plugins in a new tab">Browse ↗</a>
       <IconButton label="Close plugins" tooltip="Close" onPress={onClose}><Icon name="close" size={14}/></IconButton>
     </div>
-    <p className="pluginsHint">{target ? <>Drag onto a track, or add to <b>{target.name}</b>. Plugins stack in order.</> : 'Drag a plugin onto a track. Drop several to stack them.'} <HelpLink to="effects" label="Effects and plugins"/></p>
+    <SegmentedControl className="segmented soundsPanelTabs" label="Plugin type" value={role} onChange={setRole} items={PLUGIN_ROLES}/>
+    <p className="pluginsHint">Drag onto a track. Instruments replace the voice. Effects stack in order. <HelpLink to="effects" label="Effects and plugins"/></p>
     <div className="soundsPanelList pluginsList">
-      {list && shown.map((p, i) => {
-        const fn = p.provides?.functions?.[0]
-        const used = usedOn(p)
-        return <div key={p.id} className="pluginRow" draggable={!!fn}
-          onDragStart={e => fn && drag(e, p, fn)} onDragEnd={undrag}>
-          <Thumb m={p} priority={i < 3}/>
-          <div className="pluginRowText">
-            <b>{p.name} <PluginHelp plugin={p}/></b>
-            <span>{p.description}</span>
-            {used.length > 0 && <small>On {used.join(', ')}</small>}
-          </div>
-          {fn && target && <Button className="pluginAdd" onPress={() => onAdd?.(target.id, p, fn)}><Icon name="plus" size={12}/>{target.name}</Button>}
-        </div>
-      })}
+      {fromFolder.length > 0 && <section className="folderPlugins" aria-label="Folder plugins">
+        <h3><Icon name="folder" size={14}/>{folder.name}</h3>
+        {fromFolder.map((p, i) => row(p, i, true))}
+      </section>}
+      {shown.map((p, i) => row(p, i, false))}
       {natives.length > 0 && <section className="nativeFx" aria-label="Built into Strudel">
         <h3>Built into Strudel <HelpLink to="effects" label="Effects and plugins"/></h3>
         <p className="pluginsHint">Plain Strudel code: the song still plays anywhere Strudel runs.</p>

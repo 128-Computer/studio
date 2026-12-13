@@ -20,6 +20,17 @@ function webLink(v: unknown): v is string {
   } catch { return false }
 }
 
+export const PLUGIN_ROLES = [{id: 'all', label: 'All'}, {id: 'instrument', label: 'Instruments'}, {id: 'effect', label: 'Effects'}]
+export function pluginMethods(p: PluginManifest, role: string) {
+  return (p.provides?.functions ?? []).filter(fn =>
+    role === 'all' || !!p.instruments?.includes(fn) === (role === 'instrument'))
+}
+
+export function matchesPlugin(p: PluginManifest, query: string) {
+  return [p.id, p.name, p.description, p.author, ...(p.tags ?? []), ...Object.values(p.provides ?? {}).flat()]
+    .join(' ').toLowerCase().includes(query.trim().toLowerCase())
+}
+
 export function pluginDocumentation(m: PluginManifest, published: boolean) {
   const examples: PluginExample[] = [...(m.examples ?? [])]
   const legacy = m.example?.trim()
@@ -55,6 +66,11 @@ export function validatePlugin(id: string, m: unknown, bundled = false): asserts
       if (!['functions', 'effects', 'worklets', 'sounds'].includes(kind) || !Array.isArray(names)
         || new Set(names).size !== names.length || !names.every(n => kind === 'functions' ? identifier(n) : typeof n === 'string' && /^[\w-]+$/.test(n))) throw error('provides.' + kind)
     }
+  }
+  if (m.instruments !== undefined) {
+    const functions = record(m.provides) && m.provides.functions
+    if (!Array.isArray(m.instruments) || !Array.isArray(functions) ||
+        !m.instruments.every(fn => functions.includes(fn) && record(m.params) && Array.isArray(m.params[fn]))) throw error('instruments')
   }
   if (m.params === undefined) return
   if (!record(m.params)) throw error('params')

@@ -87,3 +87,41 @@ test('Anima and Organism produce finite voices between the scheduled frames', as
     assert.ok(out.subarray(32+3800).every(x=>x===0))
   }
 })
+
+test('Backline preserves dry stereo, smooths a timed change and keeps the cab tail', async () => {
+  const {make, params, scope} = await processor('backline')
+  const node = make({mix:0})
+  const left = Float32Array.from({length:256}, (_,i)=>Math.sin(i*.17)*.31)
+  const right = new Float32Array(256)
+  const run = (input) => {
+    const out = [new Float32Array(256), new Float32Array(256)]
+    assert.equal(node.process([input],[out]),true)
+    scope.currentFrame += 256
+    return out
+  }
+  node.port.onmessage({data:{at:128,params}})
+  const [a,b] = run([left,right])
+  assert.deepEqual(a.slice(0,128),left.slice(0,128))
+  assert.ok(Math.abs(a[128]-left[128])<.01)
+  assert.notDeepEqual(a.slice(200),left.slice(200))
+  assert.ok(b.every(x=>x===0))
+  const [tail] = run([])
+  assert.ok(tail.every(Number.isFinite) && tail.some(x=>Math.abs(x)>.001))
+  node.port.onmessage({data:{stop:true}})
+  assert.equal(node.process([[]],[[]]),false)
+})
+
+test('Backline applies ride offsets without changing the shared knobs', async () => {
+  const mod = await import('../plugins/backline/index.js')
+  const controls = {drive:.6,tight:.4,mic:.7}
+  await mod.default({
+    chain(name, apply) {
+      assert.equal(name,'backline')
+      const v = {ampRide:{drive:.7,tight:-.9,mic:-.2}}
+      assert.deepEqual(apply(v,controls),{drive:1,tight:0,mic:.7-.2})
+      assert.deepEqual(apply({},controls),{drive:.6,tight:.4,mic:.7})
+    },
+    insert: (_, processor, p) => { assert.equal(processor,'backline-128'); return p },
+    worklet() {},
+  })
+})

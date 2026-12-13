@@ -17,6 +17,7 @@ export type Voice = {
   bank?: string, sound?: string, note?: string | number, n?: number, freq?: number, pitch?: number, drum?: string, clip?: number, legato?: number
 }
 export type Hit = {
+  instrument?: string
   track: string, locations: {start: number, end: number, origin?: 'call' | 'mini'}[], delay: number, duration: number, value: Voice
 }
 export type Parameter = {name: string, list?: boolean, label?: string, description?: string, unit?: string, format?: string, min?: number, max?: number, default?: number, step?: number}
@@ -24,6 +25,7 @@ export type PluginExample = {title: string, description?: string, code: string}
 export type PluginManifest = {
   docs?: string, homepage?: string, tags?: string[], examples?: PluginExample[]
   id: string, name: string, version: string, license: string, description?: string, author?: string
+  instruments?: string[]
   provides?: Partial<Record<'functions' | 'sounds' | 'effects' | 'worklets', string[]>>
   example?: string, params?: Record<string, Parameter[]>, ui?: string
 }

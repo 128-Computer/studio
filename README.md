@@ -1,29 +1,26 @@
 # 128.computer
 
-A free studio for electronic music written as [Strudel](https://strudel.cc) code, by you and your agents. Every song is one JavaScript file. Open it in the browser to play it, mix it, solo tracks, drag numbers and notes in the code, and watch an agent edit it live.
+**A free music studio where every song is code, and you bring your own AI.**
 
-## Quick start
+[**Open the studio →**](https://128.computer) · [Guide](https://128.computer/guide) · [Community](https://128.computer/community) · [Skills for agents](https://github.com/128-Computer/skills)
 
-You need Node.js 22.18 or newer and pnpm 10.33.4. Install Chrome for rendering and browser tests.
+![Tension Wire open in the 128.computer studio: 23 tracks laid out by section, with the library in the sidebar](docs/screenshot.jpg)
 
-```sh
-pnpm install --frozen-lockfile --prefer-offline
-pnpm dev
-```
+Songs on 128.computer are [Strudel](https://strudel.cc) programs: one JavaScript file per song, with a labelled pattern for each track. The studio plays that file and shows it as an arrangement, a mixer and an editor. Change the code, by hand or with your agent, and the song updates while you listen.
 
-Open <http://127.0.0.1:3128>. Pick a song in the library and press Space.
+## Always free
 
-## Working with an agent
+128.computer is free and will stay free. There are no ads, no paid tier and no accounts to buy. It runs in your browser, and your songs stay in your browser, in a folder on your computer or in your own GitHub repository. If you enjoy it, there's a tip jar in the studio.
 
-Start with [the agent guide](lib/agent-guide.md). In a checkout, edit `songs/<slug>.js`. In a connected folder, put `<slug>.js` at the root alongside `samples/`, `plugins/` and `.128/`. Select **Create AGENTS.md** when connecting a folder to add [instructions for coding agents](public/AGENTS.md). Existing files are preserved. The guide links to [optional production skills](https://github.com/128-Computer/skills#install).
+## What you can do
 
-In a studio tab call `window.studio.help()`, `studio.song()` and `await studio.listen()` to inspect a draft and check its levels in silence. `/llms.txt` indexes the library. `/s/<slug>/llms.txt` explains a song and includes its source. `/covers.json` lists cover styles and colours. From the browser use `await studio.docs('song')` and `await studio.docs('covers')`. `/sounds.json` and `/plugins.json` provide exact calls and examples.
+- **Write music with your agent.** Connect a folder and your coding agent (Claude Code, Codex, Cursor or another) edits the song files while the studio reloads them live. Agents with browser access can drive the studio directly through `window.studio`: render bars in silence, measure levels, find sounds, export audio.
+- **See and shape the song.** Arrange by section, solo and mute tracks, drag numbers and notes in the code, add plugins with real faces, and hear the master stage the way it will export.
+- **Use real sounds.** Sound packs, Freesound search and your own samples, all called from code with `s("name")`.
+- **Share safely.** Share a song as a link, an embed or a WAV or MP3. Songs from other people open in a separate guest studio at play.128.computer, away from your songs, folders and GitHub.
+- **Save to GitHub.** Sign in with GitHub to keep songs in your own repository, which stays yours.
 
-Songs and plugins execute JavaScript with access to the page. Review code before running it and connect only a dedicated music folder. Share links carry song text and omit local samples and plugins.
-
-## Writing a song
-
-A song is `songs/<slug>.js`: comment metadata (`// @title`, `// @bpm`, `// @section 17 Drop`…) followed by labelled Strudel patterns, one per track.
+## A song
 
 ```js
 // @title First light
@@ -38,71 +35,67 @@ kick: s("bd*4").gain(.9)
 bass: note("<c2 c2 eb2 g1>").s("sawtooth").lpf(400)
 ```
 
-While `pnpm dev` runs, the studio picks up new and changed files within a second. Files whose names start with `_` stay out of the library. [songs/README.md](songs/README.md) is the full guide: format, sounds, packs, mixing, raw Web Audio and working live with an agent. Agents can start at `/llms.txt`.
+[songs/README.md](songs/README.md) covers the full format: metadata, sections, sounds, packs, mixing and raw Web Audio.
 
-## Sharing music
+## For agents
 
-Use Share to copy a link, download WAV or MP3 audio, or copy an iframe for a library song. Browser agents can request an audio Blob with `await studio.audio('mp3')` or `await studio.audio('wav')`. The static site includes `/embed/<slug>` and `/oembed/<slug>.json` for each public song.
-
-## Rendering
+Start with [the agent guide](lib/agent-guide.md). In a studio tab, `window.studio.help()` lists everything an agent can call. The site publishes `/llms.txt`, a guide for every song at `/s/<slug>/llms.txt`, and exact calls for every sound and plugin in `/sounds.json` and `/plugins.json`. The [skills](https://github.com/128-Computer/skills) add songwriting, mixing, mastering and listening workflows:
 
 ```sh
-pnpm render <slug>                 # renders/<slug>.wav and a loudness report
-pnpm render <slug> --from 17 --to 32 --stems --balance
+npx skills add 128-Computer/skills
 ```
 
-The render runs the song through the same engine and master stage as the browser, in headless Chrome. It uses the dev server if one is running, or starts its own.
+Songs and plugins run JavaScript in the page. Read code before you run it, and connect a folder that holds only music.
 
-## Testing
+## The repositories
 
-Run `pnpm check` for TypeScript, Node tests and catalog validation. Run `pnpm gate` to also build and inspect the static export; releases depend on it. `pnpm smoke` runs the advisory muted Chrome suite, and `pnpm run ci` runs both. Use `PORT=3198 pnpm dev` when another checkout is running. Pass `--url http://127.0.0.1:3198` to the renderer in that case.
+| Repository | What's in it |
+|---|---|
+| [studio](https://github.com/128-Computer/studio) | This app |
+| [library](https://github.com/128-Computer/library) | The studio's own songs, sound packs and plugins. Pack audio is served from it. |
+| [skills](https://github.com/128-Computer/skills) | Agent skills for making music here |
+| [community](https://github.com/128-Computer/community) | Songs picked for the community page, and how to suggest one |
 
-See [architecture and release checks](docs/ARCHITECTURE.md) and [making plugins and sound packs](docs/EXTENSIONS.md).
+## Contributing
 
-## Building
+Bug fixes, features, plugins, sound packs and songs are all welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), then open a pull request here. A maintainer reviews it, and once merged it ships to 128.computer with you as the author. [Making plugins and sound packs](docs/EXTENSIONS.md) and [architecture](docs/ARCHITECTURE.md) explain how the pieces fit.
+
+## Running it locally
+
+You only need this to work on the app itself. Use Node.js 22.18 or newer and pnpm 10.33.4, plus Chrome for rendering and browser tests.
 
 ```sh
-pnpm build    # static export to out/
-pnpm start    # serves out/ on port 3128
+pnpm install --frozen-lockfile --prefer-offline
+pnpm dev      # http://127.0.0.1:3128
+pnpm check    # types, tests and catalog
+pnpm gate     # also builds and verifies the static export
+pnpm smoke    # clicks through the studio in muted Chrome (advisory)
 ```
 
-The live site at 128.computer is built from this code and published as a static site.
+While `pnpm dev` runs, the studio picks up new and changed files in `songs/` within a second. `pnpm render <slug>` renders a song to WAV with a loudness report, through the same engine and master stage as the browser.
 
-Production is a plain static site. Files ending in `.dev.ts` are routes only in development. They save songs to disk, report presence between you and an agent, and serve local sound packs.
-
-For a local worktree, optionally set `STUDIO_PACKS_DIR` in `.env.development.local` to the absolute path of your original checkout’s `packs` directory. Development can read missing private audio declared by the local sample maps there. Public builds use only the catalog.
+The live site is a static export (`pnpm build` writes `out/`). Files ending in `.dev.ts` are routes only in development: they save songs to disk and serve local sound packs.
 
 | Variable | Purpose |
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, the sitemap and llms.txt. Defaults to `https://128.computer`. |
 | `NEXT_PUBLIC_SOURCE_URL` | Link to this repository, shown on the About page. |
-| `NEXT_PUBLIC_DONATE_URL` | Public Stripe Payment Link for one-time tips on the welcome screen, in the sidebar and on About. Leave it unset to hide tips. |
-
-## Project layout
+| `NEXT_PUBLIC_DONATE_URL` | Tip link shown in the studio and on About. Unset hides it. |
+| `NEXT_PUBLIC_PACK_CDN` | Where pack audio is served from. Releases use the library's GitHub Pages; unset serves `/packs/`. |
 
 ```
-app/          routes: the studio (/, /s/<slug>), /guide, /about, /stickers, /poster/<slug>,
-              /stage (the visuals window), /render (headless render target), llms.txt and friends
-components/   React + TypeScript views and shared React Aria primitives in ui/
-lib/          engine (Strudel and superdough), master stage, offline render, song parsing,
-              browser storage, the visuals engine (lib/stage) and site metadata
-songs/        the library, one file per song
-packs/        sound packs; each has a pack.json with its licence
-plugins/      trusted extensions with manifests and optional faces
-scripts/      rendering, catalog validation, packaging and browser tests
+app/          routes: the studio (/, /s/<slug>), guide, about, embeds, llms.txt
+components/   React views and shared React Aria primitives in ui/
+lib/          engine (Strudel and superdough), master stage, render, song parsing, storage
+songs/        the studio's own songs
+packs/        sound packs
+plugins/      plugins with manifests and faces
+scripts/      rendering, catalog checks, packaging and browser tests
 docs/         architecture and extension authoring
 ```
 
-## Visuals
-
-Press V in the studio to open the visuals window. Move it to another display and press F for full screen. Pick one of 12 previews with 1–9, 0, - or =. A toggles automatic scene changes. M opens the visual mix for colour, motion and audio response. Automatic flashes and strobe bursts are opt-in. H hides the controls and ? lists the shortcuts. The window follows the studio over a BroadcastChannel, so it needs the same browser profile.
-
 ## Licence
 
-The app's own code is licensed under GPL-3.0-or-later. Strudel and superdough are AGPL-3.0-or-later. They are used unmodified from npm, and a hosted copy of the combined app must offer its source. Each sound pack lists its licence in `packs/<id>/pack.json`, and [SOURCES.md](SOURCES.md) credits every recording.
+The app is GPL-3.0-or-later. Strudel and superdough are AGPL-3.0-or-later and are used unmodified from npm, so a hosted copy must offer its source. Songs in the library are CC BY-SA 4.0. [SOURCES.md](SOURCES.md) credits every recording, and each pack's `pack.json` gives its licence.
 
-See [Strudel source](https://codeberg.org/uzu/strudel) and the [AGPL text](LICENSES/AGPL-3.0.txt). Next.js, React and Sonner use the MIT licence. React Aria uses Apache-2.0. Solar icons are by 480 Design under CC BY 4.0. MP3 export uses [lamejs](https://www.npmjs.com/package/@breezystack/lamejs) under LGPL-3.0. The Tidal drum machines, Dirt and Salamander indexes load at runtime. See `lib/extensions/packs.ts` for their sources. Review individual music and sample rights separately from the app licence.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Also used: Next.js, React and Sonner (MIT), React Aria (Apache-2.0), Solar icons by 480 Design (CC BY 4.0), and [lamejs](https://www.npmjs.com/package/@breezystack/lamejs) for MP3 export (LGPL-3.0). See [Strudel's source](https://codeberg.org/uzu/strudel) and the [AGPL text](LICENSES/AGPL-3.0.txt).

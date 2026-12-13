@@ -52,7 +52,7 @@ export function clearPluginTracks(webaudio, keep?: Set<string>) {
   if (!graph.routes.size) graphs.delete(controller)
 }
 
-export function routePluginHap(webaudio, hap, time: number, cps: number) {
+export function routePluginHap(webaudio, hap, time: number, cps: number, preserveAutomation = false) {
   const v = hap.value
   const inserts: Insert[] = v?.trackInserts ?? []
   const send = v?.trackSend
@@ -102,7 +102,7 @@ export function routePluginHap(webaudio, hap, time: number, cps: number) {
     tail.connect(target.summingNode)
     graph.routes.set(key, r)
   }
-  if (r.last !== time) {
+  if (r.last !== time && (!preserveAutomation || r.last < 0)) {
     r.last = time
     const at = Math.round(time * ctx.sampleRate)
     r.nodes.forEach((node, i) => node.port.postMessage({at, cps, params: inserts[i].params}))

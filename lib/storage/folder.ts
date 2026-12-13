@@ -21,6 +21,7 @@ import {cleanName, soundFromFile, EXTENSIONS, aiffToWav} from './userSamples'
 import {registerSoundSource} from '../extensions/sounds'
 import {validatePlugin} from '../extensions/manifest'
 import * as plugins from '../extensions/plugins'
+import {bundledPlugins} from '../extensions/pluginCatalog'
 
 import {recordVersion, type VersionTarget} from './versionHistory'
 import {PREFIX, isFolderId, slugOf, folderId, folderSlug} from './folderPath'
@@ -417,9 +418,7 @@ async function saveFile(root, slug, name, text, create, expected, restoring) {
   H.written.set(slug, text)
   let file: File
   try {
-    await writeText(root, name, text)
-    file = await (await root.getFileHandle(name)).getFile()
-    if (await file.text() !== text) throw Object.assign(new Error('The file changed during the save.'), {conflict:true})
+    file = await writeVerified(root, name, text)
     if (root !== H.dir) throw new Error('The connected folder changed')
   } finally {
     if (root === H.dir) H.written.delete(slug)
@@ -429,10 +428,34 @@ async function saveFile(root, slug, name, text, create, expected, restoring) {
   return folderId(slug)
 }
 
-export async function createSong(title, text) {
+// A drop on a remembered folder must not switch the open project, samples
+// or plugins. Only create a new file there, under the same lock as writeSong.
+export async function createSong(title, text, destination = S.name) {
+  const connected = destination === S.name
+  const root = H.dir
+  let other: FileSystemDirectoryHandle
+  if (!connected) {
+    if (!S.others.includes(destination) || isGuest()) throw new Error('The connected folder changed')
+    const matches = (await shelf()).filter(f => f.handle.name === destination)
+    if (matches.length !== 1) throw new Error('Open the destination folder first.')
+    other = matches[0].handle
+    if (await permission(other, false) !== 'granted') throw new Error('Reconnect ' + destination + ' before copying a song there.')
+  }
   const base = String(title || 'untitled').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'untitled'
   for (let n = 1; n < 100; n++) {
-    try { return await writeSong(folderId(n === 1 ? base : `${base}-${n}`), text, {create: true}) }
+    const slug = n === 1 ? base : `${base}-${n}`
+    if (other) {
+      const created = await navigator.locks.request('128-song:' + slug, async () => {
+        const name = slug + '.js'
+        if (await fileOf(other, name)) return false
+        await writeVerified(other, name, text)
+        return true
+      })
+      if (created) return folderId(slug)
+      continue
+    }
+    if (H.dir !== root) throw new Error('The connected folder changed')
+    try { return await writeSong(folderId(slug), text, {create: true}) }
     catch (e) { if (!e.exists) throw e }
   }
   throw new Error("Couldn't find a free file name")
@@ -451,6 +474,12 @@ async function readJson(parent, name) {
   try { return f ? JSON.parse(await f.text()) : null } catch { return null }
 }
 const size = async (parent, name) => (await fileOf(parent, name))?.size ?? 0
+async function writeVerified(root, name, text) {
+  await writeText(root, name, text)
+  const file = await (await root.getFileHandle(name)).getFile()
+  if (await file.text() !== text) throw Object.assign(new Error('The file changed during the save.'), {conflict:true})
+  return file
+}
 async function writeText(parent, name, text) {
   const w = await (await parent.getFileHandle(name, {create: true})).createWritable()
   await w.write(text)
@@ -818,6 +847,8 @@ async function loadPlugins() {
   let changed = false
   if (root) for await (const [id, h] of root.entries()) {
     if (h.kind !== 'directory' || !/^[a-z0-9][a-z0-9-]*$/.test(id)) continue
+    // The loader always prefers the native plugin. Do not prompt for a shadowed folder copy.
+    if (bundledPlugins().some(m => m.id === id)) continue
     const [mf, code] = await Promise.all([fileOf(h, 'plugin.json'), fileOf(h, 'index.js')])
     if (!mf || !code) continue
     const key = mf.lastModified + ':' + mf.size + ':' + code.lastModified + ':' + code.size
@@ -859,6 +890,13 @@ function syncPlugins() {
   for (const p of H.plugins.values()) if (plugins.pluginState(p.manifest.id) === 'pending') askPlugin(p)
 }
 
+export function reviewFolderPlugin(id: string) {
+  const p = H.plugins.get(id)
+  if (!p || plugins.pluginState(id) === 'allowed') return
+  H.asked.delete(id + ':' + p.hash)
+  askPlugin(p)
+}
+
 function askPlugin(p) {
   const m = p.manifest
   if (H.asked.has(m.id + ':' + p.hash)) return
@@ -881,8 +919,7 @@ if (typeof window !== 'undefined' && !H.pluginHooks) {
   })
   // A song that needs a pending plugin asks again, even if the toast was dismissed.
   engine.subscribe((type, st) => {
-    const p = type === 'error' && st.error?.code === 'plugin-pending' && H.plugins.get(st.error.plugin?.id)
-    if (p) { H.asked.delete(p.manifest.id + ':' + p.hash); askPlugin(p) }
+    if (type === 'error' && st.error?.code === 'plugin-pending') reviewFolderPlugin(st.error.plugin?.id)
   })
 }
 

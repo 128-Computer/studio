@@ -17,6 +17,9 @@
   ],
   "author": "128.computer",
   "license": "GPL-3.0-or-later",
+  "instruments": [
+    "foldvoice"
+  ],
   "provides": {
     "sounds": [
       "foldsaw"
@@ -28,11 +31,23 @@
       "fold"
     ],
     "functions": [
-      "fold"
+      "fold",
+      "foldvoice"
     ]
   },
   "example": "// @uses fold-synth\nlead: note(\"<a2 c3 e3 g3>*4\").s(\"foldsaw\").fold(\"<.2 .6>\")",
   "params": {
+    "foldvoice": [
+      {
+        "name": "amount",
+        "label": "Fold",
+        "description": "Fold the waveform further to add bright, buzzy harmonics.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.4
+      }
+    ],
     "fold": [
       {
         "name": "amount",

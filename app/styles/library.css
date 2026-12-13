@@ -165,3 +165,27 @@
   .projectTable [data-col="actions"] { width: 40px; }
   .projectActions .songCardNotes { display: none; }
 }
+
+/* Song destinations are also within reach when a section is empty, filtered
+   out, or scrolled off screen. Keep the original rows in place during drag. */
+:is(.songRow, .songCard, .projectTable tr, .titleBlock h1, .nowText)[draggable="true"] img { -webkit-user-drag: none; }
+[data-song-drop] { border-radius: 9px; outline: 1px dashed color-mix(in srgb, var(--accent) 65%, transparent); outline-offset: 2px; }
+.songCollection { display: flex; flex-direction: column; margin-bottom: 26px; }
+.songCollection > :is(.welcomeGrid, .projectList) { margin-bottom: 0; }
+.songCollection[data-song-drop] { outline-offset: 5px; }
+.sideScroll [data-song-drop] { outline-offset: -1px; }
+[data-song-drop="over"] { background: var(--accent-tint); outline: 2px solid var(--accent); }
+[data-song-drop] .sideHeading, [data-song-drop] .welcomeSection { color: var(--accent-text); }
+.songDestinations {
+  position: fixed; z-index: 100; bottom: 24px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 24px);
+  padding: 10px 12px 10px 16px; background: var(--elevated); border-radius: 15px;
+  box-shadow: var(--shadow-pop), 0 0 0 .5px var(--sep-strong); font-size: 13px;
+}
+.songDestinations > span { color: var(--label-2); flex: none; }
+.songDestinations > div { display: flex; align-items: center; gap: 7px; height: 40px; min-width: 0; padding: 0 14px; color: var(--accent-text); }
+.songDestinations svg { flex: none; }
+.songDestinations b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32vw; }
+.songDestinations [data-song-drop="over"] { background: var(--accent); color: var(--on-accent); }
+.folderDestination { min-width: 0; display: flex; }
+.folderDestination:not([data-song-drop]) { display: contents; }

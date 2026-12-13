@@ -1,4 +1,5 @@
 'use client'
+import {useSongDrag} from './SongDrag'
 import {useEffect, useMemo, useState} from 'react'
 import Icon from '../Icon'
 import LiveCover from '../brand/LiveCover'
@@ -16,6 +17,7 @@ import AccountButton from '../account/AccountButton'
 const GENRE_COLORS = ['#0a84ff', '#bf5af2', '#ff9f0a', '#30d158', '#ff375f', '#64d2ff', '#ffd60a', '#5e5ce6']
 
 export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onNew, slug, cued, playing, onOpen, onSounds, onStickers, onSettings, onHome, filter = 'all', onFilter, menuFor, renaming, onRename, onRenameEnd, onOpenGitHub = null, guest = false}) {
+  const drag = useSongDrag()
   const menu = s => menuFor ? contextMenu(() => menuFor(s, 'sidebar'), {label: s.title}) : {}
   const [query, setQuery] = useState('')
   useEffect(() => { if (!slug) setQuery('') }, [slug])
@@ -25,7 +27,7 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
   // Previewing a song changes playback without changing the current page.
   const activeSlug = slug || cued
   const playingSlug = playing ? activeSlug : null
-  const folderRow = s => <NavLink key={s.slug} className="sideRow songRow" href={songUrl(s.slug)} current={s.slug === slug} onOpen={() => onOpen(s.slug)} title={s.file} {...menu(s)}>
+  const folderRow = s => <NavLink key={s.slug} className="sideRow songRow" href={songUrl(s.slug)} current={s.slug === slug} onOpen={() => onOpen(s.slug)} title={s.file} {...menu(s)} {...drag.source(s)}>
     <LiveCover song={s} playing={s.slug === playingSlug}/>
     <span className="songText"><b>{s.title}</b><span className="sub">{[s.genre, s.file].filter(Boolean).join(' · ')}</span></span>
     {s.slug === playingSlug && <span className="playingDot"><Icon name="wave2" size={14}/></span>}
@@ -62,7 +64,7 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
         </Button>)}
       </>}
       {!guest && <>
-      {dir.status === 'open' && <>
+      {dir.status === 'open' && <div {...drag.target(dir.name)}>
         <div className="sideHeading sideHeadingRow sideFolderHeading"><span ref={connected.heading} tabIndex={0} title={dir.path || dir.name} {...folderMenu(dir.name)}>{dir.name}</span><span className="sideHeadingTools">
           <IconButton plain className="sideHeadingAdd" label={`New song in ${dir.name}`} placement="right" onPress={onNew}><Icon name="plus" size={13}/></IconButton>
           <IconButton plain className="sideHeadingAdd" label={`Close ${dir.name}`} tooltip="Close this folder (the files stay)" placement="right" onPress={() => folder.disconnect()}><Icon name="close" size={12}/></IconButton>
@@ -70,22 +72,27 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
         {connected.items.map(folderRow)}
         <SongPages page={connected} label="folder"/>
         {!dir.songs.length && <div className="empty">No songs in this folder yet.</div>}
-      </>}
-      {(dir.status !== 'open' || shownMine.length > 0) && <div className="sideHeading sideHeadingRow"><span ref={personal.heading} tabIndex={-1}>Your songs</span><IconButton plain className="sideHeadingAdd" label="New song" placement="right" onPress={onNew}><Icon name="plus" size={13}/></IconButton></div>}
-      {personal.items.map(s => renaming?.id === s.slug && renaming.where === 'sidebar' ? <div key={s.slug} className="sideRow songRow renaming">
-        <LiveCover song={s} playing={s.slug === playingSlug}/>
-        <span className="songText"><InlineEdit value={s.title} label={'Rename ' + s.title} onCommit={v => { onRenameEnd?.(); onRename?.(s.slug, v) }} onCancel={onRenameEnd}/></span>
-      </div> : <NavLink key={s.slug} className="sideRow songRow" href={songUrl(s.slug)} current={s.slug === slug} onOpen={() => onOpen(s.slug)} {...menu(s)}>
-        <LiveCover song={s} playing={s.slug === playingSlug}/>
-        <span className="songText"><b>{s.title}</b><span className="sub">{[s.genre, 'In this browser'].filter(Boolean).join(' · ')}</span></span>
-        {s.slug === playingSlug && <span className="playingDot"><Icon name="wave2" size={14}/></span>}
-      </NavLink>)}
-      <SongPages page={personal} label="your songs in sidebar"/>
-      {!mine.length && dir.status !== 'open' && <Button variant="plain" className="sideRow sideNew" onPress={onNew}><span className="sideIcon"><Icon name="plus" size={15}/></span>New song</Button>}
-      {dir.supported && !narrow && dir.others?.map(name => <Button key={name} variant="plain" className="sideRow sideNew" {...folderMenu(name)} tooltip={`Switch to ${name}`} placement="right"
-        onPress={() => folder.switchTo(name).catch(() => {})}>
-        <span className="sideIcon"><Icon name="folder" size={15}/></span>{name}
-      </Button>)}
+      </div>}
+      <div {...drag.target(null)}>
+        {(dir.status !== 'open' || shownMine.length > 0) && <div className="sideHeading sideHeadingRow"><span ref={personal.heading} tabIndex={-1}>Your songs</span><IconButton plain className="sideHeadingAdd" label="New song" placement="right" onPress={onNew}><Icon name="plus" size={13}/></IconButton></div>}
+        {dir.status === 'open' && !shownMine.length && drag.active && <div className="sideHeading">Your songs</div>}
+        {personal.items.map(s => renaming?.id === s.slug && renaming.where === 'sidebar' ? <div key={s.slug} className="sideRow songRow renaming">
+          <LiveCover song={s} playing={s.slug === playingSlug}/>
+          <span className="songText"><InlineEdit value={s.title} label={'Rename ' + s.title} onCommit={v => { onRenameEnd?.(); onRename?.(s.slug, v) }} onCancel={onRenameEnd}/></span>
+        </div> : <NavLink key={s.slug} className="sideRow songRow" href={songUrl(s.slug)} current={s.slug === slug} onOpen={() => onOpen(s.slug)} {...menu(s)} {...drag.source(s)}>
+          <LiveCover song={s} playing={s.slug === playingSlug}/>
+          <span className="songText"><b>{s.title}</b><span className="sub">{[s.genre, 'In this browser'].filter(Boolean).join(' · ')}</span></span>
+          {s.slug === playingSlug && <span className="playingDot"><Icon name="wave2" size={14}/></span>}
+        </NavLink>)}
+        <SongPages page={personal} label="your songs in sidebar"/>
+        {!mine.length && dir.status !== 'open' && <Button variant="plain" className="sideRow sideNew" onPress={onNew}><span className="sideIcon"><Icon name="plus" size={15}/></span>New song</Button>}
+      </div>
+      {dir.supported && !narrow && dir.others?.map(name => <div key={name} {...drag.target(name)}>
+        <Button variant="plain" className="sideRow sideNew" {...folderMenu(name)} tooltip={`Switch to ${name}`} placement="right"
+          onPress={() => folder.switchTo(name).catch(() => {})}>
+          <span className="sideIcon"><Icon name="folder" size={15}/></span>{name}
+        </Button>
+      </div>)}
       {dir.supported && !narrow && <Button variant="plain" className="sideRow sideNew" tooltip="Keep songs as files your agent can write" placement="right"
         onPress={() => (dir.status === 'prompt' ? folder.reconnect() : folder.pick()).catch(() => {})}>
         <span className="sideIcon"><Icon name="folder" size={15}/></span>{dir.status === 'prompt' ? `Reconnect ${dir.name}` : dir.status === 'open' ? 'Add a folder…' : 'Open a folder…'}
@@ -94,7 +101,7 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
       </>}
       {shown.length > 0 && <>
         <div className="sideHeading"><span ref={library.heading} tabIndex={-1}>Library</span></div>
-        {library.items.map(s => <NavLink key={s.slug} className="sideRow songRow" href={songUrl(s.slug)} current={s.slug === slug} onOpen={() => onOpen(s.slug)} title={s.by ? `Composed by ${s.by}` : undefined} {...menu(s)}>
+        {library.items.map(s => <NavLink key={s.slug} className="sideRow songRow" href={songUrl(s.slug)} current={s.slug === slug} onOpen={() => onOpen(s.slug)} title={s.by ? `Composed by ${s.by}` : undefined} {...menu(s)} {...drag.source(s)}>
           <LiveCover song={s} playing={s.slug === playingSlug}/>
           <span className="songText"><b>{s.title}</b><span className="sub">{[s.genre, s.key].filter(Boolean).join(' · ')}</span></span>
           {s.slug === playingSlug && <span className="playingDot"><Icon name="wave2" size={14}/></span>}

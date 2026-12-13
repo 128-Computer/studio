@@ -797,6 +797,16 @@ try {
   assert.equal(await rackButton.getAttribute('data-bypassed'), null)
   await rack.getByRole('button', {name: 'Open Byte Me on Keys in a window'}).click()
   await rack.waitFor({state: 'detached'})
+  // Detach an existing panel. Its controls stay connected to the same
+  // source, and docking must release the browser window.
+  const [popup] = await Promise.all([page.waitForEvent('popup'), click('Pop out Byte Me on Keys')])
+  const detached = popup.locator('[data-mode="popup"]:not([data-skeleton])')
+  await detached.waitFor()
+  assert.match(await popup.title(), /Byte Me.*Keys/)
+  await popup.getByRole('button', {name: 'Turn off Byte Me'}).click()
+  await page.waitForFunction(() => document.querySelector('[data-rack-trigger][aria-label*="Byte Me (off)"]'))
+  await popup.getByRole('button', {name: 'Turn on Byte Me'}).click()
+  await Promise.all([popup.waitForEvent('close'), popup.getByRole('button', {name:'Dock'}).click()])
   await click('Close Byte Me')
   await page.evaluate(code => studio.write(code), part)
   await rackButton.waitFor({state: 'detached'})

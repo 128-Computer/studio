@@ -6,6 +6,7 @@ import {formatTime} from '../../lib/song/parse'
 import {duration, type SongColumn, type SongSort} from '../../lib/song/sort'
 import {songUrl} from '../../lib/songUrl'
 import Icon from '../Icon'
+import {useSongDrag} from './SongDrag'
 import LiveCover from '../brand/LiveCover'
 import {IconButton, InlineEdit, NavLink, contextMenu, openContextMenu} from '../ui'
 import type {ContextItem} from '../ui/types'
@@ -44,6 +45,7 @@ function moveRow(e: KeyboardEvent<HTMLAnchorElement>) {
 
 export default function SongTable({label, songs, sort, onSort, cued, playing, onOpen, onCue, menuFor,
   renaming, onRename, onRenameEnd, details, originals}: Props) {
+  const drag = useSongDrag()
   return <div className="projectList">
     <table className="projectTable" aria-label={label}>
       <thead><tr>
@@ -62,7 +64,7 @@ export default function SongTable({label, songs, sort, onSort, cued, playing, on
         const original = originals.get(s.remix)
         const time = duration(s)
         const menu = () => menuFor(s, 'welcome')
-        return <tr key={s.slug} className={on ? 'cued' : undefined} {...contextMenu(menu, {label: s.title})}>
+        return <tr key={s.slug} {...(renaming?.id === s.slug ? {} : drag.source(s))} className={on ? 'cued' : undefined} {...contextMenu(menu, {label: s.title})}>
           <td data-col="title">
             <div className="projectTitle">
               <IconButton label={(active ? 'Pause ' : 'Play ') + s.title} tooltip={false} onPress={() => onCue(s.slug)}>

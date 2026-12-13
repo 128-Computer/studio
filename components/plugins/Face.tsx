@@ -165,14 +165,39 @@ function Plain({specs, track, plugin}) {
 }
 Plain.size = {width: 520, height: 120}
 
-export default function PluginFace({unit, track, theme = '#0a84ff', code, setCode, onLive = undefined, mode = 'rack', maxScale = 1, className = ''}) {
+export default function PluginFace({unit, track, theme = '#0a84ff', code, setCode, onLive = undefined, onToggle = undefined, mode = 'rack', maxScale = 1, className = ''}) {
   const [Face, setFace] = useState(undefined)
   const [art, setArt] = useState(null)
   useEffect(() => {
     let live = true
-    Promise.all([loadFace(unit.plugin), loadArt(unit.plugin)]).then(([f, a]) => { if (live) { setArt(a); setFace(() => f) } })
-    return () => { live = false }
-  }, [unit.plugin])
+    // Some browsers defer localhost requests from a blank popup. Resolve
+    // the studio's cached images here and free the URLs when the face leaves.
+    const assets: string[] = []
+    Promise.all([loadFace(unit.plugin), loadArt(unit.plugin)]).then(async ([f, a]) => {
+      if (!live) return
+      if (mode === 'popup' && a?.layers) {
+        const layers = {...a.layers}
+        await Promise.all(Object.keys(layers).map(async key => {
+          const layer = layers[key]
+          try {
+            const response = await fetch(layer.url, {cache: 'force-cache'})
+            if (!response.ok) return
+            const image = await response.blob()
+            if (!live) return
+            const url = URL.createObjectURL(image)
+            assets.push(url)
+            layers[key] = {...layer, url}
+          } catch { /* Fall back to the original URL. */ }
+        }))
+        a = {...a, layers}
+      }
+      if (live) { setArt(a); setFace(() => f) }
+    })
+    return () => {
+      live = false
+      assets.forEach(url => URL.revokeObjectURL(url))
+    }
+  }, [unit.plugin, mode])
   const face = Face === undefined ? null : Face ?? Plain
   const design = face?.size ?? {width: 640, height: 200}
 
@@ -240,7 +265,12 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
   }, [write])
   const reset = useCallback(name => { const s = unit.specs.find(x => x.name === name); if (s) { begin(); set(name, s.default); end() } }, [unit.specs, set, begin, end])
 
-  const meter = useMemo(() => meterFor(track.id), [track.id])
+  const instrument = useMemo(() => {
+    if (!unit.call || !unit.plugin.instruments?.includes(unit.fn)) return
+    const index = findCalls(code, unit.fn).findIndex(c => c.at === track.start + unit.call.at)
+    if (index >= 0) return unit.fn + ':' + index
+  }, [code, unit, track.start])
+  const meter = useMemo(() => meterFor(track.id, instrument), [track.id, instrument])
   useEffect(() => { watchHaps(); return unwatchHaps }, [])
 
   // Only subscribe while this face is on screen.
@@ -248,25 +278,35 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
   const root = useRef(null)
   const frame = useCallback(fn => { subs.current.add(fn); return () => { subs.current.delete(fn) } }, [])
   useEffect(() => {
+    const doc: Document = root.current.ownerDocument
+    const host = doc.defaultView
+    // The opener may be minimized while a detached meter is visible.
+    const animate = (draw: (now: number) => void) => {
+      if (doc === document) return onFrame(draw)
+      let id = 0
+      const next = (now: number) => { id = host.requestAnimationFrame(next); draw(now) }
+      id = host.requestAnimationFrame(next)
+      return () => host.cancelAnimationFrame(id)
+    }
     let unsubscribe: () => void, last = 0, seen = true
     const tick = now => {
       const dt = Math.min(.1, last ? (now - last) / 1000 : 1 / 60)
       last = now
       for (const fn of subs.current) { try { fn(dt, now / 1000) } catch (e) { console.warn('[128] face frame', e) } }
     }
-    const run = () => { unsubscribe?.(); last = 0; if (seen && !document.hidden) unsubscribe = onFrame(tick) }
-    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; run() })
+    const run = () => { unsubscribe?.(); last = 0; if (seen && !doc.hidden) unsubscribe = animate(tick) }
+    const io = new host.IntersectionObserver(([e]) => { seen = e.isIntersecting; run() })
     if (root.current) io.observe(root.current)
-    document.addEventListener('visibilitychange', run)
+    doc.addEventListener('visibilitychange', run)
     run()
-    return () => { unsubscribe?.(); io.disconnect(); document.removeEventListener('visibilitychange', run) }
+    return () => { unsubscribe?.(); io.disconnect(); doc.removeEventListener('visibilitychange', run) }
   }, [])
 
   const [width, setWidth] = useState(0)
   useLayoutEffect(() => {
     const el = root.current
     if (!el) return
-    const ro = new ResizeObserver(() => setWidth(el.clientWidth))
+    const ro = new el.ownerDocument.defaultView.ResizeObserver(() => setWidth(el.clientWidth))
     ro.observe(el)
     setWidth(el.clientWidth)
     return () => ro.disconnect()
@@ -283,7 +323,7 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
     endEdit(codeRef.current)
   }
   const props = {edit: {begin, set, end, commit}, params: values, patterned, specs: unit.specs, set: (n, v) => { begin(); set(n, v); end() }, reset, meter, analyser: meter.analyser,
-    frame, theme, size, track: {id: track.id, name: track.name}, plugin: unit.plugin, fn: unit.base ?? unit.fn, off: !!unit.off, art, asset: f => assetUrl(unit.plugin, f), kit, React, h: React.createElement}
+    frame, toggleBypass: onToggle, theme, size, track: {id: track.id, name: track.name}, plugin: unit.plugin, fn: unit.base ?? unit.fn, off: !!unit.off, art, asset: f => assetUrl(unit.plugin, f), kit, React, h: React.createElement}
 
   const keys = e => {
     if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return
@@ -293,7 +333,7 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
   }
 
   return <div ref={root} className={`${css.face} ${className}`} data-mode={mode} data-skeleton={face && scale > 0 ? undefined : ''} onKeyDown={keys}
-    style={{height: scale ? design.height * scale : undefined, aspectRatio: scale ? undefined : `${design.width} / ${design.height}`, '--theme': theme}}>
+    style={{width: mode === 'popup' ? 'min(100%, calc((100dvh - 56px) * ' + (design.width / design.height) + '))' : undefined, height: scale ? design.height * scale : undefined, aspectRatio: scale ? undefined : `${design.width} / ${design.height}`, '--theme': theme}}>
     {face && scale > 0 && <Ctx.Provider value={ctx}>
       <div className={css.stage} style={{width: design.width, height: design.height, transform: `scale(${scale})`}}>
         {face.render ? <Imperative face={face} props={props}/> : React.createElement(face, props)}

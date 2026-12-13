@@ -40,6 +40,9 @@
 .rack { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 16px 14px; border-top: .5px solid var(--sep); }
 .unit { flex: 1 1 340px; max-width: 460px; min-width: 260px; position: relative; display: flex; flex-direction: column; gap: 6px; }
 .unitBar { display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 2px; font: 500 12px -apple-system, system-ui, sans-serif; color: var(--label); }
+.role { font-size: 10px; color: var(--label-2); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.source { font: inherit; color: var(--label); border: 0; background: var(--fill); padding: 3px 4px; border-radius: 5px; min-width: 0; }
+.source:focus-visible { outline: 2px solid var(--accent); }
 .unitName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .unitState { font-size: 11px; color: var(--label-3, #8e8e93); padding: 1px 6px; border-radius: 4px; background: var(--fill, #ffffff14); }
 .barButton { width: 24px; height: 22px; border: 0; border-radius: 6px; background: none; color: var(--label-2, #aeaeb2); display: grid; place-items: center; cursor: default; }
@@ -91,3 +94,18 @@
   .titlebar::before { content: ""; position: absolute; left: 50%; top: 5px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--fill-3); }
 }
 .unitBar .grow { flex: 1; }
+
+/* A detached plugin keeps its own title bar and scales inside the OS window. */
+.popup {
+  width: 100%; height: 100dvh; background: var(--window); color: var(--label);
+  display: grid; grid-template-rows: 38px minmax(0, 1fr); overflow: auto;
+}
+.popup .titlebar {
+  cursor: default; height: 38px; border-bottom: .5px solid var(--sep); background: var(--elevated);
+}
+.popup .titlebar::before { display: none; }
+.popup .titlebar strong { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.popup .winBody { padding: 8px 12px; display: grid; place-items: center; grid-template-columns: minmax(0, 1fr); }
+.popup .winButton { flex: none; }
+.popup .winButton[aria-pressed="false"] { color: var(--label-3); background: var(--fill-2); }
+.returnButton { width: auto; padding-inline: 8px; color: var(--accent-text); background: var(--fill); font: inherit; }

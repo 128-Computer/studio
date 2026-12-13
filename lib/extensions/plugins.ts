@@ -124,10 +124,19 @@ function api(strudel, webaudio, manifest: PluginManifest) {
       webaudio.registerChainEffect(name, make)
     },
     // chain(name, build): a Pattern method whose params are manifest.params[name] (lib/extensions/pluginParams.ts).
-    chain: (name, build) => {
+    chain: (name, build, voiceChord?: (haps: any[]) => any[]) => {
       const m = chainMethod(strudel, manifest?.params?.[name] ?? [], build, p => ((G.pluginLive ??= {})[name] ??= []).push(p))
-      strudel.Pattern.prototype[name] = function (...a) { return m(this, ...a) }
-      track(name, (...a) => m(strudel.reify(a.pop()), ...a))
+      const apply = (pattern, ...args) => {
+        const slot = G.pluginLive?.[name]?.length ?? 0
+        const notes = m(pattern, ...args)
+        const voiced = voiceChord ? notes.withHaps(voiceChord) : notes
+        // Preserve layer identity without adding controls to the sound value.
+        if (!manifest.instruments?.includes(name)) return voiced
+        const instrument = name + ':' + slot
+        return voiced.withContext(c => ({...c, instrument}))
+      }
+      strudel.Pattern.prototype[name] = function (...a) { return apply(this, ...a) }
+      track(name, (...a) => apply(strudel.reify(a.pop()), ...a))
     },
     // Persistent stereo inserts and numbered sidechains. One graph per track/orbit.
     insert: (v, processor: string, params, receive = 0) => ({

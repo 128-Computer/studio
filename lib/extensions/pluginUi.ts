@@ -4,6 +4,7 @@
 // faces, live meters for a track, undo for edits made on a face, and the set
 // of open plugin windows. The contract is in lib/agent-guide.md.
 import {useEffect, useMemo, useState, useSyncExternalStore} from 'react'
+import {pluginPopup} from './pluginPopup'
 import {insertMeter} from '../audio/pluginTracks'
 import * as engine from '../audio/engine'
 import {bundledManifest} from './plugins'
@@ -99,6 +100,7 @@ export function loadArt(m) {
 
 const counts = new Map()
 const latest = new Map()
+const listeners = new Map<string, Set<(event: any, duration: number, instrument?: string) => void>>()
 let offHaps = null, users = 0
 function watchHaps() {
   users++
@@ -110,6 +112,7 @@ function watchHaps() {
     setTimeout(() => {
       if (!users) return
       latest.set(h.track, h.value)
+      listeners.get(h.track)?.forEach(fn => fn(h.value, h.duration, h.instrument))
       counts.set(h.track, (counts.get(h.track) ?? 0) + 1)
     }, Math.max(0, h.delay * 1000 + late))
   })
@@ -117,7 +120,7 @@ function watchHaps() {
 function unwatchHaps() { if (--users <= 0 && offHaps) { latest.clear(); offHaps(); offHaps = null; users = 0 } }
 
 const frameCache = new Map()
-export function meterFor(trackId) {
+export function meterFor(trackId, instrument?: string) {
   const analyser = () => {
     if (!engine.getState().playing) return null
     const i = engine.trackIds().indexOf(trackId)
@@ -149,6 +152,17 @@ export function meterFor(trackId) {
     spectrum(target) { const a = analyser(); if (!a) return target.fill(0), false; a.getByteFrequencyData(target); return true },
     insert: (name: string) => insertMeter(G.webaudio, trackId, name),
     event: () => latest.get(trackId),
+    onNote(fn: (event: any, duration: number) => void) {
+      if (!listeners.has(trackId)) listeners.set(trackId, new Set())
+      const set = listeners.get(trackId)!
+      const listen = (value, duration, source) => {
+        if (!instrument || !source || instrument === source) fn(value, duration)
+      }
+      set.add(listen)
+      return () => { set.delete(listen); if (!set.size) listeners.delete(trackId) }
+    },
+    audition: engine.audition,
+    play: (value, onVoice?) => engine.audition(value, undefined, {track: trackId, instrument, onVoice}),
     time: () => G.webaudio?.getAudioContext?.()?.currentTime ?? 0,
     hits: () => counts.get(trackId) ?? 0,
     playing: () => engine.getState().playing,
@@ -184,19 +198,67 @@ export const canUndo = () => undo.length > 0
 
 // ─── Open windows ──────────────────────────────────────────
 
-let wins = []
+type Spec = {track: string, unit: string, theme: string}
+type Popup = ReturnType<typeof pluginPopup>
+type Panel = Spec & {key: string, x: number, y: number, z: number, popup?: Popup}
+let wins: Panel[] = []
 const winListeners = new Set<() => void>()
 const emitWins = () => { for (const fn of winListeners) fn() }
 let z = 10
-export function openWindow(spec) {
-  const key = `${spec.track}:${spec.unit}`
-  const have = wins.find(w => w.key === key)
-  if (have) { focusWindow(key); return }
+
+function showWindow(spec: Spec, key: string, popup: Popup = null) {
   const n = wins.length
-  wins = [...wins, {...spec, key, x: 120 + n * 28, y: 90 + n * 28, z: ++z}]
+  const item = {track: spec.track, unit: spec.unit, theme: spec.theme, key, x: 120 + n * 28, y: 90 + n * 28, z: ++z, popup}
+  wins = [...wins.filter(w => w.key !== key), item]
   emitWins()
 }
-export function closeWindow(key) { wins = wins.filter(w => w.key !== key); emitWins() }
-export function focusWindow(key) { wins = wins.map(w => w.key === key ? {...w, z: ++z} : w); emitWins() }
+
+export function openWindow(spec: Spec) {
+  const key = spec.track + ':' + spec.unit
+  const have = wins.find(w => w.key === key)
+  if (have && !have.popup?.child.closed) { focusWindow(key); return }
+  showWindow(spec, key)
+}
+
+export function detachWindow(spec: Spec, title: string, aspect: number) {
+  const key = spec.track + ':' + spec.unit
+  const have = wins.find(w => w.key === key)?.popup
+  if (have && !have.child.closed) { have.child.focus(); return true }
+  const popup = pluginPopup(title, aspect, () => {
+    if (wins.find(w => w.key === key)?.popup === popup) closeWindow(key)
+  })
+  if (!popup) { openWindow(spec); return false }
+  showWindow(spec, key, popup)
+  return true
+}
+
+export function dockWindow(key: string) {
+  const panel = wins.find(w => w.key === key)
+  if (!panel?.popup) return
+  panel.popup.dispose()
+  showWindow(panel, key)
+  window.focus()
+}
+
+export function closeWindow(key: string) {
+  const panel = wins.find(w => w.key === key)
+  wins = wins.filter(w => w.key !== key)
+  panel?.popup?.dispose()
+  emitWins()
+}
+
+export function closePluginWindows() {
+  const panels = wins
+  wins = []
+  for (const panel of panels) panel.popup?.dispose()
+  emitWins()
+}
+
+export function focusWindow(key: string) {
+  const popup = wins.find(w => w.key === key)?.popup
+  if (popup) { popup.child.focus(); return }
+  wins = wins.map(w => w.key === key ? {...w, z: ++z} : w)
+  emitWins()
+}
 export function moveWindow(key, x, y) { wins = wins.map(w => w.key === key ? {...w, x, y} : w); emitWins() }
 export const useWindows = () => useSyncExternalStore(fn => { winListeners.add(fn); return () => { winListeners.delete(fn) } }, () => wins, () => wins)

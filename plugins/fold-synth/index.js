@@ -1,4 +1,5 @@
-export default async function setup({worklet, sound, effect}) {
+export default async function setup({worklet, sound, effect, chain}) {
+  chain('foldvoice', (v, p) => ({...v, bank: undefined, s: 'foldsaw', foldDepth: p.amount}))
   await worklet('fold-128', () => {
     registerProcessor('fold-128', class extends AudioWorkletProcessor {
       static get parameterDescriptors() { return [{name: 'drive', defaultValue: 4, minValue: 1, maxValue: 24}] }
@@ -18,7 +19,7 @@ export default async function setup({worklet, sound, effect}) {
 
   sound('foldsaw', (ctx, t, v) => {
     const osc = new OscillatorNode(ctx, {type: 'sawtooth', frequency: v.freq})
-    const fold = new AudioWorkletNode(ctx, 'fold-128', {parameterData: {drive: 1 + 8 * (v.fold ?? .4)}})
+    const fold = new AudioWorkletNode(ctx, 'fold-128', {parameterData: {drive: 1 + 8 * (v.foldDepth ?? v.fold ?? .4)}})
     const env = new GainNode(ctx, {gain: 0})
     const end = t + Math.max(.1, v.duration ?? .4) + (v.release ?? .05)
     env.gain.setValueAtTime(0, t)

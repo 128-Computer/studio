@@ -1,0 +1,168 @@
+{
+  "id": "fretboard",
+  "name": "Fretboard",
+  "version": "1.1.0",
+  "license": "GPL-3.0-or-later",
+  "author": "128.computer",
+  "description": "Play six electric guitar strings. Strum chords, palm mute a riff or coax a harmonic out of a sustained bend.",
+  "tags": [
+    "guitar",
+    "electric",
+    "strings",
+    "instrument",
+    "pluck",
+    "feedback"
+  ],
+  "provides": {
+    "functions": [
+      "fretboard"
+    ],
+    "sounds": [
+      "fretvoice"
+    ],
+    "worklets": [
+      "fretboard-128"
+    ]
+  },
+  "instruments": [
+    "fretboard"
+  ],
+  "ui": "face.jsx",
+  "params": {
+    "fretboard": [
+      {
+        "name": "guitar",
+        "label": "Body",
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "default": 1,
+        "description": "Choose single coil (0), humbucker (1) or semi-hollow (2)."
+      },
+      {
+        "name": "pickup",
+        "label": "Pickup",
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "default": 0,
+        "description": "Move from the bridge through both pickups to the neck."
+      },
+      {
+        "name": "pick",
+        "label": "Pick",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.58,
+        "description": "Dig in for more attack and string brightness."
+      },
+      {
+        "name": "mute",
+        "label": "Palm mute",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.08,
+        "description": "Rest the palm on the bridge and shorten the ring."
+      },
+      {
+        "name": "strum",
+        "label": "Strum",
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.26,
+        "description": "Spread the strings by up to 80 ms. Negative values pick upwards."
+      },
+      {
+        "name": "vibrato",
+        "label": "Vibrato",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.17,
+        "description": "Add finger vibrato after the attack."
+      },
+      {
+        "name": "feedback",
+        "label": "Feedback",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.28,
+        "description": "Let a harmonic grow from the string on held notes."
+      },
+      {
+        "name": "harmonic",
+        "label": "Harmonic",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "default": 2,
+        "description": "Select the partial that feeds back."
+      },
+      {
+        "name": "slide",
+        "label": "Slide",
+        "min": -12,
+        "max": 12,
+        "step": 1,
+        "default": 0,
+        "description": "Start this many semitones away and slide into the fret."
+      },
+      {
+        "name": "bend",
+        "label": "Bend",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "default": 0,
+        "description": "Bend towards this interval in semitones."
+      },
+      {
+        "name": "position",
+        "label": "Position",
+        "min": 0,
+        "max": 12,
+        "step": 1,
+        "default": 0,
+        "description": "Prefer this fret region when choosing a string."
+      },
+      {
+        "name": "ring",
+        "label": "Ring",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.57,
+        "description": "Let the string keep vibrating after release."
+      },
+      {
+        "name": "legato",
+        "label": "Legato",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0,
+        "description": "Soften the pick for hammer-ons and pull-offs."
+      }
+    ]
+  },
+  "example": "// @uses fretboard backline\nlead: note(\"e2 [g2 a2] b2 ~\").fretboard({pick: .72, mute: .18, vibrato: .12, feedback: .34}).backline({drive: .48}).gain(.44)",
+  "examples": [
+    {
+      "title": "Between strings",
+      "description": "Eight bars from clean, open strings to a muted bridge riff and a held harmonic through Backline.",
+      "code": "// @title Fretboard · Between strings\n// @uses fretboard backline\n// @bpm 112\n// @bars 8\n// @section 1 Neck pickup\n// @section 3 Bridge pickup\n// @section 7 Feedback\nsetcpm(112/4)\n\n// Neck pickup\nchords: arrange([2, note(\"<[e2,b2,e3,g3,b3,e4] [a2,e3,a3,c4,e4]>\")], [6, silence])\n  .fretboard({guitar: 0, pickup: 2, strum: .72, pick: .46, ring: .65})\n  .gain(.27)\n\n// Bridge pickup\nbridge: arrange([2, silence], [4, note(\"<[[e2,b2,e3] ~ e2 e2 [g2,d3]@2 e2 ~] [[a2,e3,a3]@3 ~ a2 [a2,e3] [g2,d3] ~] [[e2,b2,e3] ~ e2 e2 [g2,d3]@2 [a2,e3] ~] [[c3,g3,c4]@3 [b2,f#3]@2 ~ [b2,f#3] ~]>\")], [2, silence])\n  .fretboard({pick: .73, mute: \".1 .6 .75 .74 .12 .12 .38 .35\", strum: .33})\n  .backline({drive: .58, tight: .61, room: .33})\n  .gain(.38)\n\n// Sustain\nlead: arrange([6, silence], [2, note(\"<[b3@2 d4 e4] e4>\")])\n  .fretboard({slide: \"<[0 0 -2 0] 0>\", bend: \"<[2 2 0 0] 0>\", feedback: .68, vibrato: .36, harmonic: 3})\n  .backline({drive: .44, room: .49})\n  .gain(.33)"
+    },
+    {
+      "title": "Lean into the speaker",
+      "code": "// @uses fretboard backline\nlead: note(\"<b3 e4>\").fretboard({bend: \"<2 0>\", feedback: .78, vibrato: .4, harmonic: 3}).backline({drive: .53}).gain(.36)"
+    },
+    {
+      "title": "Neck pickup",
+      "code": "// @uses fretboard\nclean: note(\"<[e2,b2,e3,g3,b3,e4] [a2,e3,a3,c4,e4]>\").fretboard({pickup: 2, strum: .67, pick: .42}).gain(.31)"
+    }
+  ]
+}

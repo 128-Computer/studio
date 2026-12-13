@@ -4,6 +4,7 @@ import * as engine from '../../lib/audio/engine'
 import {parseMeta, splitTracks} from '../../lib/song/parse'
 import {openStage, startStageFeed} from '../../lib/stage/feed'
 import Sidebar from './Sidebar'
+import {copyActions, SongTransfers} from './SongDrag'
 import FolderConnection from './FolderConnection'
 import {useFolderPathMenu} from './FolderPathMenu'
 import {browseProjects} from '../../lib/song/search'
@@ -23,7 +24,8 @@ import {VIEWS} from './views'
 import MixView from '../mixer/MixView'
 import {addSoundTrack, swapTrackSound} from '../../lib/song/soundEdits'
 import {addFreesound} from '../../lib/song/freesoundEdits'
-import {addPluginToTrack} from '../../lib/extensions/pluginEdits'
+import {bundledPlugins} from '../../lib/extensions/pluginCatalog'
+import {addPluginToTrack, instrumentTrack, isInstrument} from '../../lib/extensions/pluginEdits'
 import {installAudioDrop} from '../../lib/storage/userSamples'
 import {useSettings} from '../../lib/storage/settings'
 import Welcome from './Welcome'
@@ -76,9 +78,8 @@ const write = (k, v) => { try { v == null ? localStorage.removeItem(k) : localSt
 const posKey = id => '128.pos.' + id
 // The agent addresses an active file as fs:<slug>. Browser state must also
 // identify the folder, or Archive/song.js can inherit Projects/song.js.
-function projectId(id: string, text?: string) {
+function projectId(id: string, text?: string, name = folder.getState().name) {
   if (!folder.isFolderId(id)) return id
-  const name = folder.getState().name
   const scoped = id + '/' + encodeURIComponent(name)
   // Older builds used just the filename. Keep those keys in place and
   // associate them once, only when the saved base matches this file.
@@ -715,9 +716,16 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     duplicateTrack: async t => { const d = duplicateTrack(codeRef.current, t); if (await applyCode(d.code, {done: `Duplicated ${t.name}`, undo: true})) setSelected(d.id) },
     deleteTrack: async t => { if (await applyCode(deleteTrack(codeRef.current, t), {done: `Deleted ${t.name}`, undo: true})) setSelected(s => s === t.id ? null : s) },
     addPlugin: async (id, manifest, fn) => {
-      const t = splitTracks(codeRef.current).find(x => x.id === id)
-      const next = t && addPluginToTrack(codeRef.current, t, manifest, fn, parseMeta(codeRef.current))
-      if (!next) return
+      const tracks = splitTracks(codeRef.current)
+      if (!id && isInstrument(manifest, fn)) {
+        const part = instrumentTrack(codeRef.current, manifest, fn, tracks.map(t => t.id))
+        if (await applyCode(part.code, {done: 'Created ' + manifest.name + ' track', undo: true})) setSelected(part.id)
+        return
+      }
+      const t = tracks.find(x => x.id === id)
+      const next = t && addPluginToTrack(codeRef.current, t, manifest, fn, parseMeta(codeRef.current), [...bundledPlugins(), ...engine.loadedPlugins().map(p => p.manifest).filter(Boolean)])
+      if (!next) return say('Choose a layer in the rack or edit this source in code.')
+      if (next === codeRef.current) return say(manifest.name + ' is already on this track.')
       if (await applyCode(next, {done: `Added ${manifest.name} to ${t.name}`, undo: true})) setSelected(id)
     },
     renameSection: (bar, name) => applyCode(renameSection(codeRef.current, bar, name)),
@@ -731,19 +739,46 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     if (isLocal(id) && getLocal(id) != null) putLocal(id, setMetaField(getLocal(id), 'title', title))
   }, [editMeta])
   const openFromList = useCallback(id => { if (matchMedia(NARROW).matches) setSidebar(false); if (id !== slugRef.current) return openRef.current(id) }, [])
-  // Carry over the working draft and mix without writing to the template.
-  const createRemix = useCallback(async (source: {slug: string, title: string}) => {
-    const id = source.slug
-    const active = id === slugRef.current
-    const text = active ? codeRef.current : read(draftKey(id), null)?.code ?? await songText(id)
-    const copy = remixCode(text, source, location.origin)
-    const mix = active ? engine.getState().mix : read(mixKey(id), {})
-    const next = folder.getState().status === 'open'
-      ? await folder.createSong(parseMeta(copy).title, copy)
-      : createLocal(copy)
-    write(mixKey(projectId(next)), mix)
-    return next
+  // Snapshot the working version, including edits that haven't hit disk.
+  const workingSong = useCallback(async (id: string) => {
+    if (id === slugRef.current) return {text: codeRef.current, mix: engine.getState().mix}
+    if (!folder.isFolderId(id)) {
+      const text = read(draftKey(id), null)?.code ?? await songText(id)
+      return {text, mix: read(mixKey(id), {})}
+    }
+    const name = folder.getState().name
+    const saved = await songText(id)
+    if (folder.getState().name !== name) throw new Error('The connected folder changed')
+    const key = projectId(id, saved)
+    return {text: read(draftKey(key), null)?.code ?? saved, mix: read(mixKey(key), {})}
   }, [])
+  const saveCopy = useCallback(async (source: {slug: string, title: string}, to: string | null) => {
+    const {text, mix} = await workingSong(source.slug)
+    const copy = isLocal(source.slug) || folder.isFolderId(source.slug) ? text : remixCode(text, source, location.origin)
+    const title = parseMeta(copy).title || source.title
+    const next = to === null ? createLocal(copy, title) : await folder.createSong(title, copy, to)
+    write(mixKey(projectId(next, undefined, to)), mix)
+    return next
+  }, [workingSong])
+  const createRemix = useCallback(source => {
+    const dir = folder.getState()
+    return saveCopy(source, dir.status === 'open' ? dir.name : null)
+  }, [saveCopy])
+  const copySong = useCallback(async (song, to: string | null) => {
+    try {
+      const template = songs.find(s => s.slug === song.slug)
+      const id = await saveCopy(template ?? song, to)
+      const here = to === null || folder.getState().name === to
+      const title = template ? 'Remix saved in ' : 'Copied ' + song.title + ' to '
+      toast.success(title + (to ?? 'Your songs'), {
+        description: to === null ? 'Saved in this browser.' : folder.slugOf(id) + '.js',
+        action: here ? {label: 'Open', onClick: () => {
+          if (to !== null && folder.getState().name !== to) return toast.error('Open ' + to + ' to see this copy.')
+          openFromList(id)
+        }} : undefined,
+      })
+    } catch (e) { toast.error("Couldn't copy that song", {description: String(e.message ?? e)}) }
+  }, [openFromList, saveCopy, songs])
   const duplicateSong = useCallback(async s => {
     try {
       const source = songs.find(song => song.slug === s.slug)
@@ -753,15 +788,13 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
         toast.success('Remix saved in ' + (folder.isFolderId(id) ? folder.getState().name : 'Your songs'))
         return
       }
-      const active = s.slug === slugRef.current
-      const diskText = active ? null : await songText(s.slug)
-      const text = active ? codeRef.current : read(draftKey(projectId(s.slug, diskText)), null)?.code ?? diskText
+      const {text} = await workingSong(s.slug)
       const title = s.title + ' copy'
       const copy = setMetaField(text, 'title', title)
       const id = folder.isFolderId(s.slug) ? await folder.createSong(title, copy) : createLocal(copy)
       toast.success(`Duplicated ${s.title}`, {action: {label: 'Open', onClick: () => openFromList(id)}})
     } catch (e) { toast.error("Couldn't duplicate that song", {description: String(e.message ?? e)}) }
-  }, [openFromList, songs, createRemix])
+  }, [openFromList, songs, createRemix, workingSong])
   const whereOf = (id: string) => folder.isFolderId(id) ? {where: `File: ${folder.slugOf(id)}.js in the connected folder “${folder.getState().name ?? 'folder'}”`}
     : isLocal(id) ? {where: 'Saved in this browser only, not published.'} : {url: SITE_URL + '/s/' + id}
   setReferenceSource(() => slug ? {title: meta.title, slug: folder.isFolderId(slug) ? folder.slugOf(slug) : slug, bpm: meta.bpm, key: meta.key, genre: meta.genre, bars: meta.bars,
@@ -787,13 +820,14 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
         else Promise.resolve(isOpen ? null : openFromList(id)).then(() => setTitleEdit(n => n + 1))
       }},
       {label: own || folder.isFolderId(id) ? 'Duplicate' : 'Remix', onAction: () => duplicateSong(s)},
+      ...(!guest ? copyActions(s, folderState.status === 'open' ? folderState.name : null, copySong) : []),
       {label: 'Download .js', onAction: async () => { try { downloadCode(isOpen ? codeRef.current : await songText(id), folder.slugOf(id), own || folder.isFolderId(id) ? undefined : location.origin + '/s/' + id); toast(`Downloaded ${folder.slugOf(id)}.js`) } catch (e) { toast.error(String(e.message ?? e)) } }},
       !folder.isFolderId(id) && {label: 'Copy link', onAction: () => navigator.clipboard.writeText(location.origin + (own ? '/' : '/s/' + id))
         .then(() => toast(own ? 'Copied a link to 128.computer' : 'Copied the link', own ? {description: 'This song only lives in your browser, so others can\'t open it yet. Send them the .js file instead.'} : undefined))},
       own && '-',
       own && {label: 'Delete', danger: true, onAction: () => removeMine(id)},
     ]
-  }, [canSave, cue, duplicateSong, openFromList, removeMine])
+  }, [canSave, cue, duplicateSong, openFromList, removeMine, folderState.status, folderState.name, guest, copySong])
   const {folderMenu, folderPathSheet} = useFolderPathMenu()
   const listProps = {folderMenu, menuFor: songMenu, renaming, onRename: renameSong, onRenameEnd: () => setRenaming(null)}
 
@@ -900,7 +934,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   commandCtx.current = {open, tracks, songs, share}
   useEffect(() => folder.onCommand(c => folder.runCommand(c, commandCtx.current)), [])
 
-  return <div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (guest ? ' guestMode' : '')}>
+  return <SongTransfers copy={copySong} guest={guest}><div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (guest ? ' guestMode' : '')}>
     {guest && <GuestBanner code={code} title={meta.title || ''}/>}
     <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
@@ -949,7 +983,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
         </Button>}
       </nav>
     </div>
-    <PluginWindows/>
+    <PluginWindows song={slug}/>
     </PluginRackProvider>}
     {dock === 'sounds' && <SoundsPanel actions={actions} onClose={() => toggleSounds(false)} onManage={() => setSheet('sounds')}/>}
     {dock === 'plugins' && <PluginsPanel onClose={() => toggleDock('plugins', false)} code={code} selected={tourTrack?.id ?? selected} onAdd={actions.addPlugin}/>}
@@ -1001,5 +1035,5 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     {shared && <SharedSongSheet shared={shared} folder={folderState.status === 'open' ? folderState.name : null} onCancel={() => setShared(null)}
       onBring={async ({disconnect = false} = {}) => { const s = shared; setShared(null); if (disconnect) await folder.close().catch(() => {}); s.go() }}/>}
     <StickerBoard home={!slug} tray={sheet === 'stickers'} onCloseTray={closeSheet} onOpenTray={() => setSheet('stickers')}/>
-  </div>
+  </div></SongTransfers>
 }

@@ -12,6 +12,7 @@
     "strings",
     "percussion"
   ],
+  "instruments": ["anima"],
   "provides": {
     "functions": [
       "anima"

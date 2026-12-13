@@ -69,19 +69,24 @@ export function Screen({face, rect, draw, style = {}}) {
 }
 
 // An XY surface or breakpoint editor. All points in one drag share an undo step.
-export function Surface({face, rect, names, change, label}) {
+export function Surface({face, rect, names, change, label, relative = false}) {
+  const origin = useRef(null)
   const [x,y,w,h] = rect
   const update = e => {
     const r = e.currentTarget.getBoundingClientRect()
     const unit = v => Math.max(0, Math.min(1,v))
-    const pairs = change(unit((e.clientX-r.left)/r.width),unit(1-(e.clientY-r.top)/r.height))
+    const start = relative && origin.current
+    const pairs = start
+      ? change(unit(start.x + (e.clientX-start.clientX)/r.width), unit(start.y - (e.clientY-start.clientY)/r.height))
+      : change(unit((e.clientX-r.left)/r.width),unit(1-(e.clientY-r.top)/r.height))
     for (const [key,value] of Object.entries(pairs)) if (!(key in face.patterned)) face.edit.set(key,value)
   }
-  return <div role="group" aria-label={label} title={label} style={{...box(x,y,w,h), touchAction:'none', cursor:'crosshair'}}
+  return <div role="group" aria-label={label} title={label} style={{...box(x,y,w,h), touchAction:'none', cursor:relative?'grab':'crosshair'}}
     onPointerDown={e => {
       if (e.button !== 0 || !e.isPrimary) return
       e.stopPropagation()
       e.currentTarget.setPointerCapture(e.pointerId)
+      if (relative) origin.current = {x:face.params[names[0]], y:face.params[names[1]], clientX:e.clientX, clientY:e.clientY}
       face.edit.begin()
       update(e)
     }}

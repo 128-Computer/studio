@@ -12,6 +12,7 @@
     "ambient",
     "morph"
   ],
+  "instruments": ["organism"],
   "provides": {
     "functions": [
       "organism"

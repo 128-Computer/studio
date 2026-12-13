@@ -2,20 +2,41 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {useState} from 'react'
 import type {Plugin} from '../../lib/server/directories'
+import type {PluginManifest} from '../../lib/contracts'
+import {matchesPlugin, PLUGIN_ROLES, pluginMethods} from '../../lib/extensions/manifest'
+import PluginReview from '../plugins/PluginReview'
+import {SegmentedControl} from '../ui'
 import SearchField from '../ui/SearchField'
 import Img from '../ui/Img'
 import css from './catalog.module.css'
 
 const GRID_SIZES = '(max-width: 700px) calc(100vw - 32px), 454px'
 
-export default function PluginList({plugins}: {plugins: Plugin[]}) {
+type Folder = {name: string, plugins: (PluginManifest & {state: string})[], onReview: (id: string) => void}
+
+export default function PluginList({plugins, folder}: {plugins: Plugin[], folder?: Folder}) {
   const [query, setQuery] = useState('')
-  const shown = plugins.filter(p => [p.id, p.name, p.description, p.author, ...(p.tags ?? []), ...Object.values(p.provides ?? {}).flat()]
-    .join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const [role, setRole] = useState('all')
+  const show = (p: PluginManifest) => matchesPlugin(p, query) && (role === 'all' || pluginMethods(p, role).length > 0)
+  const shown = plugins.filter(show)
+  const local = folder?.plugins.filter(show) ?? []
   return <>
     <div className={css.tools}>
+      <SegmentedControl className="segmented" label="Plugin type" value={role} onChange={setRole}
+        items={PLUGIN_ROLES}/>
       <SearchField label="Search plugins" value={query} onChange={setQuery}/>
     </div>
+    {local.length > 0 && <section className={css.folder} aria-label="Folder plugins">
+      <h3>{folder.name}</h3>
+      <div className={css.grid}>
+        {local.map(p => <div key={p.id}>
+          <h2>{p.name}</h2>
+          {p.description && <p>{p.description}</p>}
+          <code>// @uses {p.id}</code>
+          {p.state !== 'allowed' && <PluginReview plugin={p} onReview={folder.onReview}/>}
+        </div>)}
+      </div>
+    </section>}
     <div className={css.grid}>
       {shown.map((p, i) => <a key={p.id} href={'/plugins/' + p.id}>
         {p.preview && <Img className={css.thumb} src={p.preview.src} srcSet={p.preview.srcSet} sizes={GRID_SIZES}
@@ -24,6 +45,6 @@ export default function PluginList({plugins}: {plugins: Plugin[]}) {
         <p>{p.description}</p>
       </a>)}
     </div>
-    {!shown.length && <p role="status">No plugins match. <button onClick={() => setQuery('')}>Clear search</button></p>}
+    {!local.length && !shown.length && <p role="status">No plugins match. <button onClick={() => setQuery('')}>Clear search</button></p>}
   </>
 }

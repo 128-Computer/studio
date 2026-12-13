@@ -65,6 +65,9 @@
   .row select { max-width: 86px; }
 }
 .inShell { padding: 0 24px 32px; }
+.folder { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--sep); overflow-wrap: anywhere; }
+.folder h3 { margin: 0 0 12px; font-size: 13px; color: var(--label-2); }
+.folder code { display: block; margin: 6px 0; font: 12px var(--mono); color: var(--accent-text); }
 .inShell .tools { background: inherit; }
 .inShell .grid { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 28px; }
 .skeletonCard { aspect-ratio: 3 / 1.5; border-radius: 6px; }

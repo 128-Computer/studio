@@ -12,7 +12,7 @@ const revision = git('rev-parse', 'HEAD').trim()
 if (!release && git('status', '--porcelain', '--untracked-files=no').trim()) throw new Error('Commit tracked edits before archiving.')
 const selected = new Set([
   '.github/workflows/ci.yml', '.github/dependabot.yml', '.gitignore', 'AGENTS.md', 'CLAUDE.md', 'LICENSE', 'LICENSES/AGPL-3.0.txt', 'README.md', 'CONTRIBUTING.md', 'SOURCES.md',
-  'docs/ARCHITECTURE.md', 'docs/EXTENSIONS.md', 'songs/README.md', 'songs/_example-web-audio.js',
+  'docs/ARCHITECTURE.md', 'docs/EXTENSIONS.md', 'docs/screenshot.jpg', 'songs/README.md', 'songs/_example-web-audio.js',
   'catalog.json', 'next.config.mjs', 'package.json', 'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.core.json',
   'lib/agent-guide.md', 'lib/solar.json',
   'public/stage-scenes.webp', 'public/studio-tour.jpg', 'public/studio-tour.mp4', 'public/producer.txt', 'public/_headers', 'public/_redirects', 'public/provider-icons-license.txt', 'app/icon.svg', 'app/opengraph-image.png', 'app/opengraph-image.alt.txt',

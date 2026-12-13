@@ -114,7 +114,9 @@ export function init() {
       const ctx = webaudio.getAudioContext()
       // Hand instruments a ready pitch: note may be a number or a name like "a2".
       const midi = value.freq ? 69 + 12 * Math.log2(value.freq / 440) : strudel.valueToMidi({...value, note: value.note ?? value.n}, 48)
-      const out = await make(ctx, t, {...value, midi, freq: value.freq ?? 440 * 2 ** ((midi - 69) / 12)})
+      const {onAuditionVoice, ...controls} = value
+      const out = await make(ctx, t, {...controls, midi, freq: value.freq ?? 440 * 2 ** ((midi - 69) / 12)})
+      if (typeof onAuditionVoice === 'function') onAuditionVoice(out)
       const end = out.end ?? t + (value.duration ?? .5) + (value.release ?? .05)
       const timer = new ConstantSourceNode(ctx, {offset: 0})
       timer.connect(ctx.destination)
@@ -150,7 +152,7 @@ export function init() {
           const delay = Math.max(0, t - ctx.currentTime)
           const duration = hap.duration / cps
           const locations = state.preview ? hap.context.locations ?? [] : G.sourceLocations?.(hap.value, hap.context.locations) ?? []
-          const info = {track: hap.context.track, locations, delay, duration, value: hap.value}
+          const info = {track: hap.context.track, instrument: hap.context.instrument, locations, delay, duration, value: hap.value}
           for (const fn of hapListeners) try { fn(info) } catch (e) { console.warn('[128] hap listener', e) }
         }
       },
@@ -429,8 +431,11 @@ async function startPlayback(revision: number) {
   emit('transport')
 }
 
+let previewCleanup = 0
 // Play one sound now, through the same master stage as the song.
-export async function audition(value) {
+export async function audition(value, current = () => true, preview?: {
+  track: string, instrument?: string, onVoice?: (voice: any) => void
+}) {
   await init()
   const ctx = webaudio.getAudioContext()
   await ctx.resume()
@@ -439,8 +444,29 @@ export async function audition(value) {
   attachMaster(ctx, stage)
   gate(true)
   const dur = value.duration ?? 1
-  await webaudio.superdough({...value, gain: 0}, ctx.currentTime, .01, state.cps)
-  await webaudio.superdough({gain: .8, ...value}, ctx.currentTime + .05, dur, state.cps)
+  const sound = webaudio.soundMap.get()[String(value.s).toLowerCase()]
+  if (sound?.data?.prepare) await sound.data.prepare(value, ctx)
+  else if (!preview || sound?.data?.type !== 'synth') await webaudio.superdough({...value, gain: 0}, ctx.currentTime, .01, state.cps)
+  if (!current()) return
+  let voice = {gain: .8, ...value}
+  if (preview) {
+    // Reuse the evaluated layer's insert chain. Avoid firing a sidechain send
+    // or reprogramming scheduled automation while playing over the song.
+    const pattern = tracks.get(preview.track)?.pattern
+    const bar = Math.floor(position())
+    const source = pattern?.queryArc(bar, bar + 1, {_cps: state.cps})
+      .find(h => h.context.instrument === preview.instrument && h.value?.s === value.s)
+    if (source?.value.trackInserts?.length) {
+      const hap = source.withContext(c => ({...c, track: preview.track})).withValue(v => ({...voice, trackInserts: v.trackInserts, orbit: v.orbit}))
+      voice = routePluginHap(webaudio, hap, ctx.currentTime + .05, state.cps, state.playing).value
+      clearTimeout(previewCleanup)
+      previewCleanup = window.setTimeout(() => {
+        if (!state.playing && !state.starting) clearPluginTracks(webaudio)
+      }, (dur + 2) * 1000)
+    }
+    voice.onAuditionVoice = preview.onVoice
+  }
+  await webaudio.superdough(voice, ctx.currentTime + .05, dur, state.cps)
 }
 
 // Every sound the song triggers, and whether it resolves.

@@ -1,18 +1,21 @@
 'use client'
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Share one rack per track across the arrangement, mixer, code cards and windows.
-import {createContext, useContext, useMemo, useRef, type ReactNode} from 'react'
+import {createPortal} from 'react-dom'
+import {createContext, useContext, useLayoutEffect, useMemo, useRef, type ReactNode} from 'react'
 import type {Track} from '../../lib/contracts'
 import {Button, Dialog, DialogTrigger} from 'react-aria-components'
 import Icon from '../Icon'
 import {HUE} from '../../lib/colors'
-import {useManifests, unitsIn, openWindow, closeWindow, focusWindow, moveWindow, useWindows, undoEdit, canUndo} from '../../lib/extensions/pluginUi'
+import {useManifests, unitsIn, openWindow, closeWindow, closePluginWindows, dockWindow, detachWindow, focusWindow, moveWindow, useWindows, undoEdit, canUndo} from '../../lib/extensions/pluginUi'
 import {useNarrow} from '../../lib/useNarrow'
+import Tooltips from '../Tooltips'
 import PluginHelp from './PluginHelp'
 import PluginFace from './Face'
 import {toast} from 'sonner'
 import {contextMenu, IconButton, Popover, Tooltip} from '../ui'
-import {removePluginCall, togglePluginCall} from '../../lib/extensions/pluginEdits'
+import {bundledPlugins} from '../../lib/extensions/pluginCatalog'
+import {removePluginCall, togglePluginCall, isInstrument, swapInstrument, reorderEffects} from '../../lib/extensions/pluginEdits'
 import css from './plugins.module.css'
 
 export function removeUnit({code, setCode, onLive, t, u}) {
@@ -87,33 +90,83 @@ export function RackButton({t, onSelect, placement}: {
   </DialogTrigger>
 }
 
+function PopOut({spec, name, track, onOpen = undefined, floating = false}) {
+  const title = 'Pop out ' + name + ' on ' + track
+  const open = e => {
+    const face = e.currentTarget.closest('[data-plugin-panel]')?.querySelector('[data-mode]')
+    const aspect = face?.clientHeight ? face.clientWidth / face.clientHeight : 2
+    const ok = detachWindow(spec, name + ' — ' + track + ' · 128.computer', aspect)
+    onOpen?.()
+    if (!ok) toast('Your browser blocked the window. Allow pop-ups for this site to detach plugins.')
+  }
+  return <button type="button" className={floating ? css.winButton : css.barButton} aria-label={title}
+    title="Pop out into a separate browser window" onClick={open}>
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 2h5v5M14 2 7.5 8.5M6 3H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3"/>
+    </svg>
+  </button>
+}
+
 export function RackUnits({t, theme, onPopOut = undefined}) {
   const {code, setCode, onLive, racks} = useContext(Racks)
   const units = racks.get(t)
   if (!units) return null
+  const voices = units.filter(u => isInstrument(u.plugin, u.base))
+  const choices = bundledPlugins().flatMap(m => (m.instruments ?? []).map(fn => ({m, fn})))
+  const replace = (u, fn) => {
+    const choice = choices.find(item => item.fn === fn)
+    if (!choice || fn === u.base) return
+    setCode(swapInstrument(code, t, u.call, choice.m, fn))
+    onLive?.()
+    toast('Changed instrument to ' + choice.m.name, {action: {label: 'Undo', onClick: () => { setCode(code); onLive?.() }}})
+  }
   return <div className={css.rack} aria-label={t.name + ' plugins'} role="group">
-    {units.map(u => {
+    {units.map((u, index) => {
       const open = () => { onPopOut?.(); openWindow({track: t.id, unit: u.key, theme}) }
       const remove = () => removeUnit({code, setCode, onLive, t, u})
       const toggle = () => toggleUnit({code, setCode, onLive, t, u})
       const name = u.plugin.name ?? u.plugin.id
-      return <div key={u.key} className={css.unit + (u.off ? ' ' + css.off : '')}
+      const instrument = voices.includes(u)
+      const neighbour = units[index-1]
+      const earlier = !instrument && neighbour && !voices.includes(neighbour)
+        ? reorderEffects(code, t, neighbour.call, u.call) : null
+      const moveUp = () => {
+        if (!earlier) return
+        setCode(earlier)
+        onLive?.()
+        toast('Moved ' + name + ' earlier', {action: {label: 'Undo', onClick: () => { setCode(code); onLive?.() }}})
+      }
+      return <div key={u.key} data-plugin-panel="" className={css.unit + (u.off ? ' ' + css.off : '')}
         {...contextMenu(() => [{label: 'Open in a window', onAction: open}, {label: u.off ? 'Turn on' : 'Turn off', onAction: toggle}, {label: `Remove ${name}`, danger: true, onAction: remove}], {label: label(u)})}>
         <div className={css.unitBar}>
           <input type="checkbox" role="switch" className="setSwitch small" checked={!u.off} onChange={toggle} aria-label={`${name} on ${t.name}`} title={u.off ? 'Turn on' : 'Turn off'}/>
-          <span className={css.unitName}>{label(u)}</span>
+          {instrument ? <>
+            <span className={css.role}>{voices.length > 1 ? 'Layer ' + (voices.indexOf(u) + 1) : 'Instrument'}</span>
+            <select className={css.source} aria-label={'Instrument for ' + t.name + ' layer ' + (voices.indexOf(u) + 1)}
+              value={u.base} onChange={e => replace(u, e.target.value)}>
+              {!choices.some(c => c.fn === u.base) && <option value={u.base}>{name}</option>}
+              {choices.map(({m, fn}) => <option key={fn} value={fn}>{m.name}</option>)}
+            </select>
+          </> : <><span className={css.role}>FX</span><span className={css.unitName}>{label(u)}</span></>}
           {u.off && <span className={css.unitState}>Off</span>}
           <span className={css.grow}/>
+          {earlier && <button type="button" className={css.barButton} onClick={moveUp}
+            title="Move earlier in the chain" aria-label={'Move ' + name + ' before ' + neighbour.plugin.name}>
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M7 12V3M2.5 7.5 7 3l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>}
           <PluginHelp plugin={u.plugin}/>
-          <button type="button" className={css.barButton} onClick={open} aria-label={`Open ${label(u)} on ${t.name} in a window`} title="Open in a window">
-            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7 1h4v4M11 1 6.5 5.5M5 2H2v8h8V7" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          <PopOut spec={{track:t.id, unit:u.key, theme}} name={label(u)} track={t.name} onOpen={onPopOut}/>
+          <button type="button" className={css.barButton} onClick={open} aria-label={`Open ${label(u)} on ${t.name} in a window`} title="Float inside Studio">
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 1.5h7v7h-7zM1.5 4v6.5H8M4 3.5h6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </button>
           <button type="button" className={css.barButton} onClick={remove} aria-label={`Remove ${label(u)} from ${t.name}`} title="Remove">
             <svg width="12" height="12" viewBox="0 0 13 13" aria-hidden="true"><path d="M2 3.5h9M5 3.5V2h3v1.5M3.5 3.5l.6 7.5h4.8l.6-7.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </button>
         </div>
         <div className={css.unitFace} onDoubleClick={open}>
-          <PluginFace unit={u} track={t} theme={theme} code={code} setCode={setCode} onLive={onLive} mode="rack"/>
+          <PluginFace unit={u} track={t} theme={theme} code={code} setCode={setCode} onLive={onLive} onToggle={toggle} mode="rack"/>
         </div>
       </div>
     })}
@@ -126,34 +179,48 @@ export function PluginChips({t, theme}) {
   return <span className={css.chips}>
     {units.map(u => <button key={u.key} type="button" className={css.chip} style={{'--c': theme}}
       onClick={e => { e.stopPropagation(); openWindow({track: t.id, unit: u.key, theme}) }} title={`Open ${label(u)}`} aria-label={`Open ${label(u)} on ${t.name}`}>
-      <i/>{u.plugin.name ?? u.plugin.id}
+      {isInstrument(u.plugin, u.base) ? <span aria-hidden="true">♪</span> : <i/>}{u.plugin.name ?? u.plugin.id}
     </button>)}
   </span>
 }
 
-export function PluginWindows() {
+export function PluginWindows({song}: {song: string}) {
   const wins = useWindows()
   const narrow = useNarrow()
   const {code, setCode, onLive, tracks, racks, ready} = useContext(Racks)
+  useLayoutEffect(() => {
+    window.addEventListener('pagehide', closePluginWindows)
+    return () => {
+      window.removeEventListener('pagehide', closePluginWindows)
+      closePluginWindows()
+    }
+  }, [song])
   if (!wins.length) return null
-  const shown = narrow ? wins.slice().sort((a, b) => b.z - a.z).slice(0, 1) : wins
-  return shown.map(w => {
+  const top = narrow && wins.filter(w => !w.popup).sort((a,b) => b.z - a.z)[0]
+  return wins.map(w => {
+    if (narrow && !w.popup && w !== top) return null
     const t = tracks.find(x => x.id === w.track)
     const u = racks.get(t)?.find(x => x.key === w.unit)
-    return <Win key={w.key} w={w} plugin={u?.plugin} narrow={narrow} title={u ? u.plugin.name ?? u.plugin.id : 'Plugin'} sub={t?.name ?? w.track}
+    const panel = <Win key={w.key} w={w} plugin={u?.plugin} narrow={narrow} title={u ? u.plugin.name ?? u.plugin.id : 'Plugin'} sub={t?.name ?? w.track}
       onRemove={u ? () => { closeWindow(w.key); removeUnit({code, setCode, onLive, t, u}) } : null}
-      off={u?.off} onToggle={u ? () => { closeWindow(w.key); toggleUnit({code, setCode, onLive, t, u}) } : null}
+      off={u?.off} onToggle={u ? () => { if (!w.popup) closeWindow(w.key); toggleUnit({code, setCode, onLive, t, u}) } : null}
       onUndo={() => { const next = undoEdit(); if (next != null) { setCode(next); onLive?.() } }}>
-      {u ? <PluginFace unit={u} track={t} theme={w.theme} code={code} setCode={setCode} onLive={onLive} mode={narrow ? 'sheet' : 'window'} maxScale={narrow ? 1 : 1.25}/>
-        : ready || !t ? <p className={css.gone}>This plugin isn't on {t?.name ?? w.track} any more.</p> : null}
+      {u ? <PluginFace unit={u} track={t} theme={w.theme} code={code} setCode={setCode} onLive={onLive}
+        onToggle={() => toggleUnit({code, setCode, onLive, t, u})} mode={w.popup ? 'popup' : narrow ? 'sheet' : 'window'} maxScale={w.popup ? Infinity : narrow ? 1 : 1.25}/>
+        : ready || !t || w.popup ? <p className={css.gone}>This plugin isn't on {t?.name ?? w.track} any more.</p> : null}
     </Win>
+    return w.popup ? createPortal(panel, w.popup.mount, w.key) : panel
   })
 }
 
 function Win({w, plugin, narrow, title, sub, children, onUndo, onRemove, onToggle, off}) {
   const el = useRef(null)
+  const popup = w.popup
+  useLayoutEffect(() => {
+    if (popup) popup.mount.ownerDocument.title = title + ' — ' + sub + ' · 128.computer'
+  }, [popup, title, sub])
   const drag = e => {
-    if (narrow || e.button !== 0 || e.target.closest('button, a')) return
+    if (popup || narrow || e.button !== 0 || e.target.closest('button, a')) return
     focusWindow(w.key)
     const x0 = e.clientX - w.x, y0 = e.clientY - w.y
     const node = el.current
@@ -167,11 +234,13 @@ function Win({w, plugin, narrow, title, sub, children, onUndo, onRemove, onToggl
     const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); moveWindow(w.key, x, y) }
     addEventListener('pointermove', move); addEventListener('pointerup', up)
   }
-  return <div ref={el} className={css.window} style={{left: w.x, top: w.y, zIndex: 60 + w.z, '--c': w.theme}} role="dialog" aria-modal="false" aria-label={`${title} on ${sub}`}
-    onPointerDown={() => focusWindow(w.key)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); closeWindow(w.key) } }}>
+  return <div ref={el} data-plugin-panel="" className={popup ? css.popup : css.window} style={{left: w.x, top: w.y, zIndex: 60 + w.z, '--c': w.theme}} role="dialog" aria-modal="false" aria-label={`${title} on ${sub}`}
+    onPointerDown={popup ? undefined : () => focusWindow(w.key)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); closeWindow(w.key) } }}>
     <header className={css.titlebar} onPointerDown={drag}>
-      <i/>{title}<span>{sub}</span><span className={css.grow}/>
+      <i/><strong>{title}</strong><span>{sub}</span><span className={css.grow}/>
       {plugin && <PluginHelp plugin={plugin}/>}
+      {popup ? <button type="button" className={css.winButton + ' ' + css.returnButton} title="Return to Studio" onClick={() => dockWindow(w.key)}>Dock</button>
+        : plugin && <PopOut spec={w} name={title} track={sub} floating/>}
       <button type="button" className={css.winButton} onClick={onUndo} disabled={!canUndo()} aria-label="Undo plugin edit" title="Undo (⌘Z)">
         <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><path d="M4.5 2 1.5 5l3 3M2 5h6a3.5 3.5 0 0 1 0 7H5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
       </button>
@@ -184,5 +253,6 @@ function Win({w, plugin, narrow, title, sub, children, onUndo, onRemove, onToggl
       </button>
     </header>
     <div className={css.winBody}>{children}</div>
+    {popup && <Tooltips host={popup.child}/>}
   </div>
 }
