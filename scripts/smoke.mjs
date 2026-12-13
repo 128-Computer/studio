@@ -530,9 +530,15 @@ try {
   const listening = await copyLink()
   assert.equal(listening, url + '/p/iron-bend')
   const player = await browser.newPage({viewport: {width: 390, height: 844}})
+  // A rate-limited initial chunk should recover without reloading the player.
+  let shareRequests = 0
+  await player.route('**/_next/static/chunks/app/share/page-*.js', route =>
+    ++shareRequests === 1 ? route.fulfill({status: 429, body: ''}) : route.continue())
   await player.goto(listening)
   await player.getByRole('button', {name: 'Play', exact: true}).click()
   await player.getByRole('button', {name: 'Pause', exact: true}).click()
+  assert.equal(shareRequests, 2)
+  assert.equal(await player.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'navigate')
   const seek = player.getByRole('slider', {name: 'Seek'})
   await seek.press('Home')
   await seek.press('ArrowRight')
