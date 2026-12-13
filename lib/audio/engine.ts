@@ -80,6 +80,7 @@ export function init() {
     for (const k in natives) if (window[k] !== natives[k] && k !== 'fetch') window[k] = natives[k]
     // pack('id', {prefix}) loads a sound pack from packs/<id>/ for this song.
     // Every sound is also registered as <bank>_<name>: s("floor").bank("afterhours").
+    window.packBase = id => (process.env.NEXT_PUBLIC_PACK_CDN || '/packs/') + id + '/'
     window.pack = async (id, {prefix = ''} = {}) => {
       if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error('Invalid pack id: ' + id)
       const map = await fetch(`/packs/${id}/strudel.json`).then(r => {

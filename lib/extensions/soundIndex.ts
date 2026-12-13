@@ -99,7 +99,7 @@ export async function publicPackFiles() {
   const out = []
   for (const id of catalog.packs) {
     out.push([id, 'strudel.json'], [id, 'manifest.json'])
-    for (const file of await publicSamples(id)) out.push([id, ...file.split('/')])
+    for (const file of await publicSamples(id)) if (!process.env.NEXT_PUBLIC_PACK_CDN) out.push([id, ...file.split('/')])
   }
   return out
 }

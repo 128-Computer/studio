@@ -8,7 +8,7 @@ import {join, resolve} from 'node:path'
 import {validateSupportUrl} from '../lib/support.ts'
 import catalog from '../catalog.json' with {type: 'json'}
 
-const env: NodeJS.ProcessEnv = {...process.env, NEXT_TELEMETRY_DISABLED: '1', NEXT_PUBLIC_BUNDLED_SOURCE: '1'}
+const env: NodeJS.ProcessEnv = {NEXT_PUBLIC_PACK_CDN: 'https://cdn.jsdelivr.net/gh/128-Computer/library@main/packs/', ...process.env, NEXT_TELEMETRY_DISABLED: '1', NEXT_PUBLIC_BUNDLED_SOURCE: '1'}
 delete env.NEXT_DIST_DIR
 delete env.STUDIO_PACKS_DIR
 validateSupportUrl(env.NEXT_PUBLIC_DONATE_URL, {production: true})

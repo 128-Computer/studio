@@ -15,7 +15,7 @@ export async function generateStaticParams() {
 export async function GET(_req, {params}) {
   const [id, ...rest] = (await params).path
   const name = rest.join('/')
-  if (name === 'strudel.json') return Response.json(await sampleMap(id))
+  if (name === 'strudel.json') return Response.json({...await sampleMap(id), _base: (process.env.NEXT_PUBLIC_PACK_CDN || '/packs/') + id + '/'})
   if (name === 'manifest.json') return Response.json(await packManifest(id))
   const ext = path.extname(name).slice(1).toLowerCase()
   return new Response(await readFile(path.join(process.cwd(), 'packs', id, ...rest)), {headers: {'content-type': TYPES[ext] ?? 'application/octet-stream'}})

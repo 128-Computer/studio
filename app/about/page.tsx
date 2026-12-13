@@ -53,7 +53,7 @@ export default async function About() {
 
       {process.env.NEXT_PUBLIC_BUNDLED_SOURCE === '1' && <>
         <h2 id="source">Source code</h2>
-        <p>The full source, with every sound pack, is in <a href="https://github.com/128-Computer/studio">128-Computer/studio</a> on GitHub. You can also download the <a href="/source/128-computer.tar.gz" download>studio code</a> and the <a href="/source/room-takes.tar.gz" download>Room Takes samples</a> here; the other packs' audio is served from <code>/packs/</code>.</p>
+        <p>The full source, with every sound pack, is in <a href="https://github.com/128-Computer/studio">128-Computer/studio</a> on GitHub. You can also download the <a href="/source/128-computer.tar.gz" download>studio code</a> and the <a href="/source/room-takes.tar.gz" download>Room Takes samples</a> here. Sound pack audio lives in <a href="https://github.com/128-Computer/library">128-Computer/library</a>.</p>
       </>}
 
       <h2>Credits</h2>

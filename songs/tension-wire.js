@@ -50,7 +50,7 @@ const ratio = semitones => 2**(semitones/12)
 // The opening vowel is pitched just below C. The two heads loop the
 // most stable part of the vowel with slightly different rates of travel.
 // Keep the intake of breath on the long notes, lose it on the short ones.
-const singer=await loadBuffer('/packs/second-reading/meHeaven.wav',getAudioContext(),'twHalfway')
+const singer=await loadBuffer(packBase('second-reading')+'meHeaven.wav',getAudioContext(),'twHalfway')
 sound('twGlass',(ctx,t,v)=>{
   const d=Math.min(6,v.duration), slow=d>.59, a=slow?Math.min(d*.31,.385):.013
   const end=t+d+(slow?.78:.165), out=new GainNode(ctx,{gain:0})

@@ -26,7 +26,7 @@ export async function packById(id: string) {
 export async function previewBank(pack: Awaited<ReturnType<typeof packById>>) {
   const map = await sampleMap(pack.id)
   sampleFiles(pack.id, map)
-  const url = (file: string) => '/packs/' + pack.id + '/' + file.split('/').map(encodeURIComponent).join('/')
+  const url = (file: string) => (process.env.NEXT_PUBLIC_PACK_CDN || '/packs/') + pack.id + '/' + file.split('/').map(encodeURIComponent).join('/')
   const sounds = pack.sounds.map(({name, short, call, role, tags, seconds, notes, source}) => {
     const value = map[name]
     const entries = typeof value === 'string' ? [value] : Object.values(value)

@@ -383,7 +383,7 @@ floor(42,[[.16,-5,5.79],[6.32,-5,1.58,.179],[8.21,-5,3.97,.203,-1.67]])
 floor(43,[[.17,0,5.63],[7.37,0,6.7,.187,-.91]])
 
 await Promise.all([...new Set(score.map(e=>e.tape))].map(async k=>{
-  reels[k]=await loadBuffer('/packs/iron-bend/ib'+k+'.flac',ac,k)
+  reels[k]=await loadBuffer(packBase('iron-bend')+'ib'+k+'.flac',ac,k)
 }))
 sound('ironDeck',(ctx,t,v)=>{
   const e=score[v.slot],buffer=reels[e.tape],rate=2**(e.pitch/12)

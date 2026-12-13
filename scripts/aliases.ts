@@ -1,15 +1,10 @@
-// Legacy URLs on static hosts. Hard links keep one physical copy of the audio.
-import {link, mkdir, readdir} from 'node:fs/promises'
+import {readFile, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
-import catalog from '../catalog.json' with {type: 'json'}
 
 const out = process.env.NEXT_DIST_DIR || 'out'
-for (const id of ['afterhours', 'room-takes']) {
-  if (!catalog.packs.includes(id)) continue
-  const src = join(out, 'packs', id)
-  const dest = join(out, id)
-  await mkdir(dest, {recursive: true})
-  for (const file of await readdir(src, {withFileTypes: true})) {
-    if (file.isFile()) await link(join(src, file.name), join(dest, file.name))
-  }
-}
+// Next exports the /sounds page's flight payload to sounds.txt, colliding
+// with the public text route. Use that route's exact prerendered response.
+// /sounds is reached via ordinary anchors, never by a client route transition.
+const sounds = await readFile('.next/server/app/sounds.txt.body', 'utf8')
+if (!sounds.startsWith('# 128.computer sounds')) throw Error('Invalid sounds guide')
+await writeFile(join(out, 'sounds.txt'), sounds)

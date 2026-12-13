@@ -75,14 +75,8 @@ for (const id of catalog.packs) {
   assert.equal(manifest.private, false)
   const samples = await publicSamples(id)
   const paths = [...files].filter(p => p.startsWith(prefix)).map(p => p.slice(prefix.length))
-  exact(paths, ['manifest.json', 'strudel.json', ...samples])
-  for (const name of samples) {
-    allowed.add(prefix + name)
-    if (['room-takes', 'afterhours'].includes(id)) {
-      allowed.add(id + '/' + name)
-      assert.ok(files.has(id + '/' + name), 'Missing legacy asset ' + name)
-    }
-  }
+  exact(paths, ['manifest.json', 'strudel.json', ...(process.env.NEXT_PUBLIC_PACK_CDN ? [] : samples)])
+  for (const name of samples) allowed.add(prefix + name)
 }
 for (const path of files) if (/\.(wav|mp3|flac|ogg|webm|aiff?|m4a)$/i.test(path)) assert.ok(allowed.has(path), 'Unexpected media ' + path)
 assert.equal(await read('_headers'), await readFile('public/_headers', 'utf8'))

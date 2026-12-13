@@ -31,10 +31,8 @@ export default {
     }
     return config
   },
-  // Older agent-written songs fetch these packs directly.
   ...(dev && {async rewrites() {
-    const packs = ['afterhours', 'room-takes'].map(id => ({source: '/' + id + '/:file*', destination: '/packs/' + id + '/:file*'}))
-    return [...packs, {source: '/my/:id', destination: '/'}, {source: '/folder/:id', destination: '/'}, {source: '/local/:folder/:id', destination: '/'}, {source: '/gh/:path*', destination: '/'}, {source: '/gist/:path*', destination: '/'}, {source: '/api/:path*', destination: 'http://127.0.0.1:' + (process.env.FUNCTIONS_PORT || 3129) + '/api/:path*'}]
+    return [{source: '/my/:id', destination: '/'}, {source: '/folder/:id', destination: '/'}, {source: '/local/:folder/:id', destination: '/'}, {source: '/gh/:path*', destination: '/'}, {source: '/gist/:path*', destination: '/'}, {source: '/api/:path*', destination: 'http://127.0.0.1:' + (process.env.FUNCTIONS_PORT || 3129) + '/api/:path*'}]
   }}),
   devIndicators: false,
   poweredByHeader: false,
