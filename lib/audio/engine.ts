@@ -4,6 +4,8 @@
 // patterns, a non-destructive mixer, seek and loop, analysers for meters, and
 // a hap feed with source locations for live highlighting.
 import type {EngineState, Hit, Mix} from '../contracts'
+import {guestUrlFor} from '../guest'
+import {editorSource, parseSongPath} from '../songLinks'
 import {routePluginHap, clearPluginTracks} from './pluginTracks'
 import {beginVisuals, installDraw} from './draw'
 import {installRouting, panic, resetMappings} from './routing'
@@ -74,7 +76,14 @@ function loadModules() {
     import(/* webpackChunkName: "strudel-runtime" */ '@strudel/transpiler'),
   ])
 }
-if (typeof window !== 'undefined') { installUnlock(); loadModules().catch(() => { G.modules = null }) }
+if (typeof window !== 'undefined') {
+  installUnlock()
+  // Only the frame plays a remote song. Keep the outer page ready to start
+  // its own engine on demand if the listener later opens a local song.
+  const link = parseSongPath(location.pathname, location.hash)
+  const remote = link ? link.source.kind !== 'library' : editorSource(location.pathname) || /[#&](s|r)=/.test(location.hash)
+  if (!remote || !guestUrlFor('/')) loadModules().catch(() => { G.modules = null })
+}
 
 export function init() {
   if (ready) {

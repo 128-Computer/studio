@@ -9,7 +9,7 @@ export const server = createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
     let file = resolve(root, '.' + (path === '/' || /^\/(my|folder)\/[^/]+$/.test(path) ? '/index.html' : path))
-    if (/^\/(gh|gist|r|github\.com|gist\.github\.com|raw\.githubusercontent\.com|gist\.githubusercontent\.com|strudel\.cc)(\/|$)/.test(path)) file = resolve(root, 'index.html')
+    if (/^\/(gh|gist|r|github\.com|gist\.github\.com|raw\.githubusercontent\.com|gist\.githubusercontent\.com|strudel\.cc)(\/|$)/.test(path)) file = resolve(root, 'open.html')
     if (/^\/p\//.test(path) || /^\/(embed|poster)\/(gh\/|gist\/|snapshot$|[a-f0-9]{20,40}$)/i.test(path)) file = resolve(root, 'share.html')
     if (!file.startsWith(root + sep)) throw new Error()
     if (!extname(file)) file += '.html'

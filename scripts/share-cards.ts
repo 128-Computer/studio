@@ -15,7 +15,7 @@ export async function prepareShareCards(root: string, out: string) {
   for (const [file, dest] of [['lib/shareCard.ts', '_shareCard.ts'], ['lib/githubSource.ts', '_githubSource.ts'], ['lib/brand.ts', '_brand.ts']]) {
     await copyFile(join(root, file), join(dir, dest))
   }
-  const shell = await readFile(join(out, 'index.html'), 'utf8')
+  const shell = await readFile(join(out, 'open.html'), 'utf8')
   const listener = await readFile(join(out, 'share.html'), 'utf8')
   const {songs} = JSON.parse(await readFile(join(root, 'catalog.json'), 'utf8'))
   const library = Object.fromEntries(await Promise.all(songs.map(async (slug: string) =>

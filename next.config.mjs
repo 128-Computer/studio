@@ -36,7 +36,7 @@ export default {
   },
   ...(dev && {async rewrites() {
     return [
-      {source: '/r/:path*', destination: '/'},
+      {source: '/r/:path*', destination: '/open'},
       {source: '/p/:path*', destination: '/share'},
       ...['embed', 'poster'].flatMap(view => [
         {source: '/' + view + '/:kind(gh|gist)/:path*', destination: '/share'},

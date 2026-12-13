@@ -113,7 +113,7 @@ async function songText(id) {
   return r.text()
 }
 
-export default function Studio({songs: initialSongs, initialSlug, initialCode, initialNotes, initialFilter = 'all', page, catalog}: {songs: import('../../lib/contracts').LibrarySong[], initialSlug?: string, initialCode?: string, initialNotes?: string | null, initialFilter?: string, page?: import('react').ReactNode, catalog?: unknown[]}) {
+export default function Studio({songs: initialSongs, initialOpening = false, initialSlug, initialCode, initialNotes, initialFilter = 'all', page, catalog}: {songs: import('../../lib/contracts').LibrarySong[], initialOpening?: boolean, initialSlug?: string, initialCode?: string, initialNotes?: string | null, initialFilter?: string, page?: import('react').ReactNode, catalog?: unknown[]}) {
   const [songs, setSongs] = useState(initialSongs)
   // The connection sheet clears the fragment before the first-run tour effect.
   const connecting = useRef(typeof window !== 'undefined' && /^#connect=[a-f0-9]{64}$/.test(location.hash))
@@ -286,7 +286,6 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   }, [])
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') fetch('/api/songs', {method: 'HEAD'}).then(r => setCanSave(r.ok)).catch(() => {})
-    engine.init().catch(() => {})
     folder.start()
     return startStageFeed(() => songRef.current)
   }, [])
@@ -592,9 +591,12 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
       .catch(e => { setOpening(false); toast.error("Can't open that song from GitHub", {id, description: e.message}) })
   }, [bring])
   openGitHubRef.current = openGitHub
-  const [opening, setOpening] = useState(false)
+  const [opening, setOpening] = useState(initialOpening)
+  useEffect(() => {
+    if (!sandbox && !opening) engine.init().catch(() => {})
+  }, [sandbox, opening])
   useLayoutEffect(() => {
-    if (!isOpening()) return
+    if (!isOpening()) { setOpening(false); return }
     setOpening(true)
     const t = setTimeout(() => setOpening(false), 20000)
     return () => clearTimeout(t)
@@ -1112,10 +1114,12 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   commandCtx.current = {open, tracks, songs, share}
   useEffect(() => folder.onCommand(c => folder.runCommand(c, commandCtx.current)), [])
 
+  if (initialOpening && opening && !slug && !sandbox && !error) return <div className="openingCover">Opening song…</div>
+
   return <StudioSession report={collaboration.setRemote} onGain={(who,track,percent) => feedback(code,code,who,{track,percent})} song={sandbox || guest || framed ? null : slug} project={storageId} title={meta.title || slug}>
     <SongTransfers copy={copySong} guest={guest}><div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (framed ? ' framed' : '')}>
     <StudioMetadata song={current} browse={browse} detail={!!detail} privateSong={!!slug && !current}/>
-    <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={browseFromSidebar} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>
+    {framed ? <div className="sidebar" aria-hidden="true"/> : <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={browseFromSidebar} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>}
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
     {opening && !sandbox && !slug && !error && <div className="openingCover">Opening song…</div>}
     {sandbox ? <SandboxFrame src={sandbox} onKeep={s => bring(s.code, s.title, {shared: true, keep: true})} onLeave={() => home()} onSidebar={toggleSidebar}/>

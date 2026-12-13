@@ -66,10 +66,17 @@ for (const name of ['producer', 'listen', 'reference', 'samples', 'arrangement',
   assert.ok(skills.sha256[path] && (await read('SKILL.md')).includes(path))
   assert.ok((await read(path)).includes('name: strudel-' + name))
 }
-// Count initial script tags, including the legacy fallback. A fragmented
-// cold start can exhaust crawler request limits before the app hydrates.
-const demoScripts = (await read('s/demo.html')).match(/<script[^>]* src="\/_next\/static\//g) ?? []
-assert.ok(demoScripts.length > 0 && demoScripts.length <= 20, 'Demo startup scripts: ' + demoScripts.length)
+// A remix loads the editor on two origins. Keep both cold starts small.
+// Count the page entry, runtime and legacy fallback as well as both bundles.
+for (const path of ['index.html', 'open.html', 's/demo.html', 'share.html']) {
+  const html = await read(path)
+  const scripts = [...html.matchAll(/<script[^>]* src="(\/_next\/static\/[^"]+)"/g)].map(m => m[1])
+  assert.ok(scripts.length <= 6, path + ' startup scripts: ' + scripts.length)
+  const startup = scripts.filter(src => src.includes('/chunks/start-'))
+  assert.ok(startup.length > 0 && startup.length <= 2, 'Missing startup bundles on ' + path)
+  for (const src of startup) assert.ok(files.has(src.slice(1)), 'Missing ' + src)
+  if (path === 'open.html') assert.doesNotMatch(html, /<image\b[^>]*href="\/_next\/static\/media\//, 'Hidden library artwork in shared shell')
+}
 
 const songFiles = new Set(await readdir('songs'))
 const withNotes = catalog.songs.filter(s => songFiles.has(s + '.notes.md'))

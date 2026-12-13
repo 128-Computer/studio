@@ -1571,6 +1571,9 @@ async function checkSharedKeyboard(browser) {
   }
   await page.goto(remix)
   await ready()
+  const outerRequests = await page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name))
+  assert.ok(!outerRequests.some(path => path.includes('strudel-runtime.')), 'Only the guest should warm the audio engine')
+  assert.ok(!outerRequests.some(path => /\/chunks\/\d+-[a-f0-9]+\.js$/.test(path)), 'Avoid refetching startup scripts')
   await page.keyboard.press('Control+2')
   await studio.locator('.viewPane[data-pane="mix"]').waitFor()
   await page.keyboard.press('Control+0')
