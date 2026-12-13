@@ -16,10 +16,9 @@
 // @section 65 Whiteout
 // @section 81 Birdstrike
 // @section 93 Afterimage
-// @source Birdstrike · 196 BPM. Original synthesis. The public edition uses drum oscillators, noise and a formant voice.
-// @source Local studio edition only. MusicRadar / Future Music 90s Jungle and a wordless ad-lib via Silver Halide.
-// https://www.musicradar.com/music-tech/sampleradar-207-free-90s-jungle-samples
-// https://www.musicradar.com/news/tech/free-vocal-ad-lib-samples
+// @source MusicRadar / Future Music. Wordless ad-lib from Silver Halide, cut into grains and retuned. https://www.musicradar.com/news/tech/free-vocal-ad-lib-samples
+// @source Original sub, oscillators, hard kick and FM effects. Synthesized for Birdstrike.
+// @source MusicRadar / Future Music. 90s Jungle. Filtered, saturated and sliced for Birdstrike. https://www.musicradar.com/music-tech/sampleradar-207-free-90s-jungle-samples
 
 // Liner notes • Birdstrike
 //
@@ -27,7 +26,7 @@
 // sounds like somebody getting through on a bad connection. For once you get
 // to hear the length of the breath.
 //
-// A formant synth sings the public version. The same voice
+// The singer is uncredited on a MusicRadar vocal ad-lib. The very same take
 // supplies the long, turning sound at the opening and the two short jabs
 // that keep breaking through the kit. Listen for those two notes when the
 // drums are at their busiest. They’re the part of the transmission that
@@ -37,8 +36,9 @@
 //
 // Try following the piece of break that repeats every six sixteenths.
 // Against a bar of sixteen, it keeps turning up where you least expect it.
-// Three bars later it lands back on one. Listen for the quieter taps
-// between the big strokes.
+// Three bars later it lands back on one. Four recordings from Future Music’s
+// 90s Jungle set supply the kit. The quiet taps between the big strokes
+// still have the timing of the original players.
 //
 // 1:18   Whiteout
 //
@@ -50,8 +50,7 @@
 // When the opening call comes back at 1:38, it’s easy to hear a human voice
 // in it. At the beginning it could have been anything.
 
-// Development can use the local recording session. The public pack is synthesized.
-await pack('birdstrike-196', {local: 'birdstrike-local'})
+await pack('birdstrike-196')
 setcpm(196/4)
 master({gain:1.03,drive:0,ceiling:-5,release:.11})
 const bars=96, tick=60/196/4

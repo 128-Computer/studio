@@ -37,7 +37,7 @@
   {
     "sound": "cutgrind",
     "group": "bass",
-    "seconds": 2,
+    "seconds": 2.0,
     "license": "own work",
     "credit": "Birdstrike. Original F sharp FM growl through a sweeping bank of seven formants."
   },
@@ -58,10 +58,11 @@
   {
     "sound": "cutveil",
     "group": "voice",
-    "bpm": 196,
     "seconds": 9.7959,
-    "license": "own work",
-    "credit": "Birdstrike. Original three-voice formant synthesizer with breath noise, portamento and stereo reflections."
+    "license": "MusicRadar royalty-free for music only. No redistribution.",
+    "credit": "SampleRadar wordless ad-lib via Silver Halide shSigh. Recut, granulated, retuned, reversed and diffused.",
+    "source": "https://www.musicradar.com/news/tech/free-vocal-ad-lib-samples",
+    "bpm": 196
   },
   {
     "sound": "cutjaw",
@@ -73,41 +74,46 @@
   {
     "sound": "cutmist",
     "group": "hat",
-    "bpm": 172,
     "seconds": 2.7907,
-    "license": "own work",
-    "credit": "Birdstrike. Original synthesized hat and rim loop at 172 BPM. Oscillators, noise and short reflections."
+    "license": "MusicRadar royalty-free for music only. No redistribution.",
+    "credit": "Future Music / MusicRadar SampleRadar 90s Jungle, Jungle_BeatD_172_02. Split band drive, filtered room, transient EQ.",
+    "source": "https://www.musicradar.com/music-tech/sampleradar-207-free-90s-jungle-samples",
+    "bpm": 172
   },
   {
     "sound": "cutiron",
     "group": "drum break",
-    "bpm": 172,
     "seconds": 2.7907,
-    "license": "own work",
-    "credit": "Birdstrike. Original synthesized break at 172 BPM. Oscillators, noise and short reflections."
+    "license": "MusicRadar royalty-free for music only. No redistribution.",
+    "credit": "Future Music / MusicRadar SampleRadar 90s Jungle, Jungle_BeatC_172_01. Split band drive, filtered room, transient EQ.",
+    "source": "https://www.musicradar.com/music-tech/sampleradar-207-free-90s-jungle-samples",
+    "bpm": 172
   },
   {
     "sound": "cutglass",
     "group": "drum break",
-    "bpm": 172,
     "seconds": 2.7907,
-    "license": "own work",
-    "credit": "Birdstrike. Original synthesized break at 172 BPM. Oscillators, noise and short reflections."
+    "license": "MusicRadar royalty-free for music only. No redistribution.",
+    "credit": "Future Music / MusicRadar SampleRadar 90s Jungle, Jungle_BeatA_172_01. Split band drive, filtered room, transient EQ.",
+    "source": "https://www.musicradar.com/music-tech/sampleradar-207-free-90s-jungle-samples",
+    "bpm": 172
   },
   {
     "sound": "cutburn",
     "group": "drum break",
-    "bpm": 168,
     "seconds": 2.8571,
-    "license": "own work",
-    "credit": "Birdstrike. Original synthesized break at 168 BPM. Oscillators, noise and short reflections."
+    "license": "MusicRadar royalty-free for music only. No redistribution.",
+    "credit": "Future Music / MusicRadar SampleRadar 90s Jungle, Jungle_BeatB_168_02. Split band drive, filtered room, transient EQ.",
+    "source": "https://www.musicradar.com/music-tech/sampleradar-207-free-90s-jungle-samples",
+    "bpm": 168
   },
   {
     "sound": "cutrazor",
     "group": "drum break",
-    "bpm": 172,
     "seconds": 2.7907,
-    "license": "own work",
-    "credit": "Birdstrike. Original synthesized overdriven break at 172 BPM. Oscillators, noise and short reflections."
+    "license": "MusicRadar royalty-free for music only. No redistribution.",
+    "credit": "Future Music / MusicRadar Jungle_BeatC_172_01. Cutiron driven through short feedback and 14.7 kHz sample hold, blended with dry.",
+    "source": "https://www.musicradar.com/music-tech/sampleradar-207-free-90s-jungle-samples",
+    "bpm": 172
   }
 ]

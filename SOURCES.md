@@ -52,7 +52,7 @@ The closing percussion hit in [Iron Bend](songs/iron-bend.js), `ibJoint.flac`, l
 
 ## Birdstrike
 
-[Birdstrike · 196 BPM](packs/birdstrike-196/pack.json) uses nine original synthesizer sounds and six new synthesized parts. Five drum loops use pitched oscillators, filtered noise and short reflections. A bank of oscillators with moving formants makes the vowel. [Individual credits](packs/birdstrike-196/sounds.json) identify each part. The development session can use a separate local pack with [jungle breaks](https://www.musicradar.com/music-tech/sampleradar-207-free-90s-jungle-samples) and a [wordless ad-lib](https://www.musicradar.com/news/tech/free-vocal-ad-lib-samples). That pack is excluded from the public catalog.
+[Birdstrike · 196 BPM](packs/birdstrike-196/pack.json) uses nine original synth sounds, five processed drum parts from [Future Music’s 90s Jungle](https://www.musicradar.com/music-tech/sampleradar-207-free-90s-jungle-samples) and a [wordless ad-lib](https://www.musicradar.com/news/tech/free-vocal-ad-lib-samples) shared with Silver Halide. The owner confirmed permission to publish these six edits for playback and remixing in the studio. [Individual credits](packs/birdstrike-196/sounds.json) document the takes and processing.
 
 The [Birdstrike pack](packs/birdstrike/pack.json) cuts six phrases from Diana Tudor's recording of a [Common Blackbird song (Turdus merula)](https://commons.wikimedia.org/wiki/File:Common_Blackbird_song_(Turdus_merula).ogg), 30 March 2022, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The excerpts are filtered, faded, slowed, reversed and retuned. This is the separate Canopy pack.
 

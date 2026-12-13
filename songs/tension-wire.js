@@ -23,16 +23,11 @@
 // @section 177 Over the roofs
 // @section 193 Return line
 // @section 209 Last train
-// @source Local private pack. Rekkerd Analog Kick Pack by Ronnie at Rekkerd.org, edited and filtered, CC BY 3.0. Cori Samuel reads Poe for LibriVox. Versilian strings. Wavestation and Virus by Rhythm Lab. SampleRadar singing and live drums from Second Reading and Live Hands. See SOURCES.md.
+// @source Rekkerd Analog Kick Pack by Ronnie at Rekkerd.org, edited and filtered, CC BY 3.0. Cori Samuel reads Poe for LibriVox. Versilian strings. Wavestation and Virus by Rhythm Lab. SampleRadar singing and live drums from Second Reading and Live Hands. See SOURCES.md.
 
 setcpm(130/4)
-// Switch between the layered orchestra and the synth-only string section.
-const privateMix = true
-const session = privateMix && ['127.0.0.1','localhost','[::1]'].includes(location.hostname)
-if(session) {
-  await pack('bow-room')
-  await pack('night-circuit')
-}
+await pack('bow-room')
+await pack('night-circuit')
 await pack('tension-wire')
 await pack('live-hands')
 await pack('second-reading')
@@ -152,7 +147,7 @@ kick: arrange([31,kick_.A],[1,kick_.B],[31,kick_.A],[1,kick_.C],
   [31,kick_.A],[1,kick_.B],[7,kick_.A],[1,kick_.C],
   [47,kick_.A],[1,kick_.B],[15,kick_.A],[1,kick_.D])
   .filterHaps(h=>{const b=+h.whole.begin+1; return !(b>=159.5&&b<161 || b>=176.25&&b<177 || b>=192.5&&b<193)})
-  .gain(sweep([1,.149],[12,.18],[17,.218],[24,.23],[32,.25],[47,.257],[52,.234],[63,.25],[83,.267],[121,.246],[136,.257],[146,.278],[152,.271],[153,.229],[160,.247],[161,session ? .28 : .285],[190,session ? .263 : .267],[193,.236],[201,.227],[209,.182],[222,.15],[224,.106]))
+  .gain(sweep([1,.149],[12,.18],[17,.218],[24,.23],[32,.25],[47,.257],[52,.234],[63,.25],[83,.267],[121,.246],[136,.257],[146,.278],[152,.271],[153,.229],[160,.247],[161,.28],[190,.263],[193,.236],[201,.227],[209,.182],[222,.15],[224,.106]))
   .hpf(sweep([1,119],[9,76],[16,64],[17,24],[207,24],[209,60],[224,132]))
   .lpf(sweep([1,1180],[13,3240],[17,6740],[49,5600],[70,6920],[121,4210],[125,6970],[193,6200],[224,1950]))
 
@@ -188,10 +183,10 @@ root: arrange([16,silence],[6,root_.C],[2,root_.F],[6,root_.A],[2,root_.G],
   [6,root_.D],[2,root_.B],[6,root_.A],[2,root_.E],[6,root_.D],[2,root_.A],[6,root_.B],[2,root_.E],
   [8,root_.A],[6,root_.C],[2,root_.G],[16,silence])
   .filterHaps(h=>{const b=+h.whole.begin+1; return !(b>=159.375&&b<161 || b>=175.875&&b<177 || b>=192.375&&b<193)})
-  .speed(floorPitch).gain(session ? sweep([1,.328],[85,.319],[126,.328],[155,.314],[161,.293],[184,.282],[193,.318]) : .337).release(.028).hpf(29)
+  .speed(floorPitch).gain(sweep([1,.328],[85,.319],[126,.328],[155,.314],[161,.293],[184,.282],[193,.318])).release(.028).hpf(29)
   .lpf(sweep([17,165],[24,218],[32,319],[41,380],[48,227],[57,333],[64,274],[72,346],[80,286],[86,496],[88,320],
-    [121,201],[130,358],[141,435],[152,527],[155,190],[161,session ? 325 : 477],[170,session ? 436 : 725],
-    [176,session ? 302 : 359],[183,session ? 389 : 627],[190,session ? 419 : 790],[195,324],[208,159]))
+    [121,201],[130,358],[141,435],[152,527],[155,190],[161,325],[170,436],
+    [176,302],[183,389],[190,419],[195,324],[208,159]))
 
 // Sub · let the fifth hang
 const under_ = {
@@ -358,7 +353,7 @@ wire: echo(arrange([2,wire_.C],[2,silence],[2,wire_.A],[1,silence],[1,wire_.D],[
   [4,wire_.A],[2,silence],[2,wire_.C],[1,wire_.D],[3,silence],[4,wire_.A],[4,wire_.C],[2,silence],[2,wire_.A],[4,wire_.C],[1,wire_.D],[3,silence]),5,.247,.407)
   .filterHaps(keepHands)
   .hpf(184).lpf(sweep([1,1470],[12,3260],[36,1380],[55,2090],[72,3970],[78,2020],[89,3910],[98,4640],[106,2480],[140,3490],[153,1370],[167,4700],[192,3260],[223,1150]))
-  .gain(session ? sweep([1,.126],[28,.098],[48,.082],[62,.105],[81,.086],[90,.145],[99,.088],[121,.085],[152,.078],[161,.061],[191,.055],[200,.11]) : .131).pan(sine.slow(13).range(.586,.811)).room(.181).size(3.77)
+  .gain(sweep([1,.126],[28,.098],[48,.082],[62,.105],[81,.086],[90,.145],[99,.088],[121,.085],[152,.078],[161,.061],[191,.055],[200,.11])).pan(sine.slow(13).range(.586,.811)).room(.181).size(3.77)
 
 // Spring · only the last stroke goes to tape
 spring: cues('twThrow',[
@@ -460,10 +455,9 @@ const fifths = arrange([36,silence],[8,span_.A],[26,silence],[8,span_.A],[2,sile
   .hpf(183).lpf(sweep([36,586],[76,810],[88,1290],[97,570],[111,1540],[119,941],[139,1330],[152,1930],[161,1560],[174,2450],[181,1710],[191,2860],[199,581]))
   .gain(sweep([36,.044],[76,.056],[86,.078],[99,.083],[111,.091],[120,.068],[140,.067],[152,.079],[161,.069],[173,.076],[179,.067],[190,.073],[193,.079],[199,.042]))
   .pan(sine.slow(9).range(.335,.748)).orbit(10).room(.479).size(5.58)
-span: session ? fifths.layer(
+span: fifths.layer(
     p=>p.s("ncGlass").attack(.29).release(1.07).mul(gain(sweep([36,1.38],[96,1.23],[121,1.47],[152,1.55],[161,1.16],[192,1.03],[199,1.24]))),
     p=>p.s("guFelt").attack(.49).release(.87).mul(gain(sweep([36,.58],[86,.82],[103,.85],[140,.99],[161,1.04],[185,1.12],[199,.63]))))
-  : fifths.s("twSpan")
 
 // Above the cable, trade the short line with Passing lights every four bars.
 // Halve the distance for the first eight bars of Over the roofs.
@@ -506,10 +500,9 @@ const horizon = echo(arrange([104,silence],[8,sky_.A],[24,silence],[8,sky_.A],[1
   .gain(sweep([105,.091],[137,.083],[161,.111],[172,.109],[181,.114],[192,.118])).hpf(364)
   .lpf(sweep([104,935],[110,1720],[137,1220],[145,1930],[161,2320],[175,2660],[183,2850],[192,2170]))
   .room(.398).size(5.6).pan(.49)
-sky: session ? horizon.layer(
+sky: horizon.layer(
     p=>p.s("guSilk").attack(.12).release(.56).mul(gain(sweep([105,.76],[137,1.1],[161,1.14],[177,1.21],[188,1.25],[192,1.16]))),
     p=>p.s("ncAir").attack(.17).release(.64).pan(.63).mul(gain(sweep([105,1.14],[137,1.2],[161,1.06],[176,.92],[185,.98],[192,1.12]))))
-  : horizon.s("twSpan")
 
 // Halfway · a single sung line, brought up through the tunnel once
 // The vowels bend D–C–B♭–A–B♭ at this speed. Keep the hesitation before A.

@@ -1,7 +1,12 @@
 {
   "name": "Birdstrike · 196 BPM",
   "private": false,
-  "description": "Five sliced drum loops, a shifting vowel, sub bass, glassy pads and FM effects for Birdstrike.",
-  "license": "Original synthesis for 128.computer.",
-  "credit": "128.computer · Birdstrike. Nine original synth sounds and six new voices made from oscillators and noise. See sounds.json for each sound."
+  "description": "Four jungle breaks, a filtered hat loop, a wordless voice, sub bass, pads and FM effects from Birdstrike.",
+  "license": "Original synthesis and six processed MusicRadar recordings published with permission for 128.computer. Use in music only. Do not redistribute standalone samples.",
+  "credit": "Future Music / MusicRadar 90s Jungle breaks and a wordless ad-lib from Silver Halide. Original synths, kick, bass and effects. See sounds.json for each source.",
+  "sources": [
+    "https://www.musicradar.com/music-tech/sampleradar-207-free-90s-jungle-samples",
+    "https://www.musicradar.com/news/tech/free-vocal-ad-lib-samples"
+  ],
+  "ownerApproved": true
 }
