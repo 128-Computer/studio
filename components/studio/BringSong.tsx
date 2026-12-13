@@ -8,6 +8,7 @@ import AgentBrief from './AgentBrief'
 import {Sticker} from '../stickers/Stickers'
 import {pickSongFile} from '../../lib/songDrop'
 import {looksLikeSong} from '../../lib/storage/localSongs'
+import {songLink} from '../../lib/songImport'
 import {Sheet, Button} from '../ui'
 import {useFolder, pick, reconnect} from '../../lib/storage/folder'
 
@@ -23,7 +24,7 @@ export function NewSongTile({onClick}) {
     <Button variant="plain" className="newSongTile" onPress={onClick}>
       <span className="newSongPlus"><Icon name="plus" size={22}/></span>
       <b>New song</b>
-      <span>Start with AI or bring your own code</span>
+      <span>Start empty for your agent, or bring code you have</span>
     </Button>
   </div>
 }
@@ -44,7 +45,7 @@ export function NewSongSheet({onClose, onCreate, onProject}) {
     {bringing
       ? <>
         <textarea autoFocus value={text} onChange={e => setText(e.target.value)} spellCheck={false} placeholder={'// Paste your song here\n// @uses room-takes\n\nkick: s("step*4").bank("room_takes")'} aria-label="Song code"/>
-        {text && !looksLikeSong(text) && <small className="newSongWarn">This doesn’t look like song code, but you can still try it.</small>}
+        {text && !looksLikeSong(text) && <small className="newSongWarn">This doesn't look like Strudel code, but you can still try it.</small>}
         <div className="newSongFoot">
           <Button variant="quiet" onPress={() => setBringing(false)}>Back</Button>
           <span style={{flex: 1}}/>
@@ -64,11 +65,11 @@ export function NewSongSheet({onClose, onCreate, onProject}) {
 // Where new songs go: a folder on this computer (folder mode) or this browser.
 function FolderChoice() {
   const f = useFolder()
-  if (f.status === 'open') return <p className="newSongFolder"><Icon name="folder" size={15}/><span>New songs are saved to <b>{f.name}</b> as files you and your AI can edit.</span></p>
-  if (!f.supported) return <p>For live edits with AI, open 128.computer in desktop Chrome or Edge and connect a music folder.</p>
+  if (f.status === 'open') return <p className="newSongFolder"><Icon name="folder" size={15}/><span>New songs are saved to <b>{f.name}</b> as files your agent can edit.</span></p>
+  if (!f.supported) return <p>For live edits with an agent, open 128.computer in desktop Chrome or Edge and connect a music folder.</p>
   return <div className="newSongFolder">
     <Icon name="folder" size={15}/>
-    <span><b>Making music with AI?</b> Open a music folder first. Your AI can edit the song there and you’ll hear each save.</span>
+    <span><b>Working with an agent?</b> Open a music folder first. Your agent can edit the song there and you’ll hear each save.</span>
     <Button small onPress={() => (f.status === 'prompt' ? reconnect() : pick()).catch(() => {})}>{f.status === 'prompt' ? `Reconnect ${f.name}` : 'Open a folder…'}</Button>
   </div>
 }
@@ -84,6 +85,8 @@ First read ${origin}/llms.txt and the song format it links to, and look at one o
 export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, onProject, onLesson, onTour = null}) {
   const [copied, setCopied] = useState(false)
   const [brief, setBrief] = useState('')
+  const [text, setText] = useState('')
+  const [agent, setAgent] = useState(false)
   const changeBrief = (value: string) => { setBrief(value); setCopied(false) }
   const [dir, setDir] = useState(null)
   useEffect(() => {
@@ -95,7 +98,7 @@ export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, 
     return <div className="emptySong">
       <div className="emptySongDrop">
         <Sticker name="drop" size={96} tilt={-8} live/>
-        <h2>Write a song with AI</h2>
+        <h2>Write with your agent</h2>
         <p>Your song is one code file. Open <b>{folder?.name ?? 'this checkout'}</b> in Codex or Claude Code. Ask it to edit <code>{folder ? file.slice(file.lastIndexOf('/') + 1) : `songs/${slug}.js`}</code>. 128 Computer reloads each save.</p>
         <AgentBrief newSong value={brief} onChange={changeBrief}/>
         <div className="emptySongActions">
@@ -112,27 +115,41 @@ export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, 
     </div>
   }
   const prompt = chatPrompt(brief)
-  async function paste() {
-    try { const t = await navigator.clipboard.readText(); if (t.trim()) onCode(t) } catch {}
-  }
+  const link = songLink(text)?.kind
+  const bring = () => { if (text.trim()) onCode(text) }
+  const copy = () => navigator.clipboard.writeText(prompt).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) })
   return <div className="emptySong">
     <div className="emptySongDrop">
       <Sticker name="drop" size={96} tilt={-8} live/>
       <h2>Bring your song</h2>
-      <p>Your whole song is code. Drop a <code>.js</code> file or project ZIP, paste code with <kbd>⌘V</kbd>, or start from a beat.</p>
-      <div className="emptySongActions">
-        <Button variant="primary" onPress={paste}><Icon name="code" size={14}/>Paste code</Button>
-        <Button onPress={async () => { const f = await pickSongFile(onProject); if (f) onCode(f.text) }}>Choose file…</Button>
-        <Button onPress={onStarter}>Start with a beat</Button>
-        <Button variant="quiet" onPress={onShowCode}>Write it myself</Button>
+      <p>Paste code or a link, drop a file, or start from a beat.</p>
+      <form className="emptySongInput" onSubmit={e => { e.preventDefault(); bring() }}>
+        <textarea rows={1} value={text} spellCheck={false} aria-label="Song code or link"
+          placeholder="Paste code, or a strudel.cc, GitHub or gist link"
+          onChange={e => setText(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || (link && !e.shiftKey))) { e.preventDefault(); bring() } }}/>
+        <Button variant="primary" type="submit" isDisabled={!text.trim()}>{link ? 'Open' : 'Bring it in'}</Button>
+      </form>
+      <div className="emptySongMore">
+        <button type="button" onClick={async () => { const f = await pickSongFile(onProject); if (f) onCode(f.text) }}>Choose file…</button>
+        <span aria-hidden>·</span>
+        <button type="button" onClick={onStarter}>Start with a beat</button>
+        <span aria-hidden>·</span>
+        <button type="button" onClick={onShowCode}>Write it myself</button>
       </div>
       {onTour && <p className="emptySongTour"><button type="button" onClick={onLesson}>Try a guided song</button> or <button type="button" onClick={onTour}>Take the tour</button></p>}
     </div>
-    <div className="emptySongAgent">
-      <div><b>Writing with AI?</b><span>Copy this prompt into your chat, then paste the song code here. For technical details, see <a href="/llms.txt" target="_blank">/llms.txt</a> or <a href="/guide/for-agents">the guide for agents</a>.</span></div>
-      <AgentBrief newSong value={brief} onChange={changeBrief}/>
-      <pre>{prompt}</pre>
-      <Button onPress={() => navigator.clipboard.writeText(prompt).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) })}>{copied ? 'Copied' : 'Copy prompt'}</Button>
+    <div className={'emptySongAgent' + (agent ? ' open' : '')}>
+      <button type="button" className="emptySongAgentToggle" aria-expanded={agent} onClick={() => setAgent(v => !v)}>
+        <b>Writing with AI? <Icon name="chevronDown" size={11}/></b>
+        <span>Copy a prompt into your chat, then paste the code it writes above.</span>
+      </button>
+      <Button className="emptySongCopy" onPress={copy}>{copied ? 'Copied' : 'Copy prompt'}</Button>
+      {agent && <>
+        <AgentBrief newSong value={brief} onChange={changeBrief}/>
+        <pre>{prompt}</pre>
+        <small className="emptySongRefs">For technical details, see <a href="/llms.txt" target="_blank">/llms.txt</a> or <a href="/guide/for-agents">the guide for agents</a>.</small>
+      </>}
     </div>
   </div>
 }
