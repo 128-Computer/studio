@@ -5,6 +5,8 @@ description: Study a specific recording, mix, artist reference or DJ transition 
 
 # Turn listening into composition
 
+Use this to study an existing recording. For finding material to play in the new song, use [Samples](../strudel-samples/SKILL.md). For a full song, start with [Producer](../strudel-producer/SKILL.md). For connection help, see [setup](https://128.computer/SKILL.md).
+
 When translating a timbre into an original part, run `await oneTwentyEight.ready()`, search `oneTwentyEight.instruments("guitar")` and compare `await oneTwentyEight.preview(key)` WAVs at a common pitch. Check the chosen preset’s terms and credit.
 
 Use [native audio](../strudel-listen/SKILL.md) first. Locate the named recording, check edit, duration, mix credit and position in a continuous set. Identify substitutions and missing passages. Listen to adjacent references to separate this record’s character from genre habits.

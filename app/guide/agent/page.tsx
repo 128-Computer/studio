@@ -10,18 +10,25 @@ export default async function Page() {
     <article className="aboutBody">
       <OnThisPage slug="agent"/>
 
-      <h2 id="agent">Set up your agent</h2>
-      <p>An AI agent like Codex or Claude Code can write and edit your song. Open the same music folder in 128 Computer and your agent to hear each change. You can start without a 128.computer account.</p>
-      <p>Using a web chat? <a href="#remote-mcp">Connect Claude or ChatGPT with MCP</a>.</p>
-      <h3>Start in your agent</h3>
-      <p>Give your agent <a href="/SKILL.md">128.computer/SKILL.md</a> and a musical idea. An agent with access to your files can prepare a local song and open the folder prompt. A remote chat with the <a href="#remote-mcp">128 connector</a> can send you a one-time link to create a browser song.</p>
-      <GuidePrompt>Read https://128.computer/SKILL.md and make a new eight-bar house track with soft piano at bar 3. If you can work with local files, prepare the project and open its setup link. Otherwise use the 128 Computer connector. Walk me through the first listen and one edit.</GuidePrompt>
-      <div className="guideSetup"><AgentSetup/></div>
-      <h3 id="agent-folder-mode">Folder · Best for ongoing work</h3>
+      <h2 id="agent">Start in your agent</h2>
+      <p>Give your AI <a href="/SKILL.md">128.computer/SKILL.md</a> and describe what you want to hear. Try this prompt for a first song. You can replace the musical idea with your own.</p>
+      <GuidePrompt>Read https://128.computer/SKILL.md and make an eight-bar house track with soft piano at bar 3. If you can write to my music folder, prepare the song there and open its setup link. Otherwise use the 128 Computer connector. Walk me through the first listen and one edit.</GuidePrompt>
+      <p>Already working on a song? Open it and click the computer beside Share. Choose the method your agent can use and ask for a change to that song.</p>
+      <h3>Which connection should I use?</h3>
+      <ul>
+        <li><a href="#agent-folder-mode">Local folder</a> if your agent can edit files on your computer, like Codex or Claude Code working in your music folder.</li>
+        <li><a href="#remote-mcp">Chat with MCP</a> if your chat has the 128 Computer connector. This works from a chat on the web or a desktop app with the connector enabled.</li>
+        <li><a href="#agent-browser">Chrome</a> if you gave your agent permission to run commands in this browser tab.</li>
+        <li><a href="#agent-chat">Chat without MCP</a> if you can only exchange text or files.</li>
+      </ul>
+      <p>Choose one. You can make a song without a 128 Computer account, GitHub or installed skills. For a prompt tailored to one method, <a href="#custom-prompt">describe your song below</a>.</p>
+      <h3 id="agent-folder-mode">Local folder</h3>
+      <p><b>If your agent made the song,</b> open its link in desktop Chrome or Edge. Click <b>Choose the folder…</b>, select the folder your agent named and confirm <b>Connect folder</b>. When the song opens, press Play. Ask for one change and listen again after the file reloads.</p>
+      <p><b>If you want to create the file yourself,</b> start in the studio and follow these steps.</p>
       <Shot name="setup">In the <a href="/?tour=1">tour</a>, choose <b>Set up my agent → Folder</b>. Use desktop Chrome or Edge for direct folder access.</Shot>
       <p>Choose <b>New song → Open a folder</b>. Select a dedicated music folder, allow access and click <b>Connect folder</b>.</p>
       <Shot name="folder"><b>Create AGENTS.md</b> starts unchecked. Select it to add <a href="/AGENTS.md">song instructions</a> and links to optional skills. You can preview the file before connecting. 128 Computer preserves existing files, even empty ones.</Shot>
-      <p>Name the song <b>Night Bus</b> and choose <b>Create empty song</b>. Open that same folder in Codex or Claude Code. Try “Read AGENTS.md if present. In night-bus.js, write a house beat at 120 BPM in Strudel. Bring in the bass at bar 3.” 128 Computer reloads the file on save. Press Play when the tracks appear.</p>
+      <p>For a new file, name the song <b>Night Bus</b> and choose <b>Create empty song</b>. Open that same folder in Codex or Claude Code. Try “Read AGENTS.md if present. In night-bus.js, write a house beat at 120 BPM in Strudel. Bring in the bass at bar 3.” 128 Computer reloads the file on save. Press Play when the tracks appear.</p>
       <p>On the home screen, choose <b>Table view</b> beside the filter. Click a column heading to sort, or use the arrow keys on a song name and press Enter to open it. Search covers the library, browser songs and the active folder.</p>
       <p>Drag a song between <b>Your songs</b> and a folder to copy it. You can drag from the sidebar, grid, table or open song title. Dropping a Library song creates a remix with its credits. You can also right-click a song to choose where to copy it.</p>
       <p>The original stays in place. The copy includes your current edits and mix. Mixer settings stay in this browser. Private recordings and folder plugins still need their original sources.</p>
@@ -29,20 +36,21 @@ export default async function Page() {
       <p>Choose the current folder name to add another folder or switch back. Give each folder a distinct name. One folder is active at a time, and 128 Computer follows its songs, sounds, plugins and agent edits. Switching folders leaves your files in place.</p>
       <p>For a browser or folder song, open <b>More → Version history</b>. Name a take before a big change, preview earlier versions from any bar and restore one or save a copy. 128 Computer groups rapid edits and keeps the last 30 automatic versions plus named checkpoints. They contain song code only and stay out of shared links and project ZIPs.</p>
       <h3 id="agent-browser">Chrome · Work in this tab</h3>
-      <p>Give a browser agent access to your 128 Computer tab. Ask it to make a separate draft. Check <b>Your songs</b> for the result.</p>
+      <p>Use this only if the agent can run JavaScript in your 128 Computer tab. Opening Chrome on its own does not grant access. For a new song, ask the agent to make a separate draft. Check <b>Your songs</b> for the result.</p>
       <h2 id="remote-mcp">Connect Claude or ChatGPT with MCP</h2>
       <p>MCP lets your chat ask 128 Computer to create a song, check a mix or work on one song you approve. Keep the song tab open for live requests. Your browser renders the music. No 128 Computer account or local server is required.</p>
       <GuidePrompt label="Copy server URL">https://128.computer/mcp</GuidePrompt>
       <ul>
-        <li><b>Claude</b> — Open <a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener noreferrer">Connectors</a> and choose <b>Add → Add custom connector</b>. Paste the URL and continue. On a team account, check who can use the connector before adding it.</li>
-        <li><b>ChatGPT</b> — Open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">Plugins</a> and choose <b>Add → Add custom MCP server</b>. Enter the URL, select <b>No authentication</b>, review the notice and choose <b>Create as a plugin → Connect 128 Computer</b>.</li>
+        <li><b>Claude</b> — In <a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener noreferrer">Connectors</a>, choose <b>Add → Custom → Web</b>. Name it 128 Computer, paste the URL and choose <b>No sign in</b>. See <a href="https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities">Claude’s connector guide</a>.</li>
+        <li><b>ChatGPT</b> — On the web, open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">Plugins</a> and choose <b>Add → Add custom MCP server</b>. Enter the URL, select <b>No authentication</b>, review the notice and create the plugin. Availability depends on your plan and workspace. See <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">ChatGPT’s setup and permissions</a>.</li>
         <li><b>Other clients</b> — Choose a remote server with Streamable HTTP and no sign-in. Name it <b>128 Computer</b>. If your workspace manages connectors, ask the owner to enable it.</li>
       </ul>
-      <p>Start a new chat and select <b>128 Computer</b> in its tools. If you already added it, skip setup. Refresh the tool list if the chat can’t find <code>connect_studio</code>.</p>
+      <p>On a shared workspace, check who will have access before adding a connector. If it’s already installed, select <b>128 Computer</b> in your chat’s tools.</p>
+      <p><b>Missing a tool?</b> A new song needs <code>create_song</code>. An open song needs <code>connect_studio</code>. If either is missing, refresh the connector’s tools or ask your workspace admin to review and enable them. Start a new chat after the update. You can still use <a href="#agent-chat">manual transfer</a>.</p>
       <Shot name="connector">In a song, open the computer beside Share and choose <b>Chat with MCP</b> to copy the URL or a prompt.</Shot>
       <h3>Make a first song</h3>
       <p>Start in chat. You don’t need an open song, a folder or a GitHub account.</p>
-      <GuidePrompt>Use 128 Computer to write eight bars of house at 120 BPM. Bring a soft piano in at bar 3. Call create_song with the complete song and send me the approval link. Keep the session key private.</GuidePrompt>
+      <GuidePrompt>Use 128 Computer to write eight bars of house at 120 BPM. Bring a soft piano in at bar 3. Start with get_started. Call create_song with the complete song and send me the approval link. Keep the session key private.</GuidePrompt>
       <ol>
         <li>Open the link within five minutes. Review the code and permissions. Only trust code you understand. Choose <b>Create and connect</b> to save a new song in this browser.</li>
         <li>Press Play to hear it. Leave the tab open and return to chat. With audio enabled, the studio sends up to five seconds of the opening to the chat. Uncheck audio for levels alone.</li>
@@ -52,8 +60,8 @@ export default async function Page() {
       <p>Some chats only receive text. Ask for <code>studio_status</code> with <code>format</code> set to <code>summary</code> for levels. To attach the WAV yourself, open the computer beside Share and choose <b>Download last clip</b> after sending a clip.</p>
       <p>For a guest link instead, ask for <code>preview_song</code>. Anyone with that link can read the source. Keep private material out of previews.</p>
       <h3>Check a song you already have open</h3>
-      <p>Open <a href="/s/iron-bend" target="_blank" rel="noopener">Iron Bend</a> in another tab. Send this in the chat.</p>
-      <GuidePrompt>Use 128 Computer to check my open song for clipping. Call connect_studio with initial set to measure. Give me just the approval link and wait. Keep the session key private.</GuidePrompt>
+      <p>Keep your song open, or try <a href="/s/iron-bend" target="_blank" rel="noopener">Iron Bend</a> as an example. Send this in the chat.</p>
+      <GuidePrompt>Use 128 Computer to check my open song for clipping. Start with get_started. Call connect_studio with initial set to measure. Give me just the approval link and wait. Keep the session key private.</GuidePrompt>
       <ol>
         <li>Open the link within five minutes in the same browser profile. Choose the song if prompted. Only approve a link you requested.</li>
         <li>Mix and score measurements are included. The four extra permissions start checked. For a meter check alone, uncheck all four and click <b>Allow for this song</b>.</li>
@@ -66,13 +74,16 @@ export default async function Page() {
       <p>Select a track and ask your agent to check it. Agents can show their name, a cursor and a short note. The name comes from the agent. Approving a code change highlights the affected tracks. Settings lets you turn off the cursor or edit notifications.</p>
       <p>Other tabs on the same project in this browser can follow activity and saved changes. Keep the connected tab open for approvals. Use the song code permission to share your selection, or approve that request once.</p>
       <p>Keep the chat private. Anyone with the session key can use your grant. Your chat may retain results. See <a href="/privacy#remote">how sharing works</a>.</p>
-      <p>Ready to keep a version? <a href="/guide/github#github-mcp">Save with GitHub MCP</a> or <a href="/guide/songs#share">export your project</a>. For integrations, <a href="/api/v1">browse the JSON API</a> and <a href="/guide/for-agents#agent-share">read the agent instructions</a>.</p>
+      <p>Ready to keep a version? <a href="/guide/github#github-mcp">Save with GitHub MCP</a> or <a href="/guide/songs#share">export your project</a>. For integrations, <a href="/api/v1">browse the JSON API</a> and <a href="/guide/for-agents#agent-mcp">read the remote tool reference</a>.</p>
       <h3 id="agent-chat">Chat without a connector</h3>
       <p>Use this when your AI can only reply in chat. <a href="/guide/songs#bring">Paste its code into 128 Computer</a>. For the next pass, send back the current code and a bar number.</p>
       <Shot name="agent">Open the computer button beside Share and describe your change. With <b>Chat without MCP</b> selected, <b>Copy prompt + code</b> includes your current draft. You decide where to paste it.</Shot>
 
-      <h2 id="skills">Agent skills</h2>
-      <p>The prompt points your agent to <a href="/SKILL.md">the skill library</a>. It can read one part at a time. No installation is required. To install them for an agent like Claude Code, Codex or Cursor, run <code>npx skills add 128-Computer/skills</code>.</p>
+      <h2 id="custom-prompt">Customize a first-song prompt</h2>
+      <p>Pick Folder for local files, Chrome for an authorized tab, or Chat app for the connector or manual transfer. Copy this prompt if you want to start with your own idea.</p>
+      <div className="guideSetup"><AgentSetup/></div>
+      <h2 id="skills">Optional skills</h2>
+      <p>Give your agent <a href="/SKILL.md">SKILL.md</a> once. Producer handles a whole song. Choose one specialist for a specific task. Your agent can read each skill online. To install them for an agent like Claude Code, Codex or Cursor, run <code>npx skills add 128-Computer/skills</code>.</p>
       <dl className="guideSkills">{[
         ['Producer', 'Turn a brief into a playable song.'],
         ['Reference', 'Count the bars between two moments you love.'],

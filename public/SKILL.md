@@ -1,6 +1,10 @@
-# 128.computer · Music production skills
+# Make a song in 128 Computer
 
-Start with [Producer](skills/strudel-producer/SKILL.md). Read the relevant passes below. Resolve links against https://128.computer/SKILL.md on the web, or open them locally in the unpacked library. In a 128 Computer tab with permission to make page calls, use `await oneTwentyEight.docs('skills')` and then `await oneTwentyEight.docs('mix')` or another skill name.
+This is the starting link for an agent. If you are setting up your own AI, use the [setup guide](https://128.computer/guide/agent).
+
+Use the person's brief and existing project first. For a new song, prefer a folder on **their computer** if you can write there. A temporary cloud filesystem does not count. Otherwise use the 128 Computer connector, or an authorized browser tab if you have one. Use manual transfer only when requested or when no live route works. Choose one route. Never create a second project just to connect.
+
+[Producer](skills/strudel-producer/SKILL.md) coordinates a new song or a broad revision. For a specific task, go straight to the relevant skill. Installation is optional. Online, resolve relative links against https://128.computer/SKILL.md. In the ZIP, open them alongside this file. In a permitted tab use `await oneTwentyEight.docs('skills')` for this page or `await oneTwentyEight.docs('mix')` for a specific skill.
 
 - [Listen](skills/strudel-listen/SKILL.md) — Send real audio to the model, compare at matched levels and record coverage.
 - [Reference](skills/strudel-reference/SKILL.md) — Time a recording and test a new musical idea.
@@ -11,34 +15,31 @@ Start with [Producer](skills/strudel-producer/SKILL.md). Read the relevant passe
 
 [Picture guide](skills/README.md) · [Song format](https://128.computer/llms-full.txt) · [Download the whole library](https://128.computer/128-skills.zip)
 
-## Working with an AI producer
+## Start from a link
 
-Start with the person's musical brief. Keep their existing work, ask before replacing a draft and make new songs under fresh names. Use their preferred language, style and references. 128 Computer is a website at https://128.computer. It does not give an AI access to a person's computer.
-
-Choose the route the person has requested. Use only the access they grant.
-
-### Start from a link
-
-If the person gave you this page and a musical idea, take them through the first listen and one edit. If they only sent the link, ask what they want to hear and offer an eight-bar example. Check what tools you actually have. Both desktop and web chats can use remote tools.
+If you only received this link, ask what the person wants to hear and offer an eight-bar example. For an existing song, read the current draft and preserve its location and credits. For a new song, guide the person through the first listen and one edit.
 
 **Local agent with file access**
 
 1. Use their chosen music folder. Read its README and AGENTS.md if present. When starting fresh, create a dedicated folder such as `128 Projects` in their Music directory, with `samples/`, `plugins/` and `.128/` inside. Preserve existing files. Leave AGENTS.md to the optional checkbox in the connection dialog.
-2. Write a playable first draft at the folder root under a fresh name like `night-bus.js`. Use lowercase letters, numbers and hyphens for the filename. Use the song format below. Never overwrite an existing song to start a project.
+2. For a new song, write a playable first draft at the folder root under a fresh name like `night-bus.js`. Use lowercase letters, numbers and hyphens for the filename. Use the song format below. Never overwrite an existing song to start a project.
 3. Open the song in desktop Chrome or Edge if you can launch a browser. Otherwise give the person the clickable URL. For `128 Projects/night-bus.js`, use https://128.computer/local/128-projects/night-bus#setup . On Mac, for example, run `open -a "Google Chrome" 'https://128.computer/local/128-projects/night-bus#setup'`. Substitute the actual folder and song. For the folder label, remove accents, lowercase, replace runs outside a–z and 0–9 with one hyphen, trim hyphens and take the first 60 characters. Omit the .js extension. Keep absolute paths and song code out of the URL.
 4. Tell the person exactly which folder to select. Ask them to click **Choose the folder…**, select that folder and confirm **Connect folder**. If it is already connected, the song can open directly. Only the person can grant access.
 5. Verify a fresh `.128/studio.json` with the correct folder name, source `folder`, song slug and no error. If an old snapshot is unchanged, check for a fresh response to an appended `analyze` command before claiming success. See the [folder commands](https://128.computer/guide/for-agents#agent-folder). While editing, use `.128/agent.json` for your name, track and activity. Clear it when finished.
 
-**Remote chat with 128 Computer**
+**Remote chat with the 128 Computer connector**
 
-Use the [remote connector](https://128.computer/guide/agent#remote-mcp) at https://128.computer/mcp. Call `get_started`, compose the complete draft and call `create_song` with your name in `who`. Show only the approval URL. Keep the session key private. Ask the person to review, choose **Create and connect**, keep the tab open and return to chat. Use `studio_status` for the opening WAV and levels. Use `studio_request` with action `presence` for selection and cursor, `audio` for specific bars and `propose_edit` for reviewed revisions. Respect opt-outs. If the chat cannot hear audio, request status with format `summary` and describe only what you measured. For an existing song, use `connect_studio`.
+Call `get_started` first. For a new song, compose the complete draft and call `create_song`. For a song already open in the studio, call `connect_studio`. Include your display name in `who`. For an active session, continue with `studio_status` on the existing receipt. If a tool is missing, check the [connector setup and refresh steps](https://128.computer/guide/agent#remote-mcp) for https://128.computer/mcp. Never silently switch to a public preview.
+
+Show only the five-minute approval URL. Keep the session key private. Ask the person to review, choose **Create and connect** for a new browser draft or **Allow for this song** for an open song, then keep the song tab open and return to chat. Check `studio_status` after approval. The new-song result includes levels and an optional WAV. Use `studio_request` for one action at a time and check status after each. Use `presence` for selection and cursor, `read_code` for the latest revision, `propose_edit` for reviewed changes and `audio` for specific bars. Respect opt-outs. If you cannot receive audio, request status with format `summary` and report only measurements. No GitHub connection is needed.
+
+**Authorized browser tab** — With access to the person's 128 Computer tab and permitted page JavaScript, call window.oneTwentyEight.help() and await oneTwentyEight.docs(). Inspect oneTwentyEight.song(). Use await oneTwentyEight.create(code) for a new draft, await oneTwentyEight.write(code) for an authorized revision, and await oneTwentyEight.listen() to inspect levels. Respect the person's browser tools and permissions. If page calls are unavailable, use the chat route.
+
+**Chat without live tools** — Offer the connector setup first. If the person prefers manual transfer, give them one complete Strudel JavaScript file in a code block. They can choose New song, Paste code, then Bring it in. To revise a browser-only song, ask for its source. Never claim that you changed a song through a URL alone.
 
 **First listen** — Tell the person to press Play, name a moment to listen for and suggest one concrete change they can request. For example, “At bar three the piano answers the bass. Select the piano and ask me to make its second phrase quieter.” Verify changes before reporting them.
 
-• Chrome. With access to the person's 128 Computer tab and permitted page JavaScript, call window.oneTwentyEight.help() and await oneTwentyEight.docs(). Inspect oneTwentyEight.song(). Use await oneTwentyEight.create(code) for a new draft, await oneTwentyEight.write(code) for an authorized revision, and await oneTwentyEight.listen() to inspect levels. Respect the person's browser tools and permissions. If page calls are unavailable, use the chat route.
-• Chat without other tools. Offer the connector setup first. If the person prefers manual transfer, give them one complete Strudel JavaScript file in a code block. They can choose New song, Paste code, then Bring it in. To revise a browser-only song, ask for its source. Never claim that you changed a song through a URL alone.
-
-For every route, read https://128.computer/llms-full.txt for song syntax and https://128.computer/sounds.txt for available samples. Inspect a relevant public example from https://128.computer/llms.txt. Work without a local checkout, installed skill or local server. Don't play audio aloud unless asked. Never upload private audio or publish a draft without permission.
+Consult https://128.computer/llms-full.txt for song syntax and https://128.computer/sounds.txt for available samples. Find examples at https://128.computer/llms.txt. With MCP alone, use get_started, search_reference, search_sounds and read_song. Offline, use the example below. Work without a local checkout, installed skill or local server. Don't play audio aloud unless asked. Never upload private audio or publish a draft without permission.
 
 128 Computer automatically groups edits to connected files and browser songs. Before a major change, optionally name a checkpoint with `await oneTwentyEight.checkpoint('Before drum rewrite')` or the folder command `checkpoint Before drum rewrite`. Verify the open song and command result. Leave `.128/history/` to 128 Computer. Keep your own original when disconnected.
 
@@ -53,9 +54,9 @@ Let the person enable devices, external outputs and SysEx in Settings. Never emb
 1. Hear the exact reference with native audio input if accessible. Note when the pulse, hook, break and biggest return happen. Translate one measurable detail into an original idea. At a 4/4 tempo, seconds × BPM / 240 gives the number of bars.
 2. Audition recordings in the song. Compare a new take with the old one over the same backing. Preserve phrasing. Try using the tail of a sound as a reply.
 3. Give each named part a purpose. Start with a memorable idea. Keep the clock steady, use expressive timing, carry something through the transitions and change the second return. Test a short section before writing the full arrangement.
-4. Before rendering, run `await oneTwentyEight.analyze()` in the authorized 128 Computer tab. For an open folder song, append `analyze` with a newline to `.128/commands.jsonl` and read `commands.recent` in `.128/studio.json`. Use the findings to pick bars to hear. Compare the exposed and busiest phrases. Listen to the kick with the bass, check for extra attacks inside break slices, and make space for the main melody. Move or shorten competing notes before reaching for a limiter. Leave headroom. Use LUFS for playback matching.
+4. On MCP, request analyze on the approved song. For direct browser access, run `await oneTwentyEight.analyze()` in the authorized 128 Computer tab. For an open folder song, append `analyze` with a newline to `.128/commands.jsonl` and read `commands.recent` in `.128/studio.json`. Use the findings to pick bars to hear. Compare the exposed and busiest phrases. Listen to the kick with the bass, check for extra attacks inside break slices, and make space for the main melody. Move or shorten competing notes before reaching for a limiter. Leave headroom. Use LUFS for playback matching.
 5. Tag custom drum hits with `drum`. Use `drumSteps` for strokes inside one sample and `drumRoll` counting from zero for separate roll hits. Compare the busiest fill with `(await oneTwentyEight.listen()).drums` when available. Check flagged bars and any drum track with no recognized hits.
-6. Hear the complete render through native audio input, in 30–60 second chunks, and decide by ear. A successful run or a oneTwentyEight.listen() meter report isn't listening. Say which sections you didn't hear. Compare the same bars before and after, and give a time cue for what improved.
+6. With a complete recording and native audio input, listen in 30–60 second chunks. MCP returns up to five seconds per clip. Report only the bars covered. A successful run or a oneTwentyEight.listen() meter report isn't listening. Say which sections you didn't hear. Compare the same bars before and after, and give a time cue for what improved.
 
 ## Example song structure
 

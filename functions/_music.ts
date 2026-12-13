@@ -149,7 +149,8 @@ export async function perform(music: Music, name: string, input: unknown): Promi
         note: 'Links only. Verify the file and its samples are accessible to listeners.'}
     }
     case 'get_started': return {
-      guides: {start: site + '/guide', studio: site + '/guide/studio', connect: site + '/guide/agent#remote-mcp',
+      entry: 'For people use guides.setup. For agents use guides.instructions. With MCP you have already started. Use create_song for a new browser draft, connect_studio for an open song or studio_status for an existing session. If a tool is missing, refresh the connector or ask the workspace admin to enable it.',
+      guides: {setup: site + '/guide/agent', instructions: site + '/SKILL.md', start: site + '/guide', studio: site + '/guide/studio', connect: site + '/guide/agent#remote-mcp',
         github: site + '/guide/github#github-mcp', share: site + '/guide/songs#share', agents: site + '/guide/for-agents'},
       presence: 'Set who to your name on create_song or connect_studio. Use studio_request action presence for the selected track, view and one-based bar. When working on a track, send its label and a short note. Clear with status done. Never infer consent from a selection.',
       session: 'For an open song use connect_studio with initial measure. Show only the one-time URL. Wait for approval, then use studio_status. Read each result before requesting the next action. Respect retryAfterSeconds and never include the session key in links.',

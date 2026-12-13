@@ -5,6 +5,8 @@ description: Mix and diagnose a Strudel track through native listening, stage-ma
 
 # Make the arrangement audible
 
+Use this for competing parts or track levels. For processing across the whole song, use [Mastering](../strudel-mastering/SKILL.md). With MCP, request `measure` or `audio` for the passage. Direct stem and conflict calls below require an authorized tab. For a full song, start with [Producer](../strudel-producer/SKILL.md). For connection help, see [setup](https://128.computer/SKILL.md).
+
 Run `await oneTwentyEight.ready()`, then `oneTwentyEight.methods("filter")` and `oneTwentyEight.describe("lpf")` for installed controls and ranges. Include the returned `uses` header for plugin calls. In folder mode send `methods filter` or `describe lpf` and inspect `commands.recent`.
 
 Before rendering, use `await oneTwentyEight.collisions({tracks:['keys','snare'],withinMs:25})` if available. Substitute actual track IDs. Positive offsets mean the second listed track comes later. Check the same bars with `await oneTwentyEight.harmony()` or use a single `await oneTwentyEight.analyze()` for generative scores. Score overlaps identify where to listen. They cannot prove masking or predict actual level. Verify with aligned audio.

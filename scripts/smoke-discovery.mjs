@@ -41,6 +41,20 @@ try {
   assert.equal(status.instruments.gm, 125)
   assert.ok(status.instruments.vcsl > 0 && status.instruments.pack > 0)
   console.log(status.methods, 'runtime entries', status.instruments)
+  // Resolve the public skill links through the same API that an agent uses.
+  // Inspect referenced calls without executing examples or requesting permissions.
+  const docsCheck = await page.evaluate(async () => {
+    const index = await oneTwentyEight.docs('skills')
+    const topics = [...index.matchAll(/\(skills\/strudel-([a-z-]+)\/SKILL\.md\)/g)].map(m => m[1])
+    const skills = await Promise.all(topics.map(topic => oneTwentyEight.docs(topic)))
+    const text = [index, ...skills, await oneTwentyEight.docs()].join('\n')
+    const calls = new Set([...text.matchAll(/\boneTwentyEight((?:\.\w+)+)\(/g)].map(m => m[1]))
+    return {
+      names: topics.filter((topic, i) => skills[i].includes('name: strudel-' + topic)).sort(),
+      missing: [...calls].filter(path => typeof path.slice(1).split('.').reduce((api, key) => api?.[key], oneTwentyEight) !== 'function'),
+    }
+  })
+  assert.deepEqual(docsCheck, {names: ['arrangement','listen','mastering','mix','producer','reference','samples'], missing: []})
   const checks = await page.evaluate(async () => {
     const a = oneTwentyEight.capabilities()
     const reference = JSON.parse(await oneTwentyEight.docs('strudel'))

@@ -1,6 +1,6 @@
 # Working in 128.computer
 
-For music tasks, read [the agent contract](lib/agent-guide.md) and [song format](songs/README.md). Preserve existing drafts, track labels and credits. Use `pnpm render <slug> --from 1 --to 2` or `await oneTwentyEight.listen()` for a silent check. Only play through speakers on request. Call `window.oneTwentyEight.help()` in a studio tab for browser tools.
+For music tasks, start with [SKILL.md](public/SKILL.md). For implementation details, read [the agent contract](lib/agent-guide.md) and [song format](songs/README.md). Preserve existing drafts, track labels and credits. Use `pnpm render <slug> --from 1 --to 2` or `await oneTwentyEight.listen()` for a silent check. Only play through speakers on request. Call `window.oneTwentyEight.help()` in a studio tab for browser tools.
 
 For runtime discovery, start with `await oneTwentyEight.ready()`, `oneTwentyEight.capabilities()`, `oneTwentyEight.describe('lpf')` and `oneTwentyEight.instruments('electric guitar')`. Keep the browser and connected folder examples in `lib/agent-guide.md` aligned. After editing the public skills, run `python3 scripts/package-skills.py`. Run `pnpm gate` and `pnpm smoke:discovery` to verify the exported guides and agent workflow. Run `pnpm smoke:devices` for simulated routing and `pnpm smoke:upstream` for the online compatibility suite. Review changed upstream examples before updating their fingerprints.
 

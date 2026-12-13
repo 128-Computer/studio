@@ -1,6 +1,6 @@
 # 128.computer · Start here
 
-Open [the guide](https://128.computer/guide/agent) and copy a setup prompt for your AI. A chat can use [the instructions](../SKILL.md) directly. If it cannot open links, attach the relevant Markdown files or paste their contents. Keep private material local.
+For people, open [Set up your agent](https://128.computer/guide/agent). Give your AI [SKILL.md](../SKILL.md) and a musical idea. Use Producer for a full song or choose a specialist from that file for a single task. If you can edit files on the same computer, use a local music folder. For a remote chat, [use the 128 connector](#connect-a-web-chat). If it cannot open links, attach the relevant Markdown files or paste their contents. Keep private material local.
 
 For file agents, unzip into a dedicated folder and point the agent to SKILL.md. For optional Codex discovery, inspect the files, then copy the seven adjacent strudel-* folders from skills/ into your Codex skills directory (normally `~/.codex/skills/`). Preserve any existing customizations. Start a fresh session and ask for `$strudel-producer`. Other agents can read the files directly. The website never installs skills on your computer.
 
@@ -40,7 +40,9 @@ Select **Double skin** and search **Plugins** for **Big Room**. Check the track 
 
 ## Work with an agent
 
-Open the [tour](https://128.computer/?tour=1) in desktop Chrome or Edge and choose **Set up my agent → Folder → New song**.
+If your agent wrote a song and opened the setup link, select **Choose the folder…** and connect that exact folder. Press Play when the song appears. The optional [AGENTS.md](../AGENTS.md) explains how to edit in the folder.
+
+To start from the studio instead, open the [tour](https://128.computer/?tour=1) in desktop Chrome or Edge and choose **Set up my agent → Folder → New song**.
 
 ![Folder setup for writing a song in a shared local music folder](../guide/setup.png)
 
@@ -50,7 +52,7 @@ Choose **Open a folder** and select a dedicated music folder. **Create AGENTS.md
 
 Name your song and choose **Create empty song**. Open the same folder in Codex or Claude Code. Ask it to edit the new file by name. 128 Computer reloads the song on save.
 
-For a chat app, open the sparkle button in the song toolbar and choose **Chat app**. Ask for one change, such as “Drop the kick for bars 7 and 8. Bring it back on bar 9.” **Copy prompt + code** includes the current song. Review it before sharing.
+Only for manual transfer, open the computer beside Share and choose **Chat without MCP**. Ask for one change, such as “Drop the kick for bars 7 and 8. Bring it back on bar 9.” **Copy prompt + code** includes the current song. Review it before sharing.
 
 ![Ask your AI in Chat app mode with a request to drop the kick for two bars](../guide/agent.png)
 
@@ -63,7 +65,7 @@ To try the reply, choose **New song → Paste code**. Paste only the JavaScript,
 In the 128 Computer tab, call `oneTwentyEight.githubStatus()`. A connected account can save a commit with permission. A remembered login may need to reconnect. The file agent equivalent is `capabilities.github` in the connected folder’s `.128/studio.json`. Check the snapshot time. Neither check proves write access.
 
 ## Connect a web chat
-Add `https://128.computer/mcp` to Claude or ChatGPT as a remote MCP connector without sign-in. See the [setup guide](https://128.computer/guide/agent#remote-mcp). Ask your agent to start with `get_started`, write the song and call `create_song`. Open its one-time link, review the code and choose **Create and connect**. Keep the tab open and tell your agent to check `studio_status` for the opening clip. Ask for `studio_request` action `audio` at a specific bar to compare edits. If the chat cannot receive audio, retry status with `format` set to `summary` for levels. Use `preview_song` for a shareable guest preview. Anyone with a preview link can read the code.
+Add `https://128.computer/mcp` to Claude or ChatGPT as a remote MCP connector without sign-in. See the [setup guide](https://128.computer/guide/agent#remote-mcp). If `create_song` is missing, refresh the connector tools or ask a workspace admin to enable it. For a new song, ask your agent to start with `get_started`, write the song and call `create_song`. Open its one-time link, review the code and choose **Create and connect**. Keep the tab open and tell your agent to check `studio_status` for the opening clip. Ask for `studio_request` action `audio` at a specific bar to compare edits. If the chat cannot receive audio, retry status with `format` set to `summary` for levels. Use `preview_song` for a shareable guest preview. Anyone with a preview link can read the code.
 
 ![Chat with MCP in the studio](../guide/connector.png)
 

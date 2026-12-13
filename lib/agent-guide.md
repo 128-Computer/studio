@@ -1,6 +1,8 @@
-This part is for agents: coding agents that read and write files (Codex, Claude Code, Cursor) and agents that drive the person's browser (Claude in Chrome). It's the contract between your song files and 128 Computer. People are welcome to read it too. The same text is at {{SITE}}/llms-full.txt, followed by the complete song-writing guide.
+This is the technical reference for songs, folder commands, the browser API and remote MCP. [Set up your agent]({{SITE}}/guide/agent) walks people through the first song.
 
 ### Start here {#agent-start}
+
+Give the agent [SKILL.md]({{SITE}}/SKILL.md) and a musical idea. Keep an existing song in its current project. For a new song, use the person's [local folder]({{SITE}}/guide/for-agents#agent-folder) if you have access to their files. Write the first draft and open its `/local/<folder>/<song>#setup` link. Otherwise use [remote MCP]({{SITE}}/guide/for-agents#agent-mcp) or an authorized tab. A desktop chat may still need MCP. GitHub is optional.
 
 If your browser tool can call JavaScript, start with `window.oneTwentyEight.help()`. Use `oneTwentyEight.list()`, `await oneTwentyEight.open(slug)` and `oneTwentyEight.song()` to read the current file before you edit. Use `await oneTwentyEight.remix()` to copy the open library song into the connected folder or this browser before editing. Keep `// @remix <original-slug>`, `@from` and the original credits. Use `await oneTwentyEight.create(code)` for a new browser song. `await oneTwentyEight.write(code)` replaces the whole draft and returns tracks or an error. Check `await oneTwentyEight.listen()` for peak, RMS per bar and silent bars without playing aloud. Then use `await oneTwentyEight.save()` if the person wants to keep the change. The browser transport uses zero-based positions. File commands count from one. Use `oneTwentyEight.effects()`, `oneTwentyEight.sounds('kick')`, `oneTwentyEight.plugins()` and `await oneTwentyEight.docs()` to discover the available sounds and syntax. Only play aloud when asked.
 
@@ -8,8 +10,15 @@ For Freesound, open [128 Computer]({{SITE}}/s/demo) and run `const {count, resul
 
 - **Index:** {{SITE}}/llms.txt lists these docs, every song in the library and the public sound packs.
 - **Full guide:** {{SITE}}/llms-full.txt is everything in one plain-text file: this contract plus the song-writing guide, with render tooling, mixing targets and raw Web Audio.
-- **Examples:** every library song is readable as plain text at `{{SITE}}/songs/<slug>.js`, and explained at `{{SITE}}/s/<slug>/llms.txt` (credits, sections, tracks, sounds, effects and how to remix it). Read two or three before you write one.
+- **Examples:** every library song is readable as plain text at `{{SITE}}/songs/<slug>.js`, and explained at `{{SITE}}/s/<slug>/llms.txt` (credits, sections, tracks, sounds, effects and how to remix it). Use these when you need a working example.
 - **Strudel itself:** https://strudel.cc/learn covers the language.
+
+### Remote chat and API {#agent-mcp}
+
+- **[Remote MCP setup](https://128.computer/guide/agent#remote-mcp).** Use `https://128.computer/mcp` over Streamable HTTP without sign-in. Start with `get_started` for guides, examples and available workflows. Use `preview_song` only for shareable drafts. Anyone with the link can read the source. The [JSON API](https://128.computer/api/v1) accepts the same tools via POST.
+- **Start from a brief.** Compose the entire song with public sounds and labelled tracks. Call `create_song` with the code. No open tab or account is required to start. Show only the five-minute approval URL. After the user creates the song, read `studio_status` for the revision, levels and optional opening WAV. Use that revision for `propose_edit`. For another passage use `studio_request` with action `audio` and a one-based bar, then `studio_status`. Compare the same passage before and after approval. If audio fails, retry status with `format: "summary"`. Distinguish measured levels from what you actually heard.
+- **One open song.** Call `connect_studio`, optionally with `initial: "measure"`. Show only the five-minute approval URL. Keep the session key out of links, prompts, code and commits. After approval call `studio_status`. Use `studio_request` for one action at a time and read each result before the next request. A declined action ends that request. Use `read_code` for the draft and revision, then `propose_edit` with a complete replacement for review. Disconnect when finished.
+- **Missing tools.** If the client lacks `create_song` or `connect_studio`, refresh the tool list or ask the workspace admin to enable it. For an active connection keep the original session and check `studio_status`. No GitHub access is needed. For saving, see [GitHub]({{SITE}}/guide/for-agents#agent-share).
 
 ### Discover Strudel in this session {#agent-strudel}
 
@@ -33,13 +42,13 @@ For a gamepad use `gamepad(0).x1` for pan and `gamepad(0).tglA` for a latched ga
 
 ### Producing a song {#agent-production}
 
-Follow the person's brief, style and references. For a small fix keep the rest intact. If installed, use `$strudel-producer`. For web access read {{SITE}}/SKILL.md or call `await oneTwentyEight.docs('skills')`. Follow the relevant skill links, or request `producer`, `listen`, `reference`, `samples`, `arrangement` or `mix` with `oneTwentyEight.docs`. The [download]({{SITE}}/128-skills.zip) includes optional scripts and a picture guide. If links are unavailable, follow these steps.
+Follow the person's brief, style and references. For a small fix keep the rest intact. If installed, use `$strudel-producer`. For web access read {{SITE}}/SKILL.md or call `await oneTwentyEight.docs('skills')`. Follow the relevant skill links, or request `producer`, `listen`, `reference`, `samples`, `arrangement`, `mix` or `mastering` with `oneTwentyEight.docs`. The [download]({{SITE}}/128-skills.zip) includes optional scripts and a picture guide. If links are unavailable, follow these steps.
 
 1. **Hear the reference.** Find the specific recording. Mark what carries the pulse and when the hook changes. Measure one relationship that will affect the writing. In 4/4, elapsed seconds × BPM / 240 gives the bar count. Write original material.
 2. **Find the sound.** Listen beyond the start of recordings. Compare different takes over the same backing at similar level.
 3. **Build momentum.** Give each part a role. Leave room at the start, keep a reliable clock under the performed timing and carry one phrase through each transition. Try changing the answer, harmony or register on the second return.
 4. **Check the mix.** Hear the exposed and busiest passages. Solo suspect pairs and mute one. Check drum hits embedded in slices, sustained notes over chord changes and voices that jump forward when the backing thins. Fix parts before adding compression. Leave headroom and compare revisions at matched playback level.
-5. **Listen by ear.** Send real audio to your model's native audio input: 30–60 second chunks by default, short clips for detail, and sample candidates batched into one audition clip. Write what you hear before you change anything. Hear the whole export before you hand it off. `oneTwentyEight.listen()` gives measurements for specific mix questions, not a listening impression. Say what you didn't hear.
+5. **Listen by ear.** Send real audio to your model's native audio input: up to five seconds per MCP clip, 30–60 second chunks for a full recording, short clips for detail, and sample candidates batched into one audition clip. Write what you hear before you change anything. Hear the whole export before you hand it off. `oneTwentyEight.listen()` gives measurements for specific mix questions, not a listening impression. Say what you didn't hear.
 
 ### Check the score before rendering {#agent-analysis}
 
@@ -79,7 +88,8 @@ const check = await oneTwentyEight.checkConflict(c.findings[0].id)
 
 - **In a folder on the person's computer** (folder mode, the default where it works): in Chrome, Edge or Arc, the person clicks **Open a folder** and picks one, say `~/Music/128`. Every `<slug>.js` in it is a song, and you write those files directly. 128 Computer is still the hosted site; nothing is uploaded. Ask your person for the folder's path. The file protocol is below.
 - **Through the person's browser:** if you control their Chrome, open the site and call `window.oneTwentyEight.help()` in the page. You can read and write the open song, create songs (they're kept in that browser), render and measure them, and list sounds, effects and plugins. Use JavaScript calls, not clicks.
-- **On the hosted site without a folder** (Safari, Firefox, phones) you can't write to the library. Write the song and give the code to your person. They choose **New song → Paste code → Bring it in** or drop the `.js` file on 128 Computer, and it's kept in their browser at `/my/<name>`.
+- **Remote chat** can create a browser song with `create_song` after approval.
+- **Manual transfer** is for a chat without live tools or when the person asks for code. They choose **New song → Paste code → Bring it in** or drop the `.js` file on 128 Computer, and it's kept in their browser at `/my/<name>`.
 
 ### Share a song through GitHub {#agent-share}
 
@@ -87,9 +97,6 @@ Only share or publish when your person asks. Sign-in stores an account profile. 
 
 - **Check before saving.** Read `oneTwentyEight.githubStatus()` in the 128 Computer tab or `capabilities.github` in the connected folder’s `.128/studio.json`. The same fields are in `oneTwentyEight.capabilities().github`. A remembered session may need to sign in again. An active session still needs permission to write the chosen repository.
 - `linked` means the current song has a linked file for direct saves. `hasTarget` also includes a remembered save destination. `saveMode` is commit, page or unavailable. Choosing sidebar repositories never grants permission to publish. Ask before writing or including private sounds.
-- **[Remote MCP setup](https://128.computer/guide/agent#remote-mcp).** Use `https://128.computer/mcp` over Streamable HTTP without sign-in. Start with `get_started` for guides, examples and available workflows. Use `preview_song` only for shareable drafts. Anyone with the link can read the source. The [JSON API](https://128.computer/api/v1) accepts the same tools via POST.
-- **Start from a brief.** Compose the entire song with public sounds and labelled tracks. Call `create_song` with the code. No open tab or account is required to start. Show only the five-minute approval URL. After the user creates the song, read `studio_status` for the revision, levels and optional opening WAV. Use that revision for `propose_edit`. For another passage use `studio_request` with action `audio` and a one-based bar, then `studio_status`. Compare the same passage before and after approval. If audio fails, retry status with `format: "summary"`. Distinguish measured levels from what you actually heard.
-- **One open song.** Call `connect_studio`, optionally with `initial: "measure"`. Show only the five-minute approval URL. Keep the session key out of links, prompts, code and commits. After approval call `studio_status`. Use `studio_request` for one action at a time and read each result before the next request. A declined action ends that request. Use `read_code` for the draft and revision, then `propose_edit` with a complete replacement for review. Disconnect when finished.
 - **[Use both connectors](https://128.computer/guide/github#github-mcp).** If asked to save, use `studio_request` with action `github_status` for reviewed studio state and the current linked file. Only a separate GitHub connector can check the actual remote file and write on behalf of the chat. Confirm visibility, destination, branch, path and changes first. Compare the remote blob with the saved blob, stop on conflicts and preserve credits. A write through GitHub MCP does not relink a browser draft. Use `github_song_links` with a verified public repository and commit SHA for listening and remix links. Keep private files on GitHub.
 
 - **By default, a link:** Share → Copy link puts the whole song in the URL. Nothing is stored anywhere. Use GitHub when the song has its own samples or needs a permanent home.

@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {readdir, readFile} from 'node:fs/promises'
-import {join, relative} from 'node:path'
+import {join, relative, posix} from 'node:path'
 import catalog from '../catalog.json' with {type: 'json'}
 import {publicSamples} from '../lib/server/packFiles.ts'
 
@@ -40,7 +40,19 @@ for (const path of ['guide/agent.html', 'AGENTS.md', 'llms.txt', 'skills/README.
   assert.ok((await read(path)).includes('create_song'), 'Missing new song workflow in ' + path)
   assert.ok((await read(path)).includes('https://128.computer/mcp'), 'Missing remote connector in ' + path)
 }
-for (const [page, anchor] of [['agent','remote-mcp'],['github','github-mcp'],['for-agents','agent-share'],['songs','share']]) {
+for (const path of ['about.html', 'guide.html', 'guide/agent.html', 'guide/for-agents.html',
+  'AGENTS.md', 'robots.txt', 'llms.txt', 'llms-full.txt', ...catalog.songs.map(slug => 's/' + slug + '/llms.txt')]) {
+  assert.ok((await read(path)).includes('/SKILL.md'), 'Missing agent entry point in ' + path)
+}
+assert.ok(skills.sha256['AGENTS.md'], 'Offline download must include the folder instructions')
+for (const path of Object.keys(skills.sha256).filter(p => p.endsWith('.md'))) {
+  for (const [, href] of (await read(path)).matchAll(/\]\(([^)#\s]+)/g)) {
+    if (/^https?:/.test(href)) continue
+    const target = posix.join(posix.dirname(path), href)
+    assert.ok(Object.hasOwn(skills.sha256, target), 'Missing offline link from ' + path + ' to ' + href)
+  }
+}
+for (const [page, anchor] of [['agent','custom-prompt'],['for-agents','agent-mcp'],['agent','remote-mcp'],['github','github-mcp'],['for-agents','agent-share'],['songs','share']]) {
   assert.ok((await read('guide/'+page+'.html')).includes('id="'+anchor+'"'), 'Broken agent guide destination '+anchor)
 }
 for (const path of ['guide/agent.html','guide.html','llms.txt']) {
@@ -64,7 +76,10 @@ for (const [path, digest] of Object.entries(skills.sha256)) {
 for (const name of ['producer', 'listen', 'reference', 'samples', 'arrangement', 'mix', 'mastering']) {
   const path = 'skills/strudel-' + name + '/SKILL.md'
   assert.ok(skills.sha256[path] && (await read('SKILL.md')).includes(path))
-  assert.ok((await read(path)).includes('name: strudel-' + name))
+  const skill = await read(path)
+  assert.ok(skill.includes('name: strudel-' + name))
+  assert.ok(skill.includes('https://128.computer/SKILL.md'), 'Missing setup link in ' + path)
+  assert.ok((await read('guide/agent.html')).includes('href="/' + path + '"'), 'Missing guide link to ' + path)
 }
 // A remix loads the editor on two origins. Keep both cold starts small.
 // Count the page entry, runtime and legacy fallback as well as both bundles.

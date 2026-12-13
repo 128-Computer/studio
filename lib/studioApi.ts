@@ -30,7 +30,7 @@ import {addFreesound, creditLine, freesoundSlug} from './song/freesoundEdits'
 
 const HELP = `window.oneTwentyEight: 128.computer for browser agents. All methods return data; await the async ones.
 
-Songs are Strudel code. Read the contract first: await oneTwentyEight.docs() (or ${typeof location !== 'undefined' ? location.origin : ''}/llms-full.txt).
+Songs are Strudel code. Start with await oneTwentyEight.docs('skills') (/SKILL.md). For the file format use await oneTwentyEight.docs() (or ${typeof location !== 'undefined' ? location.origin : ''}/llms-full.txt).
 
   await oneTwentyEight.docs('skills')   → production library. Also 'producer', 'listen', 'reference', 'samples', 'arrangement', 'mix', 'mastering'
   oneTwentyEight.presence()             → selected track, view, one-based bar and playing. Pass {who, track, note} to show your cursor or {status:"done"} to clear.

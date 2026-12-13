@@ -39,9 +39,9 @@ export default function AgentSetup({folderAction, buttonClass}: {folderAction?: 
       onChange={v => { choose(v as SetupMode); notify('') }}
       items={[{id: 'folder', label: 'Folder'}, {id: 'browser', label: 'Chrome'}, {id: 'chat', label: 'Chat app'}]}/>
     {mode === 'folder' && folderAction ? folderAction : <>
-    <p>{mode === 'folder' ? 'Open the same music folder in 128 Computer and Codex or Claude Code. If you need help creating a folder, give your agent this setup prompt.'
-      : mode === 'browser' ? 'Paste this into an agent that can use your Chrome tab. Give it access to 128 Computer when you’re ready.'
-      : 'Add this connector to your chat app without signing in. Describe your song. Open the one-time link from your chat to review the draft, create it here and send back a short clip.'}</p>
+    <p>{mode === 'folder' ? 'Give this prompt to an agent that can edit files on your computer. When it opens the song link, choose the folder it created.'
+      : mode === 'browser' ? 'Use this if your agent can run JavaScript in your 128 Computer tab. Grant access when you’re ready.'
+      : 'Add the 128 Computer connector once. Open the link from your chat to review its song and choose whether to share audio. Without a connector you can bring in code manually.'}</p>
     {mode === 'chat' && <RemoteConnector/>}
     <AgentBrief newSong value={brief} onChange={v => { setBrief(v); notify('') }}/>
     <Button variant="primary" className={buttonClass} onPress={copy}>Copy setup prompt</Button>

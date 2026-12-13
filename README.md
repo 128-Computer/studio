@@ -39,7 +39,9 @@ bass: note("<c2 c2 eb2 g1>").s("sawtooth").lpf(400)
 
 ## For agents
 
-Start with [the agent guide](lib/agent-guide.md). In a 128 Computer tab, `window.oneTwentyEight.help()` lists everything an agent can call. The site publishes `/llms.txt`, a guide for every song at `/s/<slug>/llms.txt`, and exact calls for every sound and plugin in `/sounds.json` and `/plugins.json`. The [skills](https://github.com/128-Computer/skills) add songwriting, mixing, mastering and listening workflows:
+For people, start with [Set up your agent](https://128.computer/guide/agent). Give your agent [SKILL.md](https://128.computer/SKILL.md) and a musical idea. It can write a file in your music folder or use [remote MCP](https://128.computer/guide/agent#remote-mcp) to request approval for one browser song. With MCP, call `get_started`, then `create_song` for a new song or `connect_studio` for an open one.
+
+Use [the technical reference](https://128.computer/guide/for-agents) for folder commands and `window.oneTwentyEight.help()` for an authorized browser tab. [llms.txt](https://128.computer/llms.txt) indexes songs and sounds. Installation is optional. For the [seven skills](https://github.com/128-Computer/skills), start with `strudel-producer` for a full song or choose a specialist for a specific edit.
 
 ```sh
 npx skills add 128-Computer/skills

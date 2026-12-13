@@ -5,6 +5,8 @@ description: Hunt, audition and adapt distinctive recordings or instruments for 
 
 # Find the performance
 
+Use this to find or replace a sound. With MCP, use `search_sounds` for exact calls and pack credits. Audition a short passage with `audio` after approval. For a full song, start with [Producer](../strudel-producer/SKILL.md). For connection help, see [setup](https://128.computer/SKILL.md).
+
 Run `await oneTwentyEight.ready()`, then `oneTwentyEight.instruments("electric guitar")`. Keep each result’s exact `key`, `call`, `uses`, credit, licence and URL. General MIDI terms vary by preset. For VCSL prefer the explicit bank. Compare `await oneTwentyEight.preview(key, {note: 50, variant: 0})` WAVs before testing the part in context. Indexes and presets can require network access. In folder mode send `instruments electric guitar` and check `commands.recent`.
 
 Before rendering in 128.computer, use `await oneTwentyEight.samples.analyze()` for unresolved names, variants and slices. For a selected part, `await oneTwentyEight.samples.analyze({tracks:['break'],inspect:true})` can decode up to eight original files. Replace the ID. Approximate attack times and strongest frequencies refer to the first 12 seconds of raw audio. Account for speed, pitch and cuts before aligning it. `oneTwentyEight.math.loop(seconds,bars,targetBpm)` gives source BPM, speed and pitch change in semitones. Confirm the result by ear.

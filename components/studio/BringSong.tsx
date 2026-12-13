@@ -66,7 +66,7 @@ export function NewSongSheet({onClose, onCreate, onProject}) {
 function FolderChoice() {
   const f = useFolder()
   if (f.status === 'open') return <p className="newSongFolder"><Icon name="folder" size={15}/><span>New songs are saved to <b>{f.name}</b> as files you and your AI can edit.</span></p>
-  if (!f.supported) return <p>For live edits with AI, open 128.computer in desktop Chrome or Edge and connect a music folder.</p>
+  if (!f.supported) return <p>For live edits, <a href="/guide/agent#remote-mcp" target="_blank" rel="noopener">connect your chat</a> or use a folder in desktop Chrome or Edge.</p>
   return <div className="newSongFolder">
     <Icon name="folder" size={15}/>
     <span><b>Making music with AI?</b> Open a music folder first. Your AI can edit the song there and you’ll hear each save.</span>
@@ -80,7 +80,7 @@ The folder ${f.path ? `is ${f.path}` : `is called "${f.name}" (ask me for its fu
 
 const filePrompt = (file, origin) => `Write a song for 128 Computer, where songs are written as Strudel code. The song is the file ${file}. It's open in 128 Computer now, and every time you save it I hear the change.
 
-First read ${origin}/llms.txt and the song format it links to, and look at one or two songs in the same folder. Then write the song into that file: comment metadata (// @title, // @genre, // @bpm, // @key, // @bars, // @section <bar> <Name>), setcpm(<bpm>/4), then one labelled track per instrument with a // Name comment above it. Build it up in steps and save after each one so I can listen along.`
+Keep this file as the project. Refer to ${origin}/llms-full.txt for song syntax as needed. Then write the song into that file: comment metadata (// @title, // @genre, // @bpm, // @key, // @bars, // @section <bar> <Name>), setcpm(<bpm>/4), then one labelled track per instrument with a // Name comment above it. Build it up in steps and save after each one so I can listen along.`
 
 export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, onProject, onLesson, onTour = null}) {
   const [copied, setCopied] = useState(false)
@@ -148,7 +148,7 @@ export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, 
       {agent && <>
         <AgentBrief newSong value={brief} onChange={changeBrief}/>
         <pre>{prompt}</pre>
-        <small className="emptySongRefs">For technical details, see <a href="/llms.txt" target="_blank">/llms.txt</a> or <a href="/guide/for-agents">the guide for agents</a>.</small>
+        <small className="emptySongRefs">For live edits, <a href="/guide/agent" target="_blank" rel="noopener">set up your agent</a> and give it <a href="/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>.</small>
       </>}
     </div>
   </div>

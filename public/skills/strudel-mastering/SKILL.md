@@ -5,6 +5,8 @@ description: Finish a 128.computer song using master bus EQ, compression, satura
 
 # Master a song in 128.computer
 
+Use this for the whole mix once individual parts balance. With MCP, compare the same bar using `audio` and `measure` before and after a reviewed edit. Use a full export for final checks. For a full song, start with [Producer](../strudel-producer/SKILL.md). For connection help, see [setup](https://128.computer/SKILL.md).
+
 Check `(await oneTwentyEight.ready()).audio` before comparing renders. External MIDI and OSC devices are live only. Confirm the source is present in the exported audio. In folder mode the `listen` command reports preMaster and output levels for the active saved song.
 
 Ask what should survive the pass. If the brief is “make it better”, pick one audible test such as keeping the snare attack when the bass hits. Keep the original code and render.

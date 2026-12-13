@@ -6,10 +6,10 @@ Files starting with `_` stay out of song lists. [`_example-web-audio.js`](https:
 
 ## The loop
 
-Work in 128 Computer at https://128.computer. Nothing needs installing.
+Give your agent [SKILL.md](https://128.computer/SKILL.md) and a musical idea. For connection help see [Set up your agent](https://128.computer/guide/agent). This page describes the file format. Nothing needs installing.
 
-1. Write the song: save `<slug>.js` in the person's connected folder, or call `await oneTwentyEight.write(code)` (or `oneTwentyEight.create(code)` for a new draft) from their 128 Computer tab. Without either, hand them the file to paste into **New song → Paste code**.
-2. Measure it silently: `await oneTwentyEight.listen()` renders offline and reports loudness and peaks per bar and section. `await oneTwentyEight.audio('wav', {from: 49, to: 64, tracks: ['kick', 'bass']})` returns a WAV of chosen bars and tracks to listen to. Folder agents can append `listen <slug>` to `.128/commands.jsonl`.
+1. Write the song: save `<slug>.js` in the person's connected folder, or call `await oneTwentyEight.write(code)` (or `oneTwentyEight.create(code)` for a new draft) from their 128 Computer tab. A remote chat can use `get_started`, then `create_song` for a new browser song or `connect_studio` for an open one. For manual transfer only, use **New song → Paste code**.
+2. Measure it silently: `await oneTwentyEight.listen()` renders offline and reports loudness and peaks per bar and section. `await oneTwentyEight.audio('wav', {from: 49, to: 64, tracks: ['kick', 'bass']})` returns a WAV of chosen bars and tracks to listen to. Folder agents can append `listen <slug>` to `.128/commands.jsonl`. With MCP, request `audio` and check `studio_status` for a clip, or request `measure` for levels.
 3. Check the [drum cues](#give-the-drummer-the-right-hits) with `await oneTwentyEight.drums()`, [check the balance by ear](#listen-for-sounds-that-jump-out) and read the report. Fix the mix. Repeat.
 
 Bars are 1-based and inclusive. Renders use the same engine, effects and master stage as playback.

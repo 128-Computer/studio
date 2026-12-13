@@ -5,6 +5,8 @@ description: Compose and restructure Strudel songs with momentum, evolving layer
 
 # Write the path to the return
 
+Use this to change which parts play and when. With MCP, request `analyze` for the score and `audio` for a passage around the transition. For a full song, start with [Producer](../strudel-producer/SKILL.md). For connection help, see [setup](https://128.computer/SKILL.md).
+
 Run `await oneTwentyEight.ready()` and inspect `oneTwentyEight.describe("arrange")` or `oneTwentyEight.methods("sequence")` for the installed syntax. Check entrances with `oneTwentyEight.analyze()` and use `.pianoroll()` for live feedback. Folder agents can append `describe arrange` and `analyze 1 8` on separate lines.
 
 Hear the current passage with [native audio](../strudel-listen/SKILL.md). In work, map **bars | pulse | low end | foreground | answer | held back | carry into next phrase**. Several layers can play one idea. If two independent hooks demand attention, let one answer in the gap or give it a different section.

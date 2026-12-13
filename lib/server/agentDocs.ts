@@ -28,14 +28,16 @@ export async function llmsTxt() {
 
 > ${SITE_DESCRIPTION} Songs are single JavaScript files of Strudel (strudel.cc) code with comment metadata and labelled tracks; agents write them, people play, mix and edit them in 128 Computer.
 
+Give your agent [SKILL.md](${SITE_URL}/SKILL.md) and your musical brief. People can follow [Set up your agent](${SITE_URL}/guide/agent). This index lists the public examples, sounds and references.
+
 Reuse one 128 Computer tab across edits. If a request returns HTTP 429, pause and honor Retry-After. For reading scores and examples, fetch the source files linked below directly. No browser session is needed.
 
-Bring your own agent: any agent that can use a browser or write a file can write a song. Local first, with no account and no server:
+Keep an existing song in place. For a new song prefer a folder on the user's computer when you can write there. Otherwise use the remote connector or a tab you have permission to control.
 
-- **Browser (any agent with a browser tool):** window.oneTwentyEight in the page: open the site with a browser tool and call \`window.oneTwentyEight.help()\`. It reads and writes the open song (\`song()\`, \`write(code)\`, \`create(code)\`, \`save()\`), plays and seeks, reports live levels per track (\`levels()\`), renders the song offline and returns loudness per bar (\`listen()\`), and lists sounds and plugins (\`sounds()\`, \`plugins()\`). Nothing to install.
-- **Folder mode (Chrome, Edge, Arc):** the person opens a folder on their computer in 128 Computer. Every \`<slug>.js\` in it is a song you write directly; 128 Computer plays each save live. \`samples/\` holds audio with a \`<name>.json\` sidecar (\`license\` required, SPDX or "own work"), \`plugins/<id>/\` holds plugins. In \`.128/\`: write \`agent.json\` ({who, song, track, note, status}) to show what you're doing, read \`studio.json\` for the open song, playhead, levels and the last error with line and column, and append commands (play, stop, seek <bar>, open <slug>, solo <track>, loop <from> <to>, share) to \`commands.jsonl\`. Details: ${SITE_URL}/guide/for-agents#agent-folder
+- **Browser (authorized page JavaScript):** window.oneTwentyEight in the page: open the site with a browser tool and call \`window.oneTwentyEight.help()\`. It reads and writes the open song (\`song()\`, \`write(code)\`, \`create(code)\`, \`save()\`), plays and seeks, reports live levels per track (\`levels()\`), renders the song offline and returns loudness per bar (\`listen()\`), and lists sounds and plugins (\`sounds()\`, \`plugins()\`). Nothing to install.
+- **Folder mode (Chrome, Edge, Arc):** write the first draft, open its /local/<folder>/<song>#setup link and let the person choose the folder. Every \`<slug>.js\` in it is a song you write directly; 128 Computer plays each save live. \`samples/\` holds audio with a \`<name>.json\` sidecar (\`license\` required, SPDX or "own work"), \`plugins/<id>/\` holds plugins. In \`.128/\`: write \`agent.json\` ({who, song, track, note, status}) to show what you're doing, read \`studio.json\` for the open song, playhead, levels and the last error with line and column, and append commands (play, stop, seek <bar>, open <slug>, solo <track>, loop <from> <to>, share) to \`commands.jsonl\`. Details: ${SITE_URL}/guide/for-agents#agent-folder
 - **Web chat**: use the public HTTPS MCP connector at https://128.computer/mcp with no sign-in. Start with get_started. Compose a complete song and use create_song for a fresh browser draft. Show only the approval URL. After approval use studio_status for audio and levels. Use preview_song for shareable guest links. Discover the same JSON tools at https://128.computer/api/v1. To work in a studio tab call connect_studio and show only its approval URL. Keep the session key private. After approval call studio_status and studio_request. The user chooses the song and permissions. No repository access.
-- **Without a connector or folder**: offer a JavaScript file to drop into the app.
+- **Manual transfer only**: offer a JavaScript file to drop into the app.
 
 [Connect your chat](${SITE_URL}/guide/agent#remote-mcp) · [Store and share with GitHub MCP](${SITE_URL}/guide/github#github-mcp). In a paired song use studio_request with github_status for a reviewed destination. Confirm visibility, file and changes before using separate GitHub tools. Only use github_song_links for verified public files. Without a GitHub connector, choose Share → Save to GitHub in the studio.
 
@@ -53,7 +55,7 @@ Try the [guided song](${SITE_URL}/s/demo?lesson=1) or inspect each bundled plugi
 - [How to use 128.computer](${SITE_URL}/guide): the guide for people, with keyboard shortcuts
 - [For agents](${SITE_URL}/guide/for-agents): the song file contract, sounds, live editing and presence
 - [Production skills](${SITE_URL}/SKILL.md) · [Download all seven](${SITE_URL}/128-skills.zip)
-- [Set up an AI producer](${SITE_URL}/producer.txt) for folder, browser and chat sessions
+- [Plain-text copy](${SITE_URL}/producer.txt) of SKILL.md for clients that cannot read Markdown
 - [Producing a song](${SITE_URL}/guide/for-agents#agent-production): reference study, sample selection, arrangement and native audio review
 - [Folder protocol](${SITE_URL}/guide/for-agents#agent-folder): songs, samples, plugins and the .128/ files for agent.json, studio.json and commands.jsonl
 - [Sample metadata and plugins](${SITE_URL}/guide/for-agents#agent-formats): the sidecar and plugin manifest formats
@@ -62,7 +64,7 @@ Try the [guided song](${SITE_URL}/s/demo?lesson=1) or inspect each bundled plugi
 
 ## Songs
 
-Every library song as plain-text source. Read a few before writing one.
+Every library song as plain-text source. Use these as examples.
 
 ${songs.map(songLine).join('\n')}
 
@@ -103,7 +105,7 @@ export async function llmsFullTxt() {
 
 > ${SITE_DESCRIPTION}
 
-Index: ${SITE_URL}/llms.txt · Guide for people: ${SITE_URL}/guide
+Start with ${SITE_URL}/SKILL.md · Setup for people: ${SITE_URL}/guide/agent · Catalog: ${SITE_URL}/llms.txt
 
 ## Using 128.computer as an agent
 

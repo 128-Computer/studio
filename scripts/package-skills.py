@@ -9,7 +9,7 @@ root = Path('public')
 names = 'producer reference samples arrangement mix mastering listen'.split()
 example = (root / 'SKILL.md').read_text().split('```js\n')[1].split('```')[0]
 (root / 'skills/first-light.js').write_text(example)
-files = ['SKILL.md', 'skills/README.md', 'skills/first-light.js']
+files = ['SKILL.md', 'AGENTS.md', 'skills/README.md', 'skills/first-light.js']
 for name in names:
     for file in ['SKILL.md', 'agents/openai.yaml']:
         files.append(f'skills/strudel-{name}/{file}')

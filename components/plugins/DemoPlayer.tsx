@@ -74,7 +74,7 @@ function Player({plugin, demo, guided}) {
     apply(next.text)
     setStep(step + 1)
   }
-  const request = 'Edit this 128.computer Strudel song. Read https://128.computer/llms.txt first. Return the complete edited song as one .js file. ' + prompt + '\n\n' + code
+  const request = 'Edit this 128.computer Strudel song. Read https://128.computer/SKILL.md and work from this supplied draft. Return the complete edited song as one .js file. ' + prompt + '\n\n' + code
   async function copyRequest() {
     try { await navigator.clipboard.writeText(request); setCopy('Copied') }
     catch { setCopy('manual') }

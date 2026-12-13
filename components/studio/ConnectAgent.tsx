@@ -23,7 +23,7 @@ Run await oneTwentyEight.ready() and check oneTwentyEight.capabilities(). Use on
 After oneTwentyEight.write(the whole file), check the result and run await oneTwentyEight.analyze() before rendering. Review crowded bars, then measure with await oneTwentyEight.listen() and hear the audio. Put // @by <your name> at the top. Don't play audio out loud unless I ask; I'm listening in my own tab. When it's good, oneTwentyEight.save() keeps it in my browser.`
 }
 
-const docsLine = origin => `Docs: ${origin}/llms.txt is the index, ${origin}/guide/for-agents is the song file contract, and ${origin}/llms-full.txt has everything in one file.`
+const docsLine = origin => `Use ${origin}/llms.txt for examples and ${origin}/llms-full.txt for the technical reference.`
 
 export function folderText({origin, meta, slug, dir, name}) {
   const where = dir || `the folder "${name}" (ask me for its full path)`
@@ -42,7 +42,7 @@ Talk to 128 Computer through .128/ in that folder:
 - If capabilities.strudel is 1, append capabilities, methods filter, describe lpf, instruments electric guitar or listen as individual commands. Check the matching new results in commands.recent.
 - For a major edit, optionally send checkpoint Before drum rewrite while this song is open. Check capabilities.history and the matching result in commands.recent. 128 Computer manages .128/history/ for you.
 
-${docsLine(origin)} The folder protocol is at ${origin}/guide/agent#agent-folder-mode. Read two or three songs before you write.
+${docsLine(origin)} The folder protocol is at ${origin}/guide/for-agents#agent-folder.
 
 Keep everything in the folder and don't play audio out loud yourself; I'm listening here.`
 }
@@ -66,7 +66,7 @@ Keep everything in the song file and don't edit the app's code. Don't play audio
 
 ${docs}
 
-Write the whole song as one JavaScript file: comment metadata first (// @title, // @genre, // @bpm, // @key, // @bars, // @by <your name>, one // @section <bar> <Name> per section), then setcpm(<bpm>/4), then one paragraph per track with a // Name comment above a label like kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. If I supplied code, start from that version. If I gave no brief, ask what to change. Use get_started and preview_song if you have the 128 Computer MCP connector and I approve sharing this draft by link. Otherwise reply with the code in one block and I'll use New song → Paste code → Bring it in (or drop the .js file on 128 Computer).`
+Write the whole song as one JavaScript file: comment metadata first (// @title, // @genre, // @bpm, // @key, // @bars, // @by <your name>, one // @section <bar> <Name> per section), then setcpm(<bpm>/4), then one paragraph per track with a // Name comment above a label like kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. If I supplied code, start from that version. If I gave no brief, ask what to change. For this manual transfer, reply with the code in one block and I'll use New song → Paste code → Bring it in (or drop the .js file on 128 Computer).`
 }
 
 export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, agent, onFolderCopy, placement = 'bottom end' as import('react-aria-components').PopoverProps['placement']}) {
@@ -111,7 +111,7 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
       brief.trim() || 'Check the opening, then compare it with the busiest part of the song.',
     ].join('\n\n')
     if (current.id === 'remote') return [
-      'Use the 128 Computer connector. Start with get_started for the guide and tools. Call connect_studio and show me only the approval link. Keep the session key private. After I confirm, check studio_status and use studio_request on the approved song. If I ask to save with GitHub, check for a separate GitHub connector and confirm the destination and changes before writing.',
+      'Use the 128 Computer connector. Start with get_started for the guide and tools. For this existing song call connect_studio with your display name and show me only the approval link. Keep the session key private. After I confirm, check studio_status and use studio_request on the approved song. If I ask to save with GitHub, check for a separate GitHub connector and confirm the destination and changes before writing.',
       brief.trim() || 'Check my mix for clipping.',
     ].join('\n\n')
     const setup = inFolder ? folderText({origin, meta, slug, dir: f.path.trim(), name: f.name})

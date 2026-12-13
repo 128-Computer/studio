@@ -5,12 +5,15 @@ description: Hear Strudel songs, references and samples through the model's nati
 
 # Listen by ear
 
+Use this skill to hear an actual recording or compare takes. For a specific balance problem, continue with [Mix](../strudel-mix/SKILL.md). For a full song, start with [Producer](../strudel-producer/SKILL.md). For connection help, see [setup](https://128.computer/SKILL.md).
+
 For a silent audition, `await oneTwentyEight.ready()` then pass an exact `oneTwentyEight.instruments()` key to `await oneTwentyEight.preview(key)`. Send the returned WAV to audio input. The folder command `listen` gives measurements for the open saved song. MIDI and OSC output require a separate recording to hear.
 
 Produce by ear. Send real audio into your model's native audio input and react to what you hear: the groove, the hook, what carries each section, what feels wrong. Meters and score checks support specific decisions. They don't replace listening. Never play through speakers unless asked, and never claim to have heard audio that didn't reach you.
 
 ## Get the audio
 
+- **Remote MCP** — After approval, check `studio_status` for the opening of a new song. For another passage, use `studio_request` with action `audio` and a one-based bar, then `studio_status`. A WAV covers up to five seconds. If your client cannot receive it, use `format: "summary"` for measurements and ask for an attached WAV if listening matters. Respect a declined audio request.
 - **Browser:** `await oneTwentyEight.audio('wav')` renders the open song offline; `await oneTwentyEight.audio('wav', {from: 9, to: 24})` renders just those bars. Pass the Blob to your host's audio input. If the tab can't hand over audio, use a WAV from the song's download menu.
 - **Any file:** `python3 scripts/hear.py FILE --start 30 --seconds 45` prints a base64 WAV (24 kHz mono by default) for hosts that take audio as data. Use `--channel stereo` when width or phase matters. In a Codex host, see [the helper](#codex-helper).
 - **Chat:** review attached recordings directly.
@@ -19,7 +22,7 @@ Never send a private file to a third-party service without consent.
 
 ## How to listen
 
-- **Default to 30–60 second chunks.** That's long enough to feel a section and its transition. Walk a whole song in consecutive chunks with a little overlap.
+- **For a full recording, use 30–60 second chunks.** That's long enough to feel a section and its transition. Walk a whole song in consecutive chunks with a little overlap.
 - **Go short for detail.** Use 5–15 seconds with a bar of lead-in to judge a fill, a seam, a release or a revision you just made.
 - **Batch sample auditions into one clip.** Don't send each candidate separately. Write a short audition pattern that plays the candidates one after another, ideally over the same backing, and render it once:
 

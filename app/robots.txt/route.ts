@@ -5,7 +5,7 @@ export const dynamic = 'force-static'
 
 export function GET() {
   return new Response(`# 128.computer welcomes crawlers and agents.
-# Agents: start at ${SITE_URL}/llms.txt (full guide: ${SITE_URL}/llms-full.txt)
+# Agents: start at ${SITE_URL}/SKILL.md (catalog: ${SITE_URL}/llms.txt, reference: ${SITE_URL}/llms-full.txt)
 
 User-Agent: *
 Allow: /

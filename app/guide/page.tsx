@@ -44,7 +44,7 @@ export default async function Guide() {
         <a className="button" href="/s/demo?lesson=1">Try a guided song</a>
         <a href="/studio-tour.mp4">Watch a song take shape · 0:44</a>
       </div>
-      <p>Using a web chat? <a href="/guide/agent#remote-mcp">Connect Claude or ChatGPT with MCP</a> or <a href="/guide/github#github-mcp">save a song with GitHub</a>.</p>
+      <p>Give your AI <a href="/SKILL.md">128.computer/SKILL.md</a> and a musical idea. Using a remote chat? <a href="/guide/agent#remote-mcp">Connect Claude or ChatGPT with MCP</a>. Later, you can <a href="/guide/github#github-mcp">save a song with GitHub</a>.</p>
       <Shot name="visual">Iron Bend at bar 7. The yellow band marks the section on loop, <b>Underneath</b>. Select any screenshot to enlarge it.</Shot>
 
       <h2 id="start">Start in a minute</h2>

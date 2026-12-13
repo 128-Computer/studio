@@ -53,14 +53,14 @@ export const PAGES = [
   {slug: 'studio', title: 'Around the studio', blurb: 'Play, loop and mix a song. Edit its code, add effects and plugins, and find sounds.',
     sections: [['studio', 'Around 128 Computer'], ['edit', 'Edit the kick'], ['effects', 'Effects and plugins'], ['sounds', 'Find a sound']]},
   {slug: 'agent', title: 'Set up your agent', blurb: 'Ask your AI for a beat or a new bass line. Work on the song file directly or connect Claude or ChatGPT with MCP.',
-    sections: [['agent', 'Set up your agent'], ['agent-folder-mode', 'Folder'], ['agent-browser', 'Chrome'], ['remote-mcp', 'Claude and ChatGPT with MCP'], ['agent-chat', 'Chat without a connector'], ['skills', 'Agent skills']]},
+    sections: [['agent', 'Start in your agent'], ['agent-folder-mode', 'Folder'], ['agent-browser', 'Chrome'], ['remote-mcp', 'Claude and ChatGPT with MCP'], ['agent-chat', 'Chat without a connector'], ['custom-prompt', 'Customize a prompt'], ['skills', 'Optional skills']]},
   {slug: 'songs', title: 'Bring and share songs', blurb: 'Open a song from a file or link, share a playable remix, or download a copy.',
     sections: [['bring', 'Bring your song'], ['strudel', 'Open a song link'], ['share', 'Share and export']]},
   {slug: 'github', title: 'GitHub and contributing', blurb: 'Save and share songs with GitHub or GitHub MCP. Contribute plugins, packs and songs.',
     sections: [['github', 'Choose songs from GitHub'], ['github-mcp', 'Save and share with GitHub MCP'], ['contribute', 'Contribute']]},
   {slug: 'more', title: 'Visuals, shortcuts and phones', blurb: 'Visuals and posters, stickers, every keyboard shortcut, and 128 Computer on a phone.',
     sections: [['visuals', 'Visuals and posters'], ['stickers', 'Stickers'], ['keys', 'Keyboard shortcuts'], ['phones', 'Phones']]},
-  {slug: 'for-agents', title: 'For agents', blurb: 'The song file contract: format, sounds, folders, live editing and presence.', sections: []},
+  {slug: 'for-agents', title: 'Agent reference', blurb: 'Look up song syntax, folder commands, browser calls and remote MCP tools.', sections: []},
 ] as const
 
 export type GuideSlug = typeof PAGES[number]['slug']

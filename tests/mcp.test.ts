@@ -45,6 +45,8 @@ test('MCP handshake, version negotiation and notifications need no session', asy
 
 test('starter guide and public GitHub links work in the real listener and remix routes', async () => {
   const {guides,github} = (await call('get_started')).structuredContent
+  assert.equal(guides.setup,'https://128.computer/guide/agent')
+  assert.equal(guides.instructions,'https://128.computer/SKILL.md')
   assert.equal(guides.start,'https://128.computer/guide')
   assert.equal(guides.github,'https://128.computer/guide/github#github-mcp')
   assert.match(github,/github_status/)
