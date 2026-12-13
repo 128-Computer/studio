@@ -40,6 +40,8 @@ export default function Privacy() {
       <h2 id="usage">Anonymous usage counts</h2>
       <p>128 Computer counts a few things per day, such as plays, new songs and share links, so we can see what gets used. Each count is a day, an event name and a number. It carries no name, account, address or device.</p>
 
+      <p>We use <a href="https://usefathom.com/privacy" rel="noopener noreferrer">Fathom Analytics</a> to count page visits and see which sites send visitors here. We group local projects and GitHub links by type so the page paths we report exclude filenames, repository names and unlisted Gist IDs. Song code in a link’s fragment stays out of those counts.</p>
+
       <h2 id="email">Email</h2>
       <p>We store your verified GitHub email in our account database. The updates box starts checked. Choose <b>Subscribe and continue</b> to join the list. Uncheck it, choose <b>No thanks</b> or dismiss the prompt to skip updates. Only subscribed addresses appear in the admin mailing list export. Change it any time with <b>Email updates</b> in the account menu.</p>
 
