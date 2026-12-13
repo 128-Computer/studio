@@ -104,7 +104,7 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
     <div className="sideFooter">
       <a href="/guide">Guide</a>
       <a href="/about">About</a>
-      <a href={DONATE_URL || '/about#support'} target={DONATE_URL ? '_blank' : undefined} rel="noopener noreferrer" title={DONATE_URL ? 'Leave a one-time tip on Stripe' : undefined}>Support</a>
+      <a href={DONATE_URL || '/about#support'} target={DONATE_URL ? '_blank' : undefined} rel="noopener noreferrer" title={DONATE_URL ? 'Leave a one-time tip on Stripe' : undefined}><Icon name="heart" size={12}/>Tip jar</a>
       <span className="grow" style={{flex: 1}}/>
       <IconButton className="sideFooterIcon" label="Settings" tooltip="Settings" shortcut="⌘ ," placement="top" onPress={onSettings}><Icon name="gear" size={16}/></IconButton>
       <IconButton className="sideFooterIcon" label="Stickers" placement="top" onPress={onStickers}><Icon name="sticker" size={16}/></IconButton>

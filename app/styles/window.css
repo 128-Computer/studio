@@ -75,7 +75,7 @@ a.sideRow:focus-visible, a.songCardText:focus-visible { outline: 2px solid var(-
 }
 .sideFooter button { border: 0; background: none; color: var(--label-2); padding: 2px 4px; border-radius: 5px; font-size: 11px; }
 .sideFooter button:hover, .sideFooter a:hover { background: var(--fill); color: var(--label); }
-.sideFooter a { color: var(--label-2); padding: 2px 4px; border-radius: 5px; font-size: 11px; text-decoration: none; }
+.sideFooter a { color: var(--label-2); padding: 2px 4px; border-radius: 5px; font-size: 11px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
 .empty { padding: 18px 10px; color: var(--label-3); font-size: 12px; text-align: center; }
 
 /* ─── Main column ────────────────────────────────────────── */

@@ -103,7 +103,7 @@ async function songText(id) {
   return r.text()
 }
 
-export default function Studio({songs: initialSongs, initialSlug, initialCode}: {songs: import('../../lib/contracts').LibrarySong[], initialSlug?: string, initialCode?: string}) {
+export default function Studio({songs: initialSongs, initialSlug, initialCode, initialFilter = 'all', page, catalog}: {songs: import('../../lib/contracts').LibrarySong[], initialSlug?: string, initialCode?: string, initialFilter?: string, page?: import('react').ReactNode, catalog?: unknown[]}) {
   const [songs, setSongs] = useState(initialSongs)
   const [slug, setSlug] = useState(initialSlug ?? null)
   const [storageId, setStorageId] = useState(initialSlug ?? null)
@@ -336,15 +336,23 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode}: 
   }, [run])
 
   // Back to the start screen. Leaving a song stops it.
-  const [browse, setBrowse] = useState('all')
+  const [browse, setBrowse] = useState(initialFilter)
+  const [detail, setDetail] = useState(page ?? null)
   const [homeQuery, setHomeQuery] = useState('')
   const query = slug ? '' : homeQuery
   const projects = useMemo(() => browseProjects(songs, mine, folderState.songs, browse, query),
     [songs, mine, folderState.songs, browse, query])
   function filterProjects(filter: string) {
     setBrowse(filter)
+    setDetail(null)
     setHomeQuery('')
   }
+  useEffect(() => {
+    if (slug || detail) return
+    const want = browse === 'plugins' || browse === 'sounds' ? '/' + browse : '/'
+    const here = location.pathname.replace(/\/+$/, '') || '/'
+    if (here !== want && (here === '/' || /^\/(plugins|sounds)(\/|$)/.test(here))) history.replaceState(history.state, '', want)
+  }, [browse, slug, detail])
   const archive = useRef<import('./SongPages').ArchivePosition | null>(null)
   const home = useCallback((push = true) => {
     ++loadId.current
@@ -418,6 +426,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode}: 
     if (source) text = remixCode(text, source, location.origin)
     const name = (shared ? v.summary.title : title?.trim()) || title?.trim() || v.summary.title
     const go = () => { place(text, title, shared); toast.success(`Brought in ${name}`, {description: `${v.summary.tracks} tracks · ${v.summary.bpm} BPM`}) }
+    if (shared && community && isGuest() && !v.warnings.length) return go()
     if (shared) return setShared({title: name, summary: v.summary, warnings: v.warnings, code: text, go, from, community})
     if (!v.warnings.length) return go()
     toast.warning('Check this song before it plays', {description: v.warnings.join(' ') + ' Only bring it in if you trust where it came from.',
@@ -513,7 +522,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode}: 
   // else's code too, so it takes the same check as a shared link.
   const openGitHub = useCallback((src: GitHubSource, community = isCommunity(src)) => {
     const away = guestUrlFor(studioPath(src))
-    if (away) { window.open(away, '_blank', 'noopener'); return }
+    if (away) { location.assign(away); return }
     const id = toast.loading('Opening from GitHub…', {description: describeGitHub(src)})
     fetchGitHubSong(src).then(s => { toast.dismiss(id); bring(s.code, s.title, {shared: true, from: s.from, community}) })
       .catch(e => toast.error("Can't open that song from GitHub", {id, description: e.message}))
@@ -537,6 +546,8 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode}: 
       const s = songFromLocation()
       if (s && s !== slug) open(s, {push: false})
       else if (!s && slug) home(false)
+      const cat = location.pathname.match(/^\/(plugins|sounds)\/?$/)
+      if (cat) { setDetail(null); setBrowse(cat[1]) }
     }
     addEventListener('popstate', pop)
     return () => removeEventListener('popstate', pop)
@@ -890,7 +901,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode}: 
     {guest && <GuestBanner code={code}/>}
     <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)}/>
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
-    {!slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
+    {!slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
     <PluginRackProvider code={code} setCode={setCode} onLive={onLive} tracks={tracks} evaluated={evaluated != null}>
     <div className="main">
       <Toolbar code={code} librarySong={!!current} original={original} onOriginal={() => openFromList(original.slug)}

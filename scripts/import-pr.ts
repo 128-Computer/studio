@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Bring open pull requests from the public studio and skills repositories into
+// Bring open pull requests from the public studio, skills and library repositories into
 // this repository as pull requests, with paths mapped back and the author kept.
 // The patch is only applied, never run. Usage:
 //   node scripts/import-pr.ts scan                 import every open PR not yet imported
@@ -8,17 +8,23 @@
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 
-export const sources = {studio: '128-Computer/studio', skills: '128-Computer/skills'} as const
+export const sources = {studio: '128-Computer/studio', skills: '128-Computer/skills', library: '128-Computer/library'} as const
 type Source = keyof typeof sources
 const home = process.env.GITHUB_REPOSITORY || '128-Computer/monorepo'
 const LABEL = 'imported'
-const MARK = /^Imports: (128-Computer\/(?:studio|skills))#(\d+)$/m
+const MARK = /^Imports: (128-Computer\/(?:studio|skills|library))#(\d+)$/m
 
 const skillsOverlay = new Set(['LICENSE', 'README.md'])
 
 export function mapPath(source: Source, path: string): string | null {
   if (!path || path.includes('..') || path.startsWith('/') || path.startsWith('.github/')) return null
   if (source === 'studio') return path
+  if (source === 'library') {
+    if (path === 'README.md' || /^LICENSES\/[\w.-]+$/.test(path)) return 'export/library/' + path
+    if (/^songs\/[\w-]+\.(js|notes\.md)$/.test(path) && !path.startsWith('songs/_')) return path
+    if (/^(plugins|packs)\/[\w-]+\/[\w./-]+$/.test(path)) return path
+    return null
+  }
   if (skillsOverlay.has(path)) return 'export/skills/' + path
   if (path === 'AGENTS.md' || /^skills\/strudel-[\w-]+\//.test(path)) return 'public/' + path
   return null
@@ -120,7 +126,7 @@ async function close(number: number) {
 if (import.meta.filename === process.argv[1]) {
   const [cmd, a, b] = process.argv.slice(2)
   if (cmd === 'scan') await scan()
-  else if (cmd === 'import') { assert.ok(a in sources && Number(b) > 0, 'import <studio|skills> <n>'); await importOne(a as Source, Number(b)) }
+  else if (cmd === 'import') { assert.ok(a in sources && Number(b) > 0, 'import <studio|skills|library> <n>'); await importOne(a as Source, Number(b)) }
   else if (cmd === 'close') await close(Number(a))
-  else throw new Error('Usage: scan | import <studio|skills> <n> | close <n>')
+  else throw new Error('Usage: scan | import <studio|skills|library> <n> | close <n>')
 }

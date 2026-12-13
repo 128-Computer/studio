@@ -18,7 +18,7 @@ const STEPS = '1000100010001000'
 
 const TOC = [
   ['start', 'Start in a minute'], ['studio', 'The studio'], ['edit', 'Edit'], ['effects', 'Effects and plugins'],
-  ['sounds', 'Find a sound'], ['agent', 'Set up your agent'], ['skills', 'Agent skills'], ['bring', 'Bring your song'], ['share', 'Share and export'],
+  ['sounds', 'Find a sound'], ['agent', 'Set up your agent'], ['skills', 'Agent skills'], ['bring', 'Bring your song'], ['share', 'Share and export'], ['contribute', 'Contribute'],
   ['visuals', 'Visuals and posters'], ['stickers', 'Stickers'], ['keys', 'Keyboard shortcuts'], ['phones', 'Phones'], ['agents', 'For agents'],
 ]
 
@@ -183,9 +183,19 @@ export default async function Guide() {
         <li>Click <b>Download .js</b> beside Visuals or press <kbd>Ctrl+D</kbd> to download the current Strudel code, including unsaved edits. On a phone, choose <b>Share → Download song (.js)</b>.</li>
         <li>To move a song with private recordings, choose <b>Share → Export project (.zip)…</b>. Select sounds from this browser or a connected folder. Check for names your code builds dynamically. The ZIP contains the current code and every take of each selected sound. Anyone with the file can extract the recordings. Custom packs and plugins need to be installed separately. <a href="#bring">Import the ZIP on another device</a>.</li>
         <li><b>Download MP3</b> or <b>WAV</b> renders the song, faster than real time.</li>
-        <li>To share through GitHub, put the <code>.js</code> file in a public repository or gist and send <code>128.computer/gh/&lt;owner&gt;/&lt;repo&gt;/&lt;branch&gt;/&lt;file&gt;.js</code> or <code>128.computer/gist/&lt;id&gt;</code>. It opens with the same check as a shared link. Audio can sit beside it in the repository.</li>
+        <li>To share through GitHub, put the <code>.js</code> file in a public repository or gist and send <code>128.computer/gh/&lt;owner&gt;/&lt;repo&gt;/&lt;branch&gt;/&lt;file&gt;.js</code> or <code>128.computer/gist/&lt;id&gt;</code>. It opens in the guest studio, like a shared link. Audio can sit beside it in the repository.</li>
         <li>To be listed on the <a href="/community">community page</a>, open a pull request to the community repository. A maintainer reviews and listens before it's merged.</li>
       </ul>
+
+      <h2 id="contribute">Contribute</h2>
+      <p>The plugins, sound packs and songs in the studio are open source, and so is the studio. Open a pull request on GitHub and a maintainer reviews it before it ships.</p>
+      <ul>
+        <li><b>A plugin</b>: add a folder under <code>plugins/</code> in <a href="https://github.com/128-Computer/library">128-Computer/library</a>. <a href="https://github.com/128-Computer/studio/blob/main/docs/EXTENSIONS.md">Extension authoring</a> walks through a complete plugin with its controls, face and examples.</li>
+        <li><b>A sound pack</b>: add a folder under <code>packs/</code> in the library with its <code>pack.json</code>, giving its credit, licence and sources. Say in the pull request where the audio can be downloaded.</li>
+        <li><b>A song</b>: open a pull request to <a href="https://github.com/128-Computer/community">128-Computer/community</a> to be listed on the <a href="/community">community page</a>.</li>
+        <li><b>Skills and the studio</b>: improve the agent skills in <a href="https://github.com/128-Computer/skills">128-Computer/skills</a>, or fix and build the studio in <a href="https://github.com/128-Computer/studio">128-Computer/studio</a>.</li>
+      </ul>
+      <p className="note">Your agent can do this too. Ask it to make a plugin or pack and open the pull request.</p>
 
       <h2 id="visuals">Visuals and posters</h2>
       <p>Click <b>Visuals</b> beside Shortcuts or press <kbd>V</kbd> to open a window that follows the music. The studio and its pop-out share one player. Play, pause or seek in either window. Pausing holds the scene. A separately opened Visuals page follows the most recently started song in this browser. Pick a preview or press <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd> or <kbd>=</kbd>. <b>Auto</b> changes scenes with the song sections. In the pop-out, press <kbd>L</kbd> or click <b>Code</b> to weave one line of live code into the scene. It follows a ridge in Dunes and reflects in the water in Tide. The line rotates between sounding voices. Notes light up as you hear them. For songs such as Iron Bend, you see the call that generated the sound. When no exact position is available, the track label lights instead. Press <kbd>L</kbd> again to hide the code. Drag the bar slider to cue the song. Open <b>Mix</b> to change the palette, motion speed and response to sound. Auto flash enables flashes and strobe bursts. Press <kbd>H</kbd> to hide the controls. Put it on a second screen or a projector, and press <kbd>?</kbd> in it for its controls. The poster button makes a set poster from the song itself, ready to download as a PNG.</p>
