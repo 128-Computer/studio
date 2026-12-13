@@ -42,6 +42,7 @@ try {
   // Reuse the checkout's frozen installation for this short-lived build.
   await symlink(resolve('node_modules'), join(root, 'node_modules'), 'dir')
   run('pnpm', ['run', 'gate'], root)
+  await rm(join(source, 'pack-audio.build.tar.gz'))
   await rename(source, join(out, 'source'))
   // The Freesound proxy always ships (it answers 503 until its key is set).
   // The GitHub token and account functions ship only once the GitHub App is configured.
