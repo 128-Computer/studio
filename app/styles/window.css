@@ -188,8 +188,12 @@ a.sideRow:focus-visible, a.songCardText:focus-visible { outline: 2px solid var(-
 .banner.error { background: color-mix(in srgb, var(--red) 10%, var(--content)); }
 .banner .grow { flex: 1; }
 .banner pre { margin: 0; font: 12px var(--mono); white-space: pre-wrap; color: var(--red); }
-.window.guestMode { height: calc(100% - 32px); margin-top: 32px; }
-.guestBanner { position: fixed; inset: 0 0 auto; z-index: 60; height: 32px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 12px; background: color-mix(in srgb, var(--accent) 16%, var(--window, #1c1c1e)); border-bottom: 1px solid var(--sep); color: var(--label); font-size: 12px; white-space: nowrap; overflow: hidden; }
+.window.framed { grid-template-columns: 0 minmax(0, 1fr); }
+.window.framed .sidebar, .window.framed .drawerScrim { visibility: hidden; pointer-events: none; }
+.sandboxMain { margin: 8px 8px 8px 0; gap: 6px; }
+.noSidebar .sandboxMain { margin-left: 8px; }
+.sandboxFrame { flex: 1; width: 100%; min-height: 0; border: 0; border-radius: 14px; background: var(--window, #1c1c1e); }
+.guestBanner { flex: none; min-height: 32px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 16%, var(--window, #1c1c1e)); color: var(--label); font-size: 12px; white-space: nowrap; overflow: hidden; }
 .guestBanner span { overflow: hidden; text-overflow: ellipsis; }
 .guestBanner button, .guestBanner a { border: 0; background: none; padding: 3px 6px; border-radius: 5px; color: var(--accent-text); font: 600 12px var(--font); text-decoration: none; flex: none; }
 .guestBanner button:hover, .guestBanner a:hover { background: var(--fill); }

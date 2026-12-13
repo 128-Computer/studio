@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The GitHub token exchange behind /api/github. Stateless: it swaps a code or
-// the refresh token for a short-lived user token and keeps the refresh token
-// only in an encrypted HttpOnly cookie on the person's own browser. It never
-// logs tokens and stores nothing.
+// a refresh token for a user token. Tabs reuse the short-lived grant inside
+// the same encrypted HttpOnly cookie. No server-side token storage or logs.
 //
 // Env: GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GITHUB_COOKIE_KEY (32 random
 // bytes, base64), GITHUB_ALLOWED_ORIGINS (comma-separated, default
@@ -29,9 +28,11 @@ export async function cookieKey(secret: string | undefined) {
   return crypto.subtle.importKey('raw', raw as BufferSource, 'AES-GCM', false, ['encrypt', 'decrypt'])
 }
 
-export async function seal(key: CryptoKey, token: string, expiresAt: number) {
+type Session = {t: string, e: number, access?: string, until?: number}
+
+export async function seal(key: CryptoKey, token: string, expiresAt: number, access?: string, until?: number) {
   const iv = crypto.getRandomValues(new Uint8Array(12))
-  const data = new TextEncoder().encode(JSON.stringify({t: token, e: expiresAt}))
+  const data = new TextEncoder().encode(JSON.stringify({t: token, e: expiresAt, access, until}))
   const box = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: AAD}, key, data))
   const out = new Uint8Array(iv.length + box.length)
   out.set(iv)
@@ -39,14 +40,14 @@ export async function seal(key: CryptoKey, token: string, expiresAt: number) {
   return b64.encode(out)
 }
 
-export async function open(key: CryptoKey, sealed: string | null | undefined, now = Date.now()) {
+export async function open(key: CryptoKey, sealed: string | null | undefined, now = Date.now()): Promise<Session | null> {
   if (!sealed || sealed.length > 4096 || !/^[\w-]+$/.test(sealed)) return null
   try {
     const bytes = b64.decode(sealed)
     if (bytes.length < 29) return null
     const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytes.slice(0, 12), additionalData: AAD}, key, bytes.slice(12))
-    const {t, e} = JSON.parse(new TextDecoder().decode(plain))
-    return typeof t === 'string' && typeof e === 'number' && e > now ? t : null
+    const session = JSON.parse(new TextDecoder().decode(plain))
+    return typeof session.t === 'string' && typeof session.e === 'number' && session.e > now ? session : null
   } catch { return null }
 }
 
@@ -109,12 +110,19 @@ export async function handle(request: Request, env: Env, fetcher: Fetch = fetch)
     if (redirect_uri !== origin + CALLBACK) return json({error: 'redirect_uri'}, 400)
     grant = await exchange(fetcher, {...client, code, code_verifier: verifier, redirect_uri})
   } else if (action === 'refresh') {
-    const refresh = await open(key, readCookie(request.headers.get('cookie')))
-    if (!refresh) return json({error: 'signed out'}, 401, {'set-cookie': clear})
-    grant = await exchange(fetcher, {...client, grant_type: 'refresh_token', refresh_token: refresh})
+    const session = await open(key, readCookie(request.headers.get('cookie')))
+    if (!session) return json({error: 'signed out'}, 401)
+    // GitHub revokes both previous tokens on rotation. A page load must
+    // not rotate another tab's live session. Older cookies rotate once.
+    const remaining = Math.floor(((session.until ?? 0) - Date.now()) / 1000)
+    if (session.access && remaining > 60) return json({access_token: session.access, expires_in: remaining})
+    grant = await exchange(fetcher, {...client, grant_type: 'refresh_token', refresh_token: session.t})
   } else return json({error: 'not found'}, 404)
 
-  if (!grant) return json({error: 'github refused'}, 401, {'set-cookie': clear})
-  const cookie = grant.refresh ? setCookie(await seal(key, grant.refresh, Date.now() + grant.refreshIn * 1000), grant.refreshIn) : clear
+  // A late failure must never erase a newer cookie from another tab.
+  if (!grant) return json({error: 'github refused'}, 401)
+  const now = Date.now()
+  const cookie = grant.refresh ? setCookie(await seal(key, grant.refresh, now + grant.refreshIn * 1000,
+    grant.access, now + grant.expiresIn * 1000), grant.refreshIn) : clear
   return json({access_token: grant.access, expires_in: grant.expiresIn}, 200, {'set-cookie': cookie})
 }

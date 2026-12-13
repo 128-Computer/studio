@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // One-click GitHub through a GitHub App. The person authorizes the app, the
 // token function at /api/github swaps the code for a short-lived user token
-// and keeps the refresh token in an HttpOnly cookie. The access token lives in
-// this module's memory only and is fetched again after a reload.
+// and seals the session in an HttpOnly cookie. JS keeps only a memory copy
+// of the access token, and asks the function for it again after a reload.
 import {useSyncExternalStore} from 'react'
 import {AUTH_PATH, CALLBACK_PATH, GITHUB_CLIENT_ID, LIMITS, ONE_CLICK} from './config.ts'
 import {githubLink, safeSegments, validRef} from './links.ts'
@@ -23,7 +23,11 @@ const emit = (patch: Partial<State>) => { state = {...state, ...patch}; for (con
 export function subscribe(fn: () => void) {
   listeners.add(fn)
   if (listeners.size === 1 && typeof window !== 'undefined') state = {...state, identity: ONE_CLICK ? savedIdentity() : null}
-  const off = onPrefsChange(() => emit({identity: ONE_CLICK ? savedIdentity() : null}))
+  const off = onPrefsChange(() => {
+    const identity = ONE_CLICK ? savedIdentity() : null
+    if (identity?.login !== state.identity?.login) token = null
+    emit({identity})
+  })
   return () => { listeners.delete(fn); off() }
 }
 export const getState = () => state
@@ -46,7 +50,14 @@ export async function connect(returnTo = location.pathname + location.search + l
   location.assign('https://github.com/login/oauth/authorize?' + q)
 }
 
-async function auth(action: 'token' | 'refresh' | 'logout', body?: object) {
+// The cookie is shared by tabs, and each refresh token is single-use.
+// Serialize exchanges so a waiting tab sends the latest cookie.
+function auth(action: 'token' | 'refresh' | 'logout', body?: object) {
+  const send = () => exchange(action, body)
+  return globalThis.navigator?.locks ? navigator.locks.request('128.github.session', send) : send()
+}
+
+async function exchange(action: 'token' | 'refresh' | 'logout', body?: object) {
   const res = await fetch(`${AUTH_PATH}/${action}`, {method: 'POST', credentials: 'same-origin', cache: 'no-store',
     headers: {'content-type': 'application/json'}, body: JSON.stringify(body ?? {})})
   if (action === 'logout') return null
@@ -69,7 +80,7 @@ export async function handleCallback(href = location.href) {
   const t = await auth('token', {code, verifier: pending.verifier, redirect_uri: location.origin + CALLBACK_PATH})
   if (!t) throw new Error('GitHub did not accept the sign-in. Try connecting again.')
   token = t
-  await loadIdentity().catch(() => {})
+  await loadIdentity()
   return pending.returnTo
 }
 
@@ -115,8 +126,8 @@ async function gh(path: string, {method = 'GET', body, allow = []}: Init = {}) {
 export async function loadIdentity() {
   const {json} = await gh('/user')
   const identity = readIdentity(json)
-  rememberIdentity(identity)
   emit({identity})
+  rememberIdentity(identity)
   return identity
 }
 

@@ -24,7 +24,7 @@ export default function Privacy() {
         <li>When you joined, when you were last here and how many times you have signed in.</li>
         <li>Counts of what you did while signed in: saves to GitHub, share links and community submissions. Only the counts, not what you saved or shared.</li>
       </ul>
-      <p>Your GitHub sign-in token lives in your browser&apos;s memory. To keep you signed in, an encrypted refresh token sits in a cookie that only our sign-in service can read. We don&apos;t store either one.</p>
+      <p>Your browser keeps your GitHub access and refresh tokens together in an encrypted cookie that only our sign-in service can read. This lets you stay signed in across tabs. The studio uses a short-lived copy of the access token in memory. We don&apos;t store tokens on our servers.</p>
 
       <h2 id="never">What we never keep</h2>
       <ul>

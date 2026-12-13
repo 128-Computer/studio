@@ -130,14 +130,22 @@ let synced: string | null = null
 async function sync(login: string) {
   if (synced === login) return
   synced = login
+  // Every open tab sees the same sign-in. Recheck the shared profile
+  // after the first tab has finished recording it.
+  if (navigator.locks) return navigator.locks.request('128.account.sync', () => syncProfile(login))
+  return syncProfile(login)
+}
+
+async function syncProfile(login: string) {
+  if (savedIdentity()?.login !== login) return
   const cache = readCache()
   const known = cache?.login === login
   if (known && !state.profile) emit({profile: {...cache}, status: 'ready'})
   if (known && Date.now() - cache.at < RESEEN) return
   const token = await accessToken().catch(() => null)
   if (!token) { synced = null; return }
-  const p = await hello(token, {signIn: !known})
-  if (p && !known) track('sign_in')
+  // The account service already counts a successful sign-in.
+  await hello(token, {signIn: !known})
 }
 
 function forget() {
@@ -161,5 +169,5 @@ export function useAccount() {
   useEffect(() => { if (login) sync(login); else if (identity === null && ONE_CLICK && !savedIdentity()) forget() }, [login, identity])
   // Plugin examples open on the guest origin. Its capability flag is
   // client-only, so keep the server and first hydration snapshot identical.
-  return {...account, identity, enabled: account !== SERVER && ONE_CLICK, profile: account.profile?.login === login ? account.profile : null}
+  return {...account, identity, ready: account !== SERVER, enabled: account !== SERVER && ONE_CLICK, profile: account.profile?.login === login ? account.profile : null}
 }

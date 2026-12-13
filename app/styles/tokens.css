@@ -64,7 +64,7 @@
 
 /* Appearance: lib/prepaint.ts resolves Auto, Light or Dark into data-theme before the first paint. */
 :root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   color-scheme: dark;
   --window: #1c1c1e;
   --content: #1e1e20;

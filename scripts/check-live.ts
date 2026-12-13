@@ -27,7 +27,7 @@ async function check(path: string, file = path, status = 200, compare = true) {
   return res.headers
 }
 const sameOrigin = (headers: Headers, path: string) =>
-  assert.ok(headers.get('x-frame-options') === 'SAMEORIGIN' || ancestors(headers) === "'self'", path + ' should only be framed by this site')
+  assert.ok(headers.get('x-frame-options') === 'SAMEORIGIN' || ["'self'", "'self' https://128.computer https://www.128.computer"].includes(ancestors(headers) ?? ''), path + ' should only be framed by 128.computer')
 
 for (const path of ['/', '/my/my-local', '/folder/local', '/local/folder/local']) sameOrigin(await check(path, '/index.html'), path)
 sameOrigin(await check('/render', '/render.html'), '/render')

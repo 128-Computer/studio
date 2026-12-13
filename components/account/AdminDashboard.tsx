@@ -5,15 +5,16 @@
 // an admin; this page only shows what it answers.
 import {useCallback, useEffect, useState} from 'react'
 import {Button} from '../ui'
-import {accessToken, connect} from '../../lib/github/client'
+import Icon from '../Icon'
+import {accessToken} from '../../lib/github/client'
 import {useAccount} from '../../lib/account'
-import {Avatar} from './AccountButton'
+import {Avatar, useGitHubSignIn} from './AccountButton'
 import styles from './Account.module.css'
 
 type Summary = {totals: {users: number, newThisWeek: number, active7: number, active30: number, optedIn: number}, days: string[], signups: number[], events: Record<string, number[]>}
 type User = {github_id: number, login: string, name: string | null, avatar_url: string | null, html_url: string, email: string | null,
   created_at: number, last_seen_at: number, sign_ins: number, counts: Record<string, number>}
-type View = {state: 'loading'} | {state: 'denied'} | {state: 'error', message: string} | {state: 'ready', summary: Summary, users: User[], cursor: string | null}
+type View = {state: 'loading'} | {state: 'denied'} | {state: 'expired'} | {state: 'error', message: string} | {state: 'ready', summary: Summary, users: User[], cursor: string | null}
 
 const EVENT_LABELS: Record<string, string> = {play: 'Plays', share_link: 'Share links', save_github: 'Saves to GitHub', freesound_add: 'Freesound adds',
   community_open: 'Community opens', song_create: 'New songs', sign_in: 'Sign-ins', community_submit: 'Community submissions'}
@@ -22,7 +23,7 @@ const shortDay = (day: string) => new Date(day + 'T00:00:00Z').toLocaleDateStrin
 
 async function get(path: string) {
   const token = await accessToken()
-  if (!token) throw Object.assign(new Error('Sign in again.'), {status: 401})
+  if (!token) throw Object.assign(new Error('GitHub session expired.'), {status: 401})
   const res = await fetch('/api/account/admin/' + path, {cache: 'no-store', credentials: 'same-origin', headers: {authorization: 'Bearer ' + token}})
   if (!res.ok) throw Object.assign(new Error(res.status === 503 ? 'The account service is not set up on this site.' : res.status === 404 ? 'The account service is not running here.' : `The account service answered ${res.status}.`), {status: res.status})
   return res
@@ -55,8 +56,41 @@ function Bars({days, values, label}: {days: string[], values: number[], label: s
   </figure>
 }
 
+function Access({message, action, loading = false, retry}: {message?: string, action?: string, loading?: boolean, retry?: () => void}) {
+  const [error, setError] = useState('')
+  const {signingIn, signIn} = useGitHubSignIn(e => setError(String(e?.message ?? e)), '/admin')
+  return <main className={styles.entry} data-theme="dark"><div className={styles.backdrop}>
+    <section className={styles.card} aria-labelledby="admin-heading">
+      <img className={styles.mark} src="/icon.svg" width={48} height={48} alt="128.computer"/>
+      <h1 id="admin-heading">Studio admin</h1>
+      {message && <p role={loading ? 'status' : retry ? 'alert' : undefined}>{message}</p>}
+      {loading && <span className="spinner" aria-hidden/>}
+      {retry && <Button className={styles.login} onPress={retry}>Try again</Button>}
+      {action && <Button className={styles.login} onPress={signIn} isDisabled={signingIn}>
+        {signingIn ? <span className="spinner" aria-hidden/> : <Icon name="github" size={16}/>}
+        {signingIn ? 'Connecting…' : action}
+      </Button>}
+      {error && <p role="alert">{error}</p>}
+      <nav><a href="/">← Back to studio</a><a href="/privacy">Privacy</a></nav>
+    </section>
+  </div></main>
+}
+
 export default function AdminDashboard() {
-  const {identity, enabled} = useAccount()
+  const {identity, enabled, ready} = useAccount()
+  if (!ready) return <Access loading message="Checking your session…"/>
+  if (!enabled) return <Access message="GitHub sign-in isn’t configured on this site."/>
+  if (!identity) return <Access action="Sign in with GitHub"/>
+  return <Dashboard key={identity.login} login={identity.login}/>
+}
+
+function failure(e: {status?: number, message?: string}): View {
+  if (e.status === 403) return {state: 'denied'}
+  if (e.status === 401) return {state: 'expired'}
+  return {state: 'error', message: e.message || 'Couldn’t load the dashboard.'}
+}
+
+function Dashboard({login}: {login: string}) {
   const [view, setView] = useState<View>({state: 'loading'})
   const [event, setEvent] = useState('all')
   const [more, setMore] = useState(false)
@@ -68,10 +102,10 @@ export default function AdminDashboard() {
       const page = await (await get('users')).json()
       setView({state: 'ready', summary, users: page.users, cursor: page.next_cursor})
     } catch (e) {
-      setView(e?.status === 403 ? {state: 'denied'} : {state: 'error', message: String(e?.message ?? e)})
+      setView(failure(e))
     }
   }, [])
-  useEffect(() => { if (identity) load() }, [identity, load])
+  useEffect(() => { load() }, [load])
 
   async function loadMore() {
     if (view.state !== 'ready' || !view.cursor) return
@@ -79,7 +113,7 @@ export default function AdminDashboard() {
     try {
       const page = await (await get('users?cursor=' + encodeURIComponent(view.cursor))).json()
       setView({...view, users: [...view.users, ...page.users], cursor: page.next_cursor})
-    } catch (e) { setView({state: 'error', message: String(e?.message ?? e)}) }
+    } catch (e) { setView(failure(e)) }
     finally { setMore(false) }
   }
 
@@ -89,18 +123,13 @@ export default function AdminDashboard() {
       const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: `128-emails-${new Date().toISOString().slice(0, 10)}.csv`})
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-    } catch (e) { setView({state: 'error', message: String(e?.message ?? e)}) }
+    } catch (e) { setView(failure(e)) }
   }
 
-  if (!enabled) return <p>Sign-in isn&apos;t set up on this site.</p>
-  if (!identity) return <>
-    <p>Sign in with GitHub to see accounts and usage.</p>
-    <p><Button variant="primary" onPress={() => connect('/admin').catch(e => setView({state: 'error', message: String(e?.message ?? e)}))}>Sign in with GitHub</Button></p>
-    {view.state === 'error' && <p role="alert">{view.message}</p>}
-  </>
-  if (view.state === 'loading') return <p role="status">Loading…</p>
-  if (view.state === 'denied') return <p>Only admins can see this.</p>
-  if (view.state === 'error') return <><p role="alert">{view.message}</p><p><Button onPress={load}>Try again</Button></p></>
+  if (view.state === 'loading') return <Access loading message="Checking access…"/>
+  if (view.state === 'denied') return <Access message={'@' + login + ' doesn’t have admin access to 128.computer.'} action="Use another GitHub account"/>
+  if (view.state === 'expired') return <Access message="Your session has expired. Reconnect your GitHub account." action="Sign in with GitHub"/>
+  if (view.state === 'error') return <Access message={view.message} retry={load}/>
 
   const {summary, users, cursor} = view
   const names = Object.keys(summary.events).sort()
@@ -110,7 +139,9 @@ export default function AdminDashboard() {
   const tiles: [string, number][] = [['Users', summary.totals.users], ['New this week', summary.totals.newThisWeek],
     ['Active, 7 days', summary.totals.active7], ['Active, 30 days', summary.totals.active30], ['Opted-in emails', summary.totals.optedIn]]
 
-  return <>
+  return <main className={styles.dashboard} data-theme="dark"><article className={styles.wide}>
+    <nav><a href="/">← Back to studio</a><span>@{login}</span></nav>
+    <h1>Studio admin</h1>
     <div className={styles.tiles}>{tiles.map(([label, n]) => <div key={label} className={styles.tile}><b>{n.toLocaleString()}</b><span>{label}</span></div>)}</div>
 
     <h2>Sign-ups, last 30 days</h2>
@@ -151,5 +182,5 @@ export default function AdminDashboard() {
     {!users.length && <p className={styles.note}>No one has signed in yet.</p>}
     {cursor && <p><Button isDisabled={more} onPress={loadMore}>{more ? 'Loading…' : 'Load more'}</Button></p>}
     <p className={styles.note}>Emails show only for people who opted in to updates. Usage counts are anonymous and per day.</p>
-  </>
+  </article></main>
 }

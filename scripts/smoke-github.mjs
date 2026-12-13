@@ -1,6 +1,7 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {server, url} from './smoke-server.mjs'
+import {handle} from '../functions/api/github/_auth.ts'
 
 const browser = await chromium.launch({channel: 'chrome', args: ['--mute-audio']})
 try {
@@ -36,6 +37,7 @@ try {
   if (!status.enabled) {
     console.log('GitHub App disabled for this build. Skipping signed-in checks.')
   } else {
+    await checkAdmin()
     const dialog = p.getByRole('dialog', {name: 'GitHub connected'})
     await dialog.waitFor()
     assert.equal(await dialog.getByRole('checkbox').isChecked(), true)
@@ -64,3 +66,72 @@ try {
     console.log('Verified opt-out, layout, selection, listing and persistence')
   }
 } finally { await browser.close(); server.close() }
+
+// Run the real callback and session handler with a simulated GitHub grant.
+// Two already-open pages hear the storage change before the callback returns.
+async function checkAdmin() {
+  const context = await browser.newContext()
+  const env = {GITHUB_ALLOWED_ORIGINS: url, GITHUB_CLIENT_ID: 'fixture', GITHUB_CLIENT_SECRET: 'fixture',
+    GITHUB_COOKIE_KEY: Buffer.alloc(32, 7).toString('base64')}
+  const access = 'fixture'.repeat(6)
+  const identity = {github_id: 23, login: 'listener', avatar_url: 'https://avatars.githubusercontent.com/u/23', html_url: 'https://github.com/listener'}
+  const grant = {access_token: access, expires_in: 28800, refresh_token: 'secret'.repeat(10)}
+  let exchanges = 0, adminStatus = 200, authorizations = 0, hellos = 0
+  const summary = {totals: {users: 1, newThisWeek: 1, active7: 1, active30: 1, optedIn: 0}, days: ['2026-01-01'], signups: [1], events: {play: [3]}}
+  await context.route('**/*', async route => {
+    const req = route.request()
+    const {origin, pathname, searchParams} = new URL(req.url())
+    if (origin === 'https://github.com' && pathname === '/login/oauth/authorize') {
+      authorizations++
+      const target = new URL(searchParams.get('redirect_uri'))
+      assert.equal(target.href, url + '/github/callback')
+      target.searchParams.set('state', searchParams.get('state'))
+      target.searchParams.set('code', 'fixture')
+      return route.fulfill({contentType: 'text/html', body: '<script>location.replace(' + JSON.stringify(target.href) + ')</script>'})
+    }
+    if (origin === 'https://api.github.com' && pathname === '/user') {
+      return route.fulfill({json: identity, headers: {'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}})
+    }
+    if (origin !== url) return route.abort()
+    if (pathname.startsWith('/api/github/')) {
+      const request = new Request(req.url(), {method: 'POST', headers: await req.allHeaders(), body: req.postData()})
+      const res = await handle(request, env, async () => {
+        exchanges++
+        return Response.json(grant)
+      })
+      return route.fulfill({status: res.status, headers: Object.fromEntries(res.headers), body: await res.text()})
+    }
+    if (pathname.startsWith('/api/account/admin/')) {
+      assert.equal(req.headers().authorization, 'Bearer ' + access)
+      return route.fulfill({status: adminStatus, json: adminStatus !== 200 ? {} : pathname.endsWith('/summary') ? summary : {users: [], next_cursor: null}})
+    }
+    if (pathname === '/api/account/hello') hellos++
+    if (pathname.startsWith('/api/account/')) return route.fulfill({json: identity})
+    return route.continue()
+  })
+  const pages = await Promise.all([1, 2, 3].map(() => context.newPage()))
+  const login = page => page.getByRole('button', {name: 'Sign in with GitHub'})
+  const ready = page => page.getByRole('heading', {name: 'Users'}).waitFor()
+  await Promise.all(pages.map(async page => {
+    page.setDefaultTimeout(12000)
+    await page.goto(url + '/admin')
+    await login(page).waitFor()
+  }))
+  const [page] = pages
+  await login(page).click()
+  await Promise.all(pages.map(ready))
+  await page.reload()
+  await ready(page)
+  assert.equal(hellos, 1)
+  assert.equal(exchanges, 1)
+  assert.equal(authorizations, 1)
+  adminStatus = 403
+  await page.reload()
+  await page.getByText(/doesn’t have admin access/).waitFor()
+  adminStatus = 401
+  await page.reload()
+  await login(page).waitFor()
+  assert.equal(authorizations, 1)
+  await context.close()
+  console.log('Verified admin sign-in, multi-tab session reuse, reload, denial and expiry')
+}

@@ -34,3 +34,9 @@ export function guestUrlFor(pathAndHash: string): string | null {
   if (!g || isGuest()) return null
   return g + (pathAndHash.startsWith('/') ? pathAndHash : '/' + pathAndHash)
 }
+
+// A guest page inside 128.computer's sandbox frame. It talks to the page around
+// it only by these messages, and only to the main origin.
+export const isFramed = () => typeof window !== 'undefined' && window.parent !== window
+export type FrameMessage = {type: '128:song', code: string, title: string} | {type: '128:sidebar'}
+export function tellParent(m: FrameMessage) { if (isFramed()) parent.postMessage(m, mainOrigin()) }

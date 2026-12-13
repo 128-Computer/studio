@@ -14,7 +14,55 @@
 .footer { display: flex; gap: 6px; align-items: center; justify-content: flex-end; margin-top: 16px; }
 .sheet [role=alert] { color: var(--red); }
 
-.wide.wide { max-width: 980px; }
+.entry, .dashboard {
+  height: 100dvh; overflow: auto; background: var(--window); color: var(--label);
+  user-select: text; -webkit-user-select: text;
+}
+.backdrop {
+  display: grid; place-items: center; min-height: 100%; padding: 24px 16px;
+  position: relative; isolation: isolate;
+}
+/* The arrangement grid fades into the same surface as the rest of the page. */
+.backdrop::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(90deg, var(--grid-bar) 1px, transparent 1px) center / 160px 100%,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) center / 40px 100%,
+    linear-gradient(var(--grid) 1px, transparent 1px) center / 100% var(--row-h),
+    var(--sidebar);
+  mask-image: radial-gradient(ellipse min(72vw, 630px) 390px, #000 10%, transparent 100%);
+}
+.card {
+  width: min(100%, 360px); padding: 28px 24px 18px; text-align: center;
+  background: var(--elevated); border-radius: 14px; box-shadow: var(--shadow-pop);
+}
+.mark { display: block; margin: auto; border-radius: 11px; box-shadow: var(--control-edge); }
+.card h1 { margin: 14px 0 6px; font-size: 21px; letter-spacing: -.55px; }
+.card h1 + .login { margin-top: 14px; }
+.card p { margin: 0 auto 20px; color: var(--label-2); font-size: 14px; line-height: 1.46; text-wrap: balance; }
+.card .login { justify-content: center; width: 100%; min-height: 36px; gap: 7px; font-size: 14px; }
+.card .login:disabled { opacity: 1; cursor: progress; }
+.card :global(.spinner) { display: block; margin: 0 auto; border-top-color: currentColor; }
+.card .login :global(.spinner) { margin: 0; }
+.card .login + p { margin-top: 15px; color: var(--red); }
+.card nav, .wide nav { display: flex; align-items: center; justify-content: space-between; color: var(--label-2); font-size: 13px; }
+.card nav { margin-top: 20px; border-top: 1px solid var(--sep); padding-top: 14px; }
+.card nav a, .wide nav a { color: inherit; }
+.card nav a:hover, .wide nav a:hover { color: var(--label); }
+.wide { max-width: 1060px; margin: auto; padding: clamp(20px, 4vw, 48px) 20px 60px; }
+.wide h1 { margin: 28px 0; font-size: 26px; letter-spacing: -.4px; }
+.wide h2 { font-size: 17px; letter-spacing: -.3px; margin: 0; }
+.wide > h2, .chartHead { margin-top: 34px; }
+.wide .chart { margin-top: 16px; padding: 14px; border-radius: 12px; border: 1px solid var(--sep); background: var(--content); }
+.wide .tableWrap { border: 1px solid var(--sep); border-radius: 12px; padding: 5px; }
+.wide .chartHead { flex-wrap: wrap; }
+.wide select { max-width: 100%; }
+@media (max-width: 480px) {
+  .wide .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wide .tile:first-child { grid-column: 1 / -1; }
+  .wide .chart svg { min-width: 480px; }
+  .wide .chart { overflow: auto; }
+}
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 28px; }
 .tile { padding: 12px 14px; border-radius: var(--radius); background: var(--fill); }
 .tile b { display: block; font: 700 28px/1.1 var(--font); font-variant-numeric: tabular-nums; color: var(--label); }

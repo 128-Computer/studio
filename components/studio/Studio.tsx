@@ -55,8 +55,8 @@ import {songUrl, songFromLocation, folderFromLocation} from '../../lib/songUrl'
 import {PluginRackProvider, PluginWindows} from '../plugins/Rack'
 import {openOwnSong} from '../github/openOwn'
 import {track} from '../../lib/account'
-import {guestOrigin, guestUrlFor, isGuest, mainOrigin} from '../../lib/guest'
-import GuestBanner from './GuestBanner'
+import {guestOrigin, guestUrlFor, isFramed, isGuest, mainOrigin, tellParent} from '../../lib/guest'
+import SandboxFrame from './SandboxFrame'
 
 const HistorySheet = dynamic(() => import('./HistorySheet'))
 const MasterSheet = dynamic(() => import('../mixer/MasterSheet'))
@@ -175,11 +175,19 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   const [termFocus, setTermFocus] = useState(0)
   const [shared, setShared] = useState(null) // a shared link waiting to be checked
   const [guest, setGuest] = useState(false)
+  const [framed, setFramed] = useState(false) // this guest page is inside 128.computer's sandbox frame
+  const [sandbox, setSandbox] = useState<string | null>(null) // the guest page framed here
+  // The guest origin only runs inside the main origin's frame and keeps no songs.
+  const guestChecked = useRef(false)
   useEffect(() => {
-    if (!isGuest()) return
+    if (!isGuest() || guestChecked.current) return
+    guestChecked.current = true
+    for (const s of listLocal()) removeLocal(s.slug)
     const p = location.pathname
-    if (!/[#&](s|r)=/.test(location.hash) && !parseGitHubPath(p) && !/^\/my\//.test(p)) return location.replace(mainOrigin() + p + location.search)
+    const song = /[#&](s|r)=/.test(location.hash) || !!parseGitHubPath(p)
+    if (!isFramed() || !song) return location.replace(mainOrigin() + (song ? p + location.search + location.hash : /^\/my\//.test(p) ? '/' : p + location.search))
     setGuest(true)
+    setFramed(true)
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.append(m)
   }, [])
   const loadId = useRef(0)
@@ -188,6 +196,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   const folderState = folder.useFolder()
 
   const meta = useMemo(() => parseMeta(code || '', slug), [code, slug])
+  useEffect(() => { if (framed && code) tellParent({type: '128:song', code, title: meta.title || ''}) }, [framed, code, meta.title])
   const tracks = useMemo(() => splitTracks(code || ''), [code])
   const tourTrack = exploring ? tracks.find(t => t.id === selected) ?? tracks[0] : null
   useEffect(() => { setEdits([]) }, [slug])
@@ -303,6 +312,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   // Load a song: disk version first, then any local draft on top.
   const open = useCallback(async (next: string, {push = true, text: given, atBar}: {push?: boolean, text?: string, atBar?: number} = {}) => {
     const id = ++loadId.current
+    setSandbox(null)
     const directory = folder.isFolderId(next) ? folder.getState().name : null
     ++cueId.current
     const carryOn = next === cuedRef.current && engine.getState().playing
@@ -382,9 +392,11 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     setEvaluated(null)
     setError(null)
     setSelected(null)
+    setSandbox(null)
     if (push) history.pushState(null, '', '/')
     document.title = '128.computer'
   }, [])
+  const openSandbox = useCallback((src: string) => { home(false); setSandbox(src) }, [home])
 
   // A sidebar folder switch must never leave the previous file editable
   // against the newly connected directory, even if both have the same slug.
@@ -432,8 +444,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   const bring = useCallback(async (text: string, title?: string, {shared = false, from = '', community = false, keep = false} = {}) => {
     if (text == null) return place(null, title)
     if (shared && !keep && guestUrlFor('/')) {
-      location.assign(await shareUrl(text, title || '', guestOrigin()))
-      return
+      return openSandbox(await shareUrl(text, title || '', guestOrigin()))
     }
     const v = await validateSong(text, title)
     if (!v.ok) return toast.error(shared ? "Can't open that shared song" : "Can't bring that in", {description: v.errors.join(' ')})
@@ -446,7 +457,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     if (!v.warnings.length) return go()
     toast.warning('Check this song before it plays', {description: v.warnings.join(' ') + ' Only bring it in if you trust where it came from.',
       duration: Infinity, action: {label: 'Bring it in', onClick: go}, cancel: {label: 'Cancel', onClick: () => {}}})
-  }, [place, songs])
+  }, [place, songs, openSandbox])
   const removeMine = useCallback(id => {
     const code = getLocal(id)
     removeLocal(id)
@@ -531,7 +542,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     const take = () => {
       const keep = /[#&]keep=1(&|$)/.test(location.hash)
       const away = !keep && /[#&](s|r)=/.test(location.hash) && guestUrlFor('/' + location.hash)
-      if (away) return location.replace(away)
+      if (away) return openSandbox(away)
       return readShareHash().then(s => {
       if (!s) return
       history.replaceState(null, '', location.pathname + location.search)
@@ -546,7 +557,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   // else's code too, so it takes the same check as a shared link.
   const openGitHub = useCallback((src: GitHubSource, community = isCommunity(src)) => {
     const away = guestUrlFor(studioPath(src))
-    if (away) { location.assign(away); return }
+    if (away) { history.pushState(null, '', studioPath(src)); openSandbox(away); return }
     const id = toast.loading('Opening from GitHub…', {description: describeGitHub(src)})
     fetchGitHubSong(src).then(s => { toast.dismiss(id); bring(s.code, s.title, {shared: true, from: s.from, community}) })
       .catch(e => toast.error("Can't open that song from GitHub", {id, description: e.message}))
@@ -555,7 +566,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     const src = parseGitHubPath(location.pathname)
     if (!src) return
     const away = guestUrlFor(location.pathname + location.search)
-    if (away) return location.replace(away)
+    if (away) return openSandbox(away)
     history.replaceState(null, '', '/')
     openGitHub(src)
   }, [openGitHub])
@@ -567,6 +578,9 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   }, [openGitHub])
   useEffect(() => {
     const pop = () => {
+      const away = parseGitHubPath(location.pathname) && guestUrlFor(location.pathname + location.search)
+      if (away) return openSandbox(away)
+      setSandbox(null)
       const s = songFromLocation()
       if (s && s !== slug) open(s, {push: false})
       else if (!s && slug) home(false)
@@ -575,7 +589,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     }
     addEventListener('popstate', pop)
     return () => removeEventListener('popstate', pop)
-  }, [slug, open, home])
+  }, [slug, open, home, openSandbox])
 
   // Keep drafts and mixer settings per song.
   const pendingLocal = useRef<{slug: string, code: string} | null>(null)
@@ -985,12 +999,12 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   commandCtx.current = {open, tracks, songs, share}
   useEffect(() => folder.onCommand(c => folder.runCommand(c, commandCtx.current)), [])
 
-  return <SongTransfers copy={copySong} guest={guest}><div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (guest ? ' guestMode' : '')}>
-    {guest && <GuestBanner code={code} title={meta.title || ''} slug={slug}/>}
+  return <SongTransfers copy={copySong} guest={guest}><div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (framed ? ' framed' : '')}>
     <StudioMetadata song={current} browse={browse} detail={!!detail} privateSong={!!slug && !current}/>
     <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
-    {!slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} loadingCue={!!cued && (previewSource === null || eng.starting)} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
+    {sandbox ? <SandboxFrame src={sandbox} onKeep={s => bring(s.code, s.title, {shared: true, keep: true})} onLeave={() => home()} onSidebar={() => setSidebar(v => !v)}/>
+    : !slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} loadingCue={!!cued && (previewSource === null || eng.starting)} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
     <PluginRackProvider code={code} setCode={setCode} onLive={onLive} tracks={tracks} evaluated={evaluated != null}>
     <div className="main">
       <Toolbar onFolderCopy={async name => {
@@ -998,7 +1012,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
         if (folder.getState().name === name && slug === slugRef.current) await openFromList(id)
       }} code={code} librarySong={!!current} original={original} onOriginal={() => openFromList(original.slug)}
         onTour={() => setTour(0)} agentOpen={agentOpen} setAgentOpen={setAgentOpen} notesLabel={notesLabel} onNotes={() => setNoteSong(current)} meta={meta} edited={edited} dirty={dirty} eng={eng} view={view} setView={setView}
-        onSidebar={() => setSidebar(v => !v)} onRun={() => run()} onRevert={revert} onSave={save}
+        onSidebar={() => framed ? tellParent({type: '128:sidebar'}) : setSidebar(v => !v)} onRun={() => run()} onRevert={revert} onSave={save}
         onHistory={isLocal(slug) || folder.isFolderId(slug) ? () => setSheet('history') : null} canSave={canSave} saveTo={folder.isFolderId(slug) ? folderState.name : null}
         onLoop={toggleLoop} onBpm={setBpm} onExport={id => id === 'zip' ? setProject('export') : id === 'video' ? setSheet('video') : id === 'github' ? setSheet('github') : id === 'community' ? setSheet('community') : exportAs(id)} onMeta={editMeta} titleEdit={titleEdit} onDuplicate={() => duplicateSong({slug, title: meta.title})} onShare={() => { share(); track('share_link') }} agent={agentLive} slug={slug} dock={dock} onDock={toggleDock}/>
       <div className="surface">

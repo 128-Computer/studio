@@ -19,10 +19,7 @@ export function Avatar({src}: {src: string | null}) {
   return <Img key={src} className={styles.avatar} src={src} width={20} height={20} referrerPolicy="no-referrer" fallback={empty}/>
 }
 
-export default function AccountButton({prompt = true, className = ''}: {prompt?: boolean, className?: string}) {
-  const {identity, profile, enabled} = useAccount()
-  const [confirm, setConfirm] = useState(false)
-  const [busy, setBusy] = useState(false)
+export function useGitHubSignIn(onError: (e: Error) => void, returnTo?: string) {
   const [signingIn, setSigningIn] = useState(false)
   useEffect(() => {
     if (!signingIn) return
@@ -37,11 +34,19 @@ export default function AccountButton({prompt = true, className = ''}: {prompt?:
   }, [signingIn])
   const signIn = () => {
     setSigningIn(true)
-    connect().catch(e => {
+    connect(returnTo).catch(e => {
       setSigningIn(false)
-      fail("Couldn't start GitHub sign-in")(e)
+      onError(e)
     })
   }
+  return {signingIn, signIn}
+}
+
+export default function AccountButton({prompt = true, className = ''}: {prompt?: boolean, className?: string}) {
+  const {identity, profile, enabled} = useAccount()
+  const [confirm, setConfirm] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const {signingIn, signIn} = useGitHubSignIn(fail("Couldn't start GitHub sign-in"))
   if (!enabled) return null
   if (!identity) return <div className={styles.signIn} aria-busy={signingIn}>
     <Button small className={styles.signInButton + ' ' + className} onPress={signIn} isDisabled={signingIn}>
