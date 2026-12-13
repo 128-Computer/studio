@@ -96,7 +96,7 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
           <span className="sideIcon"><Icon name="folder" size={15}/></span>{name}
         </Button>
       </div>)}
-      {dir.supported && !narrow && <Button variant="plain" className="sideRow sideNew" tooltip="Keep songs as files your agent can write" placement="right"
+      {dir.supported && !narrow && <Button variant="plain" className="sideRow sideNew" tooltip="Save songs as files you and your AI can edit" placement="right"
         onPress={() => (dir.status === 'prompt' ? folder.reconnect() : folder.pick()).catch(() => {})}>
         <span className="sideIcon"><Icon name="folder" size={15}/></span>{dir.status === 'prompt' ? `Reconnect ${dir.name}` : dir.status === 'open' ? 'Add a folder…' : 'Open a folder…'}
       </Button>}

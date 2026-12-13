@@ -33,7 +33,7 @@ export function pageMeta({title = '', description = SITE_DESCRIPTION, path = '/'
 
 export const homeMeta = pageMeta({title: 'Make songs with code and AI'})
 
-const describe = (s: LibrarySong) => s.description ? `${s.description} ${s.genre ? s.genre + ', ' : ''}${s.bpm} BPM${s.key ? `, ${s.key}` : ''}${s.by ? `, by ${s.by}` : ''}. Play, mix and remix it on 128.computer.` : `${s.title}${s.genre ? `, ${s.genre}` : ''} at ${s.bpm} BPM${s.key ? ` in ${s.key}` : ''}${s.by ? `, by ${s.by}` : ''}. Written in code: play it, mix it and rewrite it with your AI on 128.computer.`
+const describe = (s: LibrarySong) => s.description ? `${s.description} ${s.genre ? s.genre + ', ' : ''}${s.bpm} BPM${s.key ? `, ${s.key}` : ''}${s.by ? `, by ${s.by}` : ''}. Play, mix and remix it on 128.computer.` : `${s.title}${s.genre ? `, ${s.genre}` : ''} at ${s.bpm} BPM${s.key ? ` in ${s.key}` : ''}${s.by ? `, by ${s.by}` : ''}. Play it in your browser, mix the tracks, or ask your AI to rewrite the code on 128.computer.`
 
 export function songMeta(song: LibrarySong) {
   return pageMeta({title: song.title, description: describe(song), path: '/s/' + song.slug, type: 'music.song', image: songImage(song)})
@@ -58,10 +58,10 @@ export function songSchema(song: LibrarySong) {
 
 export const pluginsMeta = pageMeta({
   title: 'Plugins', path: '/plugins',
-  description: 'Browse Strudel instruments and effects for 128.computer. See each plugin’s controls and try a working example in 128 Computer.',
+  description: 'Play a beat, try an instrument, or add an effect. Hear what each plugin does before you use it in your song.',
 })
 
 export const soundsMeta = pageMeta({
   title: 'Sounds', path: '/sounds',
-  description: 'Audition public sound packs for Strudel, explore recordings and credits, and copy sounds into your songs on 128.computer.',
+  description: 'Listen to drum hits, synths, and field recordings. Explore the credits or copy a sound’s code into your song.',
 })

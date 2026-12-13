@@ -10,15 +10,15 @@ import styles from './StudioTour.module.css'
 
 const steps = [
   {at: '.trackRow.selected .trackHead', sticker: 'fader', title: 'Edit in 128 Computer',
-    body: <>Every track is written in Strudel code. In Visual, click the arrow beside a track to see what’s playing. <a href="https://strudel.cc/workshop/first-sounds/" target="_blank" rel="noopener noreferrer">Strudel docs ↗</a></>},
+    body: <>In Visual, click the arrow beside a track to see the code that plays it. <a href="https://strudel.cc/workshop/first-sounds/" target="_blank" rel="noopener noreferrer">Learn to code a beat ↗</a></>},
   {at: '.trackRow[data-tour-track] ~ .inlineCode .inlineMain > :first-child', sticker: 'braces', title: 'Get more control in code',
-    body: 'Drag a number, note or chord up or down. Switch to Code to see the whole song in one file, ready for your agent to edit.'},
+    body: 'Drag a number, note or chord up or down. Switch to Code to see the whole song in one file, ready for your AI to edit.'},
   {at: '.soundsPanel[aria-label="Sounds"] .soundsPanelHead', sticker: 'headphones', title: 'Find a sound',
     body: 'Preview an instrument here. Press + to add a track and 128 Computer writes the code for you.'},
   {at: '.pluginsPanel .soundsPanelHead', sticker: 'cassette', title: 'Shape it with plugins',
     body: 'Drag a plugin from this sidebar onto a track. An instrument plays the notes. An effect like Big Room adds echoes to the audio. Both appear in the code.'},
   {at: '.connectButton', sticker: 'computer', title: 'Best with your AI',
-    body: 'Ask your agent to edit the song file. Try “Keep the drums and give the chorus a warmer bass line.” Listen, then tell it what to change.'},
+    body: 'Ask your AI to edit the song file. Try “Keep the drums and give the chorus a warmer bass line.” Listen, then tell it what to change.'},
 ]
 type Props = {onLesson: () => void, song: boolean, hasTracks: boolean, step: number, setStep: (s: number) => void, start: () => void, newSong: () => void, pauseStudio: () => void}
 
@@ -33,8 +33,8 @@ export default function StudioTour({onLesson, song, hasTracks, step, setStep, st
       <Film pauseStudio={pauseStudio}/>
       <h2>Work in the same folder</h2>
       <p>Your whole song is code. {folder.supported
-        ? 'Open your song folder in 128 Computer and in Codex or Claude Code. Ask for a beat. 128 Computer reloads the file each time your agent saves.'
-        : 'Use desktop Chrome or Edge to share a music folder with your agent. You can also try a guided song right here.'}</p>
+        ? 'Open your song folder in 128 Computer and in Codex or Claude Code. Ask your AI for a beat. 128 Computer reloads the file on each save.'
+        : 'Use desktop Chrome or Edge to share a music folder with your AI. You can also try a guided song right here.'}</p>
       <div className={styles.actions}>
         <Button variant="primary" onPress={folder.supported ? newSong : onLesson}>{folder.supported ? 'New song' : 'Try a guided song'}</Button>
         <Button onPress={() => setStep(6)}>Set up my agent</Button>

@@ -127,7 +127,7 @@ export async function pluginManifests() {
 }
 
 const SYNTHS = {
-  name: 'Strudel synths', license: 'AGPL-3.0-or-later (Strudel)',
+  name: 'Built-in synths', license: 'AGPL-3.0-or-later (Strudel)',
   sounds: [
     ['sine', 'pitched'], ['triangle', 'pitched'], ['square', 'pitched'], ['sawtooth', 'pitched'], ['supersaw', 'pitched'],
     ['pulse', 'pitched'], ['white', 'noise'], ['pink', 'noise'], ['brown', 'noise'], ['crackle', 'noise'],

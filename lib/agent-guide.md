@@ -216,7 +216,7 @@ bass: note("<f1 f1 ab1 c2>").s("sawtooth").lpf(600).orbit(2)
 
 ### Levels, fades and effects: native first {#agent-native}
 
-Reach for Strudel's own functions before a plugin. Songs stay portable to strudel.cc, and 128 Computer’s dock offers the same calls under "Built into Strudel".
+Reach for Strudel's own functions before a plugin. Songs stay portable to strudel.cc, and 128 Computer’s dock offers the same calls under "Built-in effects".
 
 - **Level:** `.gain()` sets a track's level. Use `.velocity()` for anything that moves over time, because it multiplies the gain instead of replacing it.
 - **Fades that happen once:** `signal()` reads song time in bars. `.velocity(signal(t => Math.min(1, t / 8)))` fades in over the first 8 bars, and `.velocity(signal(t => Math.max(0, Math.min(1, (64 - t) / 8))))` fades out over the last 8 bars of a 64-bar song. Cyclic shapes like `saw.slow(8)` repeat every 8 bars.

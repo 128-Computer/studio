@@ -121,7 +121,7 @@ function Rupture(kit, face) {
       title="Select the next bank of eight pads" onClick={()=>choose(bank+8>=size ? 0 : bank+8)}>
       {pad(bank+1)}–{pad(Math.min(size,bank+8))}{size>8?' ▸':''}</button>
     <button type="button" disabled={!cuts} style={tool(366,115,!cuts)} aria-live="polite"
-      title="Copy these slices as a one-cycle Strudel pattern" onClick={copy}>{status||'COPY GROOVE'}</button>
+      title="Copy these slices as a one-cycle pattern" onClick={copy}>{status||'COPY GROOVE'}</button>
     <Screen face={face} rect={[32,70,453,31]} paint={draw}/>
     {cuts && <div style={{...box(32,70,453,31), touchAction:'none'}}>
       {b.slice(1,-1).map((x,j) => {

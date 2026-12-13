@@ -10,7 +10,7 @@ export default async function Page() {
       <OnThisPage slug="agent"/>
 
       <h2 id="agent">Set up your agent</h2>
-      <p>Start with a local folder. 128 Computer plays the song and your agent edits the same file. You can work without an account or an MCP server.</p>
+      <p>An AI agent like Codex or Claude Code can write and edit your song. Open the same music folder in 128 Computer and your agent to hear each change. You can start without a 128.computer account.</p>
       <div className="guideSetup"><AgentSetup/></div>
       <h3 id="agent-folder-mode">Folder · Best for ongoing work</h3>
       <Shot name="setup">In the <a href="/?tour=1">tour</a>, choose <b>Set up my agent → Folder</b>. Use desktop Chrome or Edge for direct folder access.</Shot>

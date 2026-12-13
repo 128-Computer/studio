@@ -102,9 +102,9 @@ export default function PluginsPanel({onDemo, onClose, code = '', selected, onAd
         {fromFolder.map((p, i) => row(p, i, true))}
       </section>}
       {shown.map((p, i) => row(p, i, false))}
-      {natives.length > 0 && <section className="nativeFx" aria-label="Built into Strudel">
-        <h3>Built into Strudel <HelpLink to="effects" label="Effects and plugins"/></h3>
-        <p className="pluginsHint">Plain Strudel code: the song still plays anywhere Strudel runs.</p>
+      {natives.length > 0 && <section className="nativeFx" aria-label="Built-in effects">
+        <h3>Built-in effects <HelpLink to="effects" label="Effects and plugins"/></h3>
+        <p className="pluginsHint">These effects save in your song’s code. No extra plugins needed.</p>
         {GROUPS.map(g => {
           const rows = natives.filter(e => e.group === g)
           return rows.length > 0 && <div key={g} className="nativeGroup">

@@ -17,7 +17,7 @@ export function screen(text: string, name = '') {
   if (text.length > MAX) return {errors: ['That is too big to be a song (500 KB max).'], warnings}
   if (/\u0000/.test(text) || (text.match(/[\u0001-\u0008\u000e-\u001f]/g)?.length ?? 0) > 8)
     return {errors: [`${name || 'That'} isn't a text file.`], warnings}
-  if (!STRUDEL.test(text)) errors.push('No Strudel patterns found. A song needs things like s("bd*4") or note("c e g").')
+  if (!STRUDEL.test(text)) errors.push('No musical patterns found. Try s("bd*4") or note("c e g").')
 
   const code = text.replace(/(^|[\s;])\/\/.*$/gm, '$1').replace(/\/\*[\s\S]*?\*\//g, '')
   for (const [re, what] of RISKY) if (re.test(code)) warnings.push(`It ${what}.`)

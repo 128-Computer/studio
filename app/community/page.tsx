@@ -5,7 +5,7 @@ import {pageMeta} from '../../lib/site'
 
 export const metadata = pageMeta({
   title: 'Community',
-  description: 'Songs made in 128.computer by people and their agents, picked by the maintainers. Open one in 128 Computer, or suggest a song.',
+  description: 'Hear what people are making with code and AI on 128.computer. Play a community pick, remix it, or suggest your own song.',
   path: '/community',
 })
 
@@ -24,7 +24,7 @@ export default async function Community() {
       </div>
     </header>
     <article className="aboutBody communityBody">
-      <p className="lede">Songs made in 128.computer by people and their agents. Each one is pinned to the exact commit a maintainer read and listened to, so what you open is what was picked.</p>
+      <p className="lede">Explore songs people made with code and AI. Each link opens the version we reviewed and listened to.</p>
       <CommunityBrowser initial={index}/>
       <h2 id="suggest">Suggest a song</h2>
       <p>Made something, or heard a song in a public GitHub repository that belongs here? Tell us about it.</p>
@@ -32,8 +32,8 @@ export default async function Community() {
       <h2 id="how">How songs get here</h2>
       <ul>
         <li>Maintainers pick every song. Nothing is listed automatically.</li>
-        <li>Anyone, or their agent, can suggest a song with the <a href={SUGGEST_URL}>suggestion form</a> or open a pull request on <a href={REPO_URL}>128-Computer/community</a>.</li>
-        <li>A picked song is pinned to a commit. Later changes in its repository don't reach this page until a maintainer picks them again.</li>
+        <li>Anyone can suggest a song with the <a href={SUGGEST_URL}>suggestion form</a> or open a pull request on <a href={REPO_URL}>128-Computer/community</a>.</li>
+        <li>If the artist updates a song on GitHub, we review the new version before it appears here.</li>
         <li>Songs are code. 128 Computer shows the code and the checks before anything plays.</li>
       </ul>
       <h2 id="link">Share without a pick</h2>

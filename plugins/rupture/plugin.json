@@ -4,7 +4,7 @@
   "version": "1.1.0",
   "author": "128.computer",
   "license": "GPL-3.0-or-later",
-  "description": "Chop a break into 2–32 slices by attack or on a grid. Drag cuts, flip individual hits and copy the groove into Strudel.",
+  "description": "Chop a drum loop into 2–32 slices at the start of each hit or on a grid. Move the cuts, reverse hits, and copy the groove into your song.",
   "docs": "./README.md",
   "tags": [
     "sampler",

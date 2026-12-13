@@ -212,7 +212,7 @@ export function drawCard(m: Meta, atlas: Atlas, pair: Pair, steps = '10001000100
 
   if (m.by) drawText(c, atlas.mono, m.by, 58, 459, 22, ground)
   c.triangle([[58, 539], [58, 565], [80, 552]], ground)
-  const genre = (m.genre || 'Strudel').toUpperCase()
+  const genre = m.genre?.toUpperCase() || 'WRITTEN IN CODE'
   drawText(c, atlas.mono, genre, 99, 560, Math.min(22, 360 / genre.length), ground)
   if (m.bpm) drawText(c, atlas.mono, m.bpm + ' BPM', 432, 560, 22, ground, {anchor: 'end'})
   if (m.bpm && m.bars) drawText(c, atlas.mono, time(m.bars * 240 / m.bpm), 554, 560, 22, ground, {anchor: 'end'})

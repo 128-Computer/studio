@@ -44,7 +44,7 @@ function tempo(code: string) {
 // Strudel's examples open with // "title" @by name. Keep both as 128 Computer metadata.
 export function fromStrudel(code: string) {
   const head = code.match(/^\s*\/\/\s*["“]([^"”\n]{1,80})["”]\s*(?:@by\s+([^\n]{1,60}))?/)
-  const title = head?.[1].trim() || 'Strudel song'
+  const title = head?.[1].trim() || 'Imported song'
   const bpm = tempo(code)
   const tags = [
     !/^\/\/\s*@title\s/m.test(code) && `// @title ${title}`,

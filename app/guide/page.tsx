@@ -5,7 +5,7 @@ import './guide.css'
 
 export const metadata = pageMeta({
   title: 'How to make songs with code and AI',
-  description: 'How to use 128.computer: play songs written in code, mix and edit them, bring your own from strudel.cc or GitHub, add your own sounds, and write with an agent. With a technical section for agents.',
+  description: 'Learn to make songs with code and AI. Start with a beat, add your own sounds, mix the tracks, and share a link anyone can play.',
   path: '/guide',
 })
 

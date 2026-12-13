@@ -10,7 +10,7 @@ Drag a vertical marker to place a cut just before the attack. With a marker focu
 
 ### Copy the rhythm
 
-**Copy Groove** copies a one-cycle Strudel expression for the last sample played. Paste it after a track label in a song that uses Rupture and the same sound pack. It preserves the relative spacing of the cuts. The song tempo sets the length of a cycle. The copy starts with dry slices in source order, so add any effects or gain you want to keep.
+**Copy Groove** copies one cycle of code for the last sample you played. Paste it after a track label in a song that uses Rupture and the same sound pack. It preserves the relative spacing of the cuts. The song tempo sets the length of a cycle. The copy starts with dry slices in source order, so add any effects or gain you want to keep.
 
 In the slice pattern, change the number before an `@` to swap hits. Leave the numbers after `@` alone to keep the timing. For example, changing `2@4500` to `5@4500` puts slice five into the same space.
 

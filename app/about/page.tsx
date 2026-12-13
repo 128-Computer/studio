@@ -5,7 +5,7 @@ import ListeningRoom from './ListeningRoom'
 import styles from './about.module.css'
 
 const title = 'About the open-source music studio'
-const description = 'Hear how a train in Queens became the beat in Iron Bend. Learn how people and coding agents write, play and remix songs together in 128.computer.'
+const description = 'Hear how a train in Queens became the beat in Iron Bend. See how to make songs with code and AI in 128.computer.'
 export const metadata = pageMeta({title, description, path: '/about'})
 
 const about = {
@@ -34,7 +34,7 @@ export default async function About() {
     </header>
 
     <article className={styles.body}>
-      <p className={styles.intro}>128.computer is a free, open-source music studio built by James LePage. Every song is a text file you can play in your browser, take apart and rewrite with a coding agent.</p>
+      <p className={styles.intro}>128.computer is a free, open-source music studio built by James LePage. Tell your AI what you want to hear. It writes your song as code in a single text file you can play, edit, and remix in your browser.</p>
 
       {ironBend && <ListeningRoom song={ironBend}>
         <p>On a bend in Queens, the wheels of the N and W trains sing. Slow down <a href="https://freesound.org/people/beneleven/sounds/114290/">beneleven’s recording</a> and you can pick out two notes, B♭ and F. A few seconds of clatter from the same recording keep time underneath.</p>
@@ -53,8 +53,8 @@ export default async function About() {
       <section className={styles.row}>
         <h2>Writing together</h2>
         <div>
-          <p>Try giving your agent a bar number. “Drop the kick for bars 7 and 8. Bring it back on bar 9.” When you connect a folder, you can hear the result as soon as the agent saves the file.</p>
-          <p>You and your agent edit the same file. Keep the new drum break, undo it or move it to the bridge. Start with the <a href="/guide/agent">setup guide</a> and give your agent <a href="/llms.txt">llms.txt</a> for the song format and mixing tools.</p>
+          <p>Try giving your AI a bar number. “Drop the kick for bars 7 and 8. Bring it back on bar 9.” Connect a folder to hear the result as soon as your AI saves the file.</p>
+          <p>You can edit that same file. Keep the new drum break, undo it or move it to the bridge. Start with the <a href="/guide/agent">setup guide</a> and give your agent <a href="/llms.txt">llms.txt</a> for the song format and mixing tools.</p>
           <p>You can start without an account. Save in your browser, work in a local folder or connect GitHub to save to a repository you choose. See <a href="/privacy">what we store</a>.</p>
         </div>
       </section>

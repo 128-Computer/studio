@@ -69,14 +69,14 @@ function draw(g, {meta, rows, names, pair, number, total, slug, shared}) {
     if (i) g.fillRect(M + i * cw, y, 1.5, 46)
   })
   y += 46; rule(y, 1.5)
-  text((meta.genre || 'Strudel').toUpperCase(), M, y + 28, mono(14))
+  if (meta.genre) text(meta.genre.toUpperCase(), M, y + 28, mono(14))
   text('WRITTEN IN CODE', W - M, y + 28, mono(14), 'right')
   const titleTop = y + 46
 
   // Bottom up: footer, set times, arrangement, lineup. The title gets the rest.
   let b = H - M
   drawMark(g, M, b - 12, 176, ink)
-  text(`COMPOSED BY ${(meta.by || 'an agent').toUpperCase()}`, M + 200, b - 1, mono(13))
+  if (meta.by) text(`COMPOSED BY ${meta.by.toUpperCase()}`, M + 200, b - 1, mono(13))
   text(shared ? "128.COMPUTER" : `128.COMPUTER/P/${slug.toUpperCase()}`, W - M, b - 1, mono(13), 'right')
   b -= 30; rule(b, 3)
 

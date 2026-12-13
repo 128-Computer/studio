@@ -197,7 +197,7 @@ export default function NotFound() {
         </div>
       </section>
 
-      <pre className={s.code} aria-label="This beat as Strudel code"><code>
+      <pre className={s.code} aria-label="Code for this beat"><code>
         <span className={s.dim}>{'// 404.js · this song does not exist (yet)'}</span>{'\n'}
         {'setcpm('}{BPM}{'/4)'}{'\n'}
         {ROWS.map(r => <span key={r.id}>{'$: s("'}{mini(grid[r.id], r.sound)}{'")'}{'\n'}</span>)}

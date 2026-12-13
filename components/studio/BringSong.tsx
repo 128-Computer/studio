@@ -23,7 +23,7 @@ export function NewSongTile({onClick}) {
     <Button variant="plain" className="newSongTile" onPress={onClick}>
       <span className="newSongPlus"><Icon name="plus" size={22}/></span>
       <b>New song</b>
-      <span>Start empty for your agent, or bring code you have</span>
+      <span>Start with AI or bring your own code</span>
     </Button>
   </div>
 }
@@ -44,7 +44,7 @@ export function NewSongSheet({onClose, onCreate, onProject}) {
     {bringing
       ? <>
         <textarea autoFocus value={text} onChange={e => setText(e.target.value)} spellCheck={false} placeholder={'// Paste your song here\n// @uses room-takes\n\nkick: s("step*4").bank("room_takes")'} aria-label="Song code"/>
-        {text && !looksLikeSong(text) && <small className="newSongWarn">This doesn't look like Strudel code, but you can still try it.</small>}
+        {text && !looksLikeSong(text) && <small className="newSongWarn">This doesn’t look like song code, but you can still try it.</small>}
         <div className="newSongFoot">
           <Button variant="quiet" onPress={() => setBringing(false)}>Back</Button>
           <span style={{flex: 1}}/>
@@ -64,11 +64,11 @@ export function NewSongSheet({onClose, onCreate, onProject}) {
 // Where new songs go: a folder on this computer (folder mode) or this browser.
 function FolderChoice() {
   const f = useFolder()
-  if (f.status === 'open') return <p className="newSongFolder"><Icon name="folder" size={15}/><span>New songs are saved to <b>{f.name}</b> as files your agent can edit.</span></p>
-  if (!f.supported) return <p>For live edits with an agent, open 128.computer in desktop Chrome or Edge and connect a music folder.</p>
+  if (f.status === 'open') return <p className="newSongFolder"><Icon name="folder" size={15}/><span>New songs are saved to <b>{f.name}</b> as files you and your AI can edit.</span></p>
+  if (!f.supported) return <p>For live edits with AI, open 128.computer in desktop Chrome or Edge and connect a music folder.</p>
   return <div className="newSongFolder">
     <Icon name="folder" size={15}/>
-    <span><b>Working with an agent?</b> Open a music folder first. Your agent can edit the song there and you’ll hear each save.</span>
+    <span><b>Making music with AI?</b> Open a music folder first. Your AI can edit the song there and you’ll hear each save.</span>
     <Button small onPress={() => (f.status === 'prompt' ? reconnect() : pick()).catch(() => {})}>{f.status === 'prompt' ? `Reconnect ${f.name}` : 'Open a folder…'}</Button>
   </div>
 }
@@ -95,7 +95,7 @@ export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, 
     return <div className="emptySong">
       <div className="emptySongDrop">
         <Sticker name="drop" size={96} tilt={-8} live/>
-        <h2>Write with your agent</h2>
+        <h2>Write a song with AI</h2>
         <p>Your song is one code file. Open <b>{folder?.name ?? 'this checkout'}</b> in Codex or Claude Code. Ask it to edit <code>{folder ? file.slice(file.lastIndexOf('/') + 1) : `songs/${slug}.js`}</code>. 128 Computer reloads each save.</p>
         <AgentBrief newSong value={brief} onChange={changeBrief}/>
         <div className="emptySongActions">
@@ -129,7 +129,7 @@ export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, 
       {onTour && <p className="emptySongTour"><button type="button" onClick={onLesson}>Try a guided song</button> or <button type="button" onClick={onTour}>Take the tour</button></p>}
     </div>
     <div className="emptySongAgent">
-      <div><b>Writing with an agent?</b><span>Give it this, then paste what it writes back. Or point it at <a href="/llms.txt" target="_blank">/llms.txt</a>, and see <a href="/guide/for-agents">the guide for agents</a>.</span></div>
+      <div><b>Writing with AI?</b><span>Copy this prompt into your chat, then paste the song code here. For technical details, see <a href="/llms.txt" target="_blank">/llms.txt</a> or <a href="/guide/for-agents">the guide for agents</a>.</span></div>
       <AgentBrief newSong value={brief} onChange={changeBrief}/>
       <pre>{prompt}</pre>
       <Button onPress={() => navigator.clipboard.writeText(prompt).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) })}>{copied ? 'Copied' : 'Copy prompt'}</Button>

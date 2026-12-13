@@ -238,9 +238,9 @@ export default function Stage() {
   const position = cue ?? Math.min(bar, bars)
   const active = !hidden && (awake || panel || !!notice || !connected)
   return <div className={'stage' + (active ? ' awake' : '') + (hidden ? ' clean' : '')}>
-    <canvas ref={canvas} aria-label={code ? "Audio-reactive visuals with live Strudel code" : "Audio-reactive visuals"} onDoubleClick={expand}
+    <canvas ref={canvas} aria-label={code ? "Audio-reactive visuals with live song code" : "Audio-reactive visuals"} onDoubleClick={expand}
       onPointerDown={() => { setHidden(false); setPanel(null) }}/>
-    {available && strudel && <canvas ref={native} aria-label="Strudel visuals" width={1280} height={720}
+    {available && strudel && <canvas ref={native} aria-label="Song visuals" width={1280} height={720}
       style={{position: 'absolute', inset: 0, background: 'black', pointerEvents: 'none'}}/>}
     {error && <div className="stageError" role="alert">{error}
       <button onClick={() => location.reload()}>Reload</button></div>}
@@ -287,7 +287,7 @@ export default function Stage() {
               }}/>
             <span>Bar {position} <em>/ {bars}</em></span>
           </div>}
-          {available && <button className="liveCode" aria-pressed={strudel} onClick={() => setStrudel(v => !v)}>Strudel</button>}
+          {available && <button className="liveCode" aria-pressed={strudel} onClick={() => setStrudel(v => !v)}>Song visuals</button>}
           <button className="liveCode" aria-pressed={code} aria-label="Live code" aria-keyshortcuts="L"
             title="Project the playing song’s code (L)" onClick={() => toggleCode.current()}>
             <Icon name="code" size={17}/><span>Code</span>

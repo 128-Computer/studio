@@ -10,7 +10,7 @@ export const SHORTCUTS: [string, [string, string][]][] = [
     ['⇧M', 'Clear all mutes and solos'], ['⌫', 'Delete selected track'], ['⌘⇧↵', 'Play just this track, looping'], ['Esc', 'Deselect, or back to the full mix'],
   ]],
   ['Song', [
-    ['F1', 'Show help for the current call'], ['Esc', 'Leave the code editor'], ['⌘↵', 'Run your changes'], ['⌥↵', 'Play the selected code, looping'], ['⌘S', 'Save to songs folder'], [DOWNLOAD_SHORTCUT, 'Download Strudel code (.js)'], ['⌥↑ ⌥↓', 'Previous / next song'],
+    ['F1', 'Show help for the current call'], ['Esc', 'Leave the code editor'], ['⌘↵', 'Run your changes'], ['⌥↵', 'Play the selected code, looping'], ['⌘S', 'Save to songs folder'], [DOWNLOAD_SHORTCUT, 'Download song code (.js)'], ['⌥↑ ⌥↓', 'Previous / next song'],
   ]],
   ['Window', [
     ['⌘1–3', 'Visual, Mix, Code'], ['⌘4', 'Show / hide the terminal'], ['⌘0', 'Show / hide sidebar'], ['V', 'Open visuals window'], ['W', 'Show / hide widgets in the code'], ['?', 'Show shortcuts'], ['⌘,', 'Settings'],

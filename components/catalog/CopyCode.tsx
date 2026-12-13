@@ -17,7 +17,7 @@ export default function CopyCode({code, name}: {code: string, name?: string}) {
       await copyLater(code)
       setStatus('Copied')
     } catch {
-      window.prompt('Copy this Strudel code', code)
+      window.prompt('Copy this code', code)
     }
   }
   return <button className={css.copy} onClick={copy} aria-label={name ? 'Copy code for ' + name : undefined}>

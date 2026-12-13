@@ -134,6 +134,15 @@ assert.ok(covers.styles.some(s => s.id === covers.default))
 exact([...files].filter(f => /^s\/[^/]+\/llms\.txt$/.test(f)), catalog.songs.map(s => 's/' + s + '/llms.txt'))
 exact(await readdir(join(out, 'og')), catalog.songs.map(slug => slug + '.png'))
 // Rich previews need a useful caption and image in the initial response, before JS.
+// Keep studio and guide previews understandable before readers learn the language.
+for (const route of ['index', 'about', 'community', 'sounds', 'plugins', 'guide', 'guide/studio', 'guide/songs', 'guide/agent']) {
+  const head = (await read(route + '.html')).split('</head>')[0]
+  for (const key of ['name="description"', 'property="og:title"', 'property="og:description"', 'name="twitter:title"', 'name="twitter:description"']) {
+    const value = head.split('<meta ' + key + ' content="')[1]?.split('"')[0]
+    assert.ok(value, 'Missing ' + key + ' on ' + route)
+    assert.doesNotMatch(value, /\bstrudel\b/i, key + ' on ' + route)
+  }
+}
 const homeHead = (await read('index.html')).split('</head>')[0]
 const art = await readFile(join(out, 'opengraph-image.png'))
 const version = createHash('sha256').update(art).digest('hex').slice(0, 8)

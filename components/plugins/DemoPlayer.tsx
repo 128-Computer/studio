@@ -16,10 +16,10 @@ import type {DemoFrame} from './DemoSheet'
 import styles from './Demo.module.css'
 
 const lessons = [
-  ['drummer', 'Make a beat', 'Your whole song is Strudel code. Press Play and tap a square to see the beat change below. Drag a gain number up or down to adjust the volume.', 'Add a melody'],
+  ['drummer', 'Make a beat', 'Press Play and tap a square to add or remove a drum hit. Watch the code change below. Drag a gain number to adjust the volume.', 'Add a melody'],
   ['headphones', 'Play a chord', 'The notes in brackets play together as a chord. Drag the chord or a single note up or down. Switch instruments to hear the same part on a bell.', 'Add an effect'],
-  ['duck', 'Give the melody an echo', 'An effect plugin changes a track’s audio. Turn up Echo on Big Room, then choose Dry to hear the original melody. To add one yourself, open the Plugins sidebar and drag an effect onto a track.', 'Try an agent prompt'],
-  ['computer', 'Make the next edit with your agent', 'Here’s the whole song. Copy it with this request and paste it into Codex or Claude Code. You can also open the song in 128 Computer and keep editing.', 'Keep as new song'],
+  ['duck', 'Give the melody an echo', 'An effect plugin changes a track’s audio. Turn up Echo on Big Room, then choose Dry to hear the original melody. To add one yourself, open the Plugins sidebar and drag an effect onto a track.', 'Try an AI prompt'],
+  ['computer', 'Ask your AI for a bass line', 'Here’s the whole song. Copy it with this request and paste it into Codex or Claude Code. You can also open the song in 128 Computer and keep editing.', 'Keep as new song'],
 ]
 const prompt = 'Keep the melody, add a warm bass line and give the drums a fill every fourth bar.'
 
@@ -103,7 +103,7 @@ function Player({plugin, demo, guided}) {
       <span>{step + 1} of {lessons.length}</span>
     </div>}
     <h3>{title}</h3>
-    <p>{hint}{guided && step === 0 && <> <a href="https://strudel.cc/workshop/first-sounds/" target="_blank" rel="noopener noreferrer">Strudel docs ↗</a></>}</p>
+    <p>{hint}{guided && step === 0 && <> <a href="https://strudel.cc/workshop/first-sounds/" target="_blank" rel="noopener noreferrer">Learn to code a beat ↗</a></>}</p>
     <div className={styles.controls}>
       <Button variant="primary" onPress={() => {
         if (transport.playing || transport.starting) engine.stop()

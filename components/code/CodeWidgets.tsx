@@ -108,6 +108,6 @@ export function SongVisuals() {
       if (canvas.current?.clientWidth) visuals.paint(canvas.current)
     })
   }, [visuals])
-  return visuals ? <canvas aria-label="Strudel visuals" ref={canvas} width={960} height={visuals.compact ? 240 : 540}
+  return visuals ? <canvas aria-label="Song visuals" ref={canvas} width={960} height={visuals.compact ? 240 : 540}
     style={{display: 'block', width: '100%', background: '#13151b', borderRadius: 8}}/> : null
 }

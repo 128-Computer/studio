@@ -1077,7 +1077,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
         <Button variant="plain" className="keysButton" onPress={() => setSheet('keys')} tooltip="Keyboard shortcuts" shortcut="?" placement="top end"><kbd>?</kbd>Shortcuts</Button>
         <Button variant="plain" className="keysButton" onPress={openStage} tooltip="Open visuals window" shortcut="V" placement="top end"><kbd>V</kbd>Visuals</Button>
         <Button variant="plain" className="keysButton downloadSong" onPress={downloadSong} isDisabled={!code}
-          aria-label="Download .js" aria-describedby="downloadKey" tooltip="Download Strudel code (.js)" shortcut={DOWNLOAD_SHORTCUT} placement="top end">
+          aria-label="Download .js" aria-describedby="downloadKey" tooltip="Download song code (.js)" shortcut={DOWNLOAD_SHORTCUT} placement="top end">
           <kbd id="downloadKey">{DOWNLOAD_SHORTCUT}</kbd><Icon name="download" size={14}/><span>Download .js</span>
         </Button>
       </footer>

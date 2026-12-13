@@ -16,7 +16,7 @@ export default function Stickers() {
       <div className="aboutBandRow"><span>128.COMPUTER SPARE PARTS</span><span>{'24 SVG'}</span></div>
     </header>
     <article className="aboutBody">
-      <p className="lede">Stick them on anything: your agent's pull requests, your set times, your laptop. Every sticker is a standalone SVG with its die-cut border built in. On the workspace they play along with whatever's on; press Play along to see how each one moves.</p>
+      <p className="lede">Press Play along to see the stickers move to the beat. Download any sticker as an SVG with a die-cut border for your set list, cover art, or laptop.</p>
       <StickerSheet/>
     </article>
   </main>

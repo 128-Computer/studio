@@ -74,7 +74,7 @@ export const PACKS = [
   {...VCSL, default: false, load: loadVCSL},
   {
     id: 'synths',
-    name: 'Strudel synths',
+    name: 'Built-in synths',
     kind: 'synth',
     license: 'AGPL-3.0 (Strudel)',
     sounds: 'sine, triangle, square, sawtooth, supersaw, white, pink, brown, z_* (ZzFX)',

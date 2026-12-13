@@ -33,7 +33,7 @@ export function SongPreview({song}: {song: LibrarySong}) {
   const Style = coverComponent(style)
   const maker = song.credits.find(c => c.maker)?.maker
   const byline = song.by.length > 30 ? song.by.slice(0, 29) + '…' : song.by
-  const genre = song.genre?.toUpperCase() || 'STRUDEL'
+  const genre = song.genre?.toUpperCase() || 'WRITTEN IN CODE'
   const steps = song.facts.tracks.find(t => t.kind === 'kick' && t.steps.includes('1'))?.steps || '1000100010001000'
   return <svg xmlns="http://www.w3.org/2000/svg" {...PREVIEW_SIZE} viewBox="0 0 1200 630" fill={ground}>
     <rect width="1200" height="630" fill={ink}/>
