@@ -45,8 +45,26 @@ try {
   const tour = page.getByRole('dialog', {name: /^Studio tour/})
   const handoff = page.getByRole('dialog', {name: 'Set up my agent'})
   await intro.waitFor()
-  assert.equal(await intro.locator('video').evaluate(v => v.paused && v.preload === 'none'), true)
+  const film = intro.locator('video')
+  assert.equal(await film.evaluate(v => v.paused && v.preload === 'none'), true)
+  assert.ok(!requests.includes('/studio-tour.mp4'), 'Wait for a click before fetching the film')
+  await intro.getByRole('button', {name: /Watch.*0:44/}).click()
+  await page.waitForFunction(() => document.querySelector('[data-studio-tour] video')?.currentTime > 0)
+  assert.equal(await film.evaluate(v => Math.round(v.duration)), 44)
+  await film.evaluate(v => { v.textTracks[0].mode = 'hidden' })
+  await page.waitForFunction(() => document.querySelector('[data-studio-tour] video').textTracks[0].cues?.length > 0)
+  await intro.getByRole('button', {name: 'Prompt', exact: true}).click()
+  await page.waitForFunction(() => document.querySelector('[data-studio-tour] video').currentTime >= 20.5)
+  // Exercise the actual ended event and replay control at accelerated speed.
+  await film.evaluate(v => { v.playbackRate = 12 })
+  await intro.getByRole('button', {name: /Replay/}).click()
+  await page.waitForFunction(() => {
+    const v = document.querySelector('[data-studio-tour] video')
+    return !v.paused && v.currentTime > 0 && v.currentTime < 5
+  })
   await intro.getByRole('button', {name: 'Set up my agent'}).click()
+  assert.equal(await handoff.getByRole('radio', {name: 'Folder'}).isChecked(), true)
+  await handoff.getByText('Try GPT-6.3 for your first song.', {exact: true}).waitFor()
   await handoff.getByRole('radio', {name: 'Chat app'}).click()
   await handoff.getByLabel('What should your AI make?').fill('Keep the drums')
   await handoff.getByText('See the prompt').click()
@@ -65,6 +83,13 @@ try {
   await intro.waitFor()
   await page.keyboard.press('Escape')
   await intro.waitFor({state: 'hidden'})
+  await page.getByRole('button', {name: 'Tour', exact: true}).click()
+  await intro.getByRole('button', {name: 'New song', exact: true}).click()
+  const fresh = page.getByRole('dialog', {name: 'New song'})
+  await fresh.getByRole('button', {name: 'Open a folder…'}).waitFor()
+  await page.keyboard.press('Escape')
+  await fresh.waitFor({state: 'hidden'})
+  await page.locator('.welcome').waitFor()
   // Title actions must never steal space from genre and duration.
   const checkCaptions = async () => {
     const captions = page.locator('.songCardCaption')
@@ -284,7 +309,7 @@ try {
   assert.match(await byline.innerText(), /GPT/)
   await page.keyboard.press('Escape')
   await byline.waitFor({state: 'hidden'})
-  // Published notes load on demand and never expose a write control.
+  // Library card notes load on demand and never expose a write control.
   const notes = page.getByRole('dialog', {name: 'Liner notes for Iron Bend'})
   await page.getByRole('link', {name: 'Open Iron Bend', exact: true}).hover()
   await page.getByRole('button', {name: 'Liner notes for Iron Bend'}).click()
@@ -373,11 +398,16 @@ try {
   await handoff.waitFor()
   await page.keyboard.press('Escape')
   await handoff.waitFor({state: 'hidden'})
+  const noteRequests = []
+  const trackNotes = req => { if (req.url().endsWith('.notes.md')) noteRequests.push(req.url()) }
+  page.on('request', trackNotes)
   await visit('/s/iron-bend#notes')
   await page.waitForFunction(() => window.studio?.song().slug === 'iron-bend')
   // Let authors change the story and its section links freely.
   await notes.locator('article').waitFor()
   await page.waitForFunction(() => document.querySelector('.linerBody article')?.textContent)
+  page.off('request', trackNotes)
+  assert.deepEqual(noteRequests, [], 'Published notes should already be in the song document')
   const jumps = notes.locator('.barLink')
   if (await jumps.count()) {
     const link = jumps.last()
@@ -415,7 +445,9 @@ try {
   await mockClipboard()
   const footer = await page.locator('.statusbar').boundingBox()
   await click('Connect your agent')
-  assert.equal(await agentMode.inputValue(), 'paste')
+  assert.equal(await agentMode.inputValue(), 'folder')
+  await agentDialog.getByRole('button', {name: 'Choose a folder…'}).waitFor()
+  await agentMode.selectOption('paste')
   await brief.fill('Keep the drums.')
   await agentDialog.getByRole('button', {name: 'Preview'}).click()
   await agentDialog.getByRole('button', {name: 'Copy prompt + code'}).click()
@@ -1129,7 +1161,7 @@ try {
   await click('Code')
   await page.locator('textarea').first().waitFor()
   await page.setViewportSize({width: 320, height: 680})
-  // Public catalogs stay independent of the studio and load audio only on demand.
+  // Public catalogs share the studio shell and load pack audio only on demand.
   // Stop the previous song's preloader before observing catalog traffic.
   // A sample requested by Iron Bend can finish after the next navigation.
   await page.goto('about:blank')
@@ -1145,14 +1177,15 @@ try {
   const links = await pluginExamples.evaluateAll(els => els.map(a => a.getAttribute('href')))
   assert.ok(links.length >= 2 && new Set(links).size === links.length)
   for (const link of links) assert.match((await decodeShare(link)).code, /@uses fold-synth/)
-  assert.equal(await page.locator('main').evaluate(el => el.scrollWidth <= el.clientWidth), true)
+  assert.equal(await page.locator('.welcome').evaluate(el => el.scrollWidth <= el.clientWidth), true)
   await visit('/sounds')
   await page.getByLabel('Sound pack', {exact: true}).selectOption('room-takes')
   await page.getByLabel('Sound role').selectOption('keys')
   await page.getByLabel('Search sounds').fill('upright')
-  assert.equal(await page.locator('main li').count(), 1)
+  assert.equal(await page.locator('.welcome li').count(), 1)
   await page.locator('a[href="/sounds/room-takes"]').click()
-  assert.equal(await page.evaluate(() => !!window.studio), false)
+  await page.waitForFunction(() => !!window.studio)
+  assert.equal(await page.evaluate(() => !!studio.song().slug), false)
   assert.deepEqual(requests.slice(startCatalog).filter(p => p.startsWith('/packs/')), [])
   await mockClipboard()
   const upright = '// @uses room-takes\nnote("c#4").s("upright").bank("room_takes")'
@@ -1171,13 +1204,28 @@ try {
   await page.getByLabel('Room Takes step variant').selectOption('1')
   await click('Copy code for Room Takes step')
   assert.match(await page.evaluate(() => window.copiedLink), /s\("step:1"\)/)
-  assert.equal(await page.locator('main').evaluate(el => el.scrollWidth <= el.clientWidth), true)
+  assert.equal(await page.locator('.welcome').evaluate(el => el.scrollWidth <= el.clientWidth), true)
   console.log('Plugin examples, on-demand samples and Strudel snippets passed')
   for (const path of ['/guide', '/about', '/stickers', '/poster/iron-bend']) {
+    const beforeVisit = requests.length
     await visit(path)
+    if (path === '/about') {
+      assert.equal(await page.locator('.about').evaluate(el => el.scrollWidth <= el.clientWidth), true)
+      assert.equal(requests.slice(beforeVisit).includes('/songs/iron-bend.js'), false)
+      assert.equal(await page.locator('a[href="/s/iron-bend#notes"]').count(), 1)
+      const position = page.getByRole('slider', {name: 'Song position'})
+      await page.getByRole('button', {name: 'Play from bar 39'}).click()
+      await page.getByRole('button', {name: 'Pause Iron Bend'}).waitFor()
+      await page.waitForFunction(() => document.querySelector('input[aria-label="Song position"]').valueAsNumber > 38)
+      await page.getByRole('button', {name: 'Pause Iron Bend'}).click()
+      await page.getByRole('button', {name: 'Play Iron Bend'}).waitFor()
+      assert.ok(Number(await position.inputValue()) >= 38)
+    }
     if (path === '/guide') {
       const images = page.locator('.guideShot img')
-      assert.equal(await images.count(), 7)
+      assert.equal(await images.count(), 13)
+      assert.equal(await images.evaluateAll(nodes => nodes.every(img =>
+        img.alt && img.closest('a')?.href === img.src && img.closest('figure')?.querySelector('figcaption')?.textContent)), true)
       assert.equal(await page.locator('.guideShot img[src="/guide/mastering.png"]').count(), 1)
       await images.evaluateAll(nodes => Promise.all(nodes.map(img => { img.loading = 'eager'; return img.decode() })))
       assert.equal(await page.locator('.guide').evaluate(el => el.scrollWidth <= el.clientWidth), true)
@@ -1194,7 +1242,6 @@ try {
       nodes.filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.tagName))
     assert.deepEqual(overflow, [], path + ' should fit a narrow screen')
   }
-  assert.deepEqual([...new Set(errors)], [])
   // Transfer selected private audio between isolated profiles. No server-side
   // song or sample state is shared, including on a reload of the new draft.
   const projectPage = async path => {
@@ -1208,6 +1255,27 @@ try {
     await tab.waitForFunction(() => !!window.studio)
     return tab
   }
+  // A library song needs its own editable file before an agent can work on it.
+  const handoffPage = await projectPage('/s/iron-bend')
+  await handoffPage.waitForFunction(() => studio.song().slug === 'iron-bend')
+  await handoffPage.evaluate(() => {
+    window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('My Beats', {create: true})
+  })
+  const connectAgent = handoffPage.getByRole('button', {name: 'Connect your agent'})
+  const folderDialog = handoffPage.getByRole('dialog', {name: 'Connect your agent'})
+  await connectAgent.click()
+  await folderDialog.getByRole('button', {name: 'Choose a folder…'}).click()
+  await handoffPage.getByRole('button', {name: 'Connect folder', exact: true}).click()
+  await handoffPage.locator('.sidebar').getByText('My Beats', {exact: true}).first().waitFor()
+  if (!await folderDialog.isVisible()) await connectAgent.click()
+  await folderDialog.getByRole('button', {name: 'Save and open folder copy'}).click()
+  await handoffPage.waitForFunction(() => studio.song().slug?.startsWith('fs:') && studio.song().remix === 'iron-bend')
+  await connectAgent.click()
+  await folderDialog.getByRole('button', {name: 'Preview', exact: true}).click()
+  const folderBrief = await folderDialog.getByLabel('Full prompt').inputValue()
+  assert.match(folderBrief, /My Beats\/iron-bend-remix\.js/)
+  assert.doesNotMatch(folderBrief, /Current song code/)
+  await handoffPage.close()
   const sender = await projectPage('/s/iron-bend')
   await sender.waitForFunction(() => studio.song().slug === 'iron-bend')
   // Remixes keep library credits after a rename, reload and return to source.
@@ -1264,7 +1332,7 @@ try {
   await sender.close()
   const receiver = await projectPage('/')
   await checkHomeLayout(receiver)
-  await receiver.locator('.newSongTile').first().click()
+  await receiver.locator('.sidebar').getByRole('button', {name: 'New song', exact: true}).first().click()
   const [picker] = await Promise.all([receiver.waitForEvent('filechooser'), receiver.getByRole('button', {name: 'Choose file…'}).click()])
   await picker.setFiles({name: 'portable.zip', mimeType: 'application/zip', buffer: archive})
   const importing = receiver.getByRole('dialog', {name: 'Import project'})
@@ -1369,6 +1437,7 @@ try {
   assert.equal(await readGuide('Archive'), null)
   await folders.close()
   console.log('Project table and folder draft isolation passed')
+  assert.deepEqual([...new Set(errors)], [])
   console.log('Studio smoke test passed')
 } finally {
   await browser?.close()

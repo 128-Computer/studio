@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Catalog from '../../components/catalog/Catalog'
 import {publishedPacks, previewBank} from '../../lib/server/directories'
-import {pageMeta} from '../../lib/site'
+import {soundsMeta} from '../../lib/site'
 
-export const metadata = pageMeta({
-  title: 'Sounds', path: '/sounds',
-  description: 'Audition public sound packs for Strudel, explore recordings and credits, and copy sounds into your songs on 128.computer.',
-})
+export const metadata = soundsMeta
 
 export default async function Sounds() {
   const banks = await Promise.all((await publishedPacks()).map(previewBank))

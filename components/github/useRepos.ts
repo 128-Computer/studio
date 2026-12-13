@@ -8,7 +8,7 @@ import {ONE_CLICK, installUrl} from '../../lib/github/config'
 import {useGitHub} from '../../lib/github/client'
 import {listRepos, type Repo} from '../../lib/github/repos'
 
-export function useRepos() {
+export function useRepos(active = true) {
   const {identity} = useGitHub()
   const signedIn = ONE_CLICK && !!identity
   const [repos, setRepos] = useState<Repo[] | null>(null)
@@ -19,7 +19,7 @@ export function useRepos() {
     setLoading(true)
     return listRepos({fresh}).then(r => { setRepos(r); setError('') }, e => setError(String(e?.message ?? e))).finally(() => setLoading(false))
   }, [])
-  useEffect(() => { if (signedIn) load(); else setRepos(null) }, [signedIn, load])
+  useEffect(() => { if (signedIn && active) load(); else setRepos(null) }, [signedIn, active, load])
   useEffect(() => {
     if (!signedIn) return
     const back = () => { if (waiting.current && document.visibilityState === 'visible') { waiting.current = false; load(true) } }
@@ -27,6 +27,9 @@ export function useRepos() {
     document.addEventListener('visibilitychange', back)
     return () => { removeEventListener('focus', back); document.removeEventListener('visibilitychange', back) }
   }, [signedIn, load])
-  const connectRepo = useCallback(() => { waiting.current = true; window.open(installUrl(), '_blank', 'noopener,noreferrer') }, [])
+  const connectRepo = useCallback((manage?: unknown) => {
+    waiting.current = true
+    window.open(manage === true ? 'https://github.com/settings/installations' : installUrl(), '_blank', 'noopener,noreferrer')
+  }, [])
   return {signedIn, repos, error, loading, refresh: () => load(true), connectRepo}
 }

@@ -45,8 +45,6 @@
 .guideShot > a { display: block; cursor: zoom-in; border-radius: 10px; }
 .guideShot .imgBox { border-radius: inherit; box-shadow: 0 2px 10px #0002; }
 .guideShot figcaption { margin-top: 10px; color: var(--label-2); font-size: 13px; line-height: 1.5; }
-.shot-sounds, .shot-plugins { max-width: 400px; }
-.shot-agent, .shot-mix { max-width: 490px; }
 .guideSetup { display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--sep); border-radius: 12px; background: var(--fill); }
 .guideSetup p { margin: 0; font-size: 14px; }
 .guideSetup summary { font-size: 13px; cursor: pointer; color: var(--label-2); }

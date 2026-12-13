@@ -3,45 +3,52 @@ import {useLayoutEffect, useRef, useState} from 'react'
 import {Dialog, Modal, ModalOverlay, OverlayArrow} from 'react-aria-components'
 import {Button, Popover} from '../ui'
 import {Sticker} from '../stickers/Stickers'
-import {useNarrow} from '../../lib/useNarrow'
+import ProviderMark from '../brand/ProviderMark'
+import {useFolder} from '../../lib/storage/folder'
 import AgentSetup from './AgentSetup'
 import styles from './StudioTour.module.css'
 
 const steps = [
   {at: '.trackRow.selected .trackHead', sticker: 'fader', title: 'Edit in the studio',
-    body: 'Use Mix for quick level changes and solos. In Visual, the arrow beside each track opens its code. Let’s open one.'},
+    body: 'Every track is code. In Visual, click the arrow beside a track to see what’s playing. Let’s open one.'},
   {at: '.trackRow[data-tour-track] ~ .inlineCode .inlineMain > :first-child', sticker: 'braces', title: 'Get more control in code',
-    body: 'For precise timing and evolving patterns, edit the track here. Drag a number to change it, or switch to Code for the full song.'},
+    body: 'Drag a number, note or chord up or down. Switch to Code to see the whole song in one file, ready for your agent to edit.'},
   {at: '.soundsPanel[aria-label="Sounds"] .soundsPanelHead', sticker: 'headphones', title: 'Find a sound',
-    body: 'Search by instrument. Press Play to preview a sound. The plus adds it as a new track.'},
+    body: 'Preview an instrument here. Press + to add a track and Studio writes the code for you.'},
   {at: '.pluginsPanel .soundsPanelHead', sticker: 'cassette', title: 'Shape it with plugins',
-    body: 'Try a demo to hear what a plugin does. Add effects to the selected track in the order you want to hear them.'},
+    body: 'Drag a plugin from this sidebar onto a track. An instrument plays the notes. An effect like Big Room adds echoes to the audio. Both appear in the code.'},
   {at: '.connectButton', sticker: 'computer', title: 'Best with your AI',
-    body: 'Your agent can write the parts, try sounds and revise the mix together. Give it a reference and one change to make. You decide what stays.'},
+    body: 'Ask your agent to edit the song file. Try “Keep the drums and give the chorus a warmer bass line.” Listen, then tell it what to change.'},
 ]
-type Props = {onLesson: () => void, song: boolean, hasTracks: boolean, step: number, setStep: (s: number) => void, start: () => void}
+type Props = {onLesson: () => void, song: boolean, hasTracks: boolean, step: number, setStep: (s: number) => void, start: () => void, newSong: () => void, pauseStudio: () => void}
 
-export default function StudioTour({onLesson, song, hasTracks, step, setStep, start}: Props) {
+export default function StudioTour({onLesson, song, hasTracks, step, setStep, start, newSong, pauseStudio}: Props) {
+  const folder = useFolder()
   const item = steps[step - 1]
   const home = song ? '.connectButton' : '.tourStart'
   const anchor = item?.at ?? home
   const close = () => setStep(-1)
   return <Tip key={step + anchor} anchor={anchor} home={home} step={step} close={close}>
     {step === 0 ? <>
-      <Film/>
-      <h2>Start with a sound you love</h2>
-      <p>Give your AI a reference track and tell it what you like. It can write the music while you listen and edit here.</p>
-      <Button className={styles.cta} variant="primary" onPress={() => setStep(6)}>Set up my agent</Button>
-      <Button className={styles.cta} onPress={onLesson}>Try a guided song</Button>
+      <Film pauseStudio={pauseStudio}/>
+      <h2>Work in the same folder</h2>
+      <p>Your whole song is code. {folder.supported
+        ? 'Open your song folder in Studio and in Codex or Claude Code. Ask for a beat. Studio reloads the file each time your agent saves.'
+        : 'Use desktop Chrome or Edge to share a music folder with your agent. You can also try a guided song right here.'}</p>
+      <div className={styles.actions}>
+        <Button variant="primary" onPress={folder.supported ? newSong : onLesson}>{folder.supported ? 'New song' : 'Try a guided song'}</Button>
+        <Button onPress={() => setStep(6)}>Set up my agent</Button>
+        {folder.supported && <Button onPress={onLesson}>Try a guided song</Button>}
+      </div>
       <footer>
         <Button variant="quiet" onPress={close}>Skip</Button>
         <Button variant="quiet" href="/guide" target="_blank" rel="noopener">Guide</Button>
         <Button variant="quiet" onPress={start}>{song && !hasTracks ? 'Tour a demo song' : 'Take the tour'} →</Button>
       </footer>
-    </> : step === 6 ? <Setup close={close} back={() => setStep(0)}/> : <>
+    </> : step === 6 ? <Setup newSong={newSong} close={close} back={() => setStep(0)}/> : <>
       <header>
         <Sticker name={item.sticker} size={56} tilt={-7}/>
-        <div><span>Studio tour · {step} of {steps.length}</span><h2>{item.title}</h2></div>
+        <div><span className={styles.stepCount}>Studio tour · {step} of {steps.length}</span><h2>{item.title}</h2></div>
       </header>
       <p>{item.body}</p>
       <footer>
@@ -53,28 +60,59 @@ export default function StudioTour({onLesson, song, hasTracks, step, setStep, st
   </Tip>
 }
 
-function Film() {
+function Film({pauseStudio}: {pauseStudio: () => void}) {
   const player = useRef<HTMLVideoElement>(null)
-  const [started, setStarted] = useState(false)
-  const [failed, setFailed] = useState(false)
-  return <div className={styles.film}>
+  const [state, setState] = useState<'ready' | 'watching' | 'ended' | 'failed'>('ready')
+  const fail = () => setState('failed')
+  const watch = (from: number) => {
+    const video = player.current
+    if (!video) return
+    if (state === 'failed') { window.open('/studio-tour.mp4', '_blank', 'noopener'); return }
+    video.currentTime = from
+    video.play().catch(e => { if (e.name !== 'AbortError') fail() })
+  }
+  return <>
+    <div className={styles.film}>
     <video ref={player} className={styles.video} poster="/studio-tour.jpg" playsInline preload="none"
-      controls={started} onPlay={() => setStarted(true)} onEnded={() => setStarted(false)}
-      aria-label="Studio walkthrough with instrumental music and on-screen instructions">
-      <source src="/studio-tour.mp4" type="video/mp4"/>
+      controls={state === 'watching'} onPlay={() => { pauseStudio(); setState('watching') }}
+      onEnded={() => setState('ended')}
+      onError={fail}
+      aria-label="Make Night Bus with a local folder and a coding agent. Hear the bass come in at bar three.">
+      <source src="/studio-tour.mp4" type="video/mp4" onError={fail}/>
+      <track kind="captions" src="/studio-tour.vtt" srcLang="en" label="English"/>
     </video>
-    {!started && <button type="button" className={styles.watch} onClick={() => {
-      if (failed) { window.open('/studio-tour.mp4', '_blank', 'noopener'); return }
-      player.current?.play().catch(() => setFailed(true))
-    }}><span>{failed ? 'Open video' : '▶  Watch guide · 0:38'}</span></button>}
-  </div>
+    {state !== 'watching' && <button type="button" className={styles.watch} onClick={() => watch(0)}>
+      <span>{state === 'failed' ? 'Open video' : state === 'ended' ? '▶  Replay' : '▶  Watch · 0:44'}</span>
+    </button>}
+    </div>
+    {state === 'watching' && <div className={styles.chapters} role="group" aria-label="Video chapters">
+      <Button variant="quiet" onPress={() => watch(0)}>Folder</Button>
+      <Button variant="quiet" onPress={() => watch(13.5)}>Song</Button>
+      <Button variant="quiet" onPress={() => watch(20.5)}>Prompt</Button>
+      <Button variant="quiet" onPress={() => watch(31)}>Listen</Button>
+    </div>}
+  </>
 }
 
-function Setup({close, back}: {close: () => void, back: () => void}) {
-  const narrow = useNarrow()
+function Setup({close, back, newSong}: {newSong: () => void, close: () => void, back: () => void}) {
+  const folder = useFolder()
   return <>
-    <header><Sticker name="computer" size={56} tilt={-6}/><h2>Where does your AI work?</h2></header>
-    <AgentSetup initialMode={narrow || !('showDirectoryPicker' in window) ? 'chat' : 'folder'} buttonClass={styles.cta}/>
+    <header>
+      <Sticker name="computer" size={64} tilt={-6}/>
+      <div>
+        <h2>Where does your AI work?</h2>
+        <div className={styles.suggestion}>
+          <ProviderMark maker="OpenAI"/>
+          <span>Try <strong>GPT-6.3</strong> for your first song.</span>
+        </div>
+      </div>
+    </header>
+    <AgentSetup buttonClass={styles.cta} folderAction={folder.supported ? <>
+      <p>{folder.status === 'open'
+        ? <>Create a song in <b>{folder.name}</b>. Open this folder in Codex or Claude Code and ask it to edit the song file.</>
+        : <>Choose <b>New song → Open a folder</b>. Use a dedicated music folder and open it in Codex or Claude Code too. Your agent edits the file and Studio reloads it.</>}</p>
+      <Button variant="primary" className={styles.cta} onPress={newSong}>New song</Button>
+    </> : <p>For live file edits, open 128.computer in desktop Chrome or Edge. Choose <b>New song → Open a folder</b> and open the same folder in your agent. For a text-only assistant, choose Chat app.</p>}/>
     <footer><Button variant="quiet" onPress={back}>Back</Button><Button onPress={close}>Done</Button></footer>
   </>
 }
@@ -117,7 +155,7 @@ function Tip({anchor, home, step, close, children}: {
   }, [anchor, home, large, panel])
   if (!ready) return null
   if (large) return <ModalOverlay isOpen isDismissable onOpenChange={open => { if (!open) close() }} className={styles.overlay}>
-    <Modal className={styles.centered + ' ' + styles.large}>
+    <Modal className={styles.centered + ' ' + styles.large + (step === 0 ? ' ' + styles.welcome : '')}>
       <Dialog data-studio-tour="" className={styles.dialog} aria-label={step === 0 ? 'Welcome to 128.computer' : 'Set up my agent'}>
         {children}
       </Dialog>

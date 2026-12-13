@@ -3,7 +3,7 @@
 .welcomeIntro { min-width: 0; }
 .welcomeTitle { display: flex; align-items: center; gap: 10px; }
 .welcomeTitle .tourStart { flex: none; color: var(--accent-text); }
-.welcomeHead h1 { margin: 0; overflow-wrap: anywhere; font-size: 26px; font-weight: 700; letter-spacing: -.4px; }
+.welcomeHead h1, .welcomeHead .catalogHeading { margin: 0; overflow-wrap: anywhere; font-size: 26px; font-weight: 700; letter-spacing: -.4px; }
 .welcomeHead p { margin: 6px 0 0; color: var(--label-2); max-width: 520px; text-wrap: balance; }
 .welcomeActions { display: flex; gap: 6px; align-items: center; }
 .welcomeActions a.button { text-decoration: none; }
@@ -70,14 +70,14 @@
 
 /* Finder-style project browser. The scrolling surface owns the sticky
    header so the page and the list never need nested scroll bars. */
-@container library-head (width < 440px) {
-  .welcomeHead .welcomeActions:has(.welcomeNew + .primary) {
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px;
-  }
-  .welcomeHead .welcomeActions:has(.welcomeNew + .primary) .button {
-    grid-column: span 3; justify-content: center; margin: 0;
-  }
-  .welcomeHead .welcomeActions:has(.welcomeNew + .primary) .quiet { grid-column: span 2; }
+@container library-head (width < 540px) {
+  .welcomeHead .welcomeActions { display: grid; grid-template-columns: repeat(4, auto); gap: 5px; }
+  .welcomeHead .welcomeActions .button { justify-content: center; margin: 0; padding-inline: 0; }
+  .welcomeActions :is(.primary, .welcomeNew) { grid-column: 1 / -1; }
+  .welcomeActions .welcomeNew:has(+ .primary), .welcomeActions .welcomeNew + .primary { grid-column: span 2; }
+}
+@container library-head (width < 320px) {
+  .welcomeActions .quiet svg { display: none; }
 }
 .welcomeTools { container: library-tools / inline-size; }
 .welcomeTools .welcomeSearch { min-width: 0; }

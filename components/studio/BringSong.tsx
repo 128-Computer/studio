@@ -10,7 +10,6 @@ import {pickSongFile} from '../../lib/songDrop'
 import {looksLikeSong} from '../../lib/storage/localSongs'
 import {Sheet, Button} from '../ui'
 import {useFolder, pick, reconnect} from '../../lib/storage/folder'
-import {useNarrow} from '../../lib/useNarrow'
 
 const chatPrompt = (brief: string) => productionPrompt(`Write a song for 128.computer in Strudel (strudel.cc). Start with comment metadata: // @title, // @genre, // @bpm, // @key, // @bars, and // @section <bar> <name> lines. Then setcpm(<bpm>/4). Put each instrument in its own labelled track separated by a blank line, with a // Name comment above it, e.g.
 
@@ -36,12 +35,11 @@ export function NewSongSheet({onClose, onCreate, onProject}) {
   const blank = () => onCreate(null, title.trim() || undefined)
   return <Sheet label="New song" className="newSongSheet" onClose={onClose}>
     <h2>New song</h2>
-    <p>Start empty and hand it to your agent. You'll get a prompt to give it, and you hear every save as it lands.</p>
+    <FolderChoice/>
     <form className="newSongBlank" onSubmit={e => { e.preventDefault(); blank() }}>
       <input autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder="Title (optional)" aria-label="Title"/>
       <Button variant="primary" type="submit"><Icon name="plus" size={14}/>Create empty song</Button>
     </form>
-    <FolderChoice/>
     <div className="newSongOr"><span>or bring a song you have</span></div>
     {bringing
       ? <>
@@ -54,7 +52,7 @@ export function NewSongSheet({onClose, onCreate, onProject}) {
         </div>
       </>
       : <div className="newSongDrop">
-        <span className="newSongDropText"><Icon name="download" size={16}/>Drop a <code>.js</code> file or project ZIP here</span>
+        <span className="newSongDropText"><Icon name="download" size={16}/><span>Drop a <code>.js</code> file or project ZIP here</span></span>
         <span className="newSongDropActions">
         <Button small onPress={() => setBringing(true)}><Icon name="copy" size={13}/>Paste code</Button>
         <Button small onPress={async () => { const f = await pickSongFile(onProject); if (f) onCreate(f.text, title.trim() || f.name) }}>Choose file…</Button>
@@ -66,12 +64,11 @@ export function NewSongSheet({onClose, onCreate, onProject}) {
 // Where new songs go: a folder on this computer (folder mode) or this browser.
 function FolderChoice() {
   const f = useFolder()
-  const narrow = useNarrow()
   if (f.status === 'open') return <p className="newSongFolder"><Icon name="folder" size={15}/><span>New songs are saved to <b>{f.name}</b> as files your agent can edit.</span></p>
-  if (!f.supported || narrow) return null
+  if (!f.supported) return <p>For live edits with an agent, open 128.computer in desktop Chrome or Edge and connect a music folder.</p>
   return <div className="newSongFolder">
     <Icon name="folder" size={15}/>
-    <span><b>Working with a coding agent?</b> Keep songs as files in a folder so it can write them directly.</span>
+    <span><b>Working with an agent?</b> Open a music folder first. Your agent can edit the song there and you’ll hear each save.</span>
     <Button small onPress={() => (f.status === 'prompt' ? reconnect() : pick()).catch(() => {})}>{f.status === 'prompt' ? `Reconnect ${f.name}` : 'Open a folder…'}</Button>
   </div>
 }
@@ -98,8 +95,8 @@ export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, 
     return <div className="emptySong">
       <div className="emptySongDrop">
         <Sticker name="drop" size={96} tilt={-8} live/>
-        <h2>Hand it to your agent</h2>
-        <p>This song is <code>{folder ? `${folder.name}/${slug.replace(/^fs:/, '')}.js` : `songs/${slug}.js`}</code>. Give your agent the prompt below; each save it makes plays here as it lands.</p>
+        <h2>Write with your agent</h2>
+        <p>Open <b>{folder?.name ?? 'this checkout'}</b> in Codex or Claude Code. Ask it to edit <code>{folder ? file.slice(file.lastIndexOf('/') + 1) : `songs/${slug}.js`}</code>. Studio reloads each save.</p>
         <AgentBrief newSong value={brief} onChange={changeBrief}/>
         <div className="emptySongActions">
           <Button variant="primary" onPress={() => navigator.clipboard.writeText(prompt).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) })}><Icon name="code" size={14}/>{copied ? 'Copied' : 'Copy prompt'}</Button>

@@ -8,7 +8,6 @@ import HelpLink from '../docs/HelpLink'
 import {Popover, Button, Tooltip} from '../ui'
 import {isLocal} from '../../lib/storage/localSongs'
 import * as folder from '../../lib/storage/folder'
-import {useNarrow} from '../../lib/useNarrow'
 import {songUrl} from '../../lib/songUrl'
 
 export function browserText({origin, meta, slug}) {
@@ -41,7 +40,7 @@ Talk to the studio through .128/ in that folder:
 - If capabilities.strudel is 1, append capabilities, methods filter, describe lpf, instruments electric guitar or listen as individual commands. Check the matching new results in commands.recent.
 - For a major edit, optionally send checkpoint Before drum rewrite while this song is open. Check capabilities.history and the matching result in commands.recent. Studio manages .128/history/ for you.
 
-${docsLine(origin)} The folder protocol is at ${origin}/guide#agent-folder. Read two or three songs before you write.
+${docsLine(origin)} The folder protocol is at ${origin}/guide#agent-folder-mode. Read two or three songs before you write.
 
 Keep everything in the folder and don't play audio out loud yourself; I'm listening here.`
 }
@@ -68,44 +67,48 @@ ${docs}
 Write the whole song as one JavaScript file: comment metadata first (// @title, // @genre, // @bpm, // @key, // @bars, // @by <your name>, one // @section <bar> <Name> per section), then setcpm(<bpm>/4), then one paragraph per track with a // Name comment above a label like kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. If I supplied code, start from that version. If I gave no brief, ask what to change. Reply with the code in one block and I'll use New song → Paste code → Bring it in (or drop the .js file on the studio).`
 }
 
-export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, agent, placement = 'bottom end' as import('react-aria-components').PopoverProps['placement']}) {
+export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, agent, onFolderCopy, placement = 'bottom end' as import('react-aria-components').PopoverProps['placement']}) {
   const [brief, setBrief] = useState('')
   const [songsDir, setSongsDir] = useState(null)
   const [origin, setOrigin] = useState('')
   const [mode, setMode] = useState<string | null>(null)
+  const [copying, setCopying] = useState(false)
   const [preview, setPreview] = useState(false)
   const previewField = useRef<HTMLTextAreaElement>(null)
   const f = folder.useFolder()
-  const narrow = useNarrow()
   useEffect(() => { setOrigin(location.origin) }, [])
   useEffect(() => {
     if (!open || !canSave || songsDir) return
     fetch('/api/songs', {method: 'HEAD'}).then(r => setSongsDir(r.headers.get('x-songs-dir'))).catch(() => {})
   }, [open, canSave, songsDir])
   const folderSong = folder.isFolderId(slug)
-  const folderOk = f.supported && !narrow
+  const folderOk = f.supported
   const checkout = canSave && !isLocal(slug) && !folderSong
   const modes = [
+    ...(folderOk ? [{id: 'folder', label: 'Local folder', hint: folderSong
+      ? `Open ${f.name} in Codex or Claude Code. Ask it to edit ${folder.slugOf(slug)}.js and Studio will reload each save.`
+      : f.status === 'open' ? `Save a copy in ${f.name} for your agent to edit. The original stays here.`
+        : 'Choose a dedicated music folder. You can then save a copy there for your agent to edit.'}] : []),
+    {id: 'browser', label: 'Chrome', hint: 'Give this prompt to an agent with access to this tab.'},
     {id: 'paste', label: 'Chat app', hint: 'Paste into chat, then bring the code back here.'},
-    ...(folderOk ? [{id: 'folder', label: 'Local folder', hint: f.status === 'open'
-      ? 'Paste into Codex or Claude Code for live edits.'
-      : 'Paste into Codex or Claude Code for help setting up a folder.'}] : []),
-    {id: 'browser', label: 'Chrome', hint: 'Paste into an agent with access to this tab.'},
     ...(checkout ? [{id: 'checkout', label: 'This checkout', hint: 'Paste into the agent working in this checkout.'}] : []),
   ]
-  const preferred = checkout ? 'checkout' : folderOk && (folderSong || f.status === 'open') ? 'folder' : 'paste'
+  const preferred = folderOk ? 'folder' : checkout ? 'checkout' : 'paste'
   const current = modes.find(m => m.id === mode) ?? modes.find(m => m.id === preferred)!
   const inFolder = current.id === 'folder'
-  const includeCode = !!code && (current.id === 'paste' || (inFolder && !folderSong))
+  const needsFile = inFolder && (!folderSong || f.status !== 'open')
+  const includeCode = !!code && current.id === 'paste'
   const prompt = () => {
-    const setup = inFolder
-      ? f.status === 'open'
-        ? folderText({origin, meta, slug, dir: f.path.trim(), name: f.name})
-        : `Help me connect a dedicated music folder to 128.computer in Chrome or Edge. Wait for me to grant access. Read ${origin}/guide#agent-folder before writing files. Keep the project private.`
+    const setup = inFolder ? folderText({origin, meta, slug, dir: f.path.trim(), name: f.name})
       : current.id === 'browser' ? browserText({origin, meta, slug})
         : setupText({origin, meta, slug, onDisk: current.id === 'checkout', presence: canSave, songsDir})
-    const task = inFolder && includeCode ? setup + '\nSave the revision as a new .js song in the folder. Preserve existing files.' : setup
-    return productionPrompt(task, brief) + (includeCode ? `\n\nCurrent song code\n${code}` : '')
+    return productionPrompt(setup, brief) + (includeCode ? `\n\nCurrent song code\n${code}` : '')
+  }
+  const makeCopy = async () => {
+    setCopying(true)
+    try { await onFolderCopy(f.name) }
+    catch (e) { toast.error("Couldn't save a folder copy", {description: String(e?.message ?? e)}) }
+    finally { setCopying(false) }
   }
   const copy = async () => {
     try {
@@ -140,22 +143,22 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
         </header>
         {live && <div className="connectStatus" role="status"><i aria-hidden="true"/>
           <span><b>{agent.who || 'An agent'}</b> is connected{agent.note ? <> · {agent.note}</> : null}</span></div>}
-        <textarea className="connectRequest" aria-label="What should your AI make or change?" rows={2} value={brief}
-          onChange={e => setBrief(e.target.value)} placeholder="Keep the drums. Give the piano more space."/>
+        {!needsFile && <textarea className="connectRequest" aria-label="What should your AI make or change?" rows={2} value={brief}
+          onChange={e => setBrief(e.target.value)} placeholder="Keep the drums. Give the piano more space."/>}
         <p>{current.hint}</p>
         {inFolder && (f.status === 'open'
-          ? <details className="connectPath">
+          ? !folderSong ? <Button variant="primary" isDisabled={copying} onPress={makeCopy}>Save and open folder copy</Button> : <details className="connectPath">
             <summary>{f.path.trim() || f.name}</summary>
             <input aria-label="Folder path" value={f.path} onChange={e => folder.setPath(e.target.value)}
               placeholder={`~/Music/${f.name}`} spellCheck={false}/>
           </details>
-          : <Button onPress={openFolder}><Icon name="folder" size={14}/>{f.status === 'prompt' ? `Reconnect ${f.name}` : 'Choose a folder…'}</Button>)}
-        <footer>
+          : <Button variant="primary" onPress={openFolder}><Icon name="folder" size={14}/>{f.status === 'prompt' ? `Reconnect ${f.name}` : 'Choose a folder…'}</Button>)}
+        {!needsFile && <footer>
           <Button variant="quiet" aria-expanded={preview} onPress={() => setPreview(!preview)}>
             {preview ? 'Hide prompt' : 'Preview'}</Button>
           <Button variant="primary" onPress={copy}><Icon name="copy" size={14}/>{includeCode ? 'Copy prompt + code' : 'Copy prompt'}</Button>
-        </footer>
-        {preview && <textarea ref={previewField} className="connectBlock" aria-label="Full prompt" readOnly spellCheck={false} value={prompt()}/>}
+        </footer>}
+        {!needsFile && preview && <textarea ref={previewField} className="connectBlock" aria-label="Full prompt" readOnly spellCheck={false} value={prompt()}/>}
       </Dialog>
     </Popover>
   </DialogTrigger>

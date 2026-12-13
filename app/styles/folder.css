@@ -17,7 +17,7 @@
 .newSongFolder b { color: var(--label); font-weight: 600; }
 .connectModes { align-self: flex-start; }
 .newSongFolder code { font: 11px var(--mono); }
-@media (max-width: 760px) { .newSongFolder { display: none; } }
+@media (max-width: 520px) { .newSongFolder { flex-wrap: wrap; } .newSongFolder > span { flex-basis: calc(100% - 28px); } }
 /* Sounds panel docks under the toolbar so the toolbar keeps its full width. */
 @media (min-width: 761px) {
   .window.soundsOpen { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }

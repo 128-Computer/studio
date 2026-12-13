@@ -1,0 +1,47 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+[Studio library] Choose New song in desktop Chrome or Edge.
+
+00:00:03.000 --> 00:00:06.000
+Choose Open a folder before creating the song.
+
+00:00:06.000 --> 00:00:09.000
+Select a dedicated music folder, here called My Beats.
+Allow Studio to access it.
+
+00:00:09.000 --> 00:00:11.700
+Optionally check Create AGENTS.md
+to give your agent the song instructions.
+
+00:00:11.700 --> 00:00:13.500
+Click Connect folder.
+
+00:00:13.500 --> 00:00:17.500
+Type Night Bus, then click Create empty song.
+
+00:00:17.500 --> 00:00:20.500
+Studio creates night-bus.js in My Beats.
+
+00:00:20.500 --> 00:00:23.000
+Open My Beats in Codex or Claude Code.
+
+00:00:23.000 --> 00:00:28.800
+[Example prompt] Edit night-bus.js. Write a house beat
+at 120 BPM. Bring in the bass at bar 3.
+
+00:00:28.800 --> 00:00:31.000
+[Chime] The agent saves night-bus.js.
+
+00:00:31.000 --> 00:00:34.000
+Five tracks appear in Studio. Press Play.
+
+00:00:34.000 --> 00:00:38.000
+[Kick, clap, hi-hats and keys play at 120 BPM]
+
+00:00:38.000 --> 00:00:41.000
+[Bass joins on the third bar]
+
+00:00:41.000 --> 00:00:44.000
+Ask for another change while the song plays.
+[Music fades out]

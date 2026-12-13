@@ -29,6 +29,8 @@ export function subscribe(fn: () => void) {
 export const getState = () => state
 const SERVER: State = {identity: null, busy: false}
 export const useGitHub = () => useSyncExternalStore(subscribe, getState, () => SERVER)
+// A remembered login is only a hint until the session refreshes.
+export const hasLiveToken = () => ONE_CLICK && !!token && token.expiresAt > Date.now() + 60_000
 export const isConnected = () => ONE_CLICK && (!!token || !!savedIdentity())
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')

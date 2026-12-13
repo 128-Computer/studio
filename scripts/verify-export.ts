@@ -25,12 +25,20 @@ for (const entry of entries) {
     }
   }
 }
-for (const asset of ['stage-scenes.webp', 'studio-tour.mp4', 'studio-tour.jpg', 'producer.txt']) {
+for (const asset of ['stage-scenes.webp', 'studio-tour.mp4', 'studio-tour.vtt', 'studio-tour.jpg', 'producer.txt']) {
   assert.ok(files.has(asset), 'Missing public asset ' + asset)
 }
 assert.ok((await read('producer.txt')).includes('native audio'))
 assert.equal(await read('AGENTS.md'), await readFile('public/AGENTS.md', 'utf8'))
 const skills = await json('skills/manifest.json')
+// Both guides should ship the same screenshots, including offline enlargement links.
+const guideShots = [...(await read('guide.html')).matchAll(/href="\/(guide\/[\w-]+\.png)"/g)].map(m => m[1])
+const offlineShots = [...(await read('skills/README.md')).matchAll(/!\[[^\]]+\]\(\.\.\/(guide\/[\w-]+\.png)\)/g)].map(m => m[1])
+exact(guideShots, offlineShots)
+exact(offlineShots, Object.keys(skills.sha256).filter(path => path.startsWith('guide/')))
+for (const shot of guideShots) {
+  assert.ok(files.has(shot.replace(/\.png$/, '.webp')), 'Missing WebP for ' + shot)
+}
 assert.equal(await read('producer.txt'), await read('SKILL.md'))
 for (const [path, digest] of Object.entries(skills.sha256)) {
   assert.ok(files.has(path), 'Missing production resource ' + path)
@@ -65,6 +73,23 @@ assert.ok(reference.methods.midi.liveOnly && reference.methods.initHydra.example
 assert.ok((await read('llms.txt')).includes('/strudel-reference.json'))
 assert.ok((await read('llms-full.txt')).includes('studio.ready()'))
 const sitemap = await read('sitemap.xml')
+const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]))
+assert.equal(new Set(urls.map(u => u.pathname)).size, urls.length)
+for (const u of urls) {
+  assert.ok(!/^\/(poster|embed|stage|admin|render)(\/|$)/.test(u.pathname), 'Utility in sitemap ' + u)
+  const html = await read(u.pathname === '/' ? 'index.html' : u.pathname.slice(1) + '.html')
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
+  assert.ok(canonical && new URL(canonical).href === u.href, 'Canonical mismatch ' + u)
+  assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex/i)
+}
+for (const slug of catalog.songs) {
+  assert.ok(urls.some(u => u.pathname === '/s/' + slug))
+  assert.match(await read('poster/' + slug + '.html'), /<meta name="robots" content="noindex/)
+  const page = await read('s/' + slug + '.html')
+  const article = page.match(/<article aria-label="Liner notes for [^"]*">([\s\S]*?)<\/article>/)?.[1]
+  assert.equal(!!article, withNotes.includes(slug), 'Embedded notes for ' + slug)
+  if (article) assert.match(article, /<p>.+<\/p>/)
+}
 for (const [section, ids] of [['plugins', catalog.plugins], ['sounds', catalog.packs]] as const) {
   const index = await read(section + '.html')
   assert.ok(sitemap.includes('/' + section + '</loc>'))
@@ -126,8 +151,14 @@ for (const slug of catalog.songs) {
   const digest = createHash('sha256').update(png).digest('hex')
   assert.ok(!previews.has(digest), 'Duplicate song preview for ' + slug)
   previews.add(digest)
-  assert.match(composition.duration, /^PT\d+M\d+S$/)
+  assert.equal(composition.encoding['@type'], 'MediaObject')
+  assert.equal(composition.encoding.contentUrl, new URL('/songs/' + slug + '.js', composition.url).href)
+  assert.match(composition.encoding.duration, /^PT\d+M\d+S$/)
   assert.ok(Array.isArray(composition.composer))
+  for (const credit of composition.composer) {
+    assert.ok(['Person', 'Organization'].includes(credit['@type']))
+    assert.notEqual(credit.name, 'You')
+  }
   assert.ok(composition.isAccessibleForFree)
   assert.ok(composition.keywords.includes('Strudel'))
   assert.ok((await read(path)).includes((await read('songs/' + slug + '.js')).trimEnd()))

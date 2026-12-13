@@ -9,7 +9,7 @@ import Img from '../../components/ui/Img'
 import './guide.css'
 
 export const metadata = pageMeta({
-  title: 'Guide',
+  title: 'How to make Strudel music with an AI agent',
   description: 'How to use 128.computer: play songs written in Strudel code, mix and edit them, bring your own, add your own sounds, and write with an agent. With a technical section for agents.',
   path: '/guide',
 })
@@ -18,34 +18,42 @@ const STEPS = '1000100010001000'
 
 const TOC = [
   ['start', 'Start in a minute'], ['studio', 'The studio'], ['edit', 'Edit'], ['effects', 'Effects and plugins'],
-  ['sounds', 'Find a sound'], ['agent', 'Set up your agent'], ['skills', 'Agent skills'], ['bring', 'Bring your song'], ['share', 'Share and export'], ['contribute', 'Contribute'],
+  ['sounds', 'Find a sound'], ['agent', 'Set up your agent'], ['skills', 'Agent skills'], ['bring', 'Bring your song'], ['share', 'Share and export'], ['github', 'GitHub'], ['contribute', 'Contribute'],
   ['visuals', 'Visuals and posters'], ['stickers', 'Stickers'], ['keys', 'Keyboard shortcuts'], ['phones', 'Phones'], ['agents', 'For agents'],
 ]
 
 const shots = {
-  visual: [1575, 918, 'Vesper in Visual with the playhead at bar 33 above the blue kick track'],
-  code: [1248, 426, 'Foot of the stairs expanded to show its Level control and kick code'],
-  mastering: [744, 586, 'Master FX comparing the original and compressed mix at equal loudness'],
-  mix: [1040, 747, 'The yellow solo button on the blue channel in Mix'],
-  sounds: [783, 846, 'Sounds search results for kick with the step recording from Room Takes'],
-  plugins: [783, 846, 'The Big Room plugin ready to add to Foot of the stairs'],
-  agent: [768, 536, 'Ask your AI with a request to delay the hi-hats and the Copy prompt + code button'],
+  visual: [2560, 1344, 'Iron Bend in Visual with the playhead at bar 7 and a yellow loop over Underneath'],
+  code: [1364, 354, 'Double skin expanded to show the kick level of 1.103 and high-pass filter at 26'],
+  mix: [1120, 940, 'The yellow S button and active green meter on the Double skin channel in Mix'],
+  mastering: [1488, 1172, 'Master FX measuring bars 7–10 with the draft trimmed by 0.4 dB for playback'],
+  plugins: [576, 798, 'Big Room in Plugins with the Add to Double skin button'],
+  sounds: [576, 1188, 'The step sample from Room Takes selected in Sounds with Preview and Add track controls'],
+  setup: [824, 612, 'Folder setup for writing a song in a shared local music folder'],
+  folder: [824, 472, 'Connect Music Projects dialog with Create AGENTS.md unchecked'],
+  agent: [736, 376, 'Ask your AI in Chat app mode with a request to drop the kick for two bars'],
+  bring: [1240, 1000, 'New song with the First light code pasted above Bring it in'],
+  share: [552, 656, 'Share menu with link, song, project, video and audio export options'],
+  stage: [980, 550, 'Iron Bend playing in Visuals with Dunes selected and Code enabled'],
+  phone: [780, 1440, 'Mix on a phone with the blue M button active on Double skin'],
 } as const
 
-const SHOT_SIZES: Record<string, string> = {sounds: '400px', plugins: '400px', agent: '490px', mix: '490px'}
+const shotWidths: Partial<Record<keyof typeof shots, number>> = {
+  sounds: 288, plugins: 288, agent: 368, setup: 412, folder: 412, share: 276, phone: 300, mix: 520,
+}
 
 // The PNG stays the enlarge link and fallback; browsers load the WebP copies from `pnpm images`.
-function shotSources(name: string, width: number) {
+function shotSources(name: keyof typeof shots, width: number) {
   const set = [[name + '.800w.webp', 800], [name + '.webp', width]].filter(([file]) => existsSync('public/guide/' + file))
   if (!set.length) return undefined
   return [{type: 'image/webp', srcSet: set.map(([file, w]) => `/guide/${file} ${w}w`).join(', '),
-    sizes: SHOT_SIZES[name] ?? '(max-width: 680px) calc(100vw - 48px), 632px'}]
+    sizes: 'min(calc(100vw - 48px), ' + (shotWidths[name] ?? 632) + 'px)'}]
 }
 
 function Shot({name, children}: {name: keyof typeof shots, children: React.ReactNode}) {
   const [width, height, alt] = shots[name]
   const src = '/guide/' + name + '.png'
-  return <figure className={'guideShot shot-' + name}>
+  return <figure className={'guideShot shot-' + name} style={{maxWidth: shotWidths[name]}}>
     <a href={src} target="_blank" rel="noopener" aria-label={'Enlarge screenshot of ' + alt}>
       <Img src={src} sources={shotSources(name, width)} width={width} height={height} alt={alt} priority={name === 'visual'}/>
     </a>
@@ -56,10 +64,9 @@ function Shot({name, children}: {name: keyof typeof shots, children: React.React
 export default async function Guide() {
   const [songs, forAgents] = await Promise.all([listSongs(), agentGuide()])
   const jsonLd = {
-    '@context': 'https://schema.org', '@type': 'WebApplication', name: '128.computer', url: SITE_URL,
-    applicationCategory: 'MultimediaApplication', operatingSystem: 'Any (web browser)',
-    description: 'A free workspace for electronic music written as Strudel code, by you and your agents.',
-    offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'},
+    '@context': 'https://schema.org', '@type': 'TechArticle', headline: 'How to make Strudel music with an AI agent',
+    url: SITE_URL + '/guide', description: metadata.description, image: SITE_URL + '/guide/visual.png',
+    about: {'@type': 'WebApplication', name: '128.computer', url: SITE_URL},
   }
   return <main className="about guide">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd).replace(/</g, '\\u003c')}}/>
@@ -74,14 +81,14 @@ export default async function Guide() {
     </header>
 
     <article className="aboutBody">
-      <p className="lede">Every song here is code. Try a small change by hand, open the track to see how it works, then give your AI a musical direction.</p>
+      <p className="lede">Your whole song is code. The beat, notes, instruments and effects live in one Strudel file. Tell your agent what you want to hear, then play its edits here and fine-tune them yourself.</p>
       <div className="guideActions">
         <a className="button primary" href="#agent">Set up my agent</a>
         <a className="button" href="/?tour=1">Take the tour</a>
         <a className="button" href="/s/demo?lesson=1">Try a guided song</a>
-        <a href="/studio-tour.mp4">Watch the guide · 0:38</a>
+        <a href="/studio-tour.mp4">Watch a song take shape · 0:44</a>
       </div>
-      <Shot name="visual">The screenshots show an earlier project, Vesper. Follow the same controls in Iron Bend. Tap any screenshot to enlarge it.</Shot>
+      <Shot name="visual">Iron Bend at bar 7. The yellow band marks the section on loop, <b>Underneath</b>. Select any screenshot to enlarge it.</Shot>
 
       <nav className="guideToc" aria-label="On this page">
         <ol>{TOC.map(([id, label]) => <li key={id}><a href={'#' + id}>{label}</a></li>)}</ol>
@@ -91,7 +98,7 @@ export default async function Guide() {
       <ol>
         <li><a href="/s/iron-bend" target="_blank" rel="noopener"><b>Open Iron Bend</b></a> in a new tab. Start at a comfortable volume and press Play.</li>
         <li>In <b>Visual</b>, click <b>Underneath</b> at bar 7. Press <kbd>L</kbd> to loop the section.</li>
-        <li>Mute <b>Double skin</b>, then bring it back. Listen for what keeps time while the kick is gone.</li>
+        <li>On <b>Double skin</b>, press <b>M</b> at bar 7. Listen to the bass, then press <b>M</b> again at bar 9. On a phone, use <b>Mix</b> to find the mute button.</li>
       </ol>
       <p>For the story behind a song, open <b>Liner notes</b> from the book icon or tap <b>Notes</b> on a phone. Section links jump straight to the music.</p>
 
@@ -109,11 +116,12 @@ export default async function Guide() {
 
       <h2 id="edit">Edit the kick</h2>
       <p>For a quick balance change, move the first fader in <b>Mix</b>. To change the part itself, go back to <b>Visual</b> and click the arrow beside <b>Double skin</b>. Its code opens right under the waveform.</p>
-      <Shot name="code">In Iron Bend, drag the kick level from <code>1.103</code> down to <code>.9</code>. Leave the filter at <code>26</code> to hear just the level change.</Shot>
+      <Shot name="code">Drag <code>1.103</code> down to <code>.9</code> in the kick code. Leave the filter at <code>26</code> to hear just the level change.</Shot>
+      <p>In the editor, drag a number up or down to change it. Drag a note like <code>g4</code> to change its pitch, or drag a chord like <code>[c4,eb4,g4]</code> to move all three notes together. Try it in <a href="/?tour=1">Try a guided song</a>.</p>
       <p>Listen again with the bass playing. Can you still follow the kick? Put the number back to compare. For an edit across several tracks, <a href="#agent">ask your agent</a> to work from this version.</p>
-      <Shot name="mix">Press <b>S</b> to hear the kick alone. Press it again to judge the level with the rest of the band.</Shot>
+      <Shot name="mix">In <b>Mix</b>, tap <b>S</b> on Double skin to hear the kick alone. Tap the yellow <b>S</b> again to hear it with the bass.</Shot>
       <p>To change the whole song, open <b>Mix → Master → FX</b>. Try Gentle glue, choose a busy bar, then press <b>Measure A/B</b> and <b>Play matched</b>. Switch between the original and the draft. Listen for the kick losing its punch. <b>Apply to song</b> writes the draft to the code. The volume adjustment used for comparison stays out of exports.</p>
-      <Shot name="mastering">The original is 0.9 dB louder here. The matched loop turns it down so you can hear what the compressor changes.</Shot>
+      <Shot name="mastering">The draft measured 0.4 dB louder over bars 7–10. <b>Play matched</b> turns it down by that much for the comparison.</Shot>
       <h3>Keep or undo a change</h3>
       <ul>
         <li><b>Drag numbers and notes</b> in the code. You hear the change as you drag.</li>
@@ -124,28 +132,30 @@ export default async function Guide() {
       </ul>
 
       <h2 id="effects">Effects and plugins</h2>
-      <p>Open <b>Plugins</b> in the toolbar. Drag anything onto a track, or select a track and press its <b>+</b> button. <a href="/plugins">Browse plugins and try examples →</a></p>
+      <p>A plugin can play your notes as an instrument or change a track’s audio with an effect. Choose <b>Plugins</b> in the toolbar to open the sidebar. Drag a plugin onto a track, or select the track and press <b>+</b>. Studio adds the plugin to the track’s code. Your agent can make the same edit. <a href="/plugins">Browse plugins and try examples →</a></p>
       <ul>
         <li><b>Built into Strudel</b>: fades, filters, reverb, echo, sidechain, distortion, swing and more. Each one adds a line of plain Strudel code, so the song still plays anywhere Strudel runs. Start here.</li>
-        <li><b>Plugins</b> do what Strudel can't, like extreme time stretch or a wavefolder. In <b>Visual</b> and <b>Mix</b>, click the plug beside a track name to open its rack. Hover to see the plugins in order. A number means several plugins are attached. The plug dims when all are switched off.</li>
+        <li><b>Plugins</b> include effects like time stretch and wavefolding. In <b>Visual</b> and <b>Mix</b>, click the plug beside a track name to open its rack. Hover to see the plugins in order. A number means several plugins are attached. The plug dims when all are switched off.</li>
       </ul>
 
-      <Shot name="plugins">Select the kick and check that Big Room says <b>+ Double skin</b>. Add it, then bypass it in the rack. Listen for the tail spilling into the next hit.</Shot>
+      <Shot name="plugins">Select Double skin, search for <b>Big Room</b> and choose <b>Add to Double skin</b>. Bypass it in the rack and listen for the reverb tail between hits.</Shot>
 
       <h2 id="sounds">Find a sound</h2>
       <p>Open <b>Sounds</b> in the toolbar and search for <b>kick</b>. Use the play triangle to compare two recordings. Listen for the length of the low note after the click. <a href="/sounds">Listen to the public sound packs →</a></p>
-      <Shot name="sounds">Try <b>step</b> from Room Takes. The plus adds a new track. Mute the first kick before you compare them in the song.</Shot>
+      <Shot name="sounds">Narrow the search to <b>kick room</b>. Select <b>step</b> from Room Takes, then try <b>Preview</b>. Choose <b>Add track</b> to hear it in the song.</Shot>
       <h3>Use your own recordings</h3>
       <p>Drop audio files (WAV, MP3, OGG, FLAC, AIFF or M4A) anywhere on the page. <code>clap.wav</code> then plays with <code>s("clap")</code>. Files that differ only by a number become variants (<code>kick1.wav</code>, <code>kick2.wav</code> are <code>s("kick:0")</code>, <code>s("kick:1")</code>), and a dropped folder becomes a pack. Drag any sound from <b>Sounds</b> in the toolbar onto your code to use it.</p>
       <p className="note">Your sounds stay in this browser (up to 50 MB a file and 500 MB in all). Anyone else playing your song hears silence where they'd be.</p>
 
       <h2 id="agent">Set up your agent</h2>
-      <p>For a new song, choose where your AI works. Give it a reference, a moment you love and something to change. Copy the prompt and paste it into your AI.</p>
-      <div className="guideSetup"><AgentSetup initialMode="chat"/></div>
+      <p>Start with a local folder. Studio plays the song and your agent edits the same file. You can work without an account or an MCP server.</p>
+      <div className="guideSetup"><AgentSetup/></div>
       <h3 id="agent-folder-mode">Folder · Best for ongoing work</h3>
-      <p>Use Codex, Claude Code or another file agent. In Chrome or Edge choose <b>Open a folder</b> and select the same music folder as your agent. Check <b>Create AGENTS.md</b> if you want to add <a href="/AGENTS.md">song instructions</a> and links to optional skills. Studio leaves existing instructions alone. You can hear each save while the song plays. Keep Studio connected while editing so it can see changes.</p>
+      <Shot name="setup">In the <a href="/?tour=1">tour</a>, choose <b>Set up my agent → Folder</b>. Use desktop Chrome or Edge for direct folder access.</Shot>
+      <p>Choose <b>New song → Open a folder</b>. Select a dedicated music folder, allow access and click <b>Connect folder</b>.</p>
+      <Shot name="folder"><b>Create AGENTS.md</b> starts unchecked. Select it to add <a href="/AGENTS.md">song instructions</a> and links to optional skills. You can preview the file before connecting. Studio preserves existing files, even empty ones.</Shot>
+      <p>Name the song <b>Night Bus</b> and choose <b>Create empty song</b>. Open that same folder in Codex or Claude Code. Try “Read AGENTS.md if present. In night-bus.js, write a house beat at 120 BPM in Strudel. Bring in the bass at bar 3.” Studio reloads the file on save. Press Play when the tracks appear.</p>
       <p>On the home screen, choose <b>Table view</b> beside the filter. Click a column heading to sort, or use the arrow keys on a song name and press Enter to open it. Search covers the library, browser songs and the active folder.</p>
-      <p>When you connect a folder, Studio adds <code>AGENTS.md</code> if it’s missing. It explains the song format and how to check edits in Studio. You can customize it. Studio leaves existing copies untouched, including empty files.</p>
       <p>Drag a song between <b>Your songs</b> and a folder to copy it. You can drag from the sidebar, grid, table or open song title. Dropping a Library song creates a remix with its credits. You can also right-click a song to choose where to copy it.</p>
       <p>The original stays in place. The copy includes your current edits and mix. Mixer settings stay in this browser. Private recordings and folder plugins still need their original sources.</p>
       <p>Right-click a folder name in the sidebar and choose <b>Copy path</b> to send its location to your agent. If prompted, paste the path once. On a Mac, select the folder in Finder and press <kbd>⌥⌘C</kbd>. Use <b>Edit path</b> if you move the folder.</p>
@@ -174,11 +184,13 @@ export default async function Guide() {
 
       <h2 id="bring">Bring your song</h2>
       <p>In the <a href="/">library</a>, choose <b>New song → Paste code</b>. Paste just the JavaScript, without the surrounding chat text or backticks. Review the code and choose <b>Bring it in</b>. You can also drop a trusted <code>.js</code> file onto the page.</p>
-      <p>Try it with <a href="/skills/first-light.js" download>First light ↓</a>, an eight-bar example. Open <b>New song → Choose file…</b> and select the downloaded file. The kick rests for bar 4. When it returns at 0:07.5, mute the hat to hear how much lift it adds.</p>
+      <Shot name="bring">Here’s the eight-bar <a href="/skills/first-light.js" download>First light ↓</a> example pasted into <b>New song</b>. To open the downloaded file directly, use <b>Choose file…</b>.</Shot>
+      <p>Play First light. The kick rests for bar 4. When it returns at 0:07.5, mute the hat to hear how much lift it adds.</p>
       <p>To restore a project, drop the original <code>.zip</code> onto the studio or choose <b>New song → Choose file…</b>. Review the code and recordings first. <b>Import project</b> runs the song, creates a new browser copy and adds the recordings to <b>Your sounds</b>. Only import projects you trust. Identical sounds are reused. If a name conflicts, the import stops and leaves your recordings alone.</p>
       <p>Browser drafts disappear if you clear site data. Use <b>Download song</b> to keep a copy.</p>
 
       <h2 id="share">Share and export</h2>
+      <Shot name="share">Open <b>Share</b> in the toolbar. Choose <b>Download song (.js)</b> for the code, <b>Export project (.zip)</b> to include recordings or <b>Download WAV</b> for the finished audio.</Shot>
       <ul>
         <li><b>Copy link</b> shares a published song’s page with its cover art. For edits, local songs and development previews, the link carries the code itself. Nothing is uploaded. The recipient can review the code before bringing it in.</li>
         <li><b>Copy embed code</b> gives you a player for your blog or site, with every stem shown. Sites that support oEmbed also accept the song's link. (Library songs only.)</li>
@@ -189,6 +201,16 @@ export default async function Guide() {
         <li>To share through GitHub, put the <code>.js</code> file in a public repository or gist and send <code>128.computer/gh/&lt;owner&gt;/&lt;repo&gt;/&lt;branch&gt;/&lt;file&gt;.js</code> or <code>128.computer/gist/&lt;id&gt;</code>. It opens in the guest studio, like a shared link. Audio can sit beside it in the repository.</li>
         <li>To be listed on the <a href="/community">community page</a>, open a pull request to the community repository. A maintainer reviews and listens before it's merged.</li>
       </ul>
+
+      <h2 id="github">Choose songs from GitHub</h2>
+      <p>Sign in from the sidebar. Under <b>From your GitHub</b>, choose <b>Choose repositories</b>. Select the repositories you want in this browser and click <b>Apply</b>. Use the settings button beside the heading to change your list.</p>
+      <p>Missing a repository? Choose <b>Install app</b> for a new account or <b>Manage GitHub access</b> for an existing installation. Configure the app and choose <b>Only select repositories</b>. Return here and refresh the list. GitHub controls access. Your sidebar choices only control browsing.</p>
+      <p>The sidebar lists JavaScript files in <code>songs/</code> and folders you’ve used for linked songs. Opening a file creates a linked browser copy. To commit a change, choose <b>Share → Save to GitHub</b> and check the repository, branch and files. If the remote file changed, compare versions before replacing it.</p>
+      <p>For agent access, see <a href="#agent-share">GitHub tools</a>. For account storage and email preferences, see <a href="/privacy">Privacy</a>.</p>
+
+      <h3>Check GitHub from your agent</h3>
+      <p>In the studio tab, call <code>studio.githubStatus()</code>. A folder agent can read <code>capabilities.github</code> in <code>.128/studio.json</code>. A remembered login may need to reconnect. Always confirm where to save before committing.</p>
+      <p>The <a href="/128-skills.zip" download>skills download</a> includes a read-only Chrome extension and a local MCP tool. See <a href="/skills/README.md">setup instructions</a>. Neither tool publishes songs.</p>
 
       <h2 id="contribute">Contribute</h2>
       <p>The plugins, sound packs and songs in the studio are open source, and so is the studio. Open a pull request on GitHub and a maintainer reviews it before it ships.</p>
@@ -201,7 +223,9 @@ export default async function Guide() {
       <p className="note">Your agent can do this too. Ask it to make a plugin or pack and open the pull request.</p>
 
       <h2 id="visuals">Visuals and posters</h2>
-      <p>Click <b>Visuals</b> beside Shortcuts or press <kbd>V</kbd> to open a window that follows the music. The studio and its pop-out share one player. Play, pause or seek in either window. Pausing holds the scene. A separately opened Visuals page follows the most recently started song in this browser. Pick a preview or press <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd> or <kbd>=</kbd>. <b>Auto</b> changes scenes with the song sections. In the pop-out, press <kbd>L</kbd> or click <b>Code</b> to weave one line of live code into the scene. It follows a ridge in Dunes and reflects in the water in Tide. The line rotates between sounding voices. Notes light up as you hear them. For songs such as Iron Bend, you see the call that generated the sound. When no exact position is available, the track label lights instead. Press <kbd>L</kbd> again to hide the code. Drag the bar slider to cue the song. Open <b>Mix</b> to change the palette, motion speed and response to sound. Auto flash enables flashes and strobe bursts. Press <kbd>H</kbd> to hide the controls. Put it on a second screen or a projector, and press <kbd>?</kbd> in it for its controls. The poster button makes a set poster from the song itself, ready to download as a PNG.</p>
+      <p>Click <b>Visuals</b> beside Shortcuts or press <kbd>V</kbd> to open a window that follows the music. The studio and its pop-out share one player. Play, pause or seek in either window. Pausing holds the scene. A separately opened Visuals page follows the most recently started song in this browser. Pick a preview or press <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd> or <kbd>=</kbd>. <b>Auto</b> changes scenes with the song sections.</p>
+      <Shot name="stage">Select <b>Dunes</b> and turn on <b>Code</b>. Watch the letters follow the ridge just above the controls.</Shot>
+      <p>In the pop-out, press <kbd>L</kbd> or click <b>Code</b> to weave one line of live code into the scene. In Tide, the line reflects in the water. The line rotates between sounding voices. Notes light up as you hear them. For songs such as Iron Bend, you see the call that generated the sound. When no exact position is available, the track label lights instead. Press <kbd>L</kbd> again to hide the code. Drag the bar slider to cue the song. Open <b>Mix</b> to change the palette, motion speed and response to sound. Auto flash enables flashes and strobe bursts. Press <kbd>H</kbd> to hide the controls. Put it on a second screen or a projector, and press <kbd>?</kbd> in it for its controls. The poster button makes a set poster from the song itself, ready to download as a PNG.</p>
 
       <h2 id="stickers">Stickers</h2>
       <p>Open <b>Stickers</b> and drag them onto the studio. They dance to whatever's playing. Scroll over one to turn it, and drop it on the bin to take it off. The whole set is on the <a href="/stickers">sticker page</a>.</p>
@@ -212,6 +236,7 @@ export default async function Guide() {
 
       <h2 id="phones">Phones</h2>
       <p>Playing, mixing, muting and soloing all work by touch. The views move to a tab bar at the bottom. On an iPhone, if you hear nothing, check the silent switch.</p>
+      <Shot name="phone">Tap <b>Mix</b> at the bottom. The blue <b>M</b> means Double skin is muted. Tap it again to bring the kick back.</Shot>
     </article>
 
     <section className="guideAgents" aria-labelledby="agents">

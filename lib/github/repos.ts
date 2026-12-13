@@ -2,6 +2,7 @@
 // Repositories the person connected by installing the app, and the songs in
 // their folders. Everything GitHub returns is validated and capped. Short
 // caches live in sessionStorage; nothing here is secret.
+import {savedIdentity} from './prefs.ts'
 import {request} from './client.ts'
 import {LIMITS} from './config.ts'
 import {cleanFolder, safeSegments, validRef} from './links.ts'
@@ -73,7 +74,8 @@ const REPOS_KEY = '128.github.repos', FOLDER_KEY = '128.github.folder.'
 export const forgetRepos = () => { cache.clear(REPOS_KEY); cache.clear(FOLDER_KEY) }
 
 export async function listRepos({fresh = false} = {}): Promise<Repo[]> {
-  if (!fresh) { const hit = cache.get<Repo[]>(REPOS_KEY); if (hit) return hit }
+  const key = REPOS_KEY + '.' + (savedIdentity()?.login ?? '')
+  if (!fresh) { const hit = cache.get<Repo[]>(key); if (hit) return hit }
   const ids = readInstallations((await request(`/user/installations?per_page=${PAGE}`)).json)
   const seen = new Set<string>(), repos: Repo[] = []
   for (const id of ids) {
@@ -87,7 +89,7 @@ export async function listRepos({fresh = false} = {}): Promise<Repo[]> {
     }
   }
   repos.sort((a, b) => `${a.owner}/${a.repo}`.localeCompare(`${b.owner}/${b.repo}`, undefined, {sensitivity: 'base'}))
-  cache.set(REPOS_KEY, repos)
+  cache.set(key, repos)
   return repos
 }
 
@@ -104,12 +106,18 @@ export async function listSongs(repos: Repo[], at: {owner: string, repo: string,
   const known = findRepo(repos, at.owner, at.repo)
   const folder = cleanFolder(at.folder)
   if (!known || folder == null || !validRef(at.branch)) return []
-  const key = FOLDER_KEY + [known.owner, known.repo, at.branch, folder].join('/')
+  const key = FOLDER_KEY + [savedIdentity()?.login ?? '', known.owner, known.repo, at.branch, folder].join('/')
   if (!fresh) { const hit = cache.get<SongFile[]>(key); if (hit) return hit }
   const res = await request(contentsPath(known.owner, known.repo, folder, at.branch), {allow: [404]})
   const files = res.status === 404 || !Array.isArray(res.json) ? [] : readFolder(res.json, {owner: known.owner, repo: known.repo, branch: at.branch}, folder)
   cache.set(key, files)
   return files
+}
+
+export const repoName = (r: Pick<Repo, 'owner' | 'repo'>) => r.owner + '/' + r.repo
+export const selectedRepos = (repos: Repo[], names: string[]) => {
+  const selected = new Set(names.map(name => name.toLowerCase()))
+  return repos.filter(r => selected.has(repoName(r).toLowerCase()))
 }
 
 export type Source = {owner: string, repo: string, branch: string, folder: string}

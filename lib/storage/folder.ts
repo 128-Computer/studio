@@ -16,6 +16,7 @@ import {hasFolderGuide, installFolderGuide} from './folderGuide'
 import folderGuide from '../../public/AGENTS.md'
 import {toast} from 'sonner'
 import * as engine from '../audio/engine'
+import {githubStatus} from '../github/status'
 import {discovery, lookup, lookupCommands} from '../strudelReference'
 import {parseMeta} from '../song/parse'
 import {cleanName, soundFromFile, EXTENSIONS, aiffToWav} from './userSamples'
@@ -727,7 +728,7 @@ function snapshot() {
     error: err ? {message: String(err.message ?? err).slice(0, 800), line, column: col} : null,
     levels: H.levels.peak ? {peakDb: db(H.levels.peak), peakBar: H.levels.peakBar, clippedBars: [...H.levels.clipped].sort((a, b) => a - b), measured: 'before the limiter, since the song last loaded'} : null,
     plugins: S.plugins.map(p => ({id: p.id, state: p.state})),
-    capabilities: {history: 1, strudel: discovery.version, discovery: discovery.folder},
+    capabilities: {history: 1, github: githubStatus(song), strudel: discovery.version, discovery: discovery.folder},
     commands: {offset: H.offset ?? 0, recent: H.recent},
   }
 }

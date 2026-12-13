@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "128.computer GitHub status",
+  "description": "Check the current studio tab’s GitHub connection and save mode.",
+  "version": "1.0.0",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "status.html"
+  }
+}

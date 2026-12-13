@@ -14,7 +14,7 @@ export const extraGlobals = ['enableMotion', 'gamepad', ...Object.keys(motionNam
   'mondo', 'mondi', 'mondolang', 'loadOrc', 'loadCsound', 'loadCSound', 'loadcsound', 'csound', 'csoundm']
 export const discovery = {
   version: 1,
-  browser: ['await studio.ready()', 'studio.capabilities()', 'studio.methods("filter")', 'studio.describe("lpf")',
+  browser: ['await studio.ready()', 'studio.capabilities()', 'studio.githubStatus()', 'studio.methods("filter")', 'studio.describe("lpf")',
     'studio.instruments("electric guitar")', 'studio.plugins()', 'await studio.pluginDemo("bigroom")', 'studio.effects()', 'await studio.analyze()', 'await studio.listen()', 'await studio.audio("wav")', 'await studio.preview("gm_electric_guitar_clean")', "await studio.docs('strudel')"],
   folder: ['capabilities', 'methods filter', 'describe lpf', 'instruments electric guitar', 'docs strudel', 'listen'],
   links: {reference: '/strudel-reference.json', summaries: '/strudel.json', sounds: '/sounds.json', calls: '/sounds.txt',

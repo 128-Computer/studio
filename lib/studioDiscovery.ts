@@ -70,7 +70,7 @@ function instrumentRows() {
   return rows
 }
 
-export function makeDiscovery() {
+export function makeDiscovery(githubStatus: () => ReturnType<typeof import('./github/status').githubStatus>) {
   let reference: ReferenceFile, catalog: Map<string, Entry>, pending: Promise<void>, manifestLoaded = false
   let previousPlugins
   function refresh() {
@@ -86,7 +86,7 @@ export function makeDiscovery() {
     const counts: Record<string, number> = {}
     if (catalog) for (const row of instrumentRows()) counts[row.group] = (counts[row.group] ?? 0) + 1
     return structuredClone({...discovery, ready: !!catalog, versions: reference?.versions, methods: catalog?.size,
-      instruments: counts, manifestLoaded, guest,
+      instruments: counts, manifestLoaded, guest, github: githubStatus(),
       folderPlugins: folderState().plugins.map(({id, state}) => ({id, state})),
       inputs: {...discovery.inputs, ...deviceStatus(), motionSupported: !guest && !!window.DeviceMotionEvent, gamepadSupported: !guest && !!navigator.getGamepads},
       mqtt: {...discovery.mqtt, connected: brokerStatus().connected, connecting: brokerStatus().connecting, supported: !guest && !!window.WebSocket},
@@ -132,5 +132,5 @@ export function makeDiscovery() {
     const pattern = (row.pitched ? 'note(' + note + ').' : '') + 's("' + key + '").n(' + variant + ')'
     return renderWav([row.uses, '// @bars 1', 'setcpm(60)', 'preview: ' + pattern].filter(Boolean).join('\n'), {to: 1, tail: .5})
   }
-  return {capabilities, ready, methods, describe, instruments, preview}
+  return {capabilities, githubStatus, ready, methods, describe, instruments, preview}
 }

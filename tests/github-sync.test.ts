@@ -17,7 +17,7 @@ const g = globalThis as any
 g.localStorage = new Store()
 g.sessionStorage = new Store()
 
-const {readInstallations, readRepoList, readFolder, listRepos, listSongs, songSources, forgetRepos} = await import('../lib/github/repos.ts')
+const {readInstallations, readRepoList, readFolder, listRepos, listSongs, selectedRepos, songSources, forgetRepos} = await import('../lib/github/repos.ts')
 const {setLink, linkFor, unlink, linkedId, readLink, gitBlobSha, isSynced} = await import('../lib/github/linked.ts')
 const {pushSong} = await import('../lib/github/sync.ts')
 const {submitToCommunity, communityFiles, readChecks, suggestUrl} = await import('../lib/github/community.ts')
@@ -218,6 +218,12 @@ test('the sidebar lists only .js songs from connected repositories', async () =>
   assert.deepEqual(readFolder(listing, {owner: 'me', repo: 'songs', branch: 'main'}, 'songs').map(f => f.path), ['songs/a.js'])
 
   const repos = readRepoList({repositories: [repo('me', 'songs'), repo('me', 'beats', {default_branch: 'trunk'})]}).repos
+  assert.deepEqual(selectedRepos(repos, []), [])
+  assert.deepEqual(selectedRepos(repos, ['ME/BEATS', 'other/beats']).map(r => r.repo), ['beats'])
+  assert.deepEqual(songSources(selectedRepos(repos, ['me/beats']), {
+    saved: {owner: 'me', repo: 'songs', branch: 'main', folder: 'songs'},
+    links: [{owner: 'me', repo: 'songs', branch: 'main', path: 'drafts/a.js'}],
+  }).map(s => s.repo), ['beats'])
   const sources = songSources(repos, {saved: {owner: 'me', repo: 'songs', branch: 'main', folder: 'songs'},
     links: [{owner: 'stranger', repo: 'x', branch: 'main', path: 'a.js'}, {owner: 'me', repo: 'songs', branch: 'main', path: 'drafts/a.js'}]})
   assert.deepEqual(sources.map(s => `${s.repo}@${s.branch}:${s.folder}`), ['songs@main:songs', 'songs@main:drafts', 'beats@trunk:songs'])

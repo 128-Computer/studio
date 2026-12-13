@@ -1,3 +1,4 @@
+export {homeMeta as metadata} from '../lib/site'
 import Studio from '../components/studio/Studio'
 import {listSongs} from '../lib/server/library'
 

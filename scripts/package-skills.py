@@ -14,13 +14,15 @@ for name in names:
     for file in ['SKILL.md', 'agents/openai.yaml']:
         files.append(f'skills/strudel-{name}/{file}')
 files += [
+    'skills/github-status.py',
+    'skills/github-extension/manifest.json', 'skills/github-extension/status.html', 'skills/github-extension/status.js',
     'skills/strudel-producer/references/memory.md',
     'skills/strudel-reference/references/studies.md',
     'skills/strudel-mix/scripts/study.py',
     'skills/strudel-listen/scripts/hear.py',
     'skills/strudel-arrangement/scripts/score.cjs',
 ]
-files += [f'guide/{name}.png' for name in 'visual code mix mastering plugins sounds agent'.split()]
+files += [f'guide/{name}.png' for name in 'visual code mix mastering plugins sounds setup folder agent bring share stage phone'.split()]
 (root / 'producer.txt').write_bytes((root / 'SKILL.md').read_bytes())
 bundle = root / '128-skills.zip'
 hashes = {}

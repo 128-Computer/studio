@@ -23,6 +23,7 @@ import {githubLink, parseRepo} from './github/links'
 import {savedRepo} from './github/prefs'
 import {localSamplesIn, saveSong} from './github/save'
 import {isConnected} from './github/client'
+import {githubStatus} from './github/status'
 import {linkFor} from './github/linked'
 import {searchFreesound, getFreesound, type FreesoundOptions} from './freesound'
 import {addFreesound, creditLine, freesoundSlug} from './song/freesoundEdits'
@@ -89,6 +90,8 @@ Songs are Strudel code. Read the contract first: await studio.docs() (or ${typeo
   await studio.docs('plugin:sixty') → one plugin's manifest, examples and any bundled Markdown manual
   await studio.docs(topic?)     → the guide as text: 'all' (default), 'sounds', 'plugins', 'covers'
                                   or 'song' for the open library song's guide and original code
+  studio.githubStatus()        → redacted GitHub sign-in, file link and save mode. Remembered sessions may need sign-in.
+                                  A commit needs the person's permission and repository write access.
   studio.githubLink(owner, repo, ref, path) → the 128.computer link that opens a .js file in a public repo.
                                   A branch follows edits; a commit SHA never changes.
   await studio.saveToGitHub({repo:'owner/name', folder:'songs', branch:'main'}?) → uses the repo the person
@@ -183,7 +186,7 @@ function makeStudio(get: () => StudioBridge) {
     return {evidence: 'render', from, to, tracks, variant: code !== current, ...compareStems(stems[0], stems[1], rate, tracks as [string, string]),
       scope: 'Rendered before the song master and limiter, each track alone over the same bars at its own gain. Voices that use random noise can differ between the two renders. These are measurements; hear the passage before judging, and compare any change at matched loudness.'}
   }
-  const discovery = makeDiscovery()
+  const discovery = makeDiscovery(() => githubStatus(get()?.slug ?? null))
   const studio = {
     ...discovery,
     analyze, math: musicMath, conflicts, checkConflict,

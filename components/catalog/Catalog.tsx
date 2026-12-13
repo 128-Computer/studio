@@ -12,7 +12,7 @@ export default async function Catalog({section, title, count, children, data}: P
   const name = section === 'plugins' ? 'Plugins' : 'Sounds'
   const page = title ? <div key={section + title} className={css.body + ' ' + css.shellBody}>
     <a href={'/' + section} className={css.shellBack}>← {name}</a>
-    <h2 className={css.shellTitle}>{title}</h2>
+    <h1 className={css.shellTitle}>{title}</h1>
     <p className={css.shellCount}>{count}</p>
     {children}
   </div> : undefined

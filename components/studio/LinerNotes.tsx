@@ -9,6 +9,8 @@ import Icon from '../Icon'
 
 type Props = {
   song: LibrarySong
+  initialNotes?: string | null
+  open: boolean
   playing: boolean
   canEdit: boolean
   onClose(): void
@@ -16,13 +18,13 @@ type Props = {
   onBar(bar: number): void
 }
 
-export default function LinerNotes({song, playing, canEdit, onClose, onSaved, onBar}: Props) {
+export default function LinerNotes({song, initialNotes, open, playing, canEdit, onClose, onSaved, onBar}: Props) {
   const file = '/songs/' + song.slug + '.notes.md'
   const [artOpen, setArtOpen] = useState(false)
-  const [saved, setSaved] = useState<string | null>(null)
-  const [draft, setDraft] = useState('')
+  const [saved, setSaved] = useState<string | null>(initialNotes ?? null)
+  const [draft, setDraft] = useState(initialNotes ?? '')
   const [mode, setMode] = useState<'read' | 'write' | 'preview'>(song.hasLinerNotes ? 'read' : 'write')
-  const [loading, setLoading] = useState(!!song.hasLinerNotes)
+  const [loading, setLoading] = useState(!!song.hasLinerNotes && !initialNotes)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const editor = useRef<HTMLTextAreaElement>(null)
@@ -30,7 +32,7 @@ export default function LinerNotes({song, playing, canEdit, onClose, onSaved, on
   const dirty = draft !== (saved ?? '')
 
   useEffect(() => {
-    if (!song.hasLinerNotes) return
+    if (!song.hasLinerNotes || initialNotes) return
     const controller = new AbortController()
     fetch(file, {signal: controller.signal, cache: 'no-store'}).then(async response => {
       if (!response.ok) throw new Error()
@@ -40,7 +42,7 @@ export default function LinerNotes({song, playing, canEdit, onClose, onSaved, on
       if (!controller.signal.aborted) setError('Couldn’t load the liner notes. Reopen them to try again.')
     }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [file, song.hasLinerNotes])
+  }, [file, song.hasLinerNotes, initialNotes])
 
   useEffect(() => {
     if (!dirty) return
@@ -48,6 +50,14 @@ export default function LinerNotes({song, playing, canEdit, onClose, onSaved, on
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
+
+  useEffect(() => {
+    if (open) return
+    setArtOpen(false)
+    setDraft(saved ?? '')
+    setMode(song.hasLinerNotes ? 'read' : 'write')
+    if (saved) setError('')
+  }, [open, saved, song.hasLinerNotes])
 
   const canLeave = () => !saving && (!dirty || confirm('Discard your unsaved liner notes?'))
   const close = () => { if (canLeave()) onClose() }
@@ -81,6 +91,12 @@ export default function LinerNotes({song, playing, canEdit, onClose, onSaved, on
     input.focus()
   }
 
+  // The article ships in the song HTML. Move the same content into the
+  // accessible modal when opened, without requesting a second document.
+  const article = <article aria-label={'Liner notes for ' + song.title}>
+    <Markdown text={draft} song={{bars: song.bars, jump: bar => { if (canLeave()) onBar(bar) }}}/>
+  </article>
+  if (!open) return <dialog id="notes" aria-label={'Liner notes for ' + song.title}>{article}</dialog>
   return <Sheet label={'Liner notes for ' + song.title} className="linerSheet" onClose={close}>
     <div className="linerBody" onKeyDown={event => {
       if ((event.metaKey || event.ctrlKey) && event.key === 's') { event.preventDefault(); save() }
@@ -113,7 +129,7 @@ export default function LinerNotes({song, playing, canEdit, onClose, onSaved, on
       </div>}
       {loading ? <p role="status">Loading liner notes…</p> : editing && mode === 'write'
         ? <textarea ref={editor} autoFocus aria-label="Liner notes Markdown" placeholder="What sparked this song? Where did the sounds come from?" value={draft} disabled={saving} onChange={e => setDraft(e.target.value)}/>
-        : <article><Markdown text={draft} song={{bars: song.bars, jump: bar => { if (canLeave()) onBar(bar) }}}/></article>}
+        : article}
       {error && <p role="alert">{error}</p>}
       {editing ? <>
         <small>Markdown · {file.slice(1)}<br/>Public when the song ships. Saving only updates the local file.</small>

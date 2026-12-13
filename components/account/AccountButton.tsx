@@ -90,7 +90,7 @@ export default function AccountButton({prompt = true, className = ''}: {prompt?:
         <Button variant="primary" isDisabled={busy} onPress={remove}>{busy ? 'Deleting…' : 'Delete my account'}</Button>
       </footer>
     </Sheet>}
-    {prompt && <ConsentPrompt/>}
+    {prompt && profile?.login === identity.login && <ConsentPrompt key={profile.github_id} profile={profile}/>}
   </>
 }
 

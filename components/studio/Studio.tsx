@@ -3,6 +3,7 @@ import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from
 import * as engine from '../../lib/audio/engine'
 import {parseMeta, splitTracks} from '../../lib/song/parse'
 import {openStage, startStageFeed} from '../../lib/stage/feed'
+import StudioMetadata from './StudioMetadata'
 import Sidebar from './Sidebar'
 import {copyActions, SongTransfers} from './SongDrag'
 import FolderConnection from './FolderConnection'
@@ -63,7 +64,7 @@ const ProjectSheet = dynamic(() => import('./ProjectSheet'))
 const VideoSheet = dynamic(() => import('./VideoSheet'))
 const GitHubSheet = dynamic(() => import('../github/GitHubSheet'))
 const CommunitySheet = dynamic(() => import('../github/CommunitySheet'))
-const LinerNotes = dynamic(() => import('./LinerNotes'))
+import LinerNotes from './LinerNotes'
 const SoundsSheet = dynamic(() => import('./SoundsSheet'))
 const ShortcutsSheet = dynamic(() => import('./ShortcutsSheet'))
 const SoundsPanel = dynamic(() => import('../sounds/SoundsPanel'))
@@ -106,7 +107,7 @@ async function songText(id) {
   return r.text()
 }
 
-export default function Studio({songs: initialSongs, initialSlug, initialCode, initialFilter = 'all', page, catalog}: {songs: import('../../lib/contracts').LibrarySong[], initialSlug?: string, initialCode?: string, initialFilter?: string, page?: import('react').ReactNode, catalog?: unknown[]}) {
+export default function Studio({songs: initialSongs, initialSlug, initialCode, initialNotes, initialFilter = 'all', page, catalog}: {songs: import('../../lib/contracts').LibrarySong[], initialSlug?: string, initialCode?: string, initialNotes?: string | null, initialFilter?: string, page?: import('react').ReactNode, catalog?: unknown[]}) {
   const [songs, setSongs] = useState(initialSongs)
   const [slug, setSlug] = useState(initialSlug ?? null)
   const [storageId, setStorageId] = useState(initialSlug ?? null)
@@ -857,6 +858,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   }), [meta, tracks, songs, code, slug, open, run, revert, save, setBpm, toggleLoop, say])
 
   const current = songs.find(s => s.slug === slug)
+  const booklet = noteSong ?? (current?.hasLinerNotes ? current : null)
   const original = meta.remix && meta.remix !== slug ? songs.find(s => s.slug === meta.remix) : null
   const notesLabel = current?.hasLinerNotes ? 'Liner notes' : current && canSave ? 'Add liner notes' : null
   const tryDemo = (id: string) => {
@@ -984,12 +986,16 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
 
   return <SongTransfers copy={copySong} guest={guest}><div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (guest ? ' guestMode' : '')}>
     {guest && <GuestBanner code={code} title={meta.title || ''}/>}
+    <StudioMetadata song={current} browse={browse} detail={!!detail} privateSong={!!slug && !current}/>
     <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
     {!slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
     <PluginRackProvider code={code} setCode={setCode} onLive={onLive} tracks={tracks} evaluated={evaluated != null}>
     <div className="main">
-      <Toolbar code={code} librarySong={!!current} original={original} onOriginal={() => openFromList(original.slug)}
+      <Toolbar onFolderCopy={async name => {
+        const id = await saveCopy(current ?? {slug, title: meta.title}, name)
+        if (folder.getState().name === name && slug === slugRef.current) await openFromList(id)
+      }} code={code} librarySong={!!current} original={original} onOriginal={() => openFromList(original.slug)}
         onTour={() => setTour(0)} agentOpen={agentOpen} setAgentOpen={setAgentOpen} notesLabel={notesLabel} onNotes={() => setNoteSong(current)} meta={meta} edited={edited} dirty={dirty} eng={eng} view={view} setView={setView}
         onSidebar={() => setSidebar(v => !v)} onRun={() => run()} onRevert={revert} onSave={save}
         onHistory={isLocal(slug) || folder.isFolderId(slug) ? () => setSheet('history') : null} canSave={canSave} saveTo={folder.isFolderId(slug) ? folderState.name : null}
@@ -1035,17 +1041,20 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     </PluginRackProvider>}
     {dock === 'sounds' && <SoundsPanel actions={actions} onClose={() => toggleSounds(false)} onManage={() => setSheet('sounds')}/>}
     {dock === 'plugins' && <PluginsPanel onDemo={tryDemo} onClose={() => toggleDock('plugins', false)} code={code} selected={tourTrack?.id ?? selected} onAdd={actions.addPlugin}/>}
-    {noteSong && <LinerNotes key={noteSong.slug} song={noteSong} playing={eng.playing && noteSong.slug === (slug || cued)} canEdit={canSave} onClose={closeNotes}
-      onSaved={() => setSongs(list => list.map(s => s.slug === noteSong.slug ? {...s, hasLinerNotes: true} : s))}
+    {booklet && <LinerNotes key={booklet.slug} song={booklet} open={!!noteSong}
+      initialNotes={booklet.slug === initialSlug ? initialNotes : null} playing={eng.playing && booklet.slug === (slug || cued)} canEdit={canSave} onClose={closeNotes}
+      onSaved={() => setSongs(list => list.map(s => s.slug === booklet.slug ? {...s, hasLinerNotes: true} : s))}
       onBar={bar => {
         closeNotes()
         if (matchMedia(NARROW).matches) setSidebar(false)
-        if (noteSong.slug !== slug) open(noteSong.slug, {atBar: bar})
+        if (booklet.slug !== slug) open(booklet.slug, {atBar: bar})
         else if (posReady.current === slug) engine.seek(bar - 1)
         else notesSeek.current = {id: loadId.current, bar}
       }}/>}
     {demoId && <DemoSheet id={demoId} add={addDemo} onClose={closeDemo} onKeep={keepDemo}/>}
     {tour >= 0 && !sheet && !shared && !noteSong && <StudioTour onLesson={() => tryDemo('lesson')} song={!!slug} hasTracks={!!tracks.length} step={tour} setStep={setTour}
+      pauseStudio={() => cued ? stopCue() : engine.pause()}
+      newSong={() => { setTour(-1); setSheet('new') }}
       start={() => {
         if (!tracks.length) {
           const demo = songs.find(s => s.slug === 'iron-bend') ?? songs[0]

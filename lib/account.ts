@@ -159,5 +159,7 @@ export function useAccount() {
   const account = useSyncExternalStore(subscribe, () => state, () => SERVER)
   const login = ONE_CLICK ? identity?.login ?? null : null
   useEffect(() => { if (login) sync(login); else if (identity === null && ONE_CLICK && !savedIdentity()) forget() }, [login, identity])
-  return {...account, identity, enabled: ONE_CLICK, profile: account.profile?.login === login ? account.profile : null}
+  // Plugin examples open on the guest origin. Its capability flag is
+  // client-only, so keep the server and first hydration snapshot identical.
+  return {...account, identity, enabled: account !== SERVER && ONE_CLICK, profile: account.profile?.login === login ? account.profile : null}
 }

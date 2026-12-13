@@ -83,7 +83,11 @@ const check = await studio.checkConflict(c.findings[0].id)
 
 ### Share a song through GitHub {#agent-share}
 
-Nothing is uploaded to 128.computer. Only share or publish when your person asks.
+Only share or publish when your person asks. Sign-in stores an account profile. Saving a song writes to GitHub.
+
+- **Check before saving.** Read `studio.githubStatus()` in the studio tab or `capabilities.github` in the connected folder’s `.128/studio.json`. The same fields are in `studio.capabilities().github`. A remembered session may need to sign in again. An active session still needs permission to write the chosen repository.
+- `linked` means the current song has a linked file for direct saves. `hasTarget` also includes a remembered save destination. `saveMode` is commit, page or unavailable. Choosing sidebar repositories never grants permission to publish. Ask before writing or including private sounds.
+- A file agent can run the read-only [MCP server](https://128.computer/skills/github-status.py) with Python 3 and the connected folder path. Its `github_status` tool reads the last local snapshot. Check the timestamp. There is no remote account lookup.
 
 - **By default, a link:** Share → Copy link puts the whole song in the URL. Nothing is stored anywhere. Use GitHub when the song has its own samples or needs a permanent home.
 - **Save to GitHub:** in the studio, Share → Save to GitHub opens GitHub's own page with the song filled in for the person's repository; they press Commit. From the page, `await studio.saveToGitHub()` returns that URL (or commits directly when they've connected GitHub) and `studio.githubLink(owner, repo, ref, path)` builds the link. With `gh` or `git` you can push to their repository yourself.
@@ -104,7 +108,7 @@ In folder mode the folder is the whole interface between you and the studio. The
 
 ```
 ~/Music/128/
-  AGENTS.md               local instructions, created on connection if missing
+  AGENTS.md               optional instructions for agents
   night-bus.js            a song (letters, digits, dashes, underscores)
   samples/rim.wav         audio: plays as s("rim")
   samples/rim.json        its licence and credit (see Sample metadata)
@@ -116,7 +120,7 @@ In folder mode the folder is the whole interface between you and the studio. The
   .128/trash/             deleted songs and plugins, by convention
 ```
 
-Read the folder’s `AGENTS.md` and `README.md` if present. Studio supplies a short starting guide when a folder has no `AGENTS.md`. Reconnecting preserves local edits to that file.
+Read the folder’s `AGENTS.md` and `README.md` if present. Studio creates `AGENTS.md` only when the person checks **Create AGENTS.md** while connecting a folder. The checkbox starts unchecked. Studio never replaces an existing file or adds one on reconnect.
 
 **Songs.** Write `<slug>.js` to create or change a song. The studio checks the folder several times a second, and when the open song changes it plays the new version without stopping, showing who changed what with edit toasts and a cursor. Write a whole file at once (write a temp file in `.128/` and rename it, if you can). To delete, move the file into `.128/trash/` rather than removing it, so it can be restored. If you rename the open song's file, the studio follows it.
 

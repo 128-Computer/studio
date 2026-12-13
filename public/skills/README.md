@@ -12,22 +12,73 @@ With access to the tab, run `await studio.ready()` once. Check `studio.capabilit
 
 ## One edit in [Iron Bend](https://128.computer/s/iron-bend)
 
-The screenshots show an earlier project, Vesper. Use the same controls in Iron Bend.
+In **Visual**, click **Underneath** at bar 7 and press **L**. The yellow band shows the part that will repeat.
 
-1. In Visual jump to bar 7, Underneath. Loop the section with L.
-![Vesper at bar 33](../guide/visual.png)
+![Iron Bend in Visual with the playhead at bar 7 and a yellow loop over Underneath](../guide/visual.png)
 
-2. Open Double skin. Try .9 in place of 1.103 and listen to the kick with the bass. Restore the old value to compare.
-![Expanded kick code](../guide/code.png)
+Open the arrow beside **Double skin**. Drag the kick level from 1.103 to .9 and listen with the bass playing. Restore 1.103 to compare.
 
-3. In Mix use S to solo and release it to hear the whole song.
-![Solo on the blue kick channel](../guide/mix.png)
+![Double skin expanded to show the kick level of 1.103 and high-pass filter at 26](../guide/code.png)
 
-4. In Sounds search for kick. Preview step from Room Takes before replacing anything.
-![Kick search](../guide/sounds.png)
+In **Mix**, click **S** on Double skin. Yellow means you’re hearing the kick alone. Click it again to hear the whole song.
 
-5. In Plugins check the target track before adding Big Room. Compare the decay with the effect bypassed.
-![Big Room targeted at Foot of the stairs](../guide/plugins.png)
+![The yellow S button and active green meter on the Double skin channel in Mix](../guide/mix.png)
 
-6. In Connect your agent choose how to work and describe a change you can hear. Try “Keep the kick. Let the hi-hats arrive eight bars later.”
-![A brief ready to copy into chat](../guide/agent.png)
+To compare the whole mix, open **Master → FX**, try **Gentle glue** and choose **Measure A/B** at bar 7. Here the draft is 0.4 dB louder. **Play matched** turns it down for the comparison. Listen for a change in the punch of the kick.
+
+![Master FX measuring bars 7–10 with the draft trimmed by 0.4 dB for playback](../guide/mastering.png)
+
+## Try another sound or effect
+
+In **Sounds**, search for **kick room**. Select **step** from Room Takes and click **Preview**. Choose **Add track** to try it alongside the original kick.
+
+![The step sample from Room Takes selected in Sounds with Preview and Add track controls](../guide/sounds.png)
+
+Select **Double skin** and search **Plugins** for **Big Room**. Check the track name on the Add button. Add the effect, then bypass it in the rack to compare the space between hits.
+
+![Big Room in Plugins with the Add to Double skin button](../guide/plugins.png)
+
+## Work with an agent
+
+Open the [tour](https://128.computer/?tour=1) in desktop Chrome or Edge and choose **Set up my agent → Folder → New song**.
+
+![Folder setup for writing a song in a shared local music folder](../guide/setup.png)
+
+Choose **Open a folder** and select a dedicated music folder. **Create AGENTS.md** is optional. Preview the instructions before you connect. Studio keeps any existing file.
+
+![Connect Music Projects dialog with Create AGENTS.md unchecked](../guide/folder.png)
+
+Name your song and choose **Create empty song**. Open the same folder in Codex or Claude Code. Ask it to edit the new file by name. Studio reloads the song on save.
+
+For a chat app, open the sparkle button in the song toolbar and choose **Chat app**. Ask for one change, such as “Drop the kick for bars 7 and 8. Bring it back on bar 9.” **Copy prompt + code** includes the current song. Review it before sharing.
+
+![Ask your AI in Chat app mode with a request to drop the kick for two bars](../guide/agent.png)
+
+To try the reply, choose **New song → Paste code**. Paste only the JavaScript, review it and choose **Bring it in**. Here’s how that looks with [First light](first-light.js).
+
+![New song with the First light code pasted above Bring it in](../guide/bring.png)
+
+## Check GitHub without publishing
+
+In the studio tab, call `studio.githubStatus()`. A connected account can save a commit with permission. A remembered login may need to reconnect. The file agent equivalent is `capabilities.github` in the connected folder’s `.128/studio.json`. Check the snapshot time. Neither check proves write access.
+
+Two optional tools are included. Review them first.
+
+- **MCP** — configure a local stdio server with command `python3` and two arguments, the absolute path to [github-status.py](github-status.py) and the absolute path to the connected music folder. Call `github_status` with no arguments. It reads the last studio snapshot only.
+- **Chrome** — in Manage Extensions, turn on Developer mode and choose Load unpacked. Select the extracted `skills/github-extension` folder. Open the extension on a 128.computer song tab for a read-only connection summary.
+
+Neither tool signs you in or sends your files anywhere. Only publish when the person asks you to.
+
+## Export, watch and listen
+
+Open **Share**. Download the song as JavaScript for editing or WAV for listening. To move private recordings with the code, export a project ZIP and check which sounds you include.
+
+![Share menu with link, song, project, video and audio export options](../guide/share.png)
+
+Press **V** to open **Visuals**. Pick **Dunes** and turn on **Code** to see the playing part on the ridge.
+
+![Iron Bend playing in Visuals with Dunes selected and Code enabled](../guide/stage.png)
+
+On your phone, tap **Mix** at the bottom. The blue **M** means Double skin is muted. Tap it again to bring the kick back.
+
+![Mix on a phone with the blue M button active on Double skin](../guide/phone.png)

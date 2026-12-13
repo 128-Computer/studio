@@ -15,7 +15,7 @@ import {useNarrow} from '../../lib/useNarrow'
 const EXPORTS = [{id: 'link', label: 'Copy link'}, {id: 'embed', label: 'Copy embed code'}, {id: 'copy', label: 'Copy code'}, {id: 'js', label: 'Download song (.js)', shortcut: DOWNLOAD_SHORTCUT}, {id: 'zip', label: 'Export project (.zip)…'}, {id: 'github', label: 'Save to GitHub…'}, {id: 'community', label: 'Submit to the community…'}, {id: 'video', label: 'Export video…'}, {id: 'mp3', label: 'Download MP3'}, {id: 'wav', label: 'Download WAV'}]
 import {VIEWS} from './views'
 
-export default function Toolbar({code, librarySong, original, onOriginal, onTour, agentOpen, setAgentOpen, notesLabel, onNotes, meta, edited, dirty, eng, view, setView, onSidebar, onRun, onRevert, onHistory, onSave, canSave, onLoop, onBpm, onExport, onShare, agent, slug, onMeta, titleEdit, onDuplicate, saveTo, dock, onDock}) {
+export default function Toolbar({onFolderCopy, code, librarySong, original, onOriginal, onTour, agentOpen, setAgentOpen, notesLabel, onNotes, meta, edited, dirty, eng, view, setView, onSidebar, onRun, onRevert, onHistory, onSave, canSave, onLoop, onBpm, onExport, onShare, agent, slug, onMeta, titleEdit, onDuplicate, saveTo, dock, onDock}) {
   const time = useRef(null), bar = useRef(null), section = useRef(null), scope = useRef(null)
   const [bpm, setBpm] = useState(meta.bpm)
   const [stale, setStale] = useState(false)
@@ -157,7 +157,7 @@ export default function Toolbar({code, librarySong, original, onOriginal, onTour
       <ToggleButton label="Plugins" tooltip="Plugins" isSelected={dock === 'plugins'} onChange={() => onDock?.('plugins')}><Icon name="plug" size={17}/></ToggleButton>
     </div>
     <div className="toolGroup" role="group" aria-label="Song">
-      <ConnectAgent key={slug} code={code} open={agentOpen} setOpen={setAgentOpen} meta={meta} slug={slug} canSave={canSave} agent={agent}/>
+      <ConnectAgent onFolderCopy={onFolderCopy} key={slug} code={code} open={agentOpen} setOpen={setAgentOpen} meta={meta} slug={slug} canSave={canSave} agent={agent}/>
       <MenuButton label="Share" tooltip="Share, download or copy this song" className="iconButton" placement="bottom end" onAction={onExport} items={EXPORTS}>
         <Icon name="export" size={17}/>
       </MenuButton>
