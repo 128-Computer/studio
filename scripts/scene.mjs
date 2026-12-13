@@ -13,7 +13,7 @@ const {positionals:[action='test',id],values} = parseArgs({allowPositionals:true
 assert.ok(['test','preview','render'].includes(action),'pnpm scene test|preview|render [id]')
 const width = Number(values.width), scale = Number(values.scale)
 assert.ok(width>=260 && width<=2400 && scale>=1 && scale<=3 && Number.isFinite(Number(values.bar)))
-const url = new URL('http://127.0.0.1:'+(process.env.PORT||3128)+'/scene')
+const url = new URL('http://localhost:'+(process.env.PORT||3128)+'/scene')
 if (id) url.searchParams.set('id',id)
 url.searchParams.set('bar',values.bar)
 console.log(url.href)

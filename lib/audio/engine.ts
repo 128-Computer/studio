@@ -85,10 +85,20 @@ if (typeof window !== 'undefined') {
   if (!remote || !guestUrlFor('/')) loadModules().catch(() => { G.modules = null })
 }
 
+export function resolveSound(map: Record<string, any>, v: any) {
+  const src = v?.pluginSource ?? v
+  const s = typeof src?.s === 'string' ? src.s : src?.note != null || src?.freq != null ? 'triangle' : null
+  if (!s) return {src, s: null, key: '', entry: null}
+  const raw = src.bank ? `${src.bank}_${s}` : s
+  const lower = raw.toLowerCase()
+  const entry = (Object.hasOwn(map, lower) ? map[lower] : null) ?? (Object.hasOwn(map, raw) ? map[raw] : null)
+  return {src, s, key: Object.hasOwn(map, lower) ? lower : Object.hasOwn(map, raw) ? raw : lower, entry}
+}
+
 export function init() {
   if (ready) {
     // Reused after a hot reload: the old module's state said "loading".
-    ready.then(() => { if (state.loading) { state = {...state, loading: false}; emit('ready') } })
+    ready.then(() => { if (state.loading) { state = {...state, loading: false}; emit('ready') } }, () => {})
     return ready
   }
   ready = (async () => {
@@ -104,6 +114,21 @@ export function init() {
     }
     const modules = await strudel.evalScope(strudel, mini, tonal, webaudio, import('@strudel/edo'))
     for (const k in natives) if (window[k] !== natives[k] && k !== 'fetch') window[k] = natives[k]
+    const rawSamples = window.samples ?? webaudio.samples
+    const rewriteGitHubBase = (base: unknown) => {
+      if (typeof base !== 'string' || typeof location === 'undefined') return base
+      const src = parseSongPath(location.pathname, location.hash)?.source ?? editorSource(location.pathname)
+      if (!src || src.kind !== 'repo') return base
+      const dir = src.path.split('/').slice(0, -1).map(encodeURIComponent).join('/')
+      const suffix = '/' + (dir ? dir + '/' : '') + 'samples/'
+      if (!/^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/.+/.test(base) || !base.endsWith(suffix)) return base
+      const [, owner, repo] = base.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\//) ?? []
+      const sameRepo = owner?.toLowerCase() === src.owner.toLowerCase() && repo?.toLowerCase() === src.repo.toLowerCase()
+      const communityFork = owner === '128-Computer' && repo === 'community' && src.repo.toLowerCase() === 'community'
+      if (!sameRepo && !communityFork) return base
+      return `https://raw.githubusercontent.com/${encodeURIComponent(src.owner)}/${encodeURIComponent(src.repo)}/${src.ref.split('/').map(encodeURIComponent).join('/')}${suffix}`
+    }
+    window.samples = (source, base, ...rest) => rawSamples(source, rewriteGitHubBase(base), ...rest)
     // pack('id', {prefix}) loads a sound pack from packs/<id>/ for this song.
     // Every sound is also registered as <bank>_<name>: s("floor").bank("afterhours").
     window.packBase = id => (process.env.NEXT_PUBLIC_PACK_CDN || '/packs/') + id + '/'
@@ -149,20 +174,31 @@ export function init() {
     // sound('name', (ctx, t, value) => ({node, end})) defines an instrument
     // in raw Web Audio. Strudel runs its output through the track's usual
     // chain (filters, envelopes, effects, orbit). `end` is when it's silent.
-    window.sound = (name, make) => typeof make !== 'function' ? strudel.sound(name) : webaudio.registerSound(name, async (t, value, onended) => {
-      const ctx = webaudio.getAudioContext()
-      // Hand instruments a ready pitch: note may be a number or a name like "a2".
-      const midi = value.freq ? 69 + 12 * Math.log2(value.freq / 440) : strudel.valueToMidi({...value, note: value.note ?? value.n}, 48)
-      const {onAuditionVoice, ...controls} = value
-      const out = await make(ctx, t, {...controls, midi, freq: value.freq ?? 440 * 2 ** ((midi - 69) / 12)})
-      if (typeof onAuditionVoice === 'function') onAuditionVoice(out)
-      const end = out.end ?? t + (value.duration ?? .5) + (value.release ?? .05)
-      const timer = new ConstantSourceNode(ctx, {offset: 0})
-      timer.connect(ctx.destination)
-      timer.onended = () => { timer.disconnect(); out.cleanup?.(); onended() }
-      timer.start(t); timer.stop(end)
-      return {node: out.node, stop: at => { try { timer.stop(at) } catch {} out.stop?.(at) }}
-    }, {type: 'synth'})
+    window.sound = (name, make, meta = {}) => {
+      if (typeof make !== 'function') return strudel.sound(name)
+      const run = async (t, value, onended) => {
+        const ctx = webaudio.getAudioContext()
+        // Hand instruments a ready pitch: note may be a number or a name like "a2".
+        const rawFreq = Number(value.freq)
+        const hasFreq = Number.isFinite(rawFreq) && rawFreq > 0
+        const rawMidi = hasFreq ? 69 + 12 * Math.log2(rawFreq / 440) : strudel.valueToMidi({...value, note: value.note ?? value.n}, 48)
+        const midi = Number.isFinite(rawMidi) ? rawMidi : 48
+        const freq = hasFreq ? rawFreq : 440 * 2 ** ((midi - 69) / 12)
+        const {onAuditionVoice, ...controls} = value
+        const out = await make(ctx, t, {...controls, midi, freq})
+        if (typeof onAuditionVoice === 'function') onAuditionVoice(out)
+        const end = out.end ?? t + (value.duration ?? .5) + (value.release ?? .05)
+        const timer = new ConstantSourceNode(ctx, {offset: 0})
+        timer.connect(ctx.destination)
+        timer.onended = () => { timer.disconnect(); out.cleanup?.(); onended() }
+        timer.start(t); timer.stop(end)
+        return {node: out.node, stop: at => { try { timer.stop(at) } catch {} out.stop?.(at) }}
+      }
+      const info = {type: 'synth', ...meta}
+      const lower = typeof name === 'string' ? name.toLowerCase() : ''
+      if (lower && lower !== name) webaudio.registerSound(lower, run, info)
+      return webaudio.registerSound(name, run, info)
+    }
     // worklet('name', () => { registerProcessor('name', class extends
     // AudioWorkletProcessor { process(inputs, outputs, params) {...} }) })
     // loads custom DSP into every audio context the song plays in, live or
@@ -224,7 +260,7 @@ export function init() {
     G.sounds.then(() => performance.mark('128:sounds-ready'))
     emit('ready')
     return true
-  })().catch(e => { state = {...state, loading: false, error: e}; emit('error'); throw e })
+  })().catch(e => { ready = G.ready = null; state = {...state, loading: false, error: e}; emit('error'); throw e })
   G.ready = ready
   return ready
 }
@@ -390,7 +426,8 @@ async function preload(from: number, revision: number) {
   const jobs = new Map<string, () => Promise<unknown>>(), map = webaudio.soundMap.get()
   const to = Math.min(from + 8, state.bars)
   let yieldAt = performance.now() + 4
-  for (const id of order) {
+  const ids = audible()
+  for (const id of ids) {
     if (performance.now() >= yieldAt) {
       await new Promise(resolve => setTimeout(resolve, 0))
       yieldAt = performance.now() + 4
@@ -402,16 +439,19 @@ async function preload(from: number, revision: number) {
     try { haps = (transforms.length ? base : t.pattern).queryArc(from, to, {_cps: state.cps}) } catch {}
     for (const h of haps) {
       const v = h.value
-      if (!v || typeof v.s !== 'string' || !h.hasOnset()) continue
-      const src = v.pluginSource ?? v
-      const sound = map[(src.bank ? src.bank + '_' + src.s : src.s).toLowerCase()]
-      if (h.context.dominantSchedule) continue
+      if (!v || typeof v !== 'object' || !h.hasOnset() || h.context.dominantSchedule) continue
+      if (v.s && map[String(v.s).toLowerCase()]?.data?.prepare) {
+        const ps = map[String(v.s).toLowerCase()]
+        jobs.set('prep:' + JSON.stringify([v.s, v.bank, v.n, v.glaciersrc, v.glacierbank, v.glacierstretch, v.glacierwindow]), () => ps.data.prepare(v, ctx))
+      }
+      const {src, key, entry: sound} = resolveSound(map, v)
+      if (!src?.s) continue
       if (sound?.data?.prepare) {
         const source = sound.data.tag === 'csound' ? {...src, duration: +h.duration / state.cps} : src
         jobs.set(JSON.stringify([src.s, src.n, src.note, src.freq, src.csInstrument, source.duration]), () => sound.data.prepare(source, ctx))
       } else if (sound?.data?.type === 'sample') {
         try {
-          const {url} = webaudio.getSampleInfo(src, sound.data.samples)
+          const {url} = webaudio.getSampleInfo({...src, s: key}, sound.data.samples)
           jobs.set(url, () => webaudio.loadBuffer(url, ctx))
         } catch {}
       }
@@ -541,7 +581,7 @@ export async function audition(value, current = () => true, preview?: {
   attachMaster(ctx, stage)
   gate(true)
   const dur = value.duration ?? 1
-  const sound = webaudio.soundMap.get()[String(value.s).toLowerCase()]
+  const {entry: sound} = resolveSound(webaudio.soundMap.get(), value)
   if (sound?.data?.prepare) await sound.data.prepare(value, ctx)
   else if (!preview || sound?.data?.type !== 'synth') await webaudio.superdough({...value, gain: 0}, ctx.currentTime, .01, state.cps)
   if (!current()) return
@@ -585,12 +625,12 @@ export async function usedSounds(signal: AbortSignal) {
       for (const h of haps) {
         const v = h.value
         if (!v || typeof v !== 'object' || !h.hasOnset() || h.context.dominantSchedule) continue
-        const s = typeof v.s === 'string' ? v.s : v.note != null || v.freq != null ? 'triangle' : null
+        const {src, s, key, entry} = resolveSound(map, v)
         if (!s) continue
-        const key = (v.bank ? `${v.bank}_${s}` : s).toLowerCase()
-        const e = found.get(key) ?? {key, call: v.bank ? `s("${s}").bank("${v.bank}")` : `s("${s}")`, tracks: new Set(), ok: !!map[key], type: map[key]?.data?.type}
+        const norm = key.toLowerCase()
+        const e = found.get(norm) ?? {key: norm, call: src.bank ? `s("${s}").bank("${src.bank}")` : `s("${s}")`, tracks: new Set(), ok: !!entry, type: entry?.data?.type}
         e.tracks.add(id)
-        found.set(key, e)
+        found.set(norm, e)
       }
     }
   }
@@ -609,6 +649,7 @@ export function pause() {
   const at = position()
   repl.scheduler.stop()
   gate(false)
+  cutVoices()
   state = {...state, playing: false, offset: at}
   emit('transport')
 }
@@ -640,7 +681,9 @@ function flushCut() {
   clearTimeout(cutTimer)
   cutTimer = 0
   const old = webaudio.getSuperdoughAudioController?.()?.output?.destinationGain?.__master
+  clearPluginTracks(webaudio)
   webaudio.resetGlobalEffects()
+  old?.dispose?.()
   old?.post.disconnect()
 }
 
@@ -651,7 +694,7 @@ export function seek(bar: number) {
   if (!Number.isFinite(bar)) return
   const target = Math.max(0, Math.min(state.bars - 0.001, bar))
   const was = state.playing || !!resumeAt
-  if (state.playing) { repl.scheduler.stop(); gate(false) }
+  if (state.playing) { repl.scheduler.stop(); gate(false); cutVoices() }
   state = {...state, playing: false, offset: target}
   if (state.loop && (target < state.loop[0] || target >= state.loop[1])) state = {...state, loop: null}
   emit('transport')
@@ -777,6 +820,9 @@ function attachMaster(ctx, stage) {
   if (master && G.masterFor === stage) return
   const out = stage?.post ?? webaudio.getSuperdoughAudioController?.()?.output?.destinationGain
   if (!out) return
+  try { master?.disconnect() } catch {}
+  G.masterTap?.post?.dispose?.()
+  G.masterTap?.pre?.dispose?.()
   G.masterFor = stage
   master = ctx.createAnalyser()
   master.fftSize = 2048
@@ -799,7 +845,7 @@ function stereoPair(ctx, from) {
   from.connect(up).connect(split)
   split.connect(l, 0)
   split.connect(r, 1)
-  return {l, r}
+  return {l, r, dispose: () => { try { from.disconnect(up) } catch {} up.disconnect(); split.disconnect(); l.disconnect(); r.disconnect() }}
 }
 function stereoTap(ctx, n) {
   const have = webaudio.analysers[n]

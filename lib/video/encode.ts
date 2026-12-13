@@ -22,11 +22,12 @@ export async function encode(code: string, design: Design, range: Range, mix: Au
   const collect = tracks?.length ? (track: string, bar: number) => {
     if (tracks.includes(track)) cues.push(bar)
   } : undefined
-  const {buffer: original, bpm} = await clip(code, design.song.bpm, mix, range, signal, p => progress('Rendering audio', p * .25), collect)
+  const targetRate = format === 'webm' ? 48000 : RATE
+  const {buffer: original, bpm} = await clip(code, design.song.bpm, mix, range, signal, p => progress('Rendering audio', p * .25), collect, targetRate)
   signal.throwIfAborted()
   let buffer = original
-  if (format === 'webm') {
-    // Opus encoders expect 48 kHz.
+  if (format === 'webm' && original.sampleRate !== 48000) {
+    // Opus encoders expect 48 kHz (only needed when an uploaded mix had another rate).
     const context = new OfflineAudioContext(2, Math.ceil(original.duration * 48000), 48000)
     const source = new AudioBufferSourceNode(context, {buffer: original})
     source.connect(context.destination)

@@ -55,8 +55,12 @@ class Bus128 extends AudioWorkletProcessor {
   constructor(o) {
     super()
     this.env = this.smooth = this.side = this.old = this.n = this.gr = 0
+    this.dead = false
     this.update(o.processorOptions)
-    this.port.onmessage = e => this.update(e.data)
+    this.port.onmessage = e => {
+      if (e.data === 'stop') this.dead = true
+      else this.update(e.data)
+    }
   }
   update(f) {
     this.f = f
@@ -68,6 +72,7 @@ class Bus128 extends AudioWorkletProcessor {
     } else this.hp = Math.exp(-2 * Math.PI * f.monoBelow / sampleRate)
   }
   process([input], [output]) {
+    if (this.dead) return false
     const l = input[0], r = input[1] || l, f = this.f
     for (let i = 0; i < output[0].length; i++) {
       const x = l && Number.isFinite(l[i]) ? l[i] : 0, y = r && Number.isFinite(r[i]) ? r[i] : 0
@@ -123,7 +128,7 @@ function insert(ctx: BaseAudioContext, f: Effect) {
     }}
   }
   const node = new AudioWorkletNode(ctx, 'bus-128', {processorOptions: f, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit'})
-  const slot = {start: node, end: node, reduction: 0, update(f: Effect) { node.port.postMessage(f) }}
+  const slot = {start: node, end: node, reduction: 0, update(f: Effect) { node.port.postMessage(f) }, dispose() { node.port.onmessage = null; node.port.postMessage('stop'); node.disconnect() }}
   node.port.onmessage = e => { slot.reduction = e.data }
   return slot
 }
@@ -134,6 +139,7 @@ export function rack(ctx: BaseAudioContext, input: GainNode, output: GainNode) {
   input.connect(output)
   return {
     reduction: () => last.has('glue') ? slots.get('glue')!.reduction : 0,
+    dispose: () => { for (const s of slots.values()) (s as any).dispose?.(); slots.clear() },
     set(effects: Effect[] = []) {
       const active = effects.filter(f => !f.bypass && !(f.type === 'tape' && (!f.drive || !f.mix)))
       const key = active.map(f => f.type).join(',')

@@ -8,7 +8,7 @@ type Runtime = {
   nativeGlobals?: Set<string>
   tick?: ReturnType<typeof setInterval>
   worklets?: Map<string, string>
-  masterTap?: Record<'pre' | 'post', {l: AnalyserNode, r: AnalyserNode}>
+  masterTap?: {pre: {l: AnalyserNode, r: AnalyserNode, dispose?: () => void} | null, post: {l: AnalyserNode, r: AnalyserNode, dispose?: () => void}}
   [key: string]: any
 }
 const key = Symbol.for('128.studio.runtime')

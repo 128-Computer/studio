@@ -47,8 +47,10 @@ export function sampleInventory(wa, limit: number, inspect: boolean) {
   return {
     add(track: string, at: number, src: Source) {
       if (typeof src.s !== 'string') return
-      const key = (src.bank ? src.bank + '_' + src.s : src.s).toLowerCase()
-      const entry = Object.hasOwn(map, key) ? map[key] : null
+      const raw = src.bank ? src.bank + '_' + src.s : src.s
+      const lower = raw.toLowerCase()
+      const entry = Object.hasOwn(map, lower) ? map[lower] : Object.hasOwn(map, raw) ? map[raw] : null
+      const key = Object.hasOwn(map, lower) ? lower : Object.hasOwn(map, raw) ? raw : lower
       const data = entry?.data
       let row = rows.get(key)
       if (!row) {

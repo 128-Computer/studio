@@ -1,0 +1,54 @@
+{
+  "_base": "/packs/marina/",
+  "maArch0": [
+    "maArch0.flac"
+  ],
+  "maArch1": [
+    "maArch1.flac"
+  ],
+  "maDust0": [
+    "maDust0.flac"
+  ],
+  "maDust1": [
+    "maDust1.flac"
+  ],
+  "maDust2": [
+    "maDust2.flac"
+  ],
+  "maDust3": [
+    "maDust3.flac"
+  ],
+  "maDust4": [
+    "maDust4.flac"
+  ],
+  "maGerard": [
+    "maGerard.flac"
+  ],
+  "maImpact0": [
+    "maImpact0.flac"
+  ],
+  "maImpact1": [
+    "maImpact1.flac"
+  ],
+  "maKey": [
+    "maKey.flac"
+  ],
+  "maTine63": [
+    "maTine63.flac"
+  ],
+  "maTine70": [
+    "maTine70.flac"
+  ],
+  "maTine75": [
+    "maTine75.flac"
+  ],
+  "maWood0": [
+    "maWood0.flac"
+  ],
+  "maWood1": [
+    "maWood1.flac"
+  ],
+  "maWood2": [
+    "maWood2.flac"
+  ]
+}

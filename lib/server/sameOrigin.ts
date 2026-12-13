@@ -1,14 +1,26 @@
-// CLI clients have no Origin or Fetch Metadata. Restrict them to the local dev host too.
-const loopback = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?$/
+// CLI clients have no Origin or Fetch Metadata. Restrict them to localhost too;
+// 127.0.0.1 is the local guest sandbox origin (lib/guest.ts) and must never reach
+// privileged studio disk endpoints.
+const trustedHost = /^(?:localhost|\[::1\])(?::[0-9]{1,5})?$/
+const guestHost = /^127\.0\.0\.1(?::[0-9]{1,5})?$/
 
-export function foreign(request: Request): boolean {
+export function isGuestHost(request: Request): boolean {
+  const host = request.headers.get('host')?.toLowerCase() ?? ''
+  return guestHost.test(host)
+}
+
+function checkOrigin(request: Request, allowGuest: boolean): boolean {
   const host = request.headers.get('host')?.toLowerCase()
   const site = request.headers.get('sec-fetch-site')
-  if (!host || !loopback.test(host) || (site && site !== 'same-origin' && site !== 'none')) return true
+  const allowed = host && (trustedHost.test(host) || (allowGuest && guestHost.test(host)))
+  if (!allowed || (site && site !== 'same-origin' && site !== 'none')) return true
   const origin = request.headers.get('origin')
   if (origin === null) return false
   return origin !== new URL(request.url).protocol + '//' + host
 }
+
+export const foreign = (request: Request): boolean => checkOrigin(request, false)
+export const foreignPack = (request: Request): boolean => checkOrigin(request, true)
 
 export async function readBody(request: Request, limit: number): Promise<string | Response> {
   const tooLarge = () => new Response('Request too large', {status: 413})

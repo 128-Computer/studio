@@ -47,6 +47,47 @@ export function swapInstrument(code: string, t: Track, call: Call, m: PluginMani
   return declareUse(code.slice(0, at) + '.' + fn + '()' + code.slice(end), m.id)
 }
 
+// Index right after the final real expression character in `block` (before any
+// trailing `;`, whitespace, `//` or `/* */` comments), or null when `block` has no code.
+export function codeInsertEnd(block: string): number | null {
+  let i = 0, depth = 0, lastCode = -1, lastBeforeSemi = -1
+  while (i < block.length) {
+    const c = block[i], next = block[i + 1]
+    if (/\s/.test(c)) { i++; continue }
+    if (c === '/' && next === '/') { while (i < block.length && block[i] !== '\n') i++; continue }
+    if (c === '/' && next === '*') {
+      const end = block.indexOf('*/', i + 2)
+      i = end < 0 ? block.length : end + 2
+      continue
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      const q = c
+      i++
+      while (i < block.length && block[i] !== q) { if (block[i] === '\\') i++; i++ }
+      if (i < block.length) i++
+      lastCode = lastBeforeSemi = i
+      continue
+    }
+    if (c === '(' || c === '[' || c === '{') depth++
+    else if (c === ')' || c === ']' || c === '}') depth = Math.max(0, depth - 1)
+    if (c === ';' && depth === 0) {
+      i++
+      lastCode = lastBeforeSemi >= 0 ? lastBeforeSemi : i - 1
+      continue
+    }
+    i++
+    lastCode = lastBeforeSemi = i
+  }
+  return lastCode > 0 ? lastCode : null
+}
+
+export function appendChainToTrack(code: string, t: Pick<Track, 'start' | 'end'>, chain: string): string | null {
+  const block = code.slice(t.start, t.end)
+  const at = codeInsertEnd(block)
+  if (at == null) return null
+  return code.slice(0, t.start + at) + chain + code.slice(t.start + at)
+}
+
 export function addPluginToTrack(code: string, t: Track, manifest: Action, fn?: string, meta?: {bars: number}, plugins: PluginManifest[] = []) {
   const call = pluginCall(manifest, fn, meta)
   const block = code.slice(t.start, t.end)
@@ -67,14 +108,8 @@ export function addPluginToTrack(code: string, t: Track, manifest: Action, fn?: 
     const at = t.start + source.close + 1
     return declareUse(code.slice(0, at) + '.' + fn + '()' + code.slice(at), manifest.id)
   }
-  const lines = block.split('\n')
-  let k = lines.length - 1
-  while (k >= 0 && (!lines[k].trim() || lines[k].trim().startsWith('//'))) k--
-  if (k < 0) return null
-  const m = lines[k].match(/^(.*?)(\s+\/\/[^"'`]*)?$/)
-  if (!m) return null
-  lines[k] = m[1].replace(/\s+$/, '') + call + (m[2] ?? '')
-  const next = code.slice(0, t.start) + lines.join('\n') + code.slice(t.end)
+  const next = appendChainToTrack(code, t, call)
+  if (!next) return null
   return 'native' in manifest ? next : declareUse(next, manifest.id)
 }
 

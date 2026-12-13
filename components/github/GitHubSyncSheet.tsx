@@ -24,7 +24,7 @@ import styles from './GitHub.module.css'
 type Done = {repo: string, link: string, commitUrl: string, sampleBase: string | null}
 const errorText = (e: unknown) => String((e as Error)?.message ?? e)
 
-export default function GitHubSyncSheet({code, slug, title, onClose, onOpenFile}: {code: string, slug: string, title: string, onClose: () => void, onOpenFile?: (f: FileRef) => void}) {
+export default function GitHubSyncSheet({code, slug, title, onClose, onOpenFile, onSavedCode}: {code: string, slug: string, title: string, onClose: () => void, onOpenFile?: (f: FileRef) => void, onSavedCode?: (next: string) => void}) {
   const {busy} = useGitHub()
   const {repos, error: listError, loading, refresh, connectRepo} = useRepos()
   const stored = useSavedRepo()
@@ -51,6 +51,7 @@ export default function GitHubSyncSheet({code, slug, title, onClose, onOpenFile}
         ...(mode === 'overwrite' ? {expect: conflict?.remote ?? null} : {})})
       if (r.mode === 'conflict') { setConflict({reason: r.reason, remote: r.remote, target: r.file}); return }
       if (r.mode !== 'commit') return
+      if (r.code !== code) onSavedCode?.(r.code)
       setConflict(null); setRelink(false)
       track('save_github')
       setDone({repo: `${r.file.owner}/${r.file.repo}`, link: playerLink(r.link), commitUrl: r.commitUrl, sampleBase: r.sampleBase})

@@ -92,7 +92,7 @@ export default function CommunitySheet({code, slug, onClose}: {code: string, slu
           <small>The song&apos;s address on the community page.</small></label>
         <label>Liner notes <small>(optional, plain Markdown)</small><textarea className={styles.notes} value={notes} onChange={e => setNotes(e.target.value)}/></label>
         {!meta.by && <p className={styles.note}>The song needs a <code>{'// @by'}</code> line at the top, or the check will refuse it.</p>}
-        {samples.length > 0 && <p className={styles.note}>Its {samples.length === 1 ? 'sample goes' : samples.length + ' samples go'} in <code>samples/</code>.{!usesOwnBase && <> Load them in the song from <code>{samplesBase(name)}</code>, or the check will refuse it.</>}</p>}
+        {samples.length > 0 && <p className={styles.note}>Its {samples.length === 1 ? 'sample goes' : samples.length + ' samples go'} in <code>samples/</code>{usesOwnBase ? '.' : ' and will be wired automatically in song.js.'}</p>}
         {error && <p role="alert">{error.text}{error.install && <> <a href={installUrl()} target="_blank" rel="noopener noreferrer">Install 128.computer on your fork</a>, then submit again.</>}</p>}
         <footer className={styles.footer}>
           <Button variant="quiet" isDisabled={working} onPress={suggest}>Suggest instead</Button>

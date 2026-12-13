@@ -1,11 +1,12 @@
 'use client'
-import {useEffect, useRef} from 'react'
+import {useEffect, useMemo, useRef} from 'react'
 import {onFrame} from '../../lib/audio/frame'
 import * as engine from '../../lib/audio/engine'
 import {HUE} from '../../lib/colors'
 import {lineOf} from '../../lib/song/parse'
 import Icon from '../Icon'
 import Editor from '../code/Editor'
+import {appendChainToTrack} from '../../lib/extensions/pluginEdits'
 import {showSource} from '../../lib/editor/highlight'
 import StepRow from './StepRow'
 import {IconButton, ToggleButton, MenuButton} from '../ui'
@@ -32,11 +33,13 @@ export default function TrackPanel({t, id, gain, code, setCode, live, onRun, onL
   // The roll: hover a note to light up its source; drag anywhere to move the playhead.
   const hover = useRef(null), drag = useRef(null), geo = useRef({start: 0, span: 4, lo: 0, hi: 1})
   const text = code.slice(t.start, t.end)
+  const allEvents = useMemo(() => analysis?.regions.flatMap(r => r.events) ?? [], [analysis])
+  const drawRef = useRef<(() => void) | null>(null)
   useEffect(() => () => showSource([]), [])
   const noteAt = (x, y, w, h) => {
     const {start, span, lo, hi} = geo.current, at = start + x / w * span, range = Math.max(1, hi - lo)
     let best = null
-    for (const e of analysis?.regions.flatMap(r => r.events) ?? []) {
+    for (const e of allEvents) {
       if (at < e.at - .02 || at > e.at + Math.max(e.len, .05)) continue
       const ey = hi === lo ? h / 2 - 2 : 5 + (hi - e.p) / range * (h - 14)
       const d = Math.abs(y - (ey + 2))
@@ -47,28 +50,30 @@ export default function TrackPanel({t, id, gain, code, setCode, live, onRun, onL
   const local = ev => { const r = roll.current.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top, r.width, r.height] }
   const rollMove = ev => {
     const [x, y, w, h] = local(ev)
-    if (drag.current) { drag.current.pos = Math.max(0, geo.current.start + Math.max(0, Math.min(w, x)) / w * geo.current.span); return }
+    if (drag.current) { drag.current.pos = Math.max(0, geo.current.start + Math.max(0, Math.min(w, x)) / w * geo.current.span); drawRef.current?.(); return }
     const e = noteAt(x, y, w, h)
-    if (e !== hover.current) { hover.current = e; showSource(e?.loc ?? []); roll.current.style.cursor = e ? 'pointer' : 'ew-resize' }
+    if (e !== hover.current) { hover.current = e; showSource(e?.loc ?? []); roll.current.style.cursor = e ? 'pointer' : 'ew-resize'; drawRef.current?.() }
   }
   const rollDown = ev => {
     if (ev.button !== 0) return
     roll.current.setPointerCapture(ev.pointerId)
     const [x, , w] = local(ev)
     drag.current = {start: geo.current.start, pos: geo.current.start + x / w * geo.current.span}
+    drawRef.current?.()
   }
   const rollUp = () => {
     if (!drag.current) return
     const to = drag.current.pos
     drag.current = null
     engine.seek(to)
+    drawRef.current?.()
   }
-  const rollLeave = () => { if (!drag.current) { hover.current = null; showSource([]) } }
+  const rollLeave = () => { if (!drag.current) { hover.current = null; showSource([]); drawRef.current?.() } }
   const present = new Set([...text.matchAll(/\.(\w+)\(/g)].map(m => m[1]))
 
   useEffect(() => {
     const data = new Float32Array(1024)
-    const events = analysis?.regions.flatMap(r => r.events) ?? []
+    const events = allEvents
     const {lo = 0, hi = 1} = analysis ?? {}
     const color = HUE[t.hue] ?? '#0a84ff'
     const labelColor = getComputedStyle(document.body).getPropertyValue('--label').trim() || '#fff'
@@ -117,12 +122,21 @@ export default function TrackPanel({t, id, gain, code, setCode, live, onRun, onL
         g.stroke()
       }
     }
-    draw()
-    return onFrame(draw)
-  }, [analysis, id, t.hue])
+    drawRef.current = draw
+    let offFrame: (() => void) | null = null
+    const sync = () => {
+      draw()
+      const playing = engine.getState().playing
+      if (playing && !offFrame) offFrame = onFrame(draw)
+      else if (!playing && offFrame) { offFrame(); offFrame = null }
+    }
+    sync()
+    const offSub = engine.subscribe(sync)
+    return () => { offSub(); offFrame?.(); drawRef.current = null }
+  }, [allEvents, analysis, id, t.hue])
 
   function addControl(chain) {
-    const next = code.slice(0, t.end) + '\n  ' + chain + code.slice(t.end)
+    const next = appendChainToTrack(code, t, '\n  ' + chain) ?? (code.slice(0, t.end) + '\n  ' + chain + code.slice(t.end))
     setCode(next)
     onLive?.()
   }

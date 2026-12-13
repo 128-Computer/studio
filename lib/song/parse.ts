@@ -34,26 +34,95 @@ export function parseMeta(code: string, slug = '') {
   meta.bars ||= 64
   meta.sections.sort((a, b) => a.bar - b.bar)
   if (!meta.sections.length || meta.sections[0].bar > 0) meta.sections.unshift({bar: 0, name: 'Start'})
-  return {...meta, credits: parseCredits(meta.by), facts: songFacts(code)}
+  let cachedFacts: ReturnType<typeof songFacts> | undefined
+  return {...meta, credits: parseCredits(meta.by), get facts() { return cachedFacts ??= songFacts(code) }}
 }
 
 const LABEL = /^(_?)([A-Za-z][\w]*)\s*:(?!:)/
 
-// A track is a paragraph containing a label, with its comments and consts.
-// A paragraph with several labels splits before each one's leading comments.
+function lineTopLevel(code: string): boolean[] {
+  const top: boolean[] = [true]
+  let depth = 0
+  let mode: 'code' | 'single' | 'double' | 'line' | 'block' | 'regex' = 'code'
+  let regexClass = false
+  const templates: number[] = []
+  let prev = ''
+  for (let i = 0; i < code.length; i++) {
+    const c = code[i], next = code[i + 1]
+    if (c === '\n') {
+      if (mode === 'line') mode = 'code'
+      else if (mode === 'single' || mode === 'double' || mode === 'regex') { mode = 'code'; regexClass = false }
+      top.push(mode === 'code' && depth === 0 && templates.length === 0)
+      continue
+    }
+    if (mode === 'line') continue
+    if (mode === 'block') {
+      if (c === '*' && next === '/') { mode = 'code'; i++ }
+      continue
+    }
+    if (mode === 'single' || mode === 'double') {
+      if (c === '\\') { i++; continue }
+      if (c === (mode === 'single' ? "'" : '"')) { mode = 'code'; prev = c }
+      continue
+    }
+    if (mode === 'regex') {
+      if (c === '\\') { i++; continue }
+      if (c === '[') regexClass = true
+      else if (c === ']') regexClass = false
+      else if (c === '/' && !regexClass) { mode = 'code'; prev = '/' }
+      continue
+    }
+    if (templates.length && depth === templates[templates.length - 1]) {
+      if (c === '\\') { i++; continue }
+      if (c === '`') { templates.pop(); prev = '`'; continue }
+      if (c === '$' && next === '{') { depth++; i++; prev = '{'; continue }
+      continue
+    }
+    if (c === '/' && next === '/') { mode = 'line'; i++; continue }
+    if (c === '/' && next === '*') { mode = 'block'; i++; continue }
+    if (c === "'") { mode = 'single'; continue }
+    if (c === '"') { mode = 'double'; continue }
+    if (c === '`') { templates.push(depth); continue }
+    if (c === '/' && (prev === '' || /[=({[,;:!&|?+\-~*%^<>]/.test(prev))) {
+      mode = 'regex'; regexClass = false; continue
+    }
+    if (c === '(' || c === '[' || c === '{') { depth++; prev = c; continue }
+    if (c === ')' || c === ']' || c === '}') {
+      const floor = templates.length ? templates[templates.length - 1] : 0
+      if (depth > floor) depth--
+      prev = c
+      continue
+    }
+    if (!/\s/.test(c)) prev = c
+  }
+  return top
+}
+
+// A track is a top-level paragraph containing a label, with its comments and consts.
+// Interior blank lines inside open brackets or before chained `.method(...)` lines stay
+// part of the track; a paragraph with several top-level labels splits before each one's comments.
 export function splitTracks(code: string) {
   const lines = code.split('\n')
+  const top = lineTopLevel(code)
   const starts: number[] = []
   let at = 0
   for (const line of lines) { starts.push(at); at += line.length + 1 }
   const tracks: {id: string, title?: string, muted: boolean, start: number, labelAt: number, end: number}[] = []
   let i = 0
   while (i < lines.length) {
-    if (!lines[i].trim()) { i++; continue }
-    let j = i
-    while (j < lines.length && lines[j].trim()) j++
+    if (!lines[i].trim() && top[i]) { i++; continue }
+    let j = i + 1
+    while (j < lines.length) {
+      if (lines[j].trim()) { j++; continue }
+      if (!top[j]) { j++; continue }
+      let m = j + 1
+      while (m < lines.length && !lines[m].trim()) m++
+      if (m < lines.length && /^\s*\.(?!\.)/.test(lines[m])) { j = m + 1; continue }
+      break
+    }
     const labels: {k: number, id: string, muted: boolean}[] = []
     for (let k = i; k < j; k++) {
+      if (!top[k]) continue
       const m = lines[k].match(LABEL)
       if (m && !RESERVED.test(m[2])) labels.push({k, id: m[2], muted: m[1] === '_'})
     }
@@ -66,7 +135,7 @@ export function splitTracks(code: string) {
         return t
       })() : j
       const end = starts[to - 1] + lines[to - 1].length
-      const title = lines[from].match(/^\/\/\s*(?!@)(\S.{0,40})$/)?.[1]?.trim()
+      const title = lines[from].match(/^\/\/\s*(?!@)(\S.{0,119})$/)?.[1]?.trim()
       tracks.push({id: l.id, title, muted: l.muted, start: starts[from], labelAt: starts[l.k], end})
     })
     i = j

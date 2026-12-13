@@ -164,6 +164,7 @@ export default function VisualView({tourTrack = null, meta, analysis, automation
     return () => controller.abort()
   }, [analysis, slug, evaluated])
 
+  const drawPlayhead = useRef<(() => void) | null>(null)
   // Playhead, follow-scroll and meters run off the audio clock.
   useEffect(() => {
     let previousX: number | null = null
@@ -182,9 +183,11 @@ export default function VisualView({tourTrack = null, meta, analysis, automation
       } else previousX = null
       for (const [id, node] of meters.current) if (node) node.style.setProperty('--level', Math.round(Math.sqrt(engine.trackLevel(id)) * 100) + '%')
     }
+    drawPlayhead.current = loop
     loop()
-    return onFrame(loop)
-  }, [barW, HEADER_W, slug])
+    if (eng.playing) return onFrame(loop)
+    return engine.subscribe(() => loop())
+  }, [barW, HEADER_W, slug, eng.playing])
 
   const currentSection = sectionAt(meta, engine.position())
   const resetMix = ids.some(id => eng.mix[id]?.solo || eng.mix[id]?.mute)
@@ -244,7 +247,10 @@ export default function VisualView({tourTrack = null, meta, analysis, automation
     const was = engine.getState().playing
     if (was) engine.pause()
     el.classList.add('scrubbing'); handle.classList.add('grabbing')
-    const move = ev => { scrubTo.current = Math.max(0, Math.min(meta.bars - .001, (ev.clientX - origin) / barW)) }
+    const move = ev => {
+      scrubTo.current = Math.max(0, Math.min(meta.bars - .001, (ev.clientX - origin) / barW))
+      drawPlayhead.current?.()
+    }
     move(e)
     const up = () => {
       removeEventListener('pointermove', move); removeEventListener('pointerup', up)

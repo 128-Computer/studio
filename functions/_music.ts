@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Catalog operations have no user data. Mix checks use separate per-request capabilities.
 import {actions, connect, enqueue, status, type Operation, type StudioDB} from './_studio.ts'
+import {splitTracks} from '../lib/song/parse.ts'
 const site = 'https://128.computer'
 const maxSource = 48000
 const pageSize = 10
@@ -182,7 +183,7 @@ export async function perform(music: Music, name: string, input: unknown): Promi
       const {errors, warnings} = music.screen(source)
       if (warnings.length) errors.push('Remove browser, network or dynamic code before sharing a music preview.')
       const title = source.match(/^\/\/[ \t]*@title[ \t]+(.+)$/m)?.[1].trim().slice(0, 80) || 'Untitled'
-      const labels = Array.from(source.matchAll(/^([a-zA-Z_]\w*)[ \t]*:(?!:)/gm), m => m[1])
+      const labels = splitTracks(source).map(t => t.id)
       const known = new Set([...c.packs, ...c.plugins.map(p => p.id)])
       const uses = new Set(Array.from(source.matchAll(/^\/\/[ \t]*@uses[ \t]+(.+)$/gm), m => m[1]).flatMap(v => v.trim().split(/[,\s]+/)).map(id => id.split('@')[0]))
       for (const id of uses) if (!known.has(id)) { errors.push('Unknown public dependency. Check @uses against get_started.'); break }

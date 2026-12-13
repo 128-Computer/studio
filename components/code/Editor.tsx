@@ -1,5 +1,5 @@
 'use client'
-import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
+import {memo, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
 import {toast} from 'sonner'
 import {callAt, tokenize, nudgeNumber, transposeNote} from '../../lib/song/tokenize'
 import {registerEditor, resetEditor} from '../../lib/editor/highlight'
@@ -21,7 +21,7 @@ type EditorProps = {
   flash?: {id: number, lines: number[]}, song?: Pick<import('../../lib/contracts').Song, 'bars' | 'sections'>
 }
 
-export default function Editor({value, onChange, onRun, onLive, base = 0, live = false, gutter = true, firstLine = 1, label, onFocus, className = '', flash, track, song}: EditorProps) {
+const Editor = memo(function Editor({value, onChange, onRun, onLive, base = 0, live = false, gutter = true, firstLine = 1, label, onFocus, className = '', flash, track, song}: EditorProps) {
   const root = useRef(null)
   const pre = useRef(null)
   const area = useRef(null)
@@ -51,9 +51,6 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
   const widgets = useBlockWidgets(base, value.length, live)
   const showWidgets = useShowWidgets()
   const html = useMemo(() => tokenize(value) + '\n', [value])
-  // The server render carries the plain text, so the code is there (and sized)
-  // at first paint; the layout effect below swaps in the highlighted version.
-  const plain = useMemo(() => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '\n', [value])
   const lines = useMemo(() => {
     const n = value.split('\n').length
     let s = ''
@@ -62,7 +59,6 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
   }, [value, firstLine])
 
   useLayoutEffect(() => {
-    pre.current.innerHTML = html
     Object.assign(entry.current, {pre: pre.current, hl: hl.current, base, length: value.length, text: value, lines: lineStarts(value), index: null})
     resetEditor(entry.current)
   }, [html, base, value])
@@ -271,7 +267,7 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
       {flash && <div className="editFlash" key={flash.id} aria-hidden="true">
         {flash.lines.map(l => l - firstLine + 1).filter(i => i >= 0 && i < lines.split('\n').length - 1).map(i => <i key={i} style={{top: 10 + i * 20}}/>)}
       </div>}
-      <pre ref={pre} aria-hidden="true" dangerouslySetInnerHTML={{__html: plain}}/>
+      <pre ref={pre} aria-hidden="true" dangerouslySetInnerHTML={{__html: html}}/>
       <textarea ref={area} value={value} spellCheck={false} autoCorrect="off" autoCapitalize="off" autoComplete="off"
         aria-label={label} aria-autocomplete="list" aria-expanded={!!comp} onFocus={focus} onBlur={blur} onKeyDown={keyDown} onChange={changed} onSelect={trackSel}/>
       {showWidgets && <InlineSliders entry={entry.current} value={value} base={base} onChange={onChange} onLive={onLive}/>}
@@ -303,7 +299,9 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
     {comp && m && <Completions comp={comp} at={pointAt(entry.current, comp.from)} layer={layer.current} lh={m.lh}
       onPick={accept} onHover={i => setComp(c => c && {...c, active: i})}/>}
   </div>
-}
+})
+
+export default Editor
 
 // The play-selection chip sits clear of the code: right of the longest line on
 // that row, or on touch screens just under the selection where a thumb can reach.

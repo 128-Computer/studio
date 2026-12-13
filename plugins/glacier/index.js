@@ -73,16 +73,19 @@ export async function paulstretch(input, stretch, windowSec, ctx, pause) {
   return out
 }
 
-export default function setup({bufferSound, chain, warm, webaudio, yieldToMain, isSample}) {
-  const key = v => `glacier:${v.bank ?? ''}:${v.glaciersrc}:${v.n ?? 0}:${v.glacierstretch}:${v.glacierwindow}`
-  const source = v => ({s: v.glaciersrc, bank: v.bank, n: v.n, stretch: v.glacierstretch, window: v.glacierwindow})
-  const make = (buffer, src) => paulstretch(buffer, src.stretch, src.window, webaudio.getAudioContext(), yieldToMain)
+export default function setup({bufferSound, chain, webaudio, yieldToMain, isSample}) {
+  const rate = () => webaudio.getAudioContext?.()?.sampleRate ?? 44100
+  const key = v => `glacier:${rate()}:${v.glacierbank ?? v.bank ?? ''}:${v.glaciersrc}:${v.n ?? 0}:${v.glacierstretch}:${v.glacierwindow}`
+  const source = v => ({s: v.glaciersrc, bank: (v.glacierbank ?? v.bank) || undefined, n: v.n, stretch: v.glacierstretch, window: v.glacierwindow})
+  const make = (buffer, src, ctx) => paulstretch(buffer, src.stretch, src.window, ctx ?? webaudio.getAudioContext(), yieldToMain)
   bufferSound('glacier', {key, source, make})
 
   chain('glacier', (v, {stretch, window}) => {
     if (!v.s || v.s === 'glacier' || !isSample(v)) return v
-    const next = {...v, s: 'glacier', glaciersrc: v.s, glacierstretch: stretch, glacierwindow: window}
-    warm(key(next), source(next), make)
-    return next
+    return {
+      ...v, s: 'glacier', bank: undefined,
+      pluginSource: {s: v.s, bank: v.bank, n: v.n, note: v.note},
+      glaciersrc: v.s, glacierbank: v.bank ?? '', glacierstretch: stretch, glacierwindow: window,
+    }
   })
 }

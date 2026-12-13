@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Four wavetable corners, two coupled LFOs and overlapping Hann grains.
-export default async function setup({chain, instrument, sound, worklet, buffer, isSample}) {
+export default async function setup({chain, instrument, sound, worklet, buffer, isSample, manifest}) {
+  const defaults = Object.fromEntries((manifest?.params?.organism ?? []).map(x => [x.name, x.default]))
+  const slices = new WeakMap()
   await worklet('organism-128', () => {
     const tau = 2 * Math.PI
+    const MAX_GRAINS = 24
     const tables = Array.from({length: 4}, (_, k) => Float32Array.from({length: 2048}, (_, i) => {
       const a = tau * i / 2048
       return [Math.sin(a), Math.sin(a + 2 * Math.sin(a * 3)),
@@ -12,10 +15,13 @@ export default async function setup({chain, instrument, sound, worklet, buffer, 
       constructor({processorOptions: o}) {
         super()
         this.o = o
-        this.grains = []
-        this.phase = this.next = this.count = 0
+        this.dead = false
+        this.port.onmessage = e => { if (e.data === 'stop') this.dead = true }
+        this.grains = Array.from({length: MAX_GRAINS}, () => ({active: false, bank: tables[0], step: 0, pos: 0, age: 0, size: 1, pan: .5}))
+        this.slot = this.phase = this.next = this.count = 0
       }
       process(_, [out]) {
+        if (this.dead) return false
         const {p, hz, start, end, gate, data, rate} = this.o
         for (let i = 0; i < out[0].length; i++) {
           const n = currentFrame + i - start
@@ -32,16 +38,20 @@ export default async function setup({chain, instrument, sound, worklet, buffer, 
             const size = Math.round(sampleRate * (.034 + .14 * (1 - x)))
             const step = (data ? rate / 261.626 : 2048) * hz / sampleRate * (1 + .021 * Math.sin(++this.count * 53))
             const bank = data ?? tables[this.count % 4]
-            this.grains.push({bank, step, pos: bank.length * (.08 + .84 * y), age: 0, size, pan: .5 + .42 * Math.sin(this.count * 2.4)})
+            const g = this.grains[this.slot]
+            this.slot = (this.slot + 1) % MAX_GRAINS
+            g.active = true; g.bank = bank; g.step = step; g.pos = bank.length * (.08 + .84 * y)
+            g.age = 0; g.size = size; g.pan = .5 + .42 * Math.sin(this.count * 2.4)
             this.next = n + Math.round(size / 3)
           }
           let l = 0, r = 0
-          for (let k = this.grains.length - 1; k >= 0; k--) {
+          for (let k = 0; k < MAX_GRAINS; k++) {
             const g = this.grains[k]
+            if (!g.active) continue
             const z = g.bank[Math.floor(g.pos) % g.bank.length] * (.5 - .5 * Math.cos(tau * g.age / g.size))
             l += z * (1 - g.pan); r += z * g.pan
             g.pos += g.step
-            if (++g.age >= g.size) this.grains.splice(k, 1)
+            if (++g.age >= g.size) g.active = false
           }
           const u = Math.min(3.99999, 4 * n / gate), j = Math.floor(u)
           const shape = p['e' + j] * (1 - u + j) + p['e' + (j + 1)] * (u - j)
@@ -55,13 +65,23 @@ export default async function setup({chain, instrument, sound, worklet, buffer, 
   })
   chain('organism', (v, p) => instrument(v, 'organismvoice', p))
   sound('organismvoice', async (ctx, t, v) => {
+    const p = {...defaults, ...v.organismvoice}
     const src = v.pluginSource && isSample(v.pluginSource) && await buffer(v.pluginSource)
+    let data = null
+    if (src) {
+      data = slices.get(src)
+      if (!data) {
+        data = src.getChannelData(0).slice(0, 4 * src.sampleRate)
+        slices.set(src, data)
+      }
+    }
     const gate = Math.max(.04, v.duration ?? .5)
     const end = t + gate + .36, sr = ctx.sampleRate
+    const hz = Math.max(16, Math.min(Number.isFinite(v.freq) && v.freq > 0 ? v.freq : 220, 6000))
     const node = new AudioWorkletNode(ctx, 'organism-128', {numberOfInputs: 0, outputChannelCount: [2],
-      processorOptions: {p: v.organismvoice, hz: Math.max(16, Math.min(v.freq, 6000)), rate: src?.sampleRate,
-        data: src ? src.getChannelData(0).slice(0, 4 * src.sampleRate) : null,
+      processorOptions: {p, hz, rate: src?.sampleRate, data,
         start: Math.round(t * sr), gate: Math.round(gate * sr), end: Math.round((end - t) * sr)}})
-    return {node, end, stop: () => node.disconnect()}
+    const stop = () => { node.port.postMessage('stop'); node.disconnect() }
+    return {node, end, cleanup: stop, stop}
   })
 }

@@ -72,11 +72,15 @@ export async function scoreReport(code: string, input: ReportOptions, checkDraft
         const strokes = event.strokes?.map((s, i) => ({at: s, drum: String(steps[i + 1] ?? '')})).filter(s => s.drum)
         voices.push({track, at, end: heldUntil, midi, db: level > 0 ? 20 * Math.log10(level) : null, kind, drum: hit.drum,
           sound: typeof source.s === 'string' ? source.s : null, sample: !!source.s && midi == null, ...(typeof v.hcutoff === 'number' ? {hpf: v.hcutoff} : {}), ...(strokes?.length ? {strokes} : {})})
-        const entry = typeof source.s === 'string' && webaudio.soundMap.get()[(source.bank ? source.bank + '_' + source.s : source.s).toLowerCase()]
+        const map = webaudio.soundMap.get()
+        const rawKey = typeof source.s === 'string' ? (source.bank ? source.bank + '_' + source.s : source.s) : ''
+        const lowerKey = rawKey.toLowerCase()
+        const resolvedKey = Object.hasOwn(map, lowerKey) ? lowerKey : Object.hasOwn(map, rawKey) ? rawKey : lowerKey
+        const entry = rawKey ? map[resolvedKey] : null
         const isSlice = (source.begin != null || source.end != null) && duration < 1
         if (entry && !entry.data?.samples && midi == null && typeof source.s === 'string' && custom.size < 24) custom.add(source.s)
         if (entry?.data?.samples && (hit.drum || event.strokes?.length || isSlice) && at >= range.from - 1 && sliced.length < 20000) {
-          sliced.push({track, at, end: heldUntil, value: {...source, s: (source.bank ? source.bank + '_' + source.s : source.s).toLowerCase()}, bank: entry.data.samples,
+          sliced.push({track, at, end: heldUntil, value: {...source, s: resolvedKey}, bank: entry.data.samples,
             strokes: event.strokes ?? [], tagged: !!hit.drum, stepCycles: duration / Math.max(1, Array.isArray(steps) ? steps.length : 1)})
         }
         if (at >= range.from - 1) {

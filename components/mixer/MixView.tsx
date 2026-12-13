@@ -86,9 +86,11 @@ export default function MixView({onMaster, analysis, tracks, eng, code, evaluate
 
   const ballistics = useRef(new Map())
   const meterOf = id => { let m = ballistics.current.get(id); if (!m) ballistics.current.set(id, m = createMeter()); return m }
-  const resetAll = () => { for (const m of ballistics.current.values()) resetMeter(m) }
+  const paintAllRef = useRef<(() => void) | null>(null)
+  const resetAll = () => { for (const m of ballistics.current.values()) resetMeter(m); paintAllRef.current?.() }
   useEffect(() => {
     let limitAt = -1e9
+    let offFrame: (() => void) | null = null
     const paint = (el, m) => {
       paintMeter(el, m)
       const box = el?.closest('.strip')?.querySelector('.peakBox')
@@ -97,20 +99,31 @@ export default function MixView({onMaster, analysis, tracks, eng, code, evaluate
       if (box) box.dataset.clip = m.clip ? '1' : ''
     }
     const loop = () => {
-      for (const [id, el] of meters.current) if (el) paint(el, stepMeter(meterOf(id), engine.trackPeaks(id)))
+      let active = engine.getState().playing
+      for (const [id, el] of meters.current) {
+        if (!el) continue
+        const m = stepMeter(meterOf(id), engine.trackPeaks(id))
+        paint(el, m)
+        if ((m.level?.[0] ?? 0) > 1e-4 || (m.level?.[1] ?? 0) > 1e-4) active = true
+      }
       if (masterMeter.current) {
         const {post, pre} = engine.masterPeaks()
         const m = stepMeter(meterOf('__master'), post)
         paint(masterMeter.current, m)
+        if ((m.level?.[0] ?? 0) > 1e-4 || (m.level?.[1] ?? 0) > 1e-4) active = true
         if (Math.max(...pre) > 1) limitAt = performance.now()
         const limiting = performance.now() - limitAt < 600 ? '1' : ''
+        if (limiting) active = true
         const strip = masterMeter.current.closest('.strip')
         if (strip && strip.dataset.limit !== limiting) strip.dataset.limit = limiting
       }
+      if (!active && offFrame) { offFrame(); offFrame = null }
     }
+    paintAllRef.current = loop
     loop()
-    return onFrame(loop)
-  }, [])
+    if (eng.playing) offFrame = onFrame(loop)
+    return () => { offFrame?.(); paintAllRef.current = null }
+  }, [eng.playing])
 
   const master = engine.getMasterVolume()
 

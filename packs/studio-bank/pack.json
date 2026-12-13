@@ -2,6 +2,7 @@
   "name": "Studio bank",
   "description": "Build a beat with processed 808 and 909 hits, hand percussion, or a ’90s break. Add Iowa orchestral sounds, Bass Station synths, Lexicon and EMT reverbs, or LibriVox voices.",
   "private": false,
+  "ownerApproved": true,
   "license": "Mixed. MusicRadar SampleRadar material is royalty-free in music but the samples themselves must not be redistributed. Iowa MIS recordings are free to use. LibriVox is public domain. Hopkins IR Library is CC BY (credit required). See SOURCES.md.",
   "credit": "Lexicon 480L Large Hall impulse response from the Hopkins IR Library by Greg Hopkins, Hopkins Media Services (2012). CC BY."
 }

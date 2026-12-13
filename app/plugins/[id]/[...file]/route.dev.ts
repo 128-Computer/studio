@@ -1,13 +1,16 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Development only: serves a plugin's own artwork from plugins/<id>/.
-// Images and JSON only, never its code.
+// Raster images and JSON only, never executable SVG or code.
+import {foreignPack} from '../../../../lib/server/sameOrigin'
 import {regularFile} from '../../../../lib/server/packFiles'
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
 
 const ROOT = path.join(process.cwd(), 'plugins')
-const TYPES = {webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', avif: 'image/avif', svg: 'image/svg+xml', json: 'application/json'}
+const TYPES = {webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', avif: 'image/avif', json: 'application/json'}
 
-export async function GET(_req, {params}) {
+export async function GET(req: Request, {params}) {
+  if (foreignPack(req)) return new Response('Forbidden', {status: 403})
   const {id, file} = await params
   const parts = [id, ...file]
   const full = path.join(ROOT, ...parts)

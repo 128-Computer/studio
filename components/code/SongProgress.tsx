@@ -8,13 +8,21 @@ import * as engine from '../../lib/audio/engine'
 export default function SongProgress() {
   const root = useRef(null), fill = useRef(null)
   useEffect(() => {
+    let offFrame: (() => void) | null = null
     const draw = () => {
       const {bars} = engine.getState()
       const t = bars ? Math.min(1, engine.position() / bars) : 0
       fill.current?.style.setProperty('--p', t)
     }
-    draw()
-    return onFrame(draw)
+    const sync = () => {
+      draw()
+      const playing = engine.getState().playing
+      if (playing && !offFrame) offFrame = onFrame(draw)
+      else if (!playing && offFrame) { offFrame(); offFrame = null }
+    }
+    sync()
+    const offSub = engine.subscribe(sync)
+    return () => { offSub(); offFrame?.() }
   }, [])
   const at = e => {
     const r = root.current.getBoundingClientRect()

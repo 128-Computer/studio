@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Damped normal modes. Each excitation injects energy at a point on the body.
-export default async function setup({chain, instrument, sound, worklet, isSample, buffer}) {
+export default async function setup({chain, instrument, sound, worklet, isSample, buffer, manifest}) {
+  const defaults = Object.fromEntries((manifest?.params?.anima ?? []).map(x => [x.name, x.default]))
   await worklet('anima-128', () => {
     const shapes = [
       [1,2,3,4,5,6,7,8,9,10,11,12],
@@ -14,6 +15,8 @@ export default async function setup({chain, instrument, sound, worklet, isSample
         this.o = o
         this.seed = 1979
         this.lp = this.last = 0
+        this.dead = false
+        this.port.onmessage = e => { if (e.data === 'stop') this.dead = true }
         const {p, hz} = o
         const m = p.material
         const hardness = Math.min(1, m * 1.8) * Math.min(1, (1 - m) * 5)
@@ -30,6 +33,7 @@ export default async function setup({chain, instrument, sound, worklet, isSample
         }
       }
       process([src], [out]) {
+        if (this.dead) return false
         const {start, end, duration, p, hz, sampled} = this.o
         for (let i = 0; i < out[0].length; i++) {
           const n = currentFrame + i - start
@@ -61,8 +65,8 @@ export default async function setup({chain, instrument, sound, worklet, isSample
   const history = new WeakMap()
   chain('anima', (v, p) => instrument(v, 'animavoice', p))
   sound('animavoice', async (ctx, t, v) => {
-    const p = v.animavoice
-    const hz = Math.min(12000, Math.max(24, v.freq))
+    const p = {...defaults, ...v.animavoice}
+    const hz = Math.min(12000, Math.max(24, Number.isFinite(v.freq) && v.freq > 0 ? v.freq : 220))
     const previous = history.get(ctx)
     const sympathy = previous && previous.end > t && previous.t <= t ? previous.hz : 0
     const duration = Math.max(.025, v.duration ?? .25)
@@ -75,11 +79,13 @@ export default async function setup({chain, instrument, sound, worklet, isSample
     const node = new AudioWorkletNode(ctx, 'anima-128', {outputChannelCount: [1],
       processorOptions: {p, hz, sympathy, sampled: !!data, start: Math.round(t * rate),
         duration: Math.round(duration * rate), end: Math.round((end - t) * rate)}})
+    let strike
     if (data) {
-      const strike = new AudioBufferSourceNode(ctx, {buffer: data})
+      strike = new AudioBufferSourceNode(ctx, {buffer: data})
       strike.connect(node)
       strike.start(t, 0, duration)
     }
-    return {node, end, stop: () => node.disconnect()}
+    const stop = () => { try { strike?.stop() } catch {} node.port.postMessage('stop'); node.disconnect() }
+    return {node, end, cleanup: stop, stop}
   })
 }

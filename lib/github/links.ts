@@ -4,6 +4,7 @@
 
 import {SITE_URL} from '../site.ts'
 import {folderSlug} from '../storage/folderPath.ts'
+import type {PrivateSound} from '../storage/project.ts'
 
 export type RepoTarget = {owner: string, repo: string, branch: string, folder: string}
 
@@ -83,3 +84,40 @@ export function planSave(t: RepoTarget, code: string, title: string, {fallbackSl
 }
 
 export const avatarFor = (owner: string) => OWNER.test(owner) ? `https://avatars.githubusercontent.com/${owner}?size=64` : null
+
+export const soundUploadKey = (s: PrivateSound) => s.plain ? s.name : `${s.bank}_${s.name}`
+
+export function dedupeSounds(sounds: PrivateSound[]): PrivateSound[] {
+  const seen = new Set<string>()
+  const out: PrivateSound[] = []
+  for (const s of sounds) {
+    const key = soundUploadKey(s)
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(s)
+  }
+  return out
+}
+
+export function withGitHubSamples(code: string, sounds: PrivateSound[], baseUrl: string): string {
+  const list = dedupeSounds(sounds)
+  if (!list.length) return code
+  const map: Record<string, string | string[]> = {}
+  for (const s of list) {
+    const key = soundUploadKey(s)
+    const rel = s.files.map((f, i) => `${key}/${String(i + 1).padStart(4, '0')}.${f.ext}`)
+    const val = rel.length === 1 ? rel[0] : rel
+    map[`${s.bank}_${s.name}`] = val
+    if (s.plain) map[s.name] = val
+  }
+  const line = `await samples(${JSON.stringify(map)}, ${JSON.stringify(baseUrl)}) // 128-github-samples`
+  if (/^[^\n]*\/\/ 128-github-samples$/m.test(code)) {
+    return code.replace(/^[^\n]*\/\/ 128-github-samples$/m, line)
+  }
+  if (code.includes(baseUrl)) return code
+  const lines = code.split('\n')
+  let at = 0
+  while (at < lines.length && (!lines[at].trim() || lines[at].startsWith('//') || /^\s*setcp[ms]\s*\(/.test(lines[at]))) at++
+  lines.splice(at, 0, line)
+  return lines.join('\n')
+}

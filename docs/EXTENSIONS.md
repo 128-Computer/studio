@@ -118,7 +118,7 @@ Only the screen repaints each frame. Its local drawing tools are `g.line`, `g.ne
 
 ### Preview, render and check
 
-Run `pnpm dev` in the checkout and open [/scene](http://127.0.0.1:3128/scene) to see the actual controls and artwork. The bench edits its own example code. Cover frames use a fixed test spectrum. Check sound and live reactions in Studio.
+Run `pnpm dev` in the checkout and open [/scene](http://localhost:3128/scene) to see the actual controls and artwork. The bench edits its own example code. Cover frames use a fixed test spectrum. Check sound and live reactions in Studio.
 
 ```sh
 pnpm scene preview anima

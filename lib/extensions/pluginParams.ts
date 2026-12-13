@@ -20,17 +20,35 @@ function skipString(text: string, i: number) {
   return k + 1
 }
 
-// Index of the bracket that closes the one at `i`, skipping strings and comments.
+function skipRegex(text: string, i: number) {
+  let k = i + 1, inClass = false
+  while (k < text.length && text[k] !== '\n') {
+    if (text[k] === '\\') { k += 2; continue }
+    if (text[k] === '[') inClass = true
+    else if (text[k] === ']') inClass = false
+    else if (text[k] === '/' && !inClass) {
+      k++
+      while (k < text.length && /[a-z]/i.test(text[k])) k++
+      return k
+    }
+    k++
+  }
+  return i + 1
+}
+
+// Index of the bracket that closes the one at `i`, skipping strings, regexes and comments.
 function closing(text: string, i: number) {
   const stack = [OPEN[text[i]]]
-  let k = i + 1
+  let k = i + 1, prev = text[i]
   while (k < text.length) {
     const c = text[k]
-    if (c === '"' || c === "'" || c === '`') { k = skipString(text, k); continue }
+    if (c === '"' || c === "'" || c === '`') { k = skipString(text, k); prev = c; continue }
     if (c === '/' && text[k + 1] === '/') { while (k < text.length && text[k] !== '\n') k++; continue }
     if (c === '/' && text[k + 1] === '*') { const e = text.indexOf('*/', k + 2); k = e < 0 ? text.length : e + 2; continue }
-    if (OPEN[c]) stack.push(OPEN[c])
-    else if (c === stack[stack.length - 1]) { stack.pop(); if (!stack.length) return k }
+    if (c === '/' && /[=({[,;:!&|?+\-~*%^<>]/.test(prev)) { k = skipRegex(text, k); prev = '/'; continue }
+    if (OPEN[c]) { stack.push(OPEN[c]); prev = c }
+    else if (c === stack[stack.length - 1]) { stack.pop(); prev = c; if (!stack.length) return k }
+    else if (!/\s/.test(c)) prev = c
     k++
   }
   return -1
@@ -39,7 +57,7 @@ function closing(text: string, i: number) {
 // Split [from, to) at top-level commas: [{start, end}] trimmed.
 export function splitTop(text: string, from: number, to: number) {
   const out: Span[] = []
-  let k = from, seg = from
+  let k = from, seg = from, prev = '('
   const push = (end: number) => {
     let a = seg, b = end
     while (a < b && /\s/.test(text[a])) a++
@@ -48,10 +66,13 @@ export function splitTop(text: string, from: number, to: number) {
   }
   while (k < to) {
     const c = text[k]
-    if (c === '"' || c === "'" || c === '`') { k = skipString(text, k); continue }
+    if (c === '"' || c === "'" || c === '`') { k = skipString(text, k); prev = c; continue }
     if (c === '/' && text[k + 1] === '/') { while (k < to && text[k] !== '\n') k++; continue }
-    if (OPEN[c]) { const e = closing(text, k); k = e < 0 ? to : e + 1; continue }
-    if (c === ',') { push(k); seg = k + 1 }
+    if (c === '/' && text[k + 1] === '*') { const e = text.indexOf('*/', k + 2); k = e < 0 || e + 2 > to ? to : e + 2; continue }
+    if (c === '/' && /[=({[,;:!&|?+\-~*%^<>]/.test(prev)) { k = Math.min(to, skipRegex(text, k)); prev = '/'; continue }
+    if (OPEN[c]) { const e = closing(text, k); k = e < 0 ? to : e + 1; prev = ')'; continue }
+    if (c === ',') { push(k); seg = k + 1; prev = ','; k++; continue }
+    if (!/\s/.test(c)) prev = c
     k++
   }
   push(to)
@@ -154,12 +175,19 @@ export function writeParam(text: string, name: string, specs: Parameter[], callN
   if (call.form === 'object') {
     const arg = call.args.find(a => a.name === name)
     if (arg) return splice(arg.start, arg.end, v)
-    const inner = text.slice(call.objectOpen + 1, call.objectClose)
-    if (!inner.trim()) return splice(call.objectOpen + 1, call.objectClose, `${name}: ${v}`)
-    let end = call.objectClose
-    while (/\s/.test(text[end - 1])) end--
-    const comma = text[end - 1] === ',' ? ' ' : ', '
-    return splice(end, end, `${comma}${name}: ${v}`)
+    let k = call.objectOpen + 1, lastCode = -1
+    while (k < call.objectClose) {
+      const c = text[k], next = text[k + 1]
+      if (/\s/.test(c)) { k++; continue }
+      if (c === '/' && next === '/') { while (k < call.objectClose && text[k] !== '\n') k++; continue }
+      if (c === '/' && next === '*') { const e = text.indexOf('*/', k + 2); k = e < 0 || e + 2 > call.objectClose ? call.objectClose : e + 2; continue }
+      if (c === '"' || c === "'" || c === '`') { k = Math.min(call.objectClose, skipString(text, k)); lastCode = k; continue }
+      k++
+      lastCode = k
+    }
+    if (lastCode < 0) return splice(call.objectOpen + 1, call.objectClose, `${name}: ${v}`)
+    const comma = text[lastCode - 1] === ',' ? ' ' : ', '
+    return splice(lastCode, lastCode, `${comma}${name}: ${v}`)
   }
   if (call.form === 'positional') {
     if (call.args[i]) return splice(call.args[i].start, call.args[i].end, v)

@@ -40,12 +40,20 @@ export const isConnected = () => ONE_CLICK && (!!token || !!savedIdentity())
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const random = (n = 32) => b64url(crypto.getRandomValues(new Uint8Array(n)))
 
+const safeReturnTo = (path: string) => {
+  if (typeof path !== 'string' || !/^\/(?![/\\])/.test(path)) return '/'
+  try {
+    const u = new URL(path, location.origin)
+    return u.origin === location.origin ? u.pathname + u.search + u.hash : '/'
+  } catch { return '/' }
+}
+
 export async function connect(returnTo = location.pathname + location.search + location.hash) {
   if (!ONE_CLICK) throw new Error('GitHub sign-in is not set up on this site.')
   const verifier = random(48)
   const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
   const st = random(24)
-  sessionStorage.setItem(PENDING, JSON.stringify({state: st, verifier, returnTo: returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/', at: Date.now()}))
+  sessionStorage.setItem(PENDING, JSON.stringify({state: st, verifier, returnTo: safeReturnTo(returnTo), at: Date.now()}))
   const q = new URLSearchParams({client_id: GITHUB_CLIENT_ID, redirect_uri: location.origin + CALLBACK_PATH, state: st, code_challenge: challenge, code_challenge_method: 'S256', allow_signup: 'true'})
   location.assign('https://github.com/login/oauth/authorize?' + q)
 }
@@ -81,7 +89,7 @@ export async function handleCallback(href = location.href) {
   if (!t) throw new Error('GitHub did not accept the sign-in. Try connecting again.')
   token = t
   await loadIdentity()
-  return pending.returnTo
+  return safeReturnTo(pending.returnTo)
 }
 
 export async function accessToken(): Promise<string | null> {

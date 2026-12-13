@@ -117,8 +117,9 @@ export default function Toolbar({onFolderCopy, code, librarySong, original, onOr
       }
     }
     draw()
-    return onFrame(draw)
-  }, [meta])
+    if (eng.playing) return onFrame(draw)
+    return engine.subscribe(() => draw())
+  }, [meta, eng.playing])
 
   return <header className="toolbar">
     <IconButton label="Toggle library" tooltip="Show or hide the library" shortcut="⌘0" onPress={onSidebar}><Icon name="sidebar"/></IconButton>

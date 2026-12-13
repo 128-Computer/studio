@@ -20,9 +20,36 @@ export const communitySlug = (title: string, id = 'song') => songSlug(title, id)
 // Audio goes flat in samples/ so the song can load it from one base URL.
 export function communityFiles(slug: string, code: string, {notes = '', sounds = []}: {notes?: string, sounds?: PrivateSound[]} = {}): RepoFile[] {
   const dir = `songs/${slug}/`
-  const files: RepoFile[] = [{path: dir + 'song.js', content: code}]
+  const seen = new Set<string>()
+  const unique = sounds.filter(s => {
+    const key = (s.plain ? s.name : s.bank + '_' + s.name).replace(/[^\w-]/g, '_')
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  let songCode = code
+  if (unique.length) {
+    const base = samplesBase(slug)
+    if (!songCode.includes(base)) {
+      const map: Record<string, string | string[]> = {}
+      for (const s of unique) {
+        const key = (s.plain ? s.name : s.bank + '_' + s.name).replace(/[^\w-]/g, '_')
+        const rel = s.files.map((f, i) => `${key}${s.files.length > 1 ? '_' + String(i + 1).padStart(2, '0') : ''}.${String(f.ext).replace(/\W/g, '')}`)
+        const val = rel.length === 1 ? rel[0] : rel
+        map[`${s.bank}_${s.name}`] = val
+        if (s.plain) map[s.name] = val
+      }
+      const line = `await samples(${JSON.stringify(map)}, ${JSON.stringify(base)})`
+      const lines = songCode.split('\n')
+      let at = 0
+      while (at < lines.length && (!lines[at].trim() || lines[at].startsWith('//') || /^\s*setcp[ms]\s*\(/.test(lines[at]))) at++
+      lines.splice(at, 0, line)
+      songCode = lines.join('\n')
+    }
+  }
+  const files: RepoFile[] = [{path: dir + 'song.js', content: songCode}]
   if (notes.trim()) files.push({path: dir + 'notes.md', content: notes.trim().slice(0, 20_000) + '\n'})
-  for (const s of sounds) {
+  for (const s of unique) {
     const key = (s.plain ? s.name : s.bank + '_' + s.name).replace(/[^\w-]/g, '_')
     s.files.forEach((f, i) => files.push({path: `${dir}samples/${key}${s.files.length > 1 ? '_' + String(i + 1).padStart(2, '0') : ''}.${String(f.ext).replace(/\W/g, '')}`, content: f.blob}))
   }

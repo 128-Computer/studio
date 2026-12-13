@@ -22,10 +22,14 @@ const GUARD = BUS_PROCESSOR + `
 class Guard128 extends AudioWorkletProcessor {
   constructor() {
     super()
-    this.hot = 0; this.muted = false; this.fade = 1; this.bad = 0
-    this.port.onmessage = e => { if (e.data === 'reset') { this.muted = false; this.hot = 0; this.fade = 1 } }
+    this.hot = 0; this.muted = false; this.fade = 1; this.bad = 0; this.dead = false
+    this.port.onmessage = e => {
+      if (e.data === 'stop') this.dead = true
+      else if (e.data === 'reset') { this.muted = false; this.hot = 0; this.fade = 1 }
+    }
   }
   process(inputs, outputs) {
+    if (this.dead) return false
     const input = inputs[0], output = outputs[0], raw = inputs[1]
     let peak = 0, bad = 0
     // Input 1 is the signal before the limiter: that's where a runaway shows.
@@ -85,14 +89,18 @@ class Ceiling128 extends AudioWorkletProcessor {
     let qs = 16; while (qs < W + 2) qs *= 2
     this.qmask = qs - 1; this.qv = new Float64Array(qs); this.qi = new Float64Array(qs); this.qh = 0; this.qt = 0
     this.box = new Float64Array(W).fill(1); this.bp = 0; this.sum = W
-    this.n = 0; this.prev = 0; this.rel = 1; this.minG = 1; this.since = 0
-    this.port.onmessage = e => this.set(e.data)
+    this.n = 0; this.prev = 0; this.rel = 1; this.minG = 1; this.since = 0; this.dead = false
+    this.port.onmessage = e => {
+      if (e.data === 'stop') this.dead = true
+      else this.set(e.data)
+    }
   }
   set({ceiling, release}) {
     if (ceiling > 0) this.c = ceiling
     if (release > 0) this.rc = 1 - Math.exp(-1 / (release * sampleRate))
   }
   process(inputs, outputs) {
+    if (this.dead) return false
     const input = inputs[0], out = outputs[0], K = this.K, W = this.W, D = this.D, c = this.c, rc = this.rc
     const L = input[0], R = input[1] ?? input[0], oL = out[0], oR = out[1] ?? out[0]
     const [hL, hR] = this.hist, [dL, dR] = this.delay, ph = this.ph, dmask = this.dmask, qmask = this.qmask
@@ -241,7 +249,15 @@ export async function installMaster(ctx: BaseAudioContext, output, {onGuard, con
   post.connect(ctx.destination)
   const stage = {
     pre, post, limiter, guard, reset: () => guard.port.postMessage('reset'),
-    master: null, // the song master's nodes while one is active: {input, output, meter, config}
+    dispose: () => {
+      guard.port.onmessage = null
+      guard.port.postMessage('stop')
+      guard.disconnect()
+      stage._m?.ceiling?.port.postMessage('stop')
+      stage._m?.fx?.dispose?.()
+    },
+    master: null as any, // the song master's nodes while one is active: {input, output, meter, config}
+    _m: null as any,
     setMaster: config => setMaster(ctx, stage, config),
   }
   from.__master = stage

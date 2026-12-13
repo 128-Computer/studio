@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import ErrorPoster from '../components/brand/ErrorPoster'
 
-export default function Error({error, retry}) {
-  return <ErrorPoster error={error} retry={retry}/>
+export default function Error({error, reset, unstable_retry, retry}: {
+  error: Error & {digest?: string}, reset?: () => void, unstable_retry?: () => void, retry?: () => void,
+}) {
+  return <ErrorPoster error={error} retry={unstable_retry ?? reset ?? retry}/>
 }

@@ -22,14 +22,14 @@
 
 export const EXTENSIONS = ['wav', 'wave', 'mp3', 'ogg', 'oga', 'flac', 'aif', 'aiff', 'aifc', 'm4a']
 export const ACCEPT = 'audio/*,' + EXTENSIONS.map(e => '.' + e).join(',')
-import {MAX_FILE, MAX_TOTAL} from './audioLimits'
+import {MAX_FILE, MAX_TOTAL} from './audioLimits.ts'
 export {MAX_FILE, MAX_TOTAL}
-import type {PrivateSound} from './project'
+import type {PrivateSound} from './project.ts'
 const DEFAULT_PACK = 'mine'
 const PREFETCH_BYTES = 150 * 1024 * 1024
 const TAG = 'user'
 
-import {runtime as G} from '../audio/hot'
+import {runtime as G} from '../audio/hot.ts'
 const S = G.userSounds ??= {packs: [], status: {}, urls: new Map(), keys: new Set(), busy: null, last: null, listeners: new Set(), loaded: false}
 
 // ─── Subscriptions ───────────────────────────────────────────
@@ -98,8 +98,14 @@ export function cleanName(s, fallback = 'sound') {
 }
 const stem = name => name.replace(/\.[^.]+$/, '')
 const ext = name => (name.match(/\.([^.]+)$/)?.[1] ?? '').toLowerCase()
-// kick01 -> kick, "Snare 2" -> snare. Keeps the digits if nothing else is left.
-export const soundFromFile = name => cleanName(stem(name).replace(/[\s_\-.]*\d+$/, '') || stem(name))
+// kick01 -> kick, "Snare 2" -> snare, while preserving pitched note suffixes
+// (ukg_vln_d5, piano_c4) and 3-4 digit model/BPM tokens (kick_808, loop_128).
+export function soundFromFile(name) {
+  const base = stem(name)
+  if (/(?:^|[\s_\-.])[a-gA-G](?:#|b|s)?-?\d$/.test(base)) return cleanName(base)
+  if (/(?:^|[\s_\-.])\d{3,4}$/.test(base)) return cleanName(base)
+  return cleanName(base.replace(/[\s_\-.]*\d{1,2}$/, '') || base)
+}
 const hidden = path => path.split('/').some(p => p.startsWith('.') || p === '__MACOSX')
 const natural = (a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'})
 const mb = n => (n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0) + ' MB'
@@ -394,16 +400,21 @@ export async function registerUserSounds(webaudio = G.webaudio) {
   if (removed) map.set(current)
   S.keys = new Set()
   const taken = new Set(Object.keys(map.get()))
-  const sampleMap = {}, status = {}, live = new Set()
+  const sampleMap = {}, status = {}, meta = Object.create(null), live = new Set()
   for (const p of S.packs) for (const s of p.sounds) {
     const urls = s.files.map(f => { live.add(f.id); return urlFor(f) })
     const prefixed = `${p.name}_${s.name}`
     sampleMap[prefixed] = urls
+    meta[prefixed.toLowerCase()] = {bank: p.name, name: s.name, alias: false}
     let plain = false, reason = ''
     if (s.files[0]?.bankOnly) reason = 'pack'
     else if (taken.has(s.name)) reason = 'built-in'
     else if (sampleMap[s.name]) reason = 'pack'
-    else { sampleMap[s.name] = urls; plain = true }
+    else {
+      sampleMap[s.name] = urls
+      meta[s.name.toLowerCase()] = {bank: p.name, name: s.name, alias: true}
+      plain = true
+    }
     status[p.id + '/' + s.name] = {plain, reason, key: plain ? s.name : prefixed, prefixed}
   }
   // Forget blob URLs of deleted files.
@@ -411,6 +422,7 @@ export async function registerUserSounds(webaudio = G.webaudio) {
   if (Object.keys(sampleMap).length) await wa.samples(sampleMap, '', {tag: TAG})
   S.keys = new Set(Object.keys(sampleMap))
   S.status = status
+  S.meta = meta
   emit()
   prefetch(wa)
   shareIndex()

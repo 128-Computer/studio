@@ -93,7 +93,7 @@ for (const entry of await readdir('plugins', {withFileTypes: true})) {
   const art = await readdir(dir + '/art', {withFileTypes: true}).catch(() => [])
   for (const e of art) {
     if (e.isSymbolicLink()) throw new Error('Linked artwork in ' + dir)
-    if (e.isFile() && /^[^._].*\.(webp|png|jpe?g|svg|avif)$/i.test(e.name)) {
+    if (e.isFile() && /^[^._].*\.(webp|png|jpe?g|avif)$/i.test(e.name)) {
       await regularFile(dir, ['art', e.name])
       assets.add(dir + '/art/' + e.name)
     }

@@ -129,11 +129,13 @@ export async function renderSong(code: string, {folder, mix, compareMaster, from
           onNote(h.context.track, +h.whole.begin)
         drums?.add(h.context.track, h.value, +h.whole.begin, start)
       } catch (e) {
-        const data = webaudio.soundMap.get()[h.value?.s]?.data
+        const data = engine.resolveSound(webaudio.soundMap.get(), h.value).entry?.data
         if (/sound .*not found|Csound:|Cannot load gm_/i.test(e.message) || data?.type === 'wavetable' || ['csound','uzu','vcsl','mridangam'].includes(data?.tag)) throw Error(`Bar ${Math.floor(+h.whole.begin) + 1}, ${h.context.track}: ${e.message}`)
         console.warn('[render] ' + (e?.message ?? e))
       }
     }
+    // Flush queued AudioWorkletNode port messages before advancing the offline clock.
+    await new Promise(r => setTimeout(r, 0))
     const pause = b < to ? ctx.suspend(Math.max(0, at(b) - .1)) : null
     if (!rendering) rendering = ctx.startRendering()
     else await ctx.resume()

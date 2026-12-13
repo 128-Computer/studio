@@ -68,7 +68,7 @@ You only need this to work on the app itself. Use Node.js 22.18 or newer and pnp
 
 ```sh
 pnpm install --frozen-lockfile --prefer-offline
-pnpm dev      # http://127.0.0.1:3128
+pnpm dev      # http://localhost:3128
 pnpm check    # types, tests and catalog
 pnpm gate     # also builds and verifies the static export
 pnpm smoke    # clicks through 128 Computer in muted Chrome (advisory)

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Highlighting that keeps the text identical, so offsets match hap locations.
 const KEYWORDS = new Set(['const', 'let', 'var', 'return', 'function', 'if', 'else', 'new', 'true', 'false', 'null', 'undefined', 'await', 'async'])
-const CODE = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\.)*`?)|(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g
-const MINI = /(\[[a-gA-G](?:#|b|s)?-?\d(?:\s*,\s*[a-gA-G](?:#|b|s)?-?\d)+\])|([a-gA-G](?:#|b|s)?-?\d)(?![\w#])|(~)|([\[\]<>{}(),*\/@!?:|_.^%])|(\d+(?:\.\d+)?)|([A-Za-z][\w#]*)|(\s+)|([\s\S])/g
+const CODE = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\.)*`?)|(-?(?:\d+(?:\.\d+)?|\.\d+))|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g
+const MINI = /(\[[a-gA-G](?:#|b|s)?-?\d(?:\s*,\s*[a-gA-G](?:#|b|s)?-?\d)+\])|([a-gA-G](?:#|b|s)?-?\d)(?![\w#])|(~)|([\[\]<>{}(),*\/@!?:|_.^%])|(-?(?:\d+(?:\.\d+)?|\.\d+))|([A-Za-z][\w#]*)|(\s+)|([\s\S])/g
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const span = (cls: string, s: string) => `<span class="t-${cls}">${esc(s)}</span>`
@@ -33,11 +33,16 @@ export function callAt(code: string, caret: number) {
 }
 
 function mini(body: string, base: number) {
-  let out = ''
+  let out = '', prev = ''
   for (const m of body.matchAll(MINI)) {
-    const [s, chord, note, rest, op, num, word] = m
+    const [s, chord, note, rest, op, num, word, ws] = m
     const at = base + m.index
-    out += chord || note ? scrub('note', s, at) : rest ? span('rest', s) : op ? span('op', s) : num ? scrub('number', s, at) : word ? span('string', s) : esc(s)
+    if (num && s.startsWith('-') && /[\w)\]]/.test(prev)) {
+      out += span('op', '-') + scrub('number', s.slice(1), at + 1)
+    } else {
+      out += chord || note ? scrub('note', s, at) : rest ? span('rest', s) : op ? span('op', s) : num ? scrub('number', s, at) : word ? span('string', s) : esc(s)
+    }
+    if (!ws) prev = s.at(-1) ?? ''
   }
   return out
 }
@@ -52,8 +57,11 @@ export function tokenize(code: string) {
       const q = s[0], closed = s.length > 1 && s.at(-1) === q
       const body = s.slice(1, closed ? -1 : undefined)
       out += span('string', q) + (q === '"' || q === '`' ? mini(body, m.index + 1) : span('string', body)) + (closed ? span('string', q) : '')
-    } else if (num) out += scrub('number', s, m.index)
-    else if (ident) {
+    } else if (num) {
+      if (s.startsWith('-') && !lineStart && /[\w$)\]"'`]/.test(prev)) {
+        out += span('op', '-') + scrub('number', s.slice(1), m.index + 1)
+      } else out += scrub('number', s, m.index)
+    } else if (ident) {
       const after = code.slice(m.index + s.length, m.index + s.length + 3)
       if (KEYWORDS.has(s)) out += span('keyword', s)
       else if (lineStart && /^\s*:/.test(after) && !/^\s*::/.test(after)) out += span('label', s)
@@ -73,13 +81,18 @@ const NAMES_FLAT = ['c', 'db', 'd', 'eb', 'e', 'f', 'gb', 'g', 'ab', 'a', 'bb', 
 const STEP: Record<string, number> = {c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11}
 
 export function nudgeNumber(text: string, steps: number) {
+  const signed = text.startsWith('-')
   const decimals = (text.split('.')[1] ?? '').length
-  const lead = text.startsWith('.')
+  const lead = text.startsWith('.') || text.startsWith('-.')
   const value = parseFloat(text)
   const unit = decimals ? 10 ** -decimals : Math.abs(value) >= 1000 ? 10 : 1
-  let next = Math.max(0, value + steps * unit)
-  let out = next.toFixed(decimals)
-  if (lead && out.startsWith('0.')) out = out.slice(1)
+  const raw = value + steps * unit
+  const next = signed ? raw : Math.max(0, raw)
+  let out = (Object.is(next, -0) ? 0 : next).toFixed(decimals)
+  if (lead) {
+    if (out.startsWith('0.')) out = out.slice(1)
+    else if (out.startsWith('-0.')) out = '-' + out.slice(2)
+  }
   return out
 }
 

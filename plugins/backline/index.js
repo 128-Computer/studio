@@ -90,7 +90,10 @@ export default async function setup({chain, insert, worklet}) {
         this.port.onmessage = ({data}) => {
           if (data.stop) this.finished = true
           else if (data.edit) { this.to = data.edit; this.q.length = 0 }
-          else this.q.push(data)
+          else {
+            this.q.push(data)
+            if (this.q.length > 1 && data.at < this.q[this.q.length - 2].at) this.q.sort((a, b) => a.at - b.at)
+          }
         }
       }
       process([input], [out]) {
@@ -102,8 +105,9 @@ export default async function setup({chain, insert, worklet}) {
             const key=this.keys[k]
             p[key] += smooth*(this.to[key]-p[key])
           }
-          out[0][i] = this.l(input[0]?.[i] ?? 0,p)
-          out[1][i] = this.r((input[1] ?? input[0])?.[i] ?? 0,p)
+          const x0 = input[0]?.[i], x1 = (input[1] ?? input[0])?.[i]
+          out[0][i] = this.l(Number.isFinite(x0) ? x0 : 0, p)
+          out[1][i] = this.r(Number.isFinite(x1) ? x1 : 0, p)
           if (this.live) {
             // Meter the low end after the cabinet. Keep this outside the audio path.
             this.woofer += wooferPole*((out[0][i]+out[1][i])*.5-this.woofer)

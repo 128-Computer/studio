@@ -8,9 +8,21 @@ await pack('afterhours')
 // A custom DSP worklet: a wavefolder.
 await worklet('fold', () => {
   registerProcessor('fold', class extends AudioWorkletProcessor {
+    constructor() { super(); this.started = false; this.idle = 0 }
     process([i], [o]) {
-      for (let c = 0; c < o.length; c++) { const a = i[c] ?? i[0]; if (a) for (let k = 0; k < a.length; k++) o[c][k] = Math.sin(a[k] * 4) }
-      return true
+      let loud = 0
+      for (let c = 0; c < o.length; c++) {
+        const a = i[c] ?? i[0]
+        if (!a) continue
+        for (let k = 0; k < a.length; k++) {
+          const x = Number.isFinite(a[k]) ? a[k] : 0
+          loud = Math.max(loud, Math.abs(x))
+          o[c][k] = Math.sin(x * 4)
+        }
+      }
+      if (i.length && loud > 1e-6) { this.started = true; this.idle = 0 }
+      else this.idle++
+      return this.idle < Math.ceil(sampleRate * (this.started ? .5 : 6) / 128)
     }
   })
 })
@@ -35,6 +47,6 @@ lead: note("<a2 c3 e3 g3>*4").s("foldsaw").lpf(3000).room(.2)
 // Voice
 voice: s("<ahDreams ~ ~ ~>").slow(2).gain(.6)
 
-// Pad on orbit 2: convolution reverb through the 480L hall, ducked by the kick
+// Pad on orbit 2: room reverb, ducked by the kick
 pad: note("<[a3,c4,e4] [f3,a3,c4]>").s("supersaw").lpf(1800).gain(.25)
-  .orbit(2).room(.5).ir("hall").compressor(-18)
+  .orbit(2).room(.5).roomsize(3).compressor(-18)

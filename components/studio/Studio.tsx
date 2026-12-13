@@ -40,6 +40,7 @@ import {useDiskWatch} from './useDiskWatch'
 import {Toaster, toast} from 'sonner'
 import {NewSongSheet, EmptySong} from './BringSong'
 import {SharedSongSheet} from './SharedSongSheet'
+import {isStaleChunkError} from '../brand/ErrorPoster'
 import {setReferenceSource, copySongReference, clearPicks} from '../../lib/reference'
 import {SITE_URL} from '../../lib/site'
 import {editorSource as parseGitHubPath} from '../../lib/songLinks'
@@ -57,6 +58,7 @@ import * as folder from '../../lib/storage/folder'
 import {songUrl, songFromLocation, folderFromLocation} from '../../lib/songUrl'
 import {PluginRackProvider, PluginWindows} from '../plugins/Rack'
 import {openOwnSong} from '../github/openOwn'
+import {isConnected} from '../../lib/github/client'
 import {track} from '../../lib/account'
 import {guestOrigin, guestUrlFor, isFramed, isGuest, mainOrigin, tellParent} from '../../lib/guest'
 import SandboxFrame from './SandboxFrame'
@@ -231,8 +233,22 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
   useEffect(() => engine.subscribe((_, s) => setEng(s)), [])
   useEffect(() => {
     const warn = (e: Event) => toast.warning((e as CustomEvent).detail, {id: 'sound-warning'})
+    const onUnhandled = (e: PromiseRejectionEvent) => {
+      if (!isStaleChunkError(e.reason)) return
+      e.preventDefault()
+      toast('128 Computer was updated in the background', {
+        id: 'stale-chunk',
+        description: 'Your drafts are safe. Reload to load the latest tools.',
+        duration: Infinity,
+        action: {label: 'Reload', onClick: () => location.reload()},
+      })
+    }
     window.addEventListener('128-sound-warning', warn)
-    return () => window.removeEventListener('128-sound-warning', warn)
+    window.addEventListener('unhandledrejection', onUnhandled)
+    return () => {
+      window.removeEventListener('128-sound-warning', warn)
+      window.removeEventListener('unhandledrejection', onUnhandled)
+    }
   }, [])
   useEffect(() => { if (eng.playing) track('play') }, [eng.playing])
   // Remember the playhead per song, so a reload lands in the same spot.
@@ -244,7 +260,7 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     addEventListener('pagehide', save)
     return () => { save(); off(); if (t) clearInterval(t); removeEventListener('pagehide', save) }
   }, [slug, storageId, eng.playing])
-  useEffect(() => installSongDrop((text, err, name) => err ? say(err) : bring(text, name), importProject), [importProject]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => installSongDrop((text, err, name) => err ? say(err) : bring(text, name, {pasted: true}), importProject), [importProject]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const sync = (event?: Event) => {
       if (event instanceof StorageEvent && event.key != null && event.key !== LOCAL_SONGS_KEY) return
@@ -462,15 +478,16 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
   // Everything brought in is checked first: errors stop it, risky code asks.
   // A shared link is someone else's code, so it always stops at a check first.
   const openGitHubRef = useRef<(src: GitHubSource) => void>(null)
-  const bring = useCallback(async (text: string, title?: string, {shared = false, from = '', community = false, keep = false} = {}) => {
+  const bring = useCallback(async (text: string, title?: string, {shared = false, from = '', community = false, keep = false, pasted = false} = {}) => {
     if (text == null) return place(null, title)
     // A pasted strudel.cc or GitHub link is someone else's song, so it opens in the sandbox.
     const link = !shared ? songLink(text) : null
     if (link?.kind === 'github') return openGitHubRef.current?.(link.source)
     if (link?.kind === 'unsupported') return toast.error("Can't open that link", {description: link.message})
     if (link?.kind === 'strudel') { text = link.code; title = link.title; shared = true; from = 'strudel.cc' }
-    if (shared && !keep && guestUrlFor('/')) {
-      return openSandbox(await shareUrl(text, title || '', guestOrigin()))
+    if (shared && !keep) {
+      if (guestUrlFor('/')) return openSandbox(await shareUrl(text, title || '', guestOrigin()))
+      if (!isGuest()) return toast.error("Can't open that shared song", {description: 'Open this link on 128.computer to use the sandbox.'})
     }
     const v = await validateSong(text, title)
     if (!v.ok) return toast.error(shared ? "Can't open that shared song" : "Can't bring that in", {description: v.errors.join(' ')})
@@ -480,6 +497,9 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     const go = () => { place(text, title, shared); toast.success(`Brought in ${name}`, {description: `${v.summary.tracks} tracks · ${v.summary.bpm} BPM`}) }
     if (shared && isGuest()) return go()
     if (shared) return setShared({title: name, summary: v.summary, warnings: v.warnings, code: text, go, from, community})
+    if (pasted && !source && (v.warnings.length > 0 || folder.getState().status === 'open' || canSaveRef.current || isConnected())) {
+      return setShared({title: name, summary: v.summary, warnings: v.warnings, code: text, go, from: '', community: false, pasted: true})
+    }
     if (!v.warnings.length) return go()
     toast.warning('Check this song before it plays', {description: v.warnings.join(' ') + ' Only bring it in if you trust where it came from.',
       duration: Infinity, action: {label: 'Bring it in', onClick: go}, cancel: {label: 'Cancel', onClick: () => {}}})
@@ -565,31 +585,42 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
       connect: () => (name && name !== folderState.name ? folder.switchTo(name) : name ? folder.reconnect() : folder.pick()).catch(e => toast.error(String(e?.message ?? e)))}
   })()), [slug, folderState.status, folderState.name, folderState.others, folderState.supported])
   // A shared link (/#t=…&s=…, lib/share.ts) carries a whole song. Read it once,
-  // clear the hash, and bring it in through the same checks as paste and drop.
+  // clear the hash, and run it in the guest sandbox before bringing it in.
   useEffect(() => {
     const take = () => {
-      const keep = /[#&]keep=1(&|$)/.test(location.hash)
-      const away = !keep && /[#&](s|r)=/.test(location.hash) && guestUrlFor('/' + location.hash)
-      if (away) return openSandbox(away)
+      if (/[#&](s|r)=/.test(location.hash)) {
+        const away = guestUrlFor('/' + location.hash)
+        if (away) return openSandbox(away)
+        if (!isGuest()) {
+          history.replaceState(null, '', location.pathname + location.search)
+          toast.error("Can't open that shared song", {description: 'Open this link on 128.computer to use the sandbox.'})
+          return
+        }
+      }
       return readShareHash().then(s => {
-      if (!s) return
-      history.replaceState(null, '', location.pathname + location.search)
-      bring(s.code, s.title, {shared: true, keep})
+        if (!s) return
+        history.replaceState(null, '', location.pathname + location.search)
+        bring(s.code, s.title, {shared: true})
       }).catch(e => toast.error("Can't open that shared song", {description: e.message}))
     }
     take()
     addEventListener('hashchange', take)
     return () => removeEventListener('hashchange', take)
-  }, [bring])
+  }, [bring, openSandbox])
   // A song on GitHub (/gh/owner/repo/ref/path.js or /gist/id) is someone
-  // else's code too, so it takes the same check as a shared link.
+  // else's code too, so it always opens in the guest sandbox first.
   const openGitHub = useCallback((src: GitHubSource, community = isCommunity(src)) => {
     const away = guestUrlFor(studioPath(src))
     if (away) { history.pushState(null, '', studioPath(src)); openSandbox(away); return }
+    if (!isGuest()) {
+      setOpening(false)
+      toast.error("Can't open that song from GitHub", {description: 'Open this link on 128.computer to use the sandbox.'})
+      return
+    }
     const id = toast.loading('Opening from GitHub…', {description: describeGitHub(src)})
     fetchGitHubSong(src).then(s => { toast.dismiss(id); sharedSource.current = {code: s.code, source: src}; bring(s.code, s.title, {shared: true, from: s.from, community}) })
       .catch(e => { setOpening(false); toast.error("Can't open that song from GitHub", {id, description: e.message}) })
-  }, [bring])
+  }, [bring, openSandbox])
   openGitHubRef.current = openGitHub
   const [opening, setOpening] = useState(initialOpening)
   useEffect(() => {
@@ -628,8 +659,16 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
   }, [openGitHub])
   useEffect(() => {
     const pop = () => {
-      const away = parseGitHubPath(location.pathname) && guestUrlFor(location.pathname + location.search)
-      if (away) return openSandbox(away)
+      const gh = parseGitHubPath(location.pathname)
+      if (gh) {
+        const away = guestUrlFor(location.pathname + location.search)
+        if (away) return openSandbox(away)
+        if (!isGuest()) {
+          history.replaceState(null, '', '/')
+          toast.error("Can't open that song from GitHub", {description: 'Open this link on 128.computer to use the sandbox.'})
+          return
+        }
+      }
       setSandbox(null)
       const s = songFromLocation()
       if (s && s !== slug) open(s, {push: false})
@@ -1119,7 +1158,7 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
   return <StudioSession report={collaboration.setRemote} onGain={(who,track,percent) => feedback(code,code,who,{track,percent})} song={sandbox || guest || framed ? null : slug} project={storageId} title={meta.title || slug}>
     <SongTransfers copy={copySong} guest={guest}><div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (framed ? ' framed' : '')}>
     <StudioMetadata song={current} browse={browse} detail={!!detail} privateSong={!!slug && !current}/>
-    {framed ? <div className="sidebar" aria-hidden="true"/> : <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={browseFromSidebar} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>}
+    {framed ? <div className="sidebar" aria-hidden="true"/> : <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={browseFromSidebar} onOpenGitHub={f => openOwnSong(f, open, {onReview: s => bring(s.code, s.title, {shared: true, keep: true, from: s.from})})} guest={guest}/>}
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
     {opening && !sandbox && !slug && !error && <div className="openingCover">Opening song…</div>}
     {sandbox ? <SandboxFrame src={sandbox} onKeep={s => bring(s.code, s.title, {shared: true, keep: true})} onLeave={() => home()} onSidebar={toggleSidebar}/>
@@ -1211,7 +1250,7 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     {project && <ProjectSheet key={project === 'export' ? slug : project.name + project.lastModified} file={project} code={code} slug={slug}
       inLibrary={!!current} onClose={() => setProject(null)} onImport={text => openRef.current(createLocal(text), {text})}/>}
     {sheet === 'video' && <VideoSheet key={slug} song={meta} code={code} loop={eng.loop} onClose={closeSheet}/>}
-    {sheet === 'github' && slug && <GitHubSheet key={slug} code={code} slug={slug} title={meta.title} onClose={closeSheet} onOpenFile={f => openOwnSong(f, open)}/>}
+    {sheet === 'github' && slug && <GitHubSheet key={slug} code={code} slug={slug} title={meta.title} onClose={closeSheet} onSavedCode={next => { codeRef.current = next; setCode(next) }} onOpenFile={f => openOwnSong(f, open, {conflict: true, onReview: s => bring(s.code, s.title, {shared: true, keep: true, from: s.from})})}/>}
     {sheet === 'community' && slug && <CommunitySheet key={slug} code={code} slug={slug} onClose={closeSheet}/>}
     {sheet === 'sounds' && <SoundsSheet onClose={() => setSheet(null)}/>}
     {sheet === 'keys' && <ShortcutsSheet onClose={closeSheet}/>}

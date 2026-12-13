@@ -6,14 +6,14 @@
 import React, {createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
 import {splitTracks} from '../../lib/song/parse'
 import {readParams, writeParam, formatValue, findCalls} from '../../lib/extensions/pluginParams'
-import {loadFace, meterFor, watchHaps, unwatchHaps, beginEdit, endEdit, undoEdit, redoEdit} from '../../lib/extensions/pluginUi'
+import {loadFace, meterFor, onTrackActivity, watchHaps, unwatchHaps, beginEdit, endEdit, undoEdit, redoEdit} from '../../lib/extensions/pluginUi'
 import * as hardware from './Hardware'
 import * as ink from './ink'
 import css from './plugins.module.css'
 
 const Ctx = createContext(null)
 import {runtime as G} from '../../lib/audio/hot'
-import {adjustInsert} from '../../lib/audio/pluginTracks'
+import {adjustInsert, adjustSend} from '../../lib/audio/pluginTracks'
 import {onFrame} from '../../lib/audio/frame'
 import {subscribe} from '../../lib/audio/engine'
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -247,7 +247,8 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
         const spec = unit.specs.find(x => x.name === name)
         lp[name] = Number(formatValue(v, spec))
         const processors = unit.plugin.provides?.worklets
-        if (name !== 'bus' && processors?.length === 1) {
+        if (unit.fn === 'wire' && name === 'thru') adjustSend(G.webaudio, track.id, lp[name])
+        else if (name !== 'bus' && processors?.length === 1) {
           adjustInsert(G.webaudio, track.id, processors[0], unit.which, lp)
         }
         pending.current[name] = v
@@ -272,7 +273,7 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
     const index = findCalls(code, unit.fn).findIndex(c => c.at === track.start + unit.call.at)
     if (index >= 0) return unit.fn + ':' + index
   }, [code, unit, track.start])
-  const meter = useMemo(() => meterFor(track.id, instrument), [track.id, instrument])
+  const meter = useMemo(() => meterFor(track.id, instrument, unit.which), [track.id, instrument, unit.which])
   useEffect(() => { watchHaps(); return unwatchHaps }, [])
 
   // Only subscribe while this face is on screen.
@@ -311,26 +312,35 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
       for (const fn of subs.current) {
         try { if (fn(dt, now / 1000) === true) pending = true } catch (e) { console.warn('[128] face frame', e) }
       }
-      if (!manual && !pending && now >= settle) stop()
+      if (!pending && now >= settle) stop()
     }
-    const run = () => {
+    const run = (holdMs = 0) => {
+      if (holdMs > 0) settle = Math.max(settle, performance.now() + holdMs)
       if (!seen || doc.hidden) stop()
       else if (!unsubscribe && subs.current.size) unsubscribe = animate(tick)
     }
-    wake.current = run
-    const unlisten = subscribe(() => { if (meter.playing()) run() })
+    wake.current = () => run(interactive.current.size ? 1200 : 0)
+    const unlisten = subscribe(() => { if (meter.playing()) run(1600) })
+    const unactivity = onTrackActivity(track.id, () => run(2400))
     const io = new host.IntersectionObserver(([e]) => { seen = e.isIntersecting; run() })
-    if (root.current) io.observe(root.current)
-    doc.addEventListener('visibilitychange', run)
-    run()
+    const el = root.current
+    const onPointer = () => { if (interactive.current.size) run(2400) }
+    if (el) {
+      io.observe(el)
+      el.addEventListener('pointerdown', onPointer, {passive: true})
+    }
+    doc.addEventListener('visibilitychange', () => run())
+    run(interactive.current.size ? 600 : 0)
     return () => {
       wake.current = null
       stop()
       unlisten()
+      unactivity()
       io.disconnect()
-      doc.removeEventListener('visibilitychange', run)
+      el?.removeEventListener('pointerdown', onPointer)
+      doc.removeEventListener('visibilitychange', run as any)
     }
-  }, [meter])
+  }, [meter, track.id])
 
   const [width, setWidth] = useState(0)
   useLayoutEffect(() => {

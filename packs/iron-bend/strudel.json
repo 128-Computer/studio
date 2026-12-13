@@ -1,0 +1,93 @@
+{
+  "_base": "/packs/iron-bend/",
+  "ibArc": [
+    "ibArc.flac"
+  ],
+  "ibBow": [
+    "ibBow.flac"
+  ],
+  "ibBrush": [
+    "ibBrush.flac"
+  ],
+  "ibChain": [
+    "ibChain.flac"
+  ],
+  "ibCold": [
+    "ibCold.flac"
+  ],
+  "ibDust": [
+    "ibDust.flac"
+  ],
+  "ibFifth": [
+    "ibFifth.flac"
+  ],
+  "ibFloor": [
+    "ibFloor.flac"
+  ],
+  "ibHeel": [
+    "ibHeel.flac"
+  ],
+  "ibHigh": [
+    "ibHigh.flac"
+  ],
+  "ibJoint": [
+    "ibJoint.flac"
+  ],
+  "ibLeft": [
+    "ibLeft.flac"
+  ],
+  "ibLows": [
+    "ibLows.flac"
+  ],
+  "ibOpen": [
+    "ibOpen.flac"
+  ],
+  "ibPins": [
+    "ibPins.flac"
+  ],
+  "ibRattle": [
+    "ibRattle.flac"
+  ],
+  "ibRight": [
+    "ibRight.flac"
+  ],
+  "ibRun": [
+    "ibRun.flac"
+  ],
+  "ibRush": [
+    "ibRush.flac"
+  ],
+  "ibShuffle": [
+    "ibShuffle.flac"
+  ],
+  "ibSleepers": [
+    "ibSleepers.flac"
+  ],
+  "ibSole": [
+    "ibSole.flac"
+  ],
+  "ibSplash": [
+    "ibSplash.flac"
+  ],
+  "ibSteel": [
+    "ibSteel.flac"
+  ],
+  "ibThree": [
+    "ibThree.flac"
+  ],
+  "ibTin": [
+    "ibTin.flac"
+  ],
+  "ibTip": [
+    "ibTip.flac"
+  ],
+  "ibTurn": [
+    "ibTurn.flac"
+  ],
+  "ibWash": [
+    "ibWash.flac"
+  ],
+  "ibWire": [
+    "ibWire.flac"
+  ]
+}

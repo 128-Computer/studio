@@ -23,7 +23,10 @@ export default async function setup({worklet, chain, insert}) {
           else if (data.edit) {
             this.p = data.edit
             this.queue.length = 0
-          } else this.queue.push(data)
+          } else {
+            this.queue.push(data)
+            if (this.queue.length > 1 && data.at < this.queue[this.queue.length - 2].at) this.queue.sort((a, b) => a.at - b.at)
+          }
         }
       }
       process([input], [out]) {
@@ -67,7 +70,7 @@ export default async function setup({worklet, chain, insert}) {
           this.last = pos
           const a = Math.floor(pos), frac = pos - a
           for (let c = 0; c < 2; c++) {
-            const x = (input[c] ?? input[0])?.[i] ?? 0, tape = this.tape[c]
+            const raw = (input[c] ?? input[0])?.[i] ?? 0, x = Number.isFinite(raw) ? raw : 0, tape = this.tape[c]
             if (this.freeze == null || n < len) tape[n % this.size] = x
             let y = tape[a % this.size] * (1 - frac) + tape[(a + 1) % this.size] * frac
             if (jump) this.offset[c] = this.prev[c] - y

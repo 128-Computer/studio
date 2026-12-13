@@ -71,7 +71,8 @@ export default function SoundsPanel({actions, onClose, onManage}) {
     const id = ++auditionId.current
     setPlaying(r.id)
     try {
-      if (r.pack && !engine.internals().webaudio?.soundMap.get()[r.key]) await window.pack(r.pack)
+      const map = engine.internals().webaudio?.soundMap.get()
+      if (r.pack && !(map?.[r.key] ?? map?.[r.key?.toLowerCase?.()])) await window.pack(r.pack)
       await engine.audition(r.pitched ? {s: r.key, n, note: r.group === 'synth' ? 'c3' : 'c4', duration: .6} : {s: r.key, duration: 1}, () => id === auditionId.current)
     } catch (e) { toast.error(`Couldn't play ${r.name}`, {description: String(e?.message ?? e)}) }
     setTimeout(() => { if (id === auditionId.current) setPlaying(null) }, 700)

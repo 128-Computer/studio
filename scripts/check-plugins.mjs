@@ -15,20 +15,21 @@ const LICENSE = 'GPL-3.0-or-later'
 
 const FORBIDDEN = [
   [/\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|RTCPeerConnection/, 'talks to the network'],
-  [/\bimport\s*\(|import\.meta|importScripts|new\s+Worker|SharedWorker|serviceWorker|addModule|createObjectURL|\bBlob\b|data:text|data:application/, 'loads other code'],
+  [/\bimport\s*\(|import\s*\.\s*meta|importScripts|new\s+Worker|SharedWorker|serviceWorker|addModule|createObjectURL|\bBlob\b|data:text|data:application/, 'loads other code'],
   [/\beval\s*\(|\bFunction\s*\(|\bnew\s+Function\b|setTimeout\s*\(\s*['"`]|setInterval\s*\(\s*['"`]/, 'builds code from text'],
-  [/localStorage|sessionStorage|indexedDB|caches\s*\.|document\.cookie|cookieStore/, "reads or writes the browser's storage"],
-  [/showDirectoryPicker|showOpenFilePicker|showSaveFilePicker|FileSystem\w*Handle|navigator\.storage/, 'touches files on the computer'],
-  [/\blocation\s*\.(href|assign|replace)|window\.open|history\.(push|replace)State|innerHTML|outerHTML|insertAdjacentHTML|document\.write/, 'navigates or writes HTML into the page'],
-  [/navigator\.(credentials|geolocation|mediaDevices|usb|serial|bluetooth|hid)|getUserMedia|Notification\s*\(/, 'uses devices or permissions'],
-  [/\bstudio\s*\.|window\.studio/, 'drives the studio itself'],
+  [/localStorage|sessionStorage|indexedDB|caches\s*\.|document\s*\.\s*cookie|cookieStore/, "reads or writes the browser's storage"],
+  [/showDirectoryPicker|showOpenFilePicker|showSaveFilePicker|FileSystem\w*Handle|navigator\s*\.\s*storage/, 'touches files on the computer'],
+  [/\blocation\s*\.\s*(href|assign|replace)|window\s*\.\s*open|history\s*\.\s*(push|replace)State|innerHTML|outerHTML|insertAdjacentHTML|document\s*\.\s*write/, 'navigates or writes HTML into the page'],
+  [/navigator\s*\.\s*(credentials|geolocation|mediaDevices|usb|serial|bluetooth|hid)|getUserMedia|Notification\s*\(/, 'uses devices or permissions'],
+  [/\bstudio\s*\.|window\s*\.\s*studio/, 'drives the studio itself'],
   [/\batob\s*\(|\bbtoa\s*\(|fromCharCode|fromCodePoint|unescape\s*\(/, 'hides text in an encoding'],
-  [/__proto__|Reflect\s*\.|Object\s*\.\s*(defineProperty|setPrototypeOf)|\.constructor\s*\(/, 'reaches into JavaScript internals'],
+  [/__proto__|Reflect\s*\.|Object\s*\.\s*(defineProperty|setPrototypeOf)|\.\s*constructor\s*\(/, 'reaches into JavaScript internals'],
+  [/\b(?:window|globalThis|self|top|parent|frames)\s*\[|\b(?:self|parent|frames)\s*\.\s*(?:fetch|eval|Function|open|location|document|localStorage|sessionStorage|indexedDB|postMessage|caches|cookieStore|navigator)\b/, 'reaches a browser global dynamically'],
 ]
 const REVIEW = [
-  [/navigator\.clipboard/, 'uses the clipboard'],
+  [/navigator\s*\.\s*clipboard/, 'uses the clipboard'],
   [/\bdocument\s*\./, 'touches the page document'],
-  [/\bwindow\s*\.\s*(?!__128g\b)\w|\bglobalThis\b/, 'reaches a global'],
+  [/\bwindow\s*\.\s*\w|\bglobalThis\b/, 'reaches a global'],
   [/(?<!port\s*\.\s*)\bpostMessage\b/, 'sends a message outside an audio worklet port'],
   [/['"`][^'"`\n]{400,}['"`]/, 'has a very long string'],
 ]
@@ -75,6 +76,43 @@ export function checkManifest(id, m) {
   return errors
 }
 
+function stripComments(code) {
+  let out = '', i = 0, quote = ''
+  while (i < code.length) {
+    const c = code[i], next = code[i + 1]
+    if (quote) {
+      out += c
+      if (c === '\\' && i + 1 < code.length) { out += next; i += 2; continue }
+      if (c === quote) quote = ''
+      i++
+      continue
+    }
+    if (c === "'" || c === '"' || c === '`') { quote = c; out += c; i++; continue }
+    if (c === '/' && next === '/') {
+      while (i < code.length && code[i] !== '\n') { out += ' '; i++ }
+      continue
+    }
+    if (c === '/' && next === '*') {
+      out += '  '; i += 2
+      while (i < code.length && !(code[i] === '*' && code[i + 1] === '/')) {
+        out += code[i] === '\n' ? '\n' : ' '
+        i++
+      }
+      if (i < code.length) { out += '  '; i += 2 }
+      continue
+    }
+    out += c
+    i++
+  }
+  return out
+}
+
+const lineAt = (s, index) => {
+  let line = 1
+  for (let i = 0; i < index; i++) if (s.charCodeAt(i) === 10) line++
+  return line
+}
+
 export function scanCode(name, code) {
   const errors = [], review = []
   if (SECRETS.test(code)) errors.push(`${name} contains what looks like a secret key.`)
@@ -84,14 +122,14 @@ export function scanCode(name, code) {
     if (/^face\.jsx?$/.test(name) && from === '../../lib/scene') continue
     if (from !== 'react' && !/^\.\/[\w-]+\.(js|jsx)$/.test(from)) errors.push(`${name} imports "${from}". Plugins may import react and their own files. Faces may also import ../../lib/scene.`)
   }
-  const lines = code.split('\n')
+  const clean = /\.(js|jsx)$/.test(name) ? stripComments(code) : code
   for (const [re, why] of FORBIDDEN) {
-    const at = lines.findIndex(l => re.test(l))
-    if (at >= 0) errors.push(`${name}:${at + 1} ${why}, which plugins never need.`)
+    const m = re.exec(clean)
+    if (m) errors.push(`${name}:${lineAt(clean, m.index)} ${why}, which plugins never need.`)
   }
   for (const [re, why] of REVIEW) {
-    const at = lines.findIndex(l => !/^\s*(\/\/|\*)/.test(l) && re.test(l))
-    if (at >= 0) review.push(`${name}:${at + 1} ${why}.`)
+    const m = re.exec(clean)
+    if (m) review.push(`${name}:${lineAt(clean, m.index)} ${why}.`)
   }
   return {errors, review}
 }

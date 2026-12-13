@@ -35,10 +35,10 @@ if (!fs.existsSync(path.join(root, 'songs', slug + '.js'))) {
 async function up(url) {
   try { return (await fetch(url + '/render', {signal: AbortSignal.timeout(4000)})).ok } catch { return false }
 }
-let base = flag('url', 'http://127.0.0.1:' + (process.env.PORT || 3128))
+let base = flag('url', 'http://localhost:' + (process.env.PORT || 3128))
 let server = null
 if (!(await up(base))) {
-  base = 'http://127.0.0.1:3130'
+  base = 'http://localhost:3130'
   if (!(await up(base))) {
     process.stderr.write('Starting a dev server on :3130… ')
     const t = Date.now()

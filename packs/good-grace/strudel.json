@@ -1,0 +1,87 @@
+{
+  "_base": "/packs/good-grace/",
+  "ggBack0": [
+    "ggBack0.flac"
+  ],
+  "ggBack1": [
+    "ggBack1.flac"
+  ],
+  "ggBrassA": [
+    "ggBrassA.flac"
+  ],
+  "ggBrassB": [
+    "ggBrassB.flac"
+  ],
+  "ggBrassC": [
+    "ggBrassC.flac"
+  ],
+  "ggBrassE": [
+    "ggBrassE.flac"
+  ],
+  "ggBrassF": [
+    "ggBrassF.flac"
+  ],
+  "ggBrassG": [
+    "ggBrassG.flac"
+  ],
+  "ggBrassX": [
+    "ggBrassX.flac"
+  ],
+  "ggChurchA": [
+    "ggChurchA.flac"
+  ],
+  "ggChurchB": [
+    "ggChurchB.flac"
+  ],
+  "ggChurchC": [
+    "ggChurchC.flac"
+  ],
+  "ggChurchE": [
+    "ggChurchE.flac"
+  ],
+  "ggChurchF": [
+    "ggChurchF.flac"
+  ],
+  "ggChurchG": [
+    "ggChurchG.flac"
+  ],
+  "ggChurchX": [
+    "ggChurchX.flac"
+  ],
+  "ggCrash": [
+    "ggCrash.flac"
+  ],
+  "ggDust": [
+    "ggDust.flac"
+  ],
+  "ggGhost0": [
+    "ggGhost0.flac"
+  ],
+  "ggGhost1": [
+    "ggGhost1.flac"
+  ],
+  "ggGhost2": [
+    "ggGhost2.flac"
+  ],
+  "ggHat0": [
+    "ggHat0.flac"
+  ],
+  "ggHat1": [
+    "ggHat1.flac"
+  ],
+  "ggHat2": [
+    "ggHat2.flac"
+  ],
+  "ggHat3": [
+    "ggHat3.flac"
+  ],
+  "ggKick0": [
+    "ggKick0.flac"
+  ],
+  "ggKick1": [
+    "ggKick1.flac"
+  ],
+  "ggRoad": [
+    "ggRoad.flac"
+  ]
+}

@@ -41,7 +41,9 @@ export function findTransients(x: Float32Array, rate: number): Transient[] {
   const high = biquad(biquad(x, rate, 'highpass', 5000), rate, 'highpass', 5000)
   const upper = biquad(x, rate, 'highpass', 1000)
   const all = frames(x, hop), lo = frames(low, hop), hi = frames(high, hop), up = frames(upper, hop)
-  const loudest = Math.max(...all), floor = loudest * 1e-4
+  let loudest = 0
+  for (let i = 0; i < all.length; i++) if (all[i] > loudest) loudest = all[i]
+  const floor = loudest * 1e-4
   const onsets: number[] = []
   let avgAll = 0, avgUp = 0, last = -1e9
   for (let i = 0; i < all.length; i++) {

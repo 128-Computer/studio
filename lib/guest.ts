@@ -19,12 +19,23 @@ export function guestOrigin(loc: {protocol: string, hostname: string, port: stri
 
 export const isGuest = (origin = typeof location === 'undefined' ? '' : location.origin) => !!origin && origin === guestOrigin()
 
+function parentMainOrigin(referrer = typeof document === 'undefined' ? '' : document.referrer): string | null {
+  if (!referrer) return null
+  try {
+    const o = new URL(referrer).origin
+    return o === 'https://128.computer' || o === 'https://www.128.computer' ? o : null
+  } catch { return null }
+}
+
 // The main studio for a guest page, for links back home.
-export function mainOrigin(loc: {protocol: string, hostname: string, port: string} | null = typeof location === 'undefined' ? null : location): string {
+export function mainOrigin(
+  loc: {protocol: string, hostname: string, port: string} | null = typeof location === 'undefined' ? null : location,
+  referrer = typeof document === 'undefined' ? '' : document.referrer,
+): string {
   if (!loc) return ''
   const port = loc.port ? ':' + loc.port : ''
   if (loc.hostname === '127.0.0.1') return `${loc.protocol}//localhost${port}`
-  if (loc.hostname === 'play.128.computer') return 'https://128.computer'
+  if (loc.hostname === 'play.128.computer') return parentMainOrigin(referrer) ?? 'https://128.computer'
   return `${loc.protocol}//${loc.hostname}${port}`
 }
 

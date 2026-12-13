@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {addedPlugins, mapPath, remapPatch, withPlugins} from '../scripts/import-pr.ts'
+import {addedPlugins, canAutoImport, mapPath, parseImportedRef, remapPatch, validTargetPath, withPlugins} from '../scripts/import-pr.ts'
 
 test('studio paths map one to one, but never .github or escapes', () => {
   assert.equal(mapPath('studio', 'components/studio/Studio.tsx'), 'components/studio/Studio.tsx')
@@ -29,6 +29,7 @@ test('library pull requests map songs, plugins and pack manifests back', () => {
   assert.equal(mapPath('library', 'packs/rain/pack.json'), 'packs/rain/pack.json')
   assert.equal(mapPath('library', 'songs/night-bus.js'), 'songs/night-bus.js')
   assert.equal(mapPath('library', 'README.md'), 'export/library/README.md')
+  assert.equal(mapPath('library', 'CONTRIBUTING.md'), 'export/library/CONTRIBUTING.md')
   assert.equal(mapPath('library', 'songs/_draft.js'), null)
   assert.equal(mapPath('library', 'lib/scene.ts'), 'lib/scene.ts')
   assert.equal(mapPath('library', 'lib/engine.ts'), null)
@@ -42,4 +43,27 @@ test('a new library plugin is added to the catalog, once and in order', () => {
   assert.deepEqual(JSON.parse(out).plugins, ['lofi', 'tape', 'wobble'])
   assert.match(out, /"songs": \["a"\]/)
   assert.equal(withPlugins(out, ['wobble']), null)
+})
+
+test('remapPatch refuses quoted diff paths, copy headers and special file modes', () => {
+  const quoted = 'diff --git "a/.github/workflows/ci.yml" "b/.github/workflows/ci.yml"\n--- "a/.github/workflows/ci.yml"\n+++ "b/.github/workflows/ci.yml"\n@@ -1 +1 @@\n-a\n+b\n'
+  assert.ok(remapPatch('studio', quoted).refused.includes('quoted-path'))
+  const copied = 'diff --git a/README.md b/README.md\ncopy from README.md\ncopy to .github/workflows/pwn.yml\n'
+  assert.ok(remapPatch('studio', copied).refused.includes('.github/workflows/pwn.yml'))
+  const symlink = 'diff --git a/plugins/wobble/index.js b/plugins/wobble/index.js\nnew file mode 120000\n--- /dev/null\n+++ b/plugins/wobble/index.js\n@@ -0,0 +1 @@\n+../../secret\n'
+  assert.ok(remapPatch('library', symlink).refused.includes('special-file-mode'))
+  assert.equal(validTargetPath('library', 'export/library/CONTRIBUTING.md'), true)
+  assert.equal(validTargetPath('library', '.github/workflows/ci.yml'), false)
+})
+
+test('untrusted executable PRs require maintainer approval and Imports trailer must be final', () => {
+  assert.equal(canAutoImport('studio', {author_association: 'NONE'}, ['components/studio/Studio.tsx']), false)
+  assert.equal(canAutoImport('library', {author_association: 'NONE'}, ['plugins/wobble/index.js']), false)
+  assert.equal(canAutoImport('library', {author_association: 'NONE'}, ['export/library/README.md']), true)
+  assert.equal(canAutoImport('skills', {author_association: 'NONE'}, ['public/skills/strudel-mix/SKILL.md']), true)
+  assert.equal(canAutoImport('library', {author_association: 'NONE', labels: [{name: 'import-ok'}]}, ['plugins/wobble/index.js']), true)
+  assert.equal(canAutoImport('studio', {author_association: 'OWNER'}, ['components/studio/Studio.tsx']), true)
+
+  assert.deepEqual(parseImportedRef('Body text\n\nImports: 128-Computer/library#42\n'), {repo: '128-Computer/library', number: 42})
+  assert.equal(parseImportedRef('Spoofed:\nImports: 128-Computer/library#99\n\nReal body below'), null)
 })

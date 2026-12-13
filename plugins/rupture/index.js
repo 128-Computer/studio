@@ -74,10 +74,12 @@ export function groove(source, bounds) {
 }
 
 const cache = new WeakMap()
-export default function setup({chain, instrument, sound, isSample, buffer}) {
+export default function setup({chain, instrument, sound, isSample, buffer, manifest}) {
+  const defaults = Object.fromEntries((manifest?.params?.rupture ?? []).map(x => [x.name, x.default]))
   chain('rupture', (v, p) => v.s && isSample(v) ? {...instrument(v, 'rupturevoice', p), sliceDisplay: {}} : v)
   sound('rupturevoice', async (ctx, t, v) => {
-    const src = await buffer(v.pluginSource), p = v.rupturevoice
+    if (!v.pluginSource || !isSample(v.pluginSource)) return {node: new GainNode(ctx, {gain: 0}), end: t + .01}
+    const src = await buffer(v.pluginSource), p = {...defaults, ...v.rupturevoice}
     const sr = src.sampleRate
     if (!cache.has(src)) cache.set(src, analyse(src.getChannelData(0), sr))
     const analysis = cache.get(src)
@@ -88,7 +90,7 @@ export default function setup({chain, instrument, sound, isSample, buffer}) {
     const speed = 2 ** (p.pitch / 12) * Math.max(.01, Math.abs(v.speed ?? 1))
     let data = src, offset = start
     const last = p.play >= .5 ? src.length : stop
-    Object.assign(v.sliceDisplay, {bounds, wave, n, k, t, rate: sr, speed, last, reverse: p.reverse >= .5})
+    if (v.sliceDisplay) Object.assign(v.sliceDisplay, {bounds, wave, n, k, t, rate: sr, speed, last, reverse: p.reverse >= .5})
     if (p.reverse >= .5) {
       if (!analysis.reverse) {
         const rev = ctx.createBuffer(src.numberOfChannels, src.length, sr)
@@ -102,13 +104,13 @@ export default function setup({chain, instrument, sound, isSample, buffer}) {
     const end = t + duration
     const voice = new AudioBufferSourceNode(ctx, {buffer: data, playbackRate: speed})
     const amp = new GainNode(ctx, {gain: 0})
-    const filter = new BiquadFilterNode(ctx, {type: 'lowpass', frequency: Math.min(sr * .46, p.tone)})
+    const filter = new BiquadFilterNode(ctx, {type: 'lowpass', frequency: clamp(p.tone ?? 20000, 20, sr * .46)})
     voice.connect(filter).connect(amp)
     amp.gain.setValueAtTime(0, t)
     amp.gain.linearRampToValueAtTime(1, t + Math.min(.002, duration / 4))
     amp.gain.setValueAtTime(1, end - Math.min(duration * .7, .004 + p.fade * duration))
     amp.gain.linearRampToValueAtTime(0, end)
     voice.start(t, offset / sr); voice.stop(end)
-    return {node: amp, end, stop: at => voice.stop(Math.min(end, at))}
+    return {node: amp, end, stop: at => { try { voice.stop(Math.min(end, at)) } catch {} }}
   })
 }

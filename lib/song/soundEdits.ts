@@ -42,38 +42,79 @@ export function addSoundTrack(code: string, sound: SoundChoice) {
   return {code: withUses(code.trimEnd(), sound.pack) + '\n\n' + block + '\n', id}
 }
 
-const SOUND_CALL = /(^|[^\w.])(\.?s|\.?sound)\(\s*"([^"]*)"\s*\)/
+const SOUND_CALL = /(^|[^\w.])(\.?s|\.?sound)\(\s*(["'`])((?:\\.|(?!\3)[^\\\n])*)\3\s*\)/
+
+function maskComments(text: string) {
+  let out = '', i = 0
+  while (i < text.length) {
+    const c = text[i], next = text[i + 1]
+    if (c === '/' && next === '/') { while (i < text.length && text[i] !== '\n') { out += ' '; i++ } continue }
+    if (c === '/' && next === '*') {
+      out += '  '; i += 2
+      while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) { out += text[i] === '\n' ? '\n' : ' '; i++ }
+      if (i < text.length) { out += '  '; i += 2 }
+      continue
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      const q = c
+      out += c; i++
+      while (i < text.length && text[i] !== q) {
+        if (text[i] === '\\' && i + 1 < text.length) { out += text[i] + text[i + 1]; i += 2; continue }
+        out += text[i]; i++
+      }
+      if (i < text.length) { out += text[i]; i++ }
+      continue
+    }
+    out += c; i++
+  }
+  return out
+}
 
 // Swap the sound a track plays: the one sound name in its first s("..."),
 // and its .bank(). Returns null when the track plays several sounds.
 export function swapTrackSound(code: string, track: Pick<Track, 'start' | 'end'>, sound: SoundChoice) {
   const text = code.slice(track.start, track.end)
-  const m = text.match(SOUND_CALL)
+  const m = maskComments(text).match(SOUND_CALL)
   if (!m) return null
-  const names = [...new Set(m[3].match(/[A-Za-z_][\w.]*(?=[:*!@\]\s>,]|$)/g) ?? [])].filter(n => n !== '~')
+  const quote = m[3], body = m[4]
+  if (quote === '`' && body.includes('${')) return null
+  const names = [...new Set(body.match(/[A-Za-z_][\w.]*(?=[:*!@\]\s>,]|$)/g) ?? [])].filter(n => n !== '~')
   if (names.length !== 1) return null
   const old = names[0]
-  const inner = m[3].replace(new RegExp(`(^|[^\\w.])${old.replace(/\./g, '\\.')}(?![\\w.])`, 'g'), `$1${sound.name}`)
+  const inner = body.replace(new RegExp(`(^|[^\\w.])${old.replace(/\./g, '\\.')}(?![\\w.])`, 'g'), `$1${sound.name}`)
   const at = (m.index ?? 0) + m[1].length
-  let next = text.slice(0, at) + `${m[2]}("${inner}")` + text.slice(at + m[0].length - m[1].length)
+  const end = (m.index ?? 0) + m[0].length
+  let callText = `${m[2]}(${quote}${inner}${quote})`
+  const after = text.slice(end)
   const preset = presetCall(sound)
-  if (preset || sound.preset === 0) next = next.replace(/(\.?(?:s|sound)\(\s*"[^"]*"\s*\))(?:\.n\(\d+\))?/, '$1' + preset)
-  const hadBank = /\.bank\(\s*"[^"]*"\s*\)/.test(next)
-  if (sound.bank) next = hadBank ? next.replace(/\.bank\(\s*"[^"]*"\s*\)/, `.bank("${sound.bank}")`) : next.replace(/(\.?s|\.?sound)\(\s*"[^"]*"\s*\)/, c => c + `.bank("${sound.bank}")`)
-  else if (hadBank) next = next.replace(/\.bank\(\s*"[^"]*"\s*\)/, '')
+  let tail = after
+  if (preset || sound.preset === 0) {
+    tail = tail.replace(/^\.n\(\d+\)/, '')
+    callText += preset
+  }
+  const bankRe = /\.bank\(\s*(["'`])(?:\\.|(?!\1)[^\\\n])*\1\s*\)/
+  const hadBank = bankRe.test(tail)
+  if (sound.bank) {
+    if (hadBank) tail = tail.replace(bankRe, `.bank(${quote}${sound.bank}${quote})`)
+    else callText += `.bank(${quote}${sound.bank}${quote})`
+  } else if (hadBank) tail = tail.replace(bankRe, '')
+  const next = text.slice(0, at) + callText + tail
   return withUses(code.slice(0, track.start) + next + code.slice(track.end), sound.pack)
 }
 
 // A track whose sound pattern is a plain row of 16 steps (one name, or ~),
 // such as s("bd ~ ~ ~ bd ~ ~ ~ ..."): what the step row can edit and write back.
 export function stepsOf(text: string) {
-  const m = [text.match(SOUND_CALL), text.match(/(^|[^\w.])(note|n)\(\s*"([^"]*)"\s*\)/)].find(x => x && x[3].trim().split(/\s+/).length === STEPS)
+  const masked = maskComments(text)
+  const sm = masked.match(SOUND_CALL)
+  const nm = masked.match(/(^|[^\w.])(note|n)\(\s*(["'`])((?:\\.|(?!\3)[^\\\n])*)\3\s*\)/)
+  const m = [sm, nm].find(x => x && x[4].trim().split(/\s+/).length === STEPS)
   if (!m) return null
-  const tokens = m[3].trim().split(/\s+/)
+  const tokens = m[4].trim().split(/\s+/)
   const names = [...new Set(tokens.filter(t => t !== '~'))]
   if (names.length > 1 || !tokens.every(t => t === '~' || /^[A-Za-z0-9_#]+(:\d+)?$/.test(t))) return null
-  const start = (m.index ?? 0) + m[0].indexOf('"') + 1
-  return {start, end: start + m[3].length, name: names[0] ?? null, steps: tokens.map(t => t !== '~')}
+  const start = (m.index ?? 0) + m[0].indexOf(m[3]) + 1
+  return {start, end: start + m[4].length, name: names[0] ?? null, steps: tokens.map(t => t !== '~')}
 }
 
 export function setStep(text: string, i: number, on: boolean, fallback?: string) {

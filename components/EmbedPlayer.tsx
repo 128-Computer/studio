@@ -39,20 +39,25 @@ async function eventsOf(id: string, bars: number, signal: AbortSignal) {
 
 const ticks = events => events.map(e => `M${(e.at * BAR).toFixed(1)} 3h${Math.max(.8, Math.min(e.len, 4) * BAR - .6).toFixed(1)}v${LANE - 6}h-${Math.max(.8, Math.min(e.len, 4) * BAR - .6).toFixed(1)}z`).join('')
 
-export default function EmbedPlayer({song, code, href}: {song: LibrarySong, code: string, href: string}) {
+export default function EmbedPlayer({song, code, href, trusted = true}: {song: LibrarySong, code: string, href: string, trusted?: boolean}) {
   const [eng, setEng] = useState(engine.getState())
-  const [phase, setPhase] = useState('loading')
+  const [armed, setArmed] = useState(trusted)
+  const [autoPlay, setAutoPlay] = useState(false)
+  const [phase, setPhase] = useState(trusted ? 'loading' : 'idle')
   const [events, setEvents] = useState({})
   const [, setTick] = useState(0)
   const time = useRef(null), head = useRef(null), dots = useRef<Record<string, HTMLElement | null>>({})
   const tracks = useMemo(() => splitTracks(code), [code])
   const bars = song.bars || 1
 
+  useEffect(() => { setArmed(trusted); setAutoPlay(false); setPhase(trusted ? 'loading' : 'idle') }, [code, trusted])
   useEffect(() => engine.subscribe(() => setEng(engine.getState())), [])
   useEffect(() => waves.onWaves(v => setTick(v)), [])
   useEffect(() => {
+    if (!armed) return
     const controller = new AbortController()
     let live = true, detach: (() => void) | undefined
+    setPhase('loading')
     engine.load(code, {bars}).then(async () => {
       if (!live) return
       detach = waves.observeSong(song.slug, bars, Object.fromEntries(tracks.map(t => [t.id, code.slice(t.start, t.end)])))
@@ -68,8 +73,15 @@ export default function EmbedPlayer({song, code, href}: {song: LibrarySong, code
       await waves.guessTracks(song.slug, Object.entries(ev), controller.signal)
     }).catch(() => live && setPhase('error'))
     return () => { live = false; controller.abort(); detach?.() }
-  }, [code, bars, song.slug, tracks])
+  }, [armed, code, bars, song.slug, tracks])
   useEffect(() => {
+    if (phase === 'ready' && autoPlay) {
+      setAutoPlay(false)
+      void engine.play()
+    }
+  }, [phase, autoPlay])
+  useEffect(() => {
+    if (!eng.playing) return
     const draw = () => {
       const pos = engine.position()
       if (time.current) time.current.textContent = clock(pos * 240 / (song.bpm || 120))
@@ -81,13 +93,15 @@ export default function EmbedPlayer({song, code, href}: {song: LibrarySong, code
       }
     }
     return onFrame(draw)
-  }, [song.bpm, bars])
+  }, [eng.playing, song.bpm, bars])
 
+  const toggle = () => {
+    if (phase === 'idle') { setAutoPlay(true); setArmed(true); return }
+    if (phase === 'ready') engine.toggle()
+  }
   useEffect(() => {
-    if (phase === 'ready') return bindPlaybackSpace(engine.toggle)
-  }, [phase])
-
-  const toggle = () => phase === 'ready' && engine.toggle()
+    if (phase === 'ready' || phase === 'idle') return bindPlaybackSpace(toggle)
+  }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps
   const anySolo = Object.values(eng.mix ?? {}).some(m => m?.solo)
   const solo = id => engine.setMix(id, {solo: !eng.mix?.[id]?.solo})
   const total = clock(bars * 240 / (song.bpm || 120))
@@ -99,7 +113,7 @@ export default function EmbedPlayer({song, code, href}: {song: LibrarySong, code
         <a className="embedTitle" href={href} target="_blank" rel="noopener">{song.title}</a>
         <div className="embedMeta">{[song.by && `by ${song.by}`, song.genre, song.bpm && `${song.bpm} BPM`].filter(Boolean).join(' · ')}</div>
         <div className="embedControls">
-          <button type="button" className={'embedPlay' + (phase === 'loading' ? ' busy' : '')} onClick={toggle} disabled={phase !== 'ready'}
+          <button type="button" className={'embedPlay' + (phase === 'loading' ? ' busy' : '')} onClick={toggle} disabled={phase !== 'ready' && phase !== 'idle'}
             aria-label={phase === 'loading' ? 'Loading' : eng.playing ? 'Pause' : 'Play'}>
             {phase === 'loading' ? <i className="embedSpin" aria-hidden="true"/> : <Icon name={eng.playing ? 'pause' : 'play'} size={18}/>}
           </button>

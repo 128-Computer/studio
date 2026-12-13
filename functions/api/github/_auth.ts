@@ -10,8 +10,9 @@
 export type Env = Record<string, string | undefined>
 type Fetch = typeof fetch
 
-export const COOKIE = 'gh_refresh'
-const COOKIE_PATH = '/api/github'
+export const COOKIE = '__Host-gh_refresh'
+export const DEV_COOKIE = 'gh_refresh'
+const DEV_COOKIE_PATH = '/api/github'
 const AAD = new TextEncoder().encode('128.computer github refresh v1')
 const TOKEN_URL = 'https://github.com/login/oauth/access_token'
 const CALLBACK = '/github/callback'
@@ -52,15 +53,23 @@ export async function open(key: CryptoKey, sealed: string | null | undefined, no
 }
 
 export function readCookie(header: string | null, name = COOKIE) {
+  let found: string | null = null
   for (const part of (header ?? '').split(';')) {
     const at = part.indexOf('=')
-    if (at > 0 && part.slice(0, at).trim() === name) return part.slice(at + 1).trim()
+    if (at > 0 && part.slice(0, at).trim() === name) {
+      if (found !== null) return null
+      found = part.slice(at + 1).trim()
+    }
   }
-  return null
+  return found
 }
 
-export const setCookie = (value: string, maxAge: number) =>
-  `${COOKIE}=${value}; Path=${COOKIE_PATH}; Max-Age=${Math.max(0, Math.floor(maxAge))}; HttpOnly; Secure; SameSite=Strict`
+export const setCookie = (value: string, maxAge: number, secure = true) => {
+  const age = Math.max(0, Math.floor(maxAge))
+  return secure
+    ? `${COOKIE}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`
+    : `${DEV_COOKIE}=${value}; Path=${DEV_COOKIE_PATH}; Max-Age=${age}; HttpOnly; SameSite=Strict`
+}
 
 export const allowedOrigins = (env: Env) => (env.GITHUB_ALLOWED_ORIGINS || 'https://128.computer').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean)
 
@@ -93,7 +102,9 @@ export async function handle(request: Request, env: Env, fetcher: Fetch = fetch)
   if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) return json({error: 'not configured'}, 503)
   let key: CryptoKey
   try { key = await cookieKey(env.GITHUB_COOKIE_KEY) } catch { return json({error: 'not configured'}, 503) }
-  const clear = setCookie('', 0)
+  const secure = origin.startsWith('https:')
+  const cookieName = secure ? COOKIE : DEV_COOKIE
+  const clear = setCookie('', 0, secure)
   const client = {client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET}
 
   if (action === 'logout') return json({ok: true}, 200, {'set-cookie': clear})
@@ -110,7 +121,7 @@ export async function handle(request: Request, env: Env, fetcher: Fetch = fetch)
     if (redirect_uri !== origin + CALLBACK) return json({error: 'redirect_uri'}, 400)
     grant = await exchange(fetcher, {...client, code, code_verifier: verifier, redirect_uri})
   } else if (action === 'refresh') {
-    const session = await open(key, readCookie(request.headers.get('cookie')))
+    const session = await open(key, readCookie(request.headers.get('cookie'), cookieName))
     if (!session) return json({error: 'signed out'}, 401)
     // GitHub revokes both previous tokens on rotation. A page load must
     // not rotate another tab's live session. Older cookies rotate once.
@@ -123,6 +134,6 @@ export async function handle(request: Request, env: Env, fetcher: Fetch = fetch)
   if (!grant) return json({error: 'github refused'}, 401)
   const now = Date.now()
   const cookie = grant.refresh ? setCookie(await seal(key, grant.refresh, now + grant.refreshIn * 1000,
-    grant.access, now + grant.expiresIn * 1000), grant.refreshIn) : clear
+    grant.access, now + grant.expiresIn * 1000), grant.refreshIn, secure) : clear
   return json({access_token: grant.access, expires_in: grant.expiresIn}, 200, {'set-cookie': cookie})
 }

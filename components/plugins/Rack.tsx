@@ -7,7 +7,7 @@ import type {Track} from '../../lib/contracts'
 import {Button, Dialog, DialogTrigger} from 'react-aria-components'
 import Icon from '../Icon'
 import {HUE} from '../../lib/colors'
-import {useManifests, unitsIn, openWindow, closeWindow, closePluginWindows, dockWindow, detachWindow, focusWindow, moveWindow, useWindows, undoEdit, canUndo} from '../../lib/extensions/pluginUi'
+import {useManifests, unitsIn, openWindow, closeWindow, closePluginWindows, dockWindow, detachWindow, focusWindow, moveWindow, useWindows, undoEdit, canUndo, resetFaceHistory} from '../../lib/extensions/pluginUi'
 import {useNarrow} from '../../lib/useNarrow'
 import Tooltips from '../Tooltips'
 import PluginHelp from './PluginHelp'
@@ -189,10 +189,12 @@ export function PluginWindows({song}: {song: string}) {
   const narrow = useNarrow()
   const {code, setCode, onLive, tracks, racks, ready} = useContext(Racks)
   useLayoutEffect(() => {
+    resetFaceHistory()
     window.addEventListener('pagehide', closePluginWindows)
     return () => {
       window.removeEventListener('pagehide', closePluginWindows)
       closePluginWindows()
+      resetFaceHistory()
     }
   }, [song])
   if (!wins.length) return null
@@ -203,7 +205,7 @@ export function PluginWindows({song}: {song: string}) {
     const u = racks.get(t)?.find(x => x.key === w.unit)
     const panel = <Win key={w.key} w={w} plugin={u?.plugin} narrow={narrow} title={u ? u.plugin.name ?? u.plugin.id : 'Plugin'} sub={t?.name ?? w.track}
       onRemove={u ? () => { closeWindow(w.key); removeUnit({code, setCode, onLive, t, u}) } : null}
-      off={u?.off} onToggle={u ? () => { if (!w.popup) closeWindow(w.key); toggleUnit({code, setCode, onLive, t, u}) } : null}
+      off={u?.off} onToggle={u ? () => toggleUnit({code, setCode, onLive, t, u}) : null}
       onUndo={() => { const next = undoEdit(); if (next != null) { setCode(next); onLive?.() } }}>
       {u ? <PluginFace unit={u} track={t} theme={w.theme} code={code} setCode={setCode} onLive={onLive}
         onToggle={() => toggleUnit({code, setCode, onLive, t, u})} mode={w.popup ? 'popup' : narrow ? 'sheet' : 'window'} maxScale={w.popup ? Infinity : narrow ? 1 : 1.25}/>

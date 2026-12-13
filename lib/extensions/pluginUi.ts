@@ -15,6 +15,7 @@ import {findCalls} from './pluginParams'
 import {allUses} from './pluginCatalog'
 import {silentHap} from '../stage/feed'
 
+import {onFrame} from '../audio/frame'
 import {runtime as G} from '../audio/hot'
 
 // ─── Manifests and faces ───────────────────────────────────
@@ -95,25 +96,66 @@ export function loadFace(m: PluginManifest) {
 const counts = new Map()
 const latest = new Map()
 const listeners = new Map<string, Set<(event: any, duration: number, instrument?: string) => void>>()
-let offHaps = null, users = 0
+const activityListeners = new Map<string, Set<() => void>>()
+const notifyActivity = (trackId: string) => { activityListeners.get(trackId)?.forEach(fn => fn()) }
+export function onTrackActivity(trackId: string, fn: () => void) {
+  let set = activityListeners.get(trackId)
+  if (!set) activityListeners.set(trackId, set = new Set())
+  set.add(fn)
+  return () => { set!.delete(fn); if (!set!.size) activityListeners.delete(trackId) }
+}
+
+type QueuedHap = {at: number, track: string, value: any, duration: number, instrument?: string}
+const pendingHaps: QueuedHap[] = []
+let offHaps: (() => void) | null = null
+let offTransport: (() => void) | null = null
+let offDrain: (() => void) | null = null
+let users = 0
+
+function drainHaps(now: number) {
+  while (pendingHaps.length && pendingHaps[0].at <= now) {
+    const h = pendingHaps.shift()!
+    if (!users) continue
+    latest.set(h.track, h.value)
+    listeners.get(h.track)?.forEach(fn => fn(h.value, h.duration, h.instrument))
+    counts.set(h.track, (counts.get(h.track) ?? 0) + 1)
+    notifyActivity(h.track)
+  }
+  if (!pendingHaps.length && offDrain) { offDrain(); offDrain = null }
+}
+
 function watchHaps() {
   users++
   if (offHaps) return
+  offTransport = engine.subscribe((type, s) => {
+    if ((type === 'transport' && !s.playing) || type === 'load') {
+      pendingHaps.length = 0
+      if (offDrain) { offDrain(); offDrain = null }
+    }
+  })
   offHaps = engine.onHap(h => {
     if (silentHap(h.value)) return
     const ctx = G.webaudio?.getAudioContext?.()
     const late = (ctx?.outputLatency || ctx?.baseLatency || 0) * 1000
-    setTimeout(() => {
-      if (!users) return
-      latest.set(h.track, h.value)
-      listeners.get(h.track)?.forEach(fn => fn(h.value, h.duration, h.instrument))
-      counts.set(h.track, (counts.get(h.track) ?? 0) + 1)
-    }, Math.max(0, h.delay * 1000 + late))
+    const at = performance.now() + Math.max(0, h.delay * 1000 + late)
+    const item: QueuedHap = {at, track: h.track, value: h.value, duration: h.duration, instrument: h.instrument}
+    pendingHaps.push(item)
+    if (pendingHaps.length > 1 && at < pendingHaps[pendingHaps.length - 2].at) pendingHaps.sort((a, b) => a.at - b.at)
+    if (!offDrain) offDrain = onFrame(drainHaps)
   })
 }
-function unwatchHaps() { if (--users <= 0 && offHaps) { latest.clear(); offHaps(); offHaps = null; users = 0 } }
+function unwatchHaps() {
+  if (--users <= 0 && offHaps) {
+    pendingHaps.length = 0
+    latest.clear()
+    offDrain?.(); offDrain = null
+    offTransport?.(); offTransport = null
+    offHaps(); offHaps = null
+    users = 0
+  }
+}
 
-export function meterFor(trackId, instrument?: string) {
+export function meterFor(trackId, instrument?: string, which = 0) {
   const analyser = () => engine.getState().playing ? engine.trackAnalyser(trackId) : null
   const signal = () => {
     const a = analyser()
@@ -139,7 +181,12 @@ export function meterFor(trackId, instrument?: string) {
     peak: () => signal()?.read().peak ?? 0,
     scope: target => copy(target, signal()?.read().samples),
     spectrum: target => copy(target, signal()?.spectrum()),
-    insert: (name: string) => insertMeter(G.webaudio, trackId, name),
+    insert: (name: string) => insertMeter(G.webaudio, trackId, name, which),
+    derivedBusy: (prefix: string) => {
+      let n = 0
+      for (const [k, job] of G.derivedBuffers ?? []) if (String(k).startsWith(prefix) && !job.buffer && !job.error) n++
+      return n
+    },
     event: () => latest.get(trackId),
     onNote(fn: (event: any, duration: number) => void) {
       if (!listeners.has(trackId)) listeners.set(trackId, new Set())
@@ -150,8 +197,8 @@ export function meterFor(trackId, instrument?: string) {
       set.add(listen)
       return () => { set.delete(listen); if (!set.size) listeners.delete(trackId) }
     },
-    audition: engine.audition,
-    play: (value, onVoice?) => engine.audition(value, undefined, {track: trackId, instrument, onVoice}),
+    audition: (...a: Parameters<typeof engine.audition>) => { notifyActivity(trackId); return engine.audition(...a) },
+    play: (value, onVoice?) => { notifyActivity(trackId); return engine.audition(value, undefined, {track: trackId, instrument, onVoice}) },
     time: () => G.webaudio?.getAudioContext?.()?.currentTime ?? 0,
     hits: () => counts.get(trackId) ?? 0,
     playing: () => engine.getState().playing,
@@ -165,6 +212,11 @@ export {watchHaps, unwatchHaps}
 
 const undo = [], redo = []
 let gesture = null
+export function resetFaceHistory() {
+  undo.length = 0
+  redo.length = 0
+  gesture = null
+}
 export function beginEdit(code) { if (!gesture) gesture = {before: code, at: performance.now()} }
 export function endEdit(code) {
   if (!gesture) return

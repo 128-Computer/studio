@@ -13,7 +13,7 @@ import {formatValue, writeParam, findCalls} from '../lib/extensions/pluginParams
 import {validatePlugin} from '../lib/extensions/manifest.ts'
 import {bankKeys} from '../lib/extensions/packs.ts'
 import {sampleFiles} from '../lib/server/packFiles.ts'
-import {foreign, readBody} from '../lib/server/sameOrigin.ts'
+import {foreign, foreignPack, isGuestHost, readBody} from '../lib/server/sameOrigin.ts'
 import {encodeShare, decodeShare} from '../lib/shareCodec.ts'
 import {offerPlugin, allowPlugin, withdrawPlugin, pluginState, loadPlugins, usesOf, blockPlugin} from '../lib/extensions/plugins.ts'
 
@@ -103,11 +103,15 @@ test('note maps, variants and bank aliases share the same source files', () => {
 })
 
 test('local CLI and browser writes must stay on the dev origin', () => {
-  const host = '127.0.0.1:3128'
+  const host = 'localhost:3128'
   const check = headers => foreign(new Request('http://' + host, {headers: {host, ...headers}}))
   assert.equal(check({}), false)
   assert.equal(check({origin: 'http://' + host, 'sec-fetch-site': 'same-origin'}), false)
-  for (const h of [{host: 'external.invalid'}, {origin: 'null'}, {origin: 'http://localhost:8123'}, {'sec-fetch-site': 'cross-site'}]) assert.equal(check(h), true)
+  for (const h of [{host: 'external.invalid'}, {host: '127.0.0.1:3128'}, {origin: 'null'}, {origin: 'http://localhost:8123'}, {'sec-fetch-site': 'cross-site'}]) assert.equal(check(h), true)
+  const guestReq = new Request('http://127.0.0.1:3128/packs/index.json', {headers: {host: '127.0.0.1:3128', 'sec-fetch-site': 'same-origin'}})
+  assert.equal(isGuestHost(guestReq), true)
+  assert.equal(foreign(guestReq), true)
+  assert.equal(foreignPack(guestReq), false)
 })
 
 test('body limits count bytes even without Content-Length', async () => {

@@ -17,6 +17,9 @@ export default async function setup({worklet, effect, chain}) {
         this.lp = [0, 0]
         this.env = 0
         this.idle = 0
+        this.started = false
+        this.waitLimit = Math.ceil(sampleRate * 6 / 128)
+        this.tailLimit = Math.ceil(sampleRate * .6 / 128)
         this.k = Math.exp(-2 * Math.PI * 9000 / sampleRate)
       }
       tap(ms) {
@@ -28,13 +31,13 @@ export default async function setup({worklet, effect, chain}) {
       }
       process([input], [out]) {
         const L = input?.[0], R = input?.[1] ?? L
-        if (!L) {
-          if (++this.idle > 200) return false
-        } else this.idle = 0
         const [rate, lo, hi] = this.mode, span = hi - lo
         const n = out[0].length, oL = out[0], oR = out[1] ?? out[0]
+        let loud = 0
         for (let s = 0; s < n; s++) {
-          const xl = L ? L[s] : 0, xr = R ? R[s] : 0, mono = .5 * (xl + xr)
+          const rl = L ? L[s] : 0, rr = R ? R[s] : 0
+          const xl = Number.isFinite(rl) ? rl : 0, xr = Number.isFinite(rr) ? rr : 0, mono = .5 * (xl + xr)
+          loud = Math.max(loud, Math.abs(xl), Math.abs(xr))
           this.env = Math.max(Math.abs(mono), this.env * .9995)
           this.buf[this.w] = mono + (this.hiss ? (Math.random() * 2 - 1) * this.hiss * .012 * Math.min(1, this.env * 6) : 0)
           const ph = ((currentFrame + s) / sampleRate * rate) % 1
@@ -47,7 +50,9 @@ export default async function setup({worklet, effect, chain}) {
           oR[s] = xr * dry + wr * this.mix
           if (++this.w >= this.size) this.w = 0
         }
-        return true
+        if (L && loud > 1e-6) { this.started = true; this.idle = 0 }
+        else this.idle++
+        return this.idle < (this.started ? this.tailLimit : this.waitLimit)
       }
     })
   })

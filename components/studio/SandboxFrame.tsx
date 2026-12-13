@@ -39,7 +39,7 @@ export default function SandboxFrame({src, onKeep, onLeave, onSidebar}: {src: st
     <div className="sandboxStage">
       <iframe ref={frame} key={src} src={src} aria-label="Shared song, in a sandbox" className="sandboxFrame" onLoad={() => setLoaded(true)}
         allow="autoplay; clipboard-write; fullscreen"
-        sandbox="allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox allow-modals allow-forms"/>
+        sandbox="allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox allow-forms"/>
       {!loaded && !song && <div className="openingCover sandboxWait">Opening song…</div>}
     </div>
   </div>

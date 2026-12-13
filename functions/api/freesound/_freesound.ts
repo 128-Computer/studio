@@ -177,7 +177,7 @@ export async function handle(request: Request, env: Env, fetcher: Fetch = fetch)
     const results = Array.isArray(r.data?.results) ? r.data.results.map(pickSound).filter(Boolean) : []
     const total = count(r.data?.count) ?? results.length
     return json({count: total, page: s.page, pageSize: s.pageSize, more: !!r.data?.next && s.page < MAX_PAGE, results}, 200,
-      {'cache-control': 'public, max-age=300'})
+      {'cache-control': 'public, max-age=300', vary: 'Origin, Referer'})
   }
 
   const m = path.match(/^sounds\/(\d{1,10})$/)
@@ -186,7 +186,7 @@ export async function handle(request: Request, env: Env, fetcher: Fetch = fetch)
     if (r.fail) return r.fail
     const sound = pickSound(r.data)
     if (!sound || String(sound.id) !== m[1]) return json({error: 'not found'}, 404)
-    return json(sound, 200, {'cache-control': 'public, max-age=86400'})
+    return json(sound, 200, {'cache-control': 'public, max-age=86400', vary: 'Origin, Referer'})
   }
   return json({error: 'not found'}, 404)
 }

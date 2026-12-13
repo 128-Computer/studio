@@ -92,8 +92,12 @@ export function getSoundIndex() {
         ...(stock ? {credit: pack.credit, license: pack.license, url: pack.url} : {}),
         call: (wave ? 'note("c3").' : '') + 's("' + name + '")' + (bank ? '.bank("' + bank + '")' : '')})
     } else if (d.tag === 'user') {
-      if (!k.includes('_')) continue
-      const i = k.indexOf('_'), bank = k.slice(0, i), name = k.slice(i + 1)
+      const info = G.userSounds?.meta?.[k]
+      if (info?.alias) continue
+      if (!info && !k.includes('_')) continue
+      const i = k.indexOf('_')
+      const bank = info?.bank ?? k.slice(0, i)
+      const name = info?.name ?? k.slice(i + 1)
       rows.push({id: 'u/' + k, name, bank, call: `s("${name}").bank("${bank}")`, group: 'yours', source: 'Yours · ' + bank, role: guessRole(name), kind: 'yours', variants, key: k})
     } else if (d.type === 'synth' || d.type === 'soundfont') {
       if (['user', 'one', 'bus', 'tri', 'sqr', 'saw', 'sin'].includes(k)) continue

@@ -8,7 +8,7 @@ Use Node.js 22.18 or newer and the pnpm version in `package.json`.
 
 ```sh
 pnpm install --frozen-lockfile --prefer-offline
-pnpm dev        # http://127.0.0.1:3128
+pnpm dev        # http://localhost:3128
 pnpm check      # types, unit tests, agent protocol and catalog
 pnpm gate           # also builds and verifies the export (required)
 pnpm smoke          # clicks through the studio in Chrome (advisory)

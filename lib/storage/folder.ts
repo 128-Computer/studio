@@ -271,21 +271,34 @@ async function connect(handle) {
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('128-folder') : null
 H.tab ??= Math.random().toString(36).slice(2)
 H.leader ??= false
-async function lead() {
-  if (!H.dir || document.visibilityState !== 'visible') return
+H.otherLeader ??= ''
+async function lead(force = false) {
+  if (!H.dir) return
+  const visible = typeof document === 'undefined' || document.visibilityState === 'visible'
+  if (!visible && !force && H.otherLeader === S.name) return
   if (!H.leader) {
     const prev = await dir('.128', false).then(m => m && readStudio(m)).catch(() => null)
     H.offset = Math.max(H.offset ?? 0, prev?.commands?.offset ?? 0)
     H.lastStudio = ''
   }
   H.leader = true
-  channel?.postMessage({leader: H.tab})
+  H.otherLeader = ''
+  channel?.postMessage({leader: H.tab, folder: S.name})
 }
 if (typeof window !== 'undefined' && !H.leadHooks) {
   H.leadHooks = true
-  channel?.addEventListener('message', e => { if (e.data?.leader && e.data.leader !== H.tab) H.leader = false })
-  addEventListener('focus', () => lead())
-  document.addEventListener('visibilitychange', () => lead())
+  channel?.addEventListener('message', e => {
+    const d = e.data
+    if (!d || d.folder !== S.name) return
+    if (d.leader && d.leader !== H.tab) {
+      H.leader = false
+      H.otherLeader = S.name
+    } else if (d.ping && d.ping !== H.tab && H.leader) {
+      channel?.postMessage({leader: H.tab, folder: S.name})
+    }
+  })
+  addEventListener('focus', () => lead(true))
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lead(true) })
 }
 
 // ─── Watching ────────────────────────────────────────────────
@@ -452,6 +465,38 @@ export async function trashSong(id) {
   })
 }
 
+export async function listTrash(): Promise<{file: string, slug: string, modified: number}[]> {
+  need()
+  const meta = await dir('.128', false)
+  if (!meta) return []
+  let trash: FileSystemDirectoryHandle | null = null
+  try { trash = await meta.getDirectoryHandle('trash') } catch { return [] }
+  const out: {file: string, slug: string, modified: number}[] = []
+  for await (const [name, h] of (trash as any).entries()) {
+    if (h.kind !== 'file' || !name.endsWith('.js')) continue
+    const f = await h.getFile().catch(() => null)
+    if (!f) continue
+    out.push({file: name, slug: name.replace(/-\d+\.js$/, '').replace(/\.js$/, ''), modified: f.lastModified})
+  }
+  return out.sort((a, b) => b.modified - a.modified)
+}
+
+export async function restoreTrash(target?: string): Promise<string> {
+  need()
+  const items = await listTrash()
+  if (!items.length) throw new Error('The folder trash is empty')
+  const q = String(target ?? '').trim().replace(/\.js$/, '')
+  const hit = !q ? items[0] : items.find(i => i.file === target || i.file.replace(/\.js$/, '') === q || i.slug === q)
+  if (!hit) throw new Error(`No trashed song matching "${target}"`)
+  const trash = await (await dir('.128', false))!.getDirectoryHandle('trash')
+  const f = await fileOf(trash, hit.file)
+  if (!f) throw new Error(`${hit.file} is no longer in .128/trash/`)
+  const text = await f.text()
+  const restored = await createSong(hit.slug, text)
+  await trash.removeEntry(hit.file).catch(() => {})
+  return restored
+}
+
 // A drop on a remembered folder must not switch the open project, samples
 // or plugins. Only create a new file there, under the same lock as writeSong.
 export async function createSong(title, text, destination = S.name) {
@@ -547,7 +592,7 @@ async function readCommands(meta) {
   if (!f) { if (H.offset) { H.offset = 0; remember() } return }
   if (H.offset == null || f.size < H.offset) H.offset = f.size < (H.offset ?? 0) ? 0 : f.size
   if (f.size === H.offset) return
-  if (!H.leader) { H.offset = f.size; return }
+  if (!H.leader) return
   const bytes = new Uint8Array(await f.slice(H.offset).arrayBuffer())
   const end = bytes.lastIndexOf(10)
   if (end < 0) return
@@ -676,12 +721,18 @@ export async function runCommand({cmd, args, song = undefined, offset = 0, limit
       engine.setLoop([from - 1, to])
       return `looping bars ${from}–${to}`
     }
+    case 'trash': return listTrash()
+    case 'untrash': {
+      const id = await restoreTrash(args[0])
+      await ctx.open(id)
+      return 'restored ' + slugOf(id)
+    }
     case 'share': {
       if (!ctx.share) throw new Error('no song open')
       await ctx.share(args[0] === 'sheet' ? 'sheet' : 'copy')
       return 'shared'
     }
-    default: throw new Error(`unknown command "${cmd}" (capabilities, methods, describe, instruments, docs strudel, listen, play, pause, stop, seek <bar>, open <slug>, checkpoint <name>, history, restore <id>, analyze [from to], conflicts [from to] [inspect], check <id> | check <from> <to> <a> <b>, solo <track>, mute <track>, loop <from> <to>, share)`)
+    default: throw new Error(`unknown command "${cmd}" (capabilities, methods, describe, instruments, docs strudel, listen, play, pause, stop, seek <bar>, open <slug>, checkpoint <name>, history, restore <id>, trash, untrash [slug], analyze [from to], conflicts [from to] [inspect], check <id> | check <from> <to> <a> <b>, solo <track>, mute <track>, loop <from> <to>, share)`)
   }
 }
 
@@ -698,6 +749,7 @@ function meter() {
   if (!e.playing) return
   const stage = G.masterFor
   if (stage?.pre && H.meterFor !== stage) {
+    try { H.analyser?.disconnect() } catch {}
     H.meterFor = stage
     H.analyser = stage.pre.context.createAnalyser()
     H.analyser.fftSize = 2048
@@ -736,6 +788,7 @@ function snapshot() {
     error: err ? {message: String(err.message ?? err).slice(0, 800), line, column: col} : null,
     levels: H.levels.peak ? {peakDb: db(H.levels.peak), peakBar: H.levels.peakBar, clippedBars: [...H.levels.clipped].sort((a, b) => a - b), measured: 'before the limiter, since the song last loaded'} : null,
     plugins: S.plugins.map(p => ({id: p.id, state: p.state})),
+    sounds: S.sounds.map(s => ({name: s.name, bank: s.bank, call: s.call, variants: s.variants, license: s.license || null})),
     capabilities: {history: 1, github: githubStatus(song), strudel: discovery.version, discovery: discovery.folder},
     commands: {offset: H.offset ?? 0, recent: H.recent},
   }
@@ -768,15 +821,31 @@ async function sampleFiles() {
   const root = await dir('samples', false)
   if (!root) return {files: [], sidecars: {}}
   const files = [], sidecars = {}
-  const sidecar = async (h, sound) => { try { sidecars[sound] = {...JSON.parse(await (await h.getFile()).text()), _ok: true} } catch { sidecars[sound] = {_bad: true} } }
+  const sidecar = async (h, ...keys) => {
+    let parsed
+    try { parsed = {...JSON.parse(await (await h.getFile()).text()), _ok: true} } catch { parsed = {_bad: true} }
+    for (const k of keys) if (k) sidecars[k] = parsed
+  }
   for await (const [name, h] of root.entries()) {
     if (name.startsWith('.')) continue
-    if (h.kind === 'file' && EXTENSIONS.includes(ext(name))) files.push({sound: soundFromFile(name), name, file: await h.getFile()})
-    else if (h.kind === 'file' && ext(name) === 'json') await sidecar(h, soundFromFile(name.slice(0, -5)))
-    else if (h.kind === 'directory') for await (const [n2, h2] of h.entries()) {
+    if (h.kind === 'file' && EXTENSIONS.includes(ext(name))) {
+      const raw = cleanName(name.replace(/\.[^.]+$/, ''))
+      files.push({sound: soundFromFile(name), raw, name, file: await h.getFile()})
+    } else if (h.kind === 'file' && ext(name) === 'json') {
+      const base = name.slice(0, -5)
+      await sidecar(h, cleanName(base), soundFromFile(base))
+    } else if (h.kind === 'directory') for await (const [n2, h2] of h.entries()) {
       if (n2.startsWith('.') || h2.kind !== 'file') continue
-      if (EXTENSIONS.includes(ext(n2))) files.push({sound: cleanName(name), name: name + '/' + n2, file: await h2.getFile()})
+      if (EXTENSIONS.includes(ext(n2))) files.push({sound: cleanName(name), raw: cleanName(name), name: name + '/' + n2, file: await h2.getFile()})
       else if (ext(n2) === 'json') await sidecar(h2, cleanName(name))
+    }
+  }
+  for (const f of files) {
+    const meta = sidecars[f.raw] ?? sidecars[f.sound]
+    if (typeof meta?.name === 'string' && meta.name.trim()) {
+      const override = cleanName(meta.name)
+      sidecars[override] ??= meta
+      f.sound = override
     }
   }
   files.sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}))

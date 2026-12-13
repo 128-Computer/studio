@@ -192,7 +192,8 @@ export function scoreConflicts(voices: Voice[], {barMs, from, to, limit = 8}: {b
     lastChord.set(track, key)
     if (!prev || prev === key || at < lo || at >= to) continue
     for (const held of pitched) {
-      if (held.track === track || held.at >= at - 1e-6 || held.end <= at) continue
+      if (held.at >= at - 1e-6) break
+      if (held.track === track || held.end <= at) continue
       const pc = Math.round(held.midi!) % 12
       if (pcs.has(pc)) continue
       const near = Math.min(...[...pcs].map(p => Math.min((pc - p + 12) % 12, (p - pc + 12) % 12)))
@@ -281,12 +282,16 @@ export function sourceConflicts(hits: SourceHit[], voices: Voice[], {barMs, from
     if (f) out.push({track: v.track, at: heard(v.track, v.at), fam: f})
     for (const s of v.strokes ?? []) { const g = family(s.drum); if (g) out.push({track: v.track, at: heard(v.track, s.at), fam: g}) }
     return out
-  })
-  const bass = voices.filter(v => v.kind === 'bass' && v.midi != null && v.midi < 52)
-  for (const h of hits) {
+  }).sort((a, b) => a.at - b.at)
+  const bass = voices.filter(v => v.kind === 'bass' && v.midi != null && v.midi < 52).sort((a, b) => a.at - b.at)
+  const windowBars = 40 / barMs
+  let drumLo = 0, bassLo = 0
+  for (const h of [...hits].sort((a, b) => a.at - b.at)) {
     if (h.marked || h.at < lo || h.at >= to || (h.kind !== 'snare' && h.kind !== 'kick')) continue
-    const near = drums.filter(d => d.track !== h.track && d.fam === h.kind && Math.abs(d.at - h.at) * barMs <= 40)
-    for (const d of near) {
+    while (drumLo < drums.length && drums[drumLo].at < h.at - windowBars) drumLo++
+    for (let k = drumLo; k < drums.length && drums[k].at <= h.at + windowBars; k++) {
+      const d = drums[k]
+      if (d.track === h.track || d.fam !== h.kind) continue
       const dt = (d.at - h.at) * barMs
       if (Math.abs(dt) < 5) continue // doubled on purpose, or close enough to fuse
       raw.push({
@@ -300,7 +305,10 @@ export function sourceConflicts(hits: SourceHit[], voices: Voice[], {barMs, from
       })
     }
     if (h.kind === 'kick' && h.tailMs >= 150 && h.lowHz) {
-      for (const b of bass) if (b.at <= h.at + .002 && b.end > h.at + 30 / barMs && b.track !== h.track) {
+      while (bassLo < bass.length && bass[bassLo].end <= h.at) bassLo++
+      for (let k = bassLo; k < bass.length && bass[k].at <= h.at + .002; k++) {
+        const b = bass[k]
+        if (b.end <= h.at + 30 / barMs || b.track === h.track) continue
         const f = hz(b.midi!)
         if (Math.abs(Math.log2(f / h.lowHz)) > 1) continue
         raw.push({

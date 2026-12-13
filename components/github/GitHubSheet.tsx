@@ -21,7 +21,7 @@ import {track} from '../../lib/account'
 
 type Done = {link: string, pinned: boolean, prefilled: boolean, uploadUrl: string | null, commitUrl?: string, sampleBase?: string | null}
 
-export default function GitHubSheet({code, slug, title, onClose, onOpenFile}: {code: string, slug: string, title: string, onClose: () => void, onOpenFile?: (f: FileRef) => void}) {
+export default function GitHubSheet({code, slug, title, onClose, onOpenFile, onSavedCode}: {code: string, slug: string, title: string, onClose: () => void, onOpenFile?: (f: FileRef) => void, onSavedCode?: (next: string) => void}) {
   const stored = useSavedRepo()
   const {identity, busy} = useGitHub()
   const connected = ONE_CLICK && !!identity
@@ -56,6 +56,7 @@ export default function GitHubSheet({code, slug, title, onClose, onOpenFile}: {c
     try {
       const r = await saveSong(t, {code, title, fallbackSlug: slug, samples})
       if (r.mode !== 'commit') return
+      if (r.code !== code) onSavedCode?.(r.code)
       track('save_github')
       setDone({link: playerLink(r.link), pinned: true, prefilled: true, uploadUrl: null, commitUrl: r.commitUrl, sampleBase: r.sampleBase})
     } catch (e) {
@@ -74,7 +75,7 @@ export default function GitHubSheet({code, slug, title, onClose, onOpenFile}: {c
 
   const copyLink = () => copyLater(done.link).then(() => toast.success('Copied the 128 link'), () => toast.error("Couldn't copy the link"))
 
-  if (connected && !manual) return <GitHubSyncSheet code={code} slug={slug} title={title} onClose={onClose} onOpenFile={onOpenFile}/>
+  if (connected && !manual) return <GitHubSyncSheet code={code} slug={slug} title={title} onClose={onClose} onOpenFile={onOpenFile} onSavedCode={onSavedCode}/>
 
   return <Sheet label="Save to GitHub" className={styles.sheet} onClose={onClose} dismissable={!busy}>
     <h2>Save to GitHub</h2>

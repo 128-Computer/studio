@@ -11,7 +11,9 @@ export default async function setup({chain, worklet, effect}) {
         this.depth = o.depth; this.rate = o.rate; this.flutter = o.flutter
         this.size = Math.ceil(sampleRate * .03)
         this.buf = [new Float32Array(this.size), new Float32Array(this.size)]
-        this.w = 0; this.idle = 0
+        this.w = 0; this.idle = 0; this.started = false
+        this.waitLimit = Math.ceil(sampleRate * 6 / 128)
+        this.tailLimit = Math.ceil(sampleRate * .6 / 128)
       }
       process([input], [output]) {
         const n = output[0].length, chans = output.length, size = this.size
@@ -26,7 +28,8 @@ export default async function setup({chain, worklet, effect}) {
           while (rp < 0) rp += size
           const i0 = Math.floor(rp), f = rp - i0, i1 = (i0 + 1) % size
           for (let c = 0; c < chans; c++) {
-            const x = (input[c] ?? input[0])?.[k] ?? 0
+            const raw = (input[c] ?? input[0])?.[k] ?? 0
+            const x = Number.isFinite(raw) ? raw : 0
             const b = this.buf[c] ?? this.buf[0]
             b[this.w] = x
             output[c][k] = b[i0] + (b[i1] - b[i0]) * f
@@ -34,8 +37,9 @@ export default async function setup({chain, worklet, effect}) {
           }
           this.w = (this.w + 1) % size
         }
-        this.idle = input.length && loud > 1e-5 ? 0 : this.idle + 1
-        return this.idle < 200
+        if (input.length && loud > 1e-6) { this.started = true; this.idle = 0 }
+        else this.idle++
+        return this.idle < (this.started ? this.tailLimit : this.waitLimit)
       }
     })
   })

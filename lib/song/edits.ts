@@ -55,9 +55,9 @@ export function renameSection(code: string, bar: number, name: string) {
 }
 
 // A track's display name is the `// Name` comment on its first line.
-const TITLE = /^\/\/\s*([^@].{0,40})$/
+const TITLE = /^\/\/\s*(?!@)\S.{0,119}$/
 export function renameTrack(code: string, track: Pick<Track, 'start' | 'title'>, name: string) {
-  const v = oneLine(name).replace(/^@+/, '').slice(0, 40).trim()
+  const v = oneLine(name).replace(/^@+/, '').slice(0, 80).trim()
   if (!v) return code
   const lineEnd = code.indexOf('\n', track.start)
   const first = code.slice(track.start, lineEnd < 0 ? code.length : lineEnd)
@@ -65,24 +65,77 @@ export function renameTrack(code: string, track: Pick<Track, 'start' | 'title'>,
   return code.slice(0, track.start) + '// ' + v + '\n' + code.slice(track.start)
 }
 
-// Replace identifiers in code, leaving strings and comments alone.
-function renameIdents(text: string, map: Map<string, string>) {
-  if (!map.size) return text
-  const re = new RegExp('(?<![\\w$.])(' + [...map.keys()].map(k => k.replace(/\$/g, '\\$')).join('|') + ')(?![\\w$])', 'g')
+function stripNonCode(text: string) {
   let out = '', i = 0
-  const code = (s: string) => s.replace(re, m => map.get(m) ?? m)
   while (i < text.length) {
-    let j = i
-    while (j < text.length && !'"\'`/'.includes(text[j])) j++
-    if (text[j] === '/' && text[j + 1] !== '/' && text[j + 1] !== '*') { out += code(text.slice(i, j + 1)); i = j + 1; continue }
-    out += code(text.slice(i, j))
-    if (j >= text.length) break
-    let k = j + 1
-    if (text[j] === '/' && text[k] === '/') { while (k < text.length && text[k] !== '\n') k++ }
-    else if (text[j] === '/') { k = text.indexOf('*/', k + 1); k = k < 0 ? text.length : k + 2 }
-    else { while (k < text.length && text[k] !== text[j]) { if (text[k] === '\\') k++; k++ } k++ }
-    out += text.slice(j, k)
-    i = k
+    const c = text[i], next = text[i + 1]
+    if (c === '/' && next === '/') { while (i < text.length && text[i] !== '\n') { out += ' '; i++ } continue }
+    if (c === '/' && next === '*') {
+      out += '  '; i += 2
+      while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) { out += text[i] === '\n' ? '\n' : ' '; i++ }
+      if (i < text.length) { out += '  '; i += 2 }
+      continue
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      const q = c
+      out += ' '; i++
+      while (i < text.length && text[i] !== q) {
+        if (text[i] === '\\' && i + 1 < text.length) { out += '  '; i += 2; continue }
+        out += text[i] === '\n' ? '\n' : ' '
+        i++
+      }
+      if (i < text.length) { out += ' '; i++ }
+      continue
+    }
+    out += c; i++
+  }
+  return out
+}
+
+// Replace identifiers in code, leaving strings, comments and object property keys alone.
+function renameIdents(text: string, map: Map<string, string>, labelId: string) {
+  if (!map.size) return text
+  const TOK = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\.)*`?)|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g
+  let out = '', prev = '', lineStart = true, depth = 0
+  const braces: ('obj' | 'block')[] = []
+  for (const m of text.matchAll(TOK)) {
+    const [s, comment, str, ident, ws] = m
+    if (comment || str || ws) {
+      out += s
+      if (ws && s.includes('\n')) lineStart = true
+      else if (comment && s.includes('\n')) lineStart = true
+      continue
+    }
+    if (ident && map.has(ident)) {
+      const rest = text.slice((m.index ?? 0) + s.length)
+      const nextNonWs = rest.match(/^\s*([\s\S])/)?.[1] ?? ''
+      const isTopLabel = lineStart && depth === 0 && (ident === labelId || ident === '_' + labelId) && /^\s*:(?!:)/.test(rest)
+      const at = m.index ?? 0
+      const isPropAccess = prev === '.' && text.slice(Math.max(0, at - 3), at) !== '...'
+      const inObj = braces[braces.length - 1] === 'obj'
+      const isObjKey = !isTopLabel && (prev === '{' || prev === ',') && /^\s*:(?!:)/.test(rest)
+      const isShorthand = inObj && (prev === '{' || prev === ',') && (nextNonWs === ',' || nextNonWs === '}')
+      const renamed = ident.startsWith('_') && map.has(ident.slice(1)) ? '_' + map.get(ident.slice(1))! : map.get(ident)!
+      if (isPropAccess || isObjKey) out += s
+      else if (isShorthand) out += `${s}: ${renamed}`
+      else out += renamed
+    } else if (ident && ident.startsWith('_') && lineStart && depth === 0 && ident.slice(1) === labelId && /^\s*:(?!:)/.test(text.slice((m.index ?? 0) + s.length))) {
+      out += '_' + map.get(labelId)!
+    } else {
+      out += s
+      if (s === '(' || s === '[') depth++
+      else if (s === ')' || s === ']') depth = Math.max(0, depth - 1)
+      else if (s === '{') {
+        depth++
+        const isObj = prev === '' || /[=([{,:?+\-*\/%!&|^~<>]|\breturn$/.test(prev)
+        braces.push(isObj ? 'obj' : 'block')
+      } else if (s === '}') {
+        depth = Math.max(0, depth - 1)
+        braces.pop()
+      }
+    }
+    lineStart = false
+    prev = ident ?? s
   }
   return out
 }
@@ -91,18 +144,20 @@ function renameIdents(text: string, map: Map<string, string>) {
 // functions, `kick_` variations) are renamed in the copy so nothing clashes.
 export function duplicateTrack(code: string, track: Track) {
   const text = code.slice(track.start, track.end)
-  const taken = (name: string) => new RegExp('(?<![\\w$])' + name.replace(/\$/g, '\\$') + '(?![\\w$])').test(code)
+  const cleanCode = stripNonCode(code)
+  const cleanTrack = stripNonCode(text)
+  const taken = (name: string) => new RegExp('(?<![\\w$])' + name.replace(/\$/g, '\\$') + '(?![\\w$])').test(cleanCode)
   let n = 2
   while (taken(track.id + n) || taken(track.id + n + '_')) n++
   const id = track.id + n
   const map = new Map([[track.id, id]])
-  for (const m of text.matchAll(/\b(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)/g)) {
+  for (const m of cleanTrack.matchAll(/\b(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)/g)) {
     const name = m[1]
     if (map.has(name)) continue
     if (name.startsWith(track.id)) map.set(name, id + name.slice(track.id.length))
     else { let k = 2; while (taken(name + k)) k++; map.set(name, name + k) }
   }
-  let copy = renameIdents(text, map)
+  let copy = renameIdents(text, map, track.id)
   const copyTrack = splitTracks(copy).find(t => t.id === id) ?? {start: 0}
   copy = renameTrack(copy, copyTrack, track.name + ' copy')
   return {code: code.slice(0, track.end) + '\n\n' + copy + code.slice(track.end), id}

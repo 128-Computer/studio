@@ -28,11 +28,14 @@ export async function renderWav(code: string, {onProgress, ...options}: {
 }
 
 // Encode in blocks instead of retaining a second song-sized PCM buffer.
-export async function renderMp3(code: string, {onProgress}: {onProgress?: (fraction: number) => void} = {}) {
+export async function renderMp3(code: string, {onProgress, ...options}: {
+  onProgress?: (fraction: number) => void, from?: number, to?: number, tail?: number, signal?: AbortSignal, tracks?: string[], sampleRate?: number,
+} = {}) {
   const {Mp3Encoder} = await import('@breezystack/lamejs')
-  const encoder = new Mp3Encoder(2, 44100, 192)
+  const rate = options.sampleRate ?? 44100
+  const encoder = new Mp3Encoder(2, rate, 192)
   const out: BlobPart[] = []
-  const left = new Int16Array(1152 * 64), right = new Int16Array(left.length)
+  const left = new Int16Array(1152 * 16), right = new Int16Array(left.length)
   await renderInFrame(code, async chunk => {
     for (let i = 0; i < chunk.length;) {
       const n = Math.min(left.length, (chunk.length - i) / 2)
@@ -43,7 +46,7 @@ export async function renderMp3(code: string, {onProgress}: {onProgress?: (fract
       out.push(encoder.encodeBuffer(left.subarray(0, n), right.subarray(0, n)).slice())
       await new Promise(resolve => setTimeout(resolve, 0))
     }
-  }, p => onProgress?.(p * .85))
+  }, p => onProgress?.(p * .85), options)
   out.push(encoder.flush().slice())
   onProgress?.(1)
   return new Blob(out, {type: 'audio/mpeg'})
@@ -51,7 +54,7 @@ export async function renderMp3(code: string, {onProgress}: {onProgress?: (fract
 
 // A same-origin frame can pass float buffers directly. Only the CLI needs base64.
 export async function renderInFrame(code: string, onChunk?: (samples: Float32Array) => void, onProgress?: (fraction: number) => void,
-  options: {onNote?: import('./contracts').RenderOptions['onNote'], compareMaster?: import('./audio/masterFx').Master | false, mix?: import('./contracts').Mix, from?: number, to?: number, tail?: number, tracks?: string[], capture?: 'post' | 'pre', signal?: AbortSignal} = {}) {
+  options: {onNote?: import('./contracts').RenderOptions['onNote'], compareMaster?: import('./audio/masterFx').Master | false, mix?: import('./contracts').Mix, from?: number, to?: number, tail?: number, tracks?: string[], capture?: 'post' | 'pre', sampleRate?: number, signal?: AbortSignal} = {}) {
   const {signal, ...range} = options
   signal?.throwIfAborted()
   const frame = Object.assign(document.createElement('iframe'), {src: '/render', title: 'render', hidden: true})

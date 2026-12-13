@@ -92,7 +92,7 @@ function SongView({address: {view, source}, code, title}: Resolved) {
     document.title = song.title + ' · 128.computer'
     if (isGuest()) parent.postMessage({type: '128:title', title: song.title}, mainOrigin())
   }, [song.title])
-  if (view === 'embed') return <EmbedPlayer song={{...song, modified: 0}} code={code} href={url('r')}/>
+  if (view === 'embed') return <EmbedPlayer song={{...song, modified: 0}} code={code} href={url('r')} trusted={library}/>
   if (view === 'poster') return <Poster slug={song.slug} code={code} number={library ? catalog.songs.indexOf(song.slug) + 1 : 1}
     total={library ? catalog.songs.length : 1} back={url('p')} shared={!library}/>
   return <Listener song={song} code={code} source={source}/>

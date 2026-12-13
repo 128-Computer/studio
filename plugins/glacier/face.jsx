@@ -50,8 +50,7 @@ function GlacierFace(kit, {params, frame, meter, track, art: pics}) {
         if (el) { const h = 6 + hang[b] * 96; el.setAttribute('height', h.toFixed(1)); el.setAttribute('y', (SKY.y + SKY.h - 52 - h).toFixed(1)) }
       }
       rim.current?.setAttribute('d',have?crest+snow:'')
-      let busy = 0
-      for (const [k, job] of window.__128g?.derivedBuffers ?? []) if (k.startsWith('glacier:') && !job.buffer && !job.error) busy++
+      const busy = meter.derivedBusy?.('glacier:') ?? 0
       const text = busy ? 'FREEZING…' : 'FROZEN'
       if (status.current && status.current.textContent !== text) status.current.textContent = text
       statusDot.current?.setAttribute('fill', busy ? '#ffc94d' : '#5dffc8')

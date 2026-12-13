@@ -17,7 +17,8 @@ declare global {
   interface Window {
     pack(id: string, options?: {prefix?: string, local?: string}): Promise<string[]>
     packBase(id: string): string
-    sound(name: string, make: Instrument): void
+    samples?(...args: any[]): Promise<unknown>
+    sound(name: string, make: Instrument, meta?: Record<string, unknown>): void
     worklet(name: string, source: string | (() => void)): Promise<void>
     sliderWithID(id: string, value: number): unknown
     master(options?: Partial<import('./audio/masterFx').Master> | false): void

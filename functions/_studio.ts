@@ -54,8 +54,7 @@ async function stage(db: StudioDB, ciphertext: string, expires: number) {
   if (ciphertext.length <= partSize) return ciphertext
   const batch = id(), count = Math.ceil(ciphertext.length / partSize)
   const ref = '@' + batch + ':' + count
-  // An hour-long session can predate the release that added this table.
-  await db.prepare(partTable).run()
+  await ensureStudioSchema(db)
   try {
     for (let i = 0; i < count; i++) {
       const part = ciphertext.slice(i * partSize, (i + 1) * partSize)
@@ -88,15 +87,37 @@ async function unseal(db: StudioDB, token: string, row: Row) {
   return JSON.parse(new TextDecoder().decode(data))
 }
 
-async function prepare(db: StudioDB) {
-  await db.prepare(`CREATE TABLE IF NOT EXISTS studio_sessions (
-    approval VARCHAR(64) PRIMARY KEY, receipt VARCHAR(64) UNIQUE NOT NULL, writer VARCHAR(64) UNIQUE,
-    phase VARCHAR(16) NOT NULL, initial VARCHAR(12) NOT NULL, expires BIGINT NOT NULL,
-    job VARCHAR(32) NOT NULL, payload MEDIUMTEXT, last_job BIGINT NOT NULL
-  )`).run()
-  await db.prepare(partTable).run()
-  await db.prepare('DELETE FROM studio_parts WHERE expires <= ?').bind(Date.now()).run()
-  await db.prepare('DELETE FROM studio_sessions WHERE expires <= ?').bind(Date.now()).run()
+const schemaReady = new WeakMap<object, Promise<void>>()
+const lastSweep = new WeakMap<object, number>()
+
+function ensureStudioSchema(db: StudioDB) {
+  let p = schemaReady.get(db)
+  if (!p) {
+    p = (async () => {
+      await db.prepare(`CREATE TABLE IF NOT EXISTS studio_sessions (
+        approval VARCHAR(64) PRIMARY KEY, receipt VARCHAR(64) UNIQUE NOT NULL, writer VARCHAR(64) UNIQUE,
+        phase VARCHAR(16) NOT NULL, initial VARCHAR(12) NOT NULL, expires BIGINT NOT NULL,
+        job VARCHAR(32) NOT NULL, payload MEDIUMTEXT, last_job BIGINT NOT NULL
+      )`).run()
+      await db.prepare(partTable).run()
+      for (const idx of [
+        'CREATE INDEX studio_sessions_expires ON studio_sessions (expires)',
+        'CREATE INDEX studio_parts_expires ON studio_parts (expires)',
+      ]) await db.prepare(idx).run().catch(() => {})
+    })()
+    p.catch(() => schemaReady.delete(db))
+    schemaReady.set(db, p)
+  }
+  return p
+}
+
+async function prepare(db: StudioDB, forceSweep = false) {
+  await ensureStudioSchema(db)
+  const now = Date.now()
+  if (!forceSweep && now - (lastSweep.get(db) ?? 0) < 30_000) return
+  lastSweep.set(db, now)
+  await db.prepare('DELETE FROM studio_parts WHERE expires <= ?').bind(now).run()
+  await db.prepare('DELETE FROM studio_sessions WHERE expires <= ?').bind(now).run()
 }
 
 async function lookup(db: StudioDB, kind: 'approval'|'receipt'|'writer', token: string) {
@@ -116,7 +137,7 @@ export const actions = ['measure','analyze','presence','read_code','github_statu
 export type Operation = {action: typeof actions[number], code?: string, bar?: number, revision?: string, track?: string, percent?: number, firstTake?: boolean, note?: string, status?: 'working'|'done'}
 
 export async function connect(db: StudioDB, initial: 'measure'|'idle'|{code: string}, who?: string) {
-  await prepare(db)
+  await prepare(db, true)
   const secret = id(), approval = id() + secret, session = id() + secret
   const job = id()
   const expires = Date.now() + 5 * minute
@@ -182,14 +203,21 @@ export async function enqueue(db: StudioDB, session: string, op: Operation) {
   return {accepted: true, job, status: current.phase, next: 'Check studio_status after a few seconds. The browser may need approval.'}
 }
 
+const studioOrigins = (env: Record<string, string | undefined> = {}) => {
+  const list = [site, 'https://www.128.computer', ...(env.SITE_URL ? [env.SITE_URL] : []), ...(env.GITHUB_ALLOWED_ORIGINS ? env.GITHUB_ALLOWED_ORIGINS.split(',') : [])]
+  return new Set(list.map(s => s.trim().replace(/\/+$/, '')).filter(Boolean))
+}
+
 // The browser has no agent credential. A used link can never read a job,
 // recover a browser credential or choose a different song for a session.
-export async function browserSession(request: Request, db: StudioDB) {
+export async function browserSession(request: Request, db: StudioDB, env: Record<string, string | undefined> = {}) {
   const reply = (status: string, code = 200, fields = {}) =>
     Response.json({status, ...fields}, {status: code, headers: {'Cache-Control': 'private, no-store'}})
-  if (request.method !== 'POST' || request.headers.get('origin') !== site ||
+  const origin = request.headers.get('origin') ?? ''
+  if (request.method !== 'POST' || !studioOrigins(env).has(origin) ||
       request.headers.get('content-type') !== 'application/json') return reply('forbidden', 403)
   if (!db) return reply('unavailable', 503)
+  await ensureStudioSchema(db)
   const body = await readJson(request, 512 * 1024).catch(() => null) as Record<string, unknown> | null
   if (!body) return reply('invalid', 400)
   const {action, approval, writer, job, result} = body

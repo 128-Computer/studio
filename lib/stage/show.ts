@@ -258,7 +258,7 @@ export function createShow(canvas: HTMLCanvasElement, {onState, liveCode, offlin
       }
       samples++
     }
-    const dt = offline && !frame ? 1 / 30 : Math.min(.1, (now - prevT) / 1000)
+    const dt = offline && !frame ? 1 / 30 : Math.max(0, Math.min(.1, (now - prevT) / 1000))
     prevT = now
     const connected = connectedNow()
     const live = offline || connected && st.feed.playing
@@ -477,8 +477,11 @@ export function createShow(canvas: HTMLCanvasElement, {onState, liveCode, offlin
       if (offline) { gl.getExtension('WEBGL_lose_context')?.loseContext(); return }
       cancelAnimationFrame(raf)
       liveCode?.dispose()
+      for (const t of targets) { gl.deleteFramebuffer(t.fb); gl.deleteTexture(t.tex) }
+      targets = []
       gl.deleteFramebuffer(codeTarget)
-      gl.deleteTexture(codeTex)
+      for (const tx of [codeTex, specTex, waveTex, typeTex]) gl.deleteTexture(tx)
+      for (const p of [scene?.p, post?.p]) if (p) gl.deleteProgram(p)
     },
   }
 }

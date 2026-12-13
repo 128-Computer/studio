@@ -286,32 +286,58 @@ const HEADERS = {
   'permissions-policy': 'camera=(), microphone=(), geolocation=()',
   'content-security-policy': "base-uri 'self'; object-src 'none'; frame-ancestors 'self' https://128.computer https://www.128.computer",
 }
-const LIMIT = 500_000
+const HEAD_LIMIT = 64_000
+const GIST_API_LIMIT = 250_000
+
+async function readBoundedText(res: Response, maxBytes: number, strict = false): Promise<string> {
+  if (strict && Number(res.headers.get('content-length')) > maxBytes) throw new Error('Reply too large')
+  if (!res.body) {
+    const text = await res.text()
+    if (strict && text.length > maxBytes) throw new Error('Reply too large')
+    return text.slice(0, maxBytes)
+  }
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let size = 0, out = ''
+  while (true) {
+    const {value, done} = await reader.read()
+    if (done) return out + decoder.decode()
+    if (size + value.byteLength > maxBytes) {
+      if (!strict) out += decoder.decode(value.subarray(0, maxBytes - size))
+      await reader.cancel().catch(() => {})
+      if (strict) throw new Error('Reply too large')
+      return out
+    }
+    size += value.byteLength
+    out += decoder.decode(value, {stream: true})
+  }
+}
 
 async function fetchSong(src: GitHubSource, fetcher: typeof fetch) {
   const headers = {'user-agent': '128.computer link preview'}
+  const timeout = () => AbortSignal.timeout(5000)
   if (src.kind === 'repo') {
-    const res = await fetcher(`https://raw.githubusercontent.com/${src.owner}/${src.repo}/${src.ref}/${src.path.split('/').map(encodeURIComponent).join('/')}`, {headers})
+    const res = await fetcher(`https://raw.githubusercontent.com/${src.owner}/${src.repo}/${src.ref}/${src.path.split('/').map(encodeURIComponent).join('/')}`, {headers, signal: timeout()})
     if (!res.ok) throw new Error('GitHub answered ' + res.status)
-    const code = (await res.text()).slice(0, LIMIT)
+    const code = await readBoundedText(res, HEAD_LIMIT)
     const parts = src.path.split('/')
     return readMeta(code, (parts.at(-1) === 'song.js' && parts.length > 1 ? parts.at(-2) : parts.at(-1).replace(/\.(js|strudel)$/, '')).replace(/[-_]+/g, ' '), src.owner)
   }
   // The API limits callers by address, and workers share theirs. The gist page's
   // redirect names the owner, and the raw host serves the file without that limit.
-  const named = await fetcher(`https://gist.github.com/${src.id}`, {headers, redirect: 'manual'}).catch(() => null)
+  const named = await fetcher(`https://gist.github.com/${src.id}`, {headers, redirect: 'manual', signal: timeout()}).catch(() => null)
   const owner = /^https:\/\/gist\.github\.com\/([\w-]{1,39})\/[0-9a-f]+\/?$/i.exec(named?.headers.get('location') ?? '')?.[1]
   if (owner) {
-    const raw = await fetcher(`https://gist.githubusercontent.com/${owner}/${src.id}/raw${src.file ? '/' + encodeURIComponent(src.file) : ''}`, {headers})
-    if (raw.ok) return readMeta((await raw.text()).slice(0, LIMIT), (src.file ?? 'untitled').replace(/\.(js|strudel)$/, '').replace(/[-_]+/g, ' '), owner)
+    const raw = await fetcher(`https://gist.githubusercontent.com/${owner}/${src.id}/raw${src.file ? '/' + encodeURIComponent(src.file) : ''}`, {headers, signal: timeout()})
+    if (raw.ok) return readMeta(await readBoundedText(raw, HEAD_LIMIT), (src.file ?? 'untitled').replace(/\.(js|strudel)$/, '').replace(/[-_]+/g, ' '), owner)
   }
-  const res = await fetcher(`https://api.github.com/gists/${src.id}`, {headers: {...headers, accept: 'application/vnd.github+json'}})
+  const res = await fetcher(`https://api.github.com/gists/${src.id}`, {headers: {...headers, accept: 'application/vnd.github+json'}, signal: timeout()})
   if (!res.ok) throw new Error('GitHub answered ' + res.status)
-  const gist = await res.json() as {owner?: {login?: string}, files?: Record<string, {filename: string, content?: string}>}
+  const gist = JSON.parse(await readBoundedText(res, GIST_API_LIMIT, true)) as {owner?: {login?: string}, files?: Record<string, {filename: string, content?: string}>}
   const files = Object.values(gist.files ?? {})
   const file = src.file ? files.find(f => f.filename === src.file) : files.find(f => /\.(js|strudel)$/.test(f.filename)) ?? files[0]
   if (typeof file?.content !== 'string') throw new Error('No song in that gist')
-  return readMeta(file.content.slice(0, LIMIT), file.filename.replace(/\.(js|strudel)$/, '').replace(/[-_]+/g, ' '), gist.owner?.login ?? '')
+  return readMeta(file.content.slice(0, HEAD_LIMIT), file.filename.replace(/\.(js|strudel)$/, '').replace(/[-_]+/g, ' '), gist.owner?.login ?? '')
 }
 
 // Repeat unfurls of one link read GitHub once an hour, where the runtime has a cache.

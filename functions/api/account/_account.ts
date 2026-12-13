@@ -70,11 +70,13 @@ async function github(fetcher: Fetch, token: string, path: string) {
   try {
     const res = await fetcher(API + path, {redirect: 'manual', signal: AbortSignal.timeout(5000),
       headers: {authorization: 'Bearer ' + token, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': '128.computer'}})
+    if (res.status === 403 && (res.headers.get('x-ratelimit-remaining') === '0' || res.headers.get('retry-after'))) return {status: 429, json: null}
     if (Number(res.headers.get('content-length')) > MAX_REPLY) return {status: 502, json: null}
     const text = await res.text()
     if (text.length > MAX_REPLY) return {status: 502, json: null}
     let body: unknown = null
     try { body = text ? JSON.parse(text) : null } catch {}
+    if (res.status === 403 && typeof (body as any)?.message === 'string' && /rate limit/i.test((body as any).message)) return {status: 429, json: body}
     return {status: res.status, json: body}
   } catch { return {status: 504, json: null} }
 }
@@ -90,6 +92,7 @@ async function verify(request: Request, fetcher: Fetch): Promise<Who> {
   const token = bearer(request)
   if (!token) return {error: json({error: 'signed out'}, 401)}
   const r = await github(fetcher, token, '/user')
+  if (r.status === 429) return {error: json({error: 'github rate limited'}, 503)}
   if (r.status === 401 || r.status === 403) return {error: json({error: 'signed out'}, 401)}
   const user = r.status === 200 ? readUser(r.json) : null
   if (!user) return {error: json({error: 'github unavailable'}, 502)}

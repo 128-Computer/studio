@@ -59,6 +59,11 @@ function accepted(status: number, json: unknown) {
   if (unavailable(status)) { emit({status: 'off'}); return null }
   const profile = status === 200 ? readProfile(json) : null
   if (!profile) { emit({status: 'error'}); return null }
+  const saved = savedIdentity()
+  if (saved && profile.login.toLowerCase() !== saved.login.toLowerCase()) {
+    void signOut()
+    return null
+  }
   writeCache(profile)
   emit({profile, status: 'ready'})
   return profile

@@ -5,10 +5,33 @@ import {usePathname} from 'next/navigation'
 import {Sticker} from '../stickers/Stickers'
 import s from './NotFound.module.css'
 
-export default function ErrorPoster({error, retry}) {
+const STALE_CHUNK = /ChunkLoadError|Loading chunk \d+ failed|Failed to fetch dynamically imported module|Importing a module script failed/i
+
+export function isStaleChunkError(err: unknown): boolean {
+  const e = err as {name?: string, message?: string} | null
+  return STALE_CHUNK.test(`${e?.name ?? ''} ${e?.message ?? err ?? ''}`)
+}
+
+export default function ErrorPoster({error, retry}: {error: Error & {digest?: string}, retry?: () => void}) {
   const path = usePathname() || '/'
-  useEffect(() => { document.title = '500 · Something broke · 128.computer'; console.error(error) }, [error])
-  const msg = String(error?.message || 'Unknown error').slice(0, 160)
+  const stale = isStaleChunkError(error)
+  useEffect(() => {
+    document.title = '500 · Something broke · 128.computer'
+    console.error(error)
+    if (stale && typeof window !== 'undefined') {
+      try {
+        const key = '128.chunk-reload'
+        if (sessionStorage.getItem(key) !== path) {
+          sessionStorage.setItem(key, path)
+          location.reload()
+        }
+      } catch {}
+    }
+  }, [error, stale, path])
+  const msg = stale
+    ? '128 Computer was updated since this tab opened. Reload to pick up the new version.'
+    : String(error?.message || 'Unknown error').slice(0, 160)
+  const onRetry = stale ? () => location.reload() : retry
   return <main className={s.page}>
     <div className={s.sheet}><div className={s.poster}>
       <nav className={s.bar}>
@@ -37,8 +60,8 @@ export default function ErrorPoster({error, retry}) {
         {msg}{error?.digest ? `\n// id ${error.digest}` : ''}
       </code></pre>
       <footer className={s.links}>
-        {retry && <button type="button" className={s.primary} onClick={() => retry()}>↻ TRY AGAIN</button>}
-        <a className={retry ? s.ghostLink : s.primary} href="/">← BACK TO THE LIBRARY</a>
+        {onRetry && <button type="button" className={s.primary} onClick={() => onRetry()}>↻ {stale ? 'RELOAD STUDIO' : 'TRY AGAIN'}</button>}
+        <a className={onRetry ? s.ghostLink : s.primary} href="/">← BACK TO THE LIBRARY</a>
       </footer>
       <p className={s.print}><span>YOUR SONGS ARE SAFE</span><span>THEY LIVE IN YOUR BROWSER AND FOLDERS</span><span>SIDE B: TRY AGAIN</span></p>
     </div></div>

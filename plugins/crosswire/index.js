@@ -11,12 +11,16 @@ export default async function setup({worklet, chain, insert, send}) {
         this.q = []
         this.live = o.live
         this.nextReport = 0
+        this.bands = new Float32Array(N * 2)
         this.port.onmessage = ({data}) => {
           if (data.stop) this.dead = true
           else if (data.edit) {
             this.configure(data.edit)
             this.q.length = 0
-          } else this.q.push(data)
+          } else {
+            this.q.push(data)
+            if (this.q.length > 1 && data.at < this.q[this.q.length - 2].at) this.q.sort((a, b) => a.at - b.at)
+          }
         }
         this.filter = Array.from({length: N}, (_, i) => {
           const w = 2 * Math.PI * Math.min(.43, 82 * 2 ** (i / 3.35) / sampleRate)
@@ -40,9 +44,11 @@ export default async function setup({worklet, chain, insert, send}) {
           while (this.q.length && this.q[0].at <= currentFrame + i) this.configure(this.q.shift().params)
           const p = this.p
           this.phase = (this.phase + this.step) % 1
-          const a = ((A[0]?.[i] ?? 0) + ((A[1] ?? A[0])?.[i] ?? 0)) * .5 * p.gainA
+          const a0 = A[0]?.[i], a1 = (A[1] ?? A[0])?.[i]
+          const b0 = B?.[0]?.[i], b1 = (B?.[1] ?? B?.[0])?.[i]
+          const a = ((Number.isFinite(a0) ? a0 : 0) + (Number.isFinite(a1) ? a1 : 0)) * .5 * p.gainA
           const b = (p.bus < .5 ? (this.phase - .5) * .44 :
-            ((B?.[0]?.[i] ?? 0) + ((B?.[1] ?? B?.[0])?.[i] ?? 0)) * .5) * p.gainB
+            ((Number.isFinite(b0) ? b0 : 0) + (Number.isFinite(b1) ? b1 : 0)) * .5) * p.gainB
           let y = 0, energy = 0
           for (let j = 0; j < N; j++) {
             const f = this.filter[j]
@@ -63,7 +69,11 @@ export default async function setup({worklet, chain, insert, send}) {
         }
         if (this.live && currentFrame >= this.nextReport) {
           this.nextReport = currentFrame + sampleRate / 30
-          this.port.postMessage({bands: [...this.filter.map(f => f.env), ...this.filter.map(f => f.power)]})
+          for (let j = 0; j < N; j++) {
+            this.bands[j] = this.filter[j].env
+            this.bands[N + j] = this.filter[j].power
+          }
+          this.port.postMessage({bands: this.bands})
         }
         return true
       }

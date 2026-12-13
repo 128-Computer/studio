@@ -25,10 +25,22 @@ export function adjustInsert(webaudio, track: string, processor: string, which: 
   }
 }
 
-export function insertMeter(webaudio, track: string, processor: string) {
+export function adjustSend(webaudio, track: string, thru: number) {
+  const ctx = webaudio?.getAudioContext?.()
   const graph = graphs.get(webaudio?.getSuperdoughAudioController?.())
+  if (!graph || !ctx || !Number.isFinite(thru)) return
+  for (const route of graph.routes.values()) {
+    if (route.track === track && route.thru) route.thru.gain.setTargetAtTime(thru, ctx.currentTime, .01)
+  }
+}
+
+export function insertMeter(webaudio, track: string, processor: string, which = 0) {
+  const graph = graphs.get(webaudio?.getSuperdoughAudioController?.())
+  const slotKey = processor + ':' + which
   if (graph) for (const route of graph.routes.values()) {
-    if (route.track === track && route.meters.has(processor)) return route.meters.get(processor)
+    if (route.track !== track) continue
+    if (route.meters.has(slotKey)) return route.meters.get(slotKey)
+    if (which === 0 && route.meters.has(processor)) return route.meters.get(processor)
   }
 }
 
@@ -78,13 +90,16 @@ export function routePluginHap(webaudio, hap, time: number, cps: number, preserv
     r = {track, processors: inserts.map(i => i.processor), orbit, nodes: [], meters: new Map(), taps: [], last: -1}
     let tail: AudioNode = orbit.output
     tail.disconnect()
+    const counts = new Map<string, number>()
     for (const insert of inserts) {
+      const which = counts.get(insert.processor) ?? 0
+      counts.set(insert.processor, which + 1)
       const node = new AudioWorkletNode(ctx, insert.processor, {
         numberOfInputs: insert.receive ? 2 : 1, outputChannelCount: [2],
         processorOptions: {params: insert.params, at: Math.round(time * ctx.sampleRate), cps, live: ctx instanceof AudioContext},
       })
-      const meters = r.meters
-      node.port.onmessage = e => meters.set(insert.processor, e.data)
+      const meters = r.meters, slotKey = insert.processor + ':' + which
+      node.port.onmessage = e => { meters.set(slotKey, e.data); if (which === 0) meters.set(insert.processor, e.data) }
       if (insert.receive) {
         const side = bus(insert.receive)
         side.connect(node, 0, 1)

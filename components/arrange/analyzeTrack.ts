@@ -42,7 +42,9 @@ export function* analyzeSteps(pattern: Pattern, meta: {bars: number}, text = '',
     for (const h of pattern.queryArc(a, Math.min(meta.bars, a + block))) {
       if (events.length >= limit) break
       if (!h.hasOnset() || h.value == null || typeof h.value !== 'object') continue
-      const {s, bank, n, gain, speed, clip, legato} = h.value
+      const src = (h.value as any).pluginSource ?? h.value
+      const {s, bank, n} = src
+      const {gain, speed, clip, legato} = h.value
       levels.add(+h.whole.begin, gain)
       events.push({v: s ? {s, bank, n, gain, speed, clip, legato} : undefined, at: +h.whole.begin, len: +h.whole.end - +h.whole.begin, p: pitchOf(h.value, names), loc: h.context?.locations ?? []})
     }

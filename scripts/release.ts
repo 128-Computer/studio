@@ -14,11 +14,19 @@ const env: NodeJS.ProcessEnv = {NEXT_PUBLIC_PACK_CDN: 'https://128-computer.gith
 delete env.NEXT_DIST_DIR
 delete env.STUDIO_PACKS_DIR
 validateSupportUrl(env.NEXT_PUBLIC_DONATE_URL, {production: true})
-for (const key of ['NEXT_PUBLIC_SITE_URL', 'NEXT_PUBLIC_SOURCE_URL']) {
+for (const key of ['NEXT_PUBLIC_SITE_URL', 'NEXT_PUBLIC_SOURCE_URL', 'NEXT_PUBLIC_GUEST_ORIGIN']) {
   if (!env[key]) continue
   const u = new URL(env[key])
   assert.ok(u.protocol === 'https:' && !u.username && !u.password, 'Expected a public HTTPS URL for ' + key)
   if (key === 'NEXT_PUBLIC_SITE_URL') assert.equal(u.href, u.origin + '/', 'Set the canonical origin without a path, query or fragment')
+  if (key === 'NEXT_PUBLIC_GUEST_ORIGIN') assert.equal(u.origin, env[key]!.replace(/\/+$/, ''), 'Set NEXT_PUBLIC_GUEST_ORIGIN to an origin without a path, query or fragment')
+}
+if (env.NEXT_PUBLIC_SITE_URL) {
+  const siteOrigin = new URL(env.NEXT_PUBLIC_SITE_URL).origin
+  if (siteOrigin !== 'https://128.computer' && siteOrigin !== 'https://www.128.computer') {
+    assert.ok(env.NEXT_PUBLIC_GUEST_ORIGIN, 'Set NEXT_PUBLIC_GUEST_ORIGIN to a separate HTTPS origin when deploying to a custom NEXT_PUBLIC_SITE_URL')
+    assert.notEqual(new URL(env.NEXT_PUBLIC_GUEST_ORIGIN).origin, siteOrigin, 'NEXT_PUBLIC_GUEST_ORIGIN must differ from NEXT_PUBLIC_SITE_URL')
+  }
 }
 const run = (cmd: string, args: string[], cwd = process.cwd()) =>
   execFileSync(cmd, args, {cwd, env, stdio: 'inherit'})
