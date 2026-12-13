@@ -91,11 +91,48 @@ The Plugins sidebar lists folder plugins under the connected folder’s name. Re
 
 The setup API also exposes `sound` for instruments, `worklet` for DSP, `effect` for per-voice processing and `register` for Pattern functions. See [LoFi](../plugins/lofi/index.js) for a chain and [Fold Synth](../plugins/fold-synth/index.js) for an instrument. A bundled plugin can supply `face.jsx` and `art/`. The typed manifest lives in `lib/contracts.ts` and the loader in `lib/extensions/plugins.ts`.
 
+### Build a scene
+
+In a bundled plugin, set `"ui": "face.js"` in `plugin.json` and export one [scene](../lib/scene.ts). For example, a plugin with a `drive` parameter and a 640 × 200 faceplate at `art/skin.webp` can use this entire file.
+
+```js
+import {scene} from '../../lib/scene'
+
+export default scene({
+  panel: true,
+  assets: {panel: 'skin.webp'},
+  draw(g) {
+    g.dial('drive', 72, 100, 56)
+    g.screen([190, 38, 250, 118], (g, {audio}) => {
+      g.needle(125, 110, 92, -48 + 96 * audio.peak, '#ed4824', 2)
+    })
+  }
+})
+```
+
+`draw(g, face)` lays out native controls. Use `g.dial` for a pointer on a printed dial and `g.knob(name, cx, cy, size, imageKey?)` for a whole knob. Add `g.image(key, x, y, w, h)`, `g.fader(name, x, y, length, vertical?)`, `g.button(name, x, y, label)` or `g.xy([xName, yName], [x, y, w, h])` for normalized parameters. Each name must match the manifest. The host handles scaling, keyboard input, edit history and windows. See [Anima](../plugins/anima/face.js) for a printed panel and its slider.
+
+For a custom size, replace `panel: true` with `width` and `height`. Use `face.jsx` to return JSX from `draw` when you need it, as [Fretboard](../plugins/fretboard/face.jsx) does. Every custom face exports a scene as its default. Put image filenames in `assets` and layout coordinates in `draw`. For an animated display, pass `paint` to `g.screen` or `<Screen>`.
+
+Only the screen repaints each frame. Its local drawing tools are `g.line`, `g.needle`, `g.glow`, `g.waveform`, `g.text` and the raw `g.ctx`. The second argument supplies seconds (`time`), fractional `bar` and `beat` from zero, track `audio` and the plugin `meter`. Use bar position for music sync. For a track display, use `audio.attack` for a short response to a rise in level, `audio.peak` for instantaneous amplitude, and `audio.bass`, `audio.mid` or `audio.treble` for frequency bands. The same values are available as `meter.audio` outside a screen. `meter.stereo()` returns the two channel peaks. Reuse a typed array for `meter.scope(samples)` or `meter.spectrum(bins)`. All faces on a track share the same analyser snapshot.
+
+### Preview, render and check
+
+Run `pnpm dev` in the checkout and open [/scene](http://127.0.0.1:3128/scene) to see the actual controls and artwork. The bench edits its own example code. Cover frames use a fixed test spectrum. Check sound and live reactions in Studio.
+
+```sh
+pnpm scene preview anima
+pnpm scene render demo --bar 4.25 --scale 2
+pnpm scene test
+```
+
+Preview prints the URL. Render writes PNGs to `renders/scenes`. Test checks loading, dimensions and keyboard edits in Chrome. Omit the ID to check everything. Set the same `PORT` on both commands when using a different dev port.
+
 ### Plugin windows
 
 In the rack, the diagonal arrow opens a resizable browser window. The overlapping rectangles float the panel inside Studio. You can also detach a floating panel from its title bar. **Dock** brings it back. Allow pop-ups for this site if the browser blocks them. Keep 128 Computer open to run the audio engine. Switching songs closes its plugin windows.
 
-Use the face's `frame` subscription for animation. It follows the window that displays the face. For custom DOM work, use the element's `ownerDocument` and its `defaultView`.
+Use the face's `frame` subscription for animation. It follows the window that displays the face. Ordinary faces run at up to about 30 fps while visible, slow down for reduced motion and sleep after the transport stops. A callback can return true while a background operation is pending. Use `frame(callback, {audition:true})` for live input that can arrive while stopped. For custom DOM work, use the element's `ownerDocument` and its `defaultView`.
 
 ### Instruments, track inserts and sidechains
 
@@ -125,41 +162,42 @@ All documentation fields are optional. Add them to `plugin.json` so the same tex
 
 The **?** link in the plugin browser, rack and floating window opens the manual. For published plugins without `docs`, it opens `/plugins/<id>`. Both `oneTwentyEight.plugins()` and `/plugins.json` provide the resolved `docsUrl` and the combined list of examples. Read one entry with `JSON.parse(await oneTwentyEight.docs('plugin:sixty'))`. A bundled manual appears in `manual` as Markdown. External manuals stay links.
 
-## Animate a cover with the sticker engine
+## Draw and animate a cover
 
 The still cover stays in `covers/<style>/cover.jsx`. A trusted checkout can add a playback overlay in `covers/<style>/motion/<art>.jsx`. The `art` parameter of `@cover` selects the file, defaulting to the song slug. For example, `// @cover artwork paper {art: 'iron-bend'}` uses [Iron Bend's scene](../covers/artwork/motion/iron-bend.jsx).
 
-Return SVG in the 400 × 500 cover coordinates. Register each moving part with `reg`. The same name can control multiple elements, like the ink and outline of a sticker. This example lights a star just above the saxophone on a horn attack.
+In `cover.jsx`, export `scene({draw(g, {song, ink}) { g.text(song.title, 24, 70, ink) }})` from the same API. Static helpers draw SVG in 400 × 500 coordinates. Use `g.image(url)`, `g.rect(x,y,w,h,fill)`, `g.circle(cx,cy,r,fill)` or return SVG JSX. The still is also the social preview and reduced-motion fallback.
 
-```jsx
-import {play} from '../../../components/motion/animate'
+For motion, export a single transparent layer in the selected motion file. This is a complete audio-reactive overlay.
 
-export default function Scene({reg}) {
-  return <path ref={reg('star')} fill="#fff4ae" opacity="0"
-    d="M349 207l4 13 13 4-13 4-4 13-4-13-13-4 13-4Z"/>
-}
+```js
+import {scene} from '../../../lib/scene'
 
-export function react(parts, kind, count, detail, hit) {
-  if (hit?.track === 'horn') {
-    play(parts.star, [{opacity: 1, offset: .08}, {opacity: 0}], 350)
+export default scene({
+  fps: 12,
+  cues: ['bass'],
+  paint(g, {audio, cue}) {
+    g.glow(172, 226, 42, '#ffd490', .24 * audio.bass + .12 * cue)
   }
-}
+})
 ```
 
-- On a scheduled note, `kind` is the instrument family, `detail` identifies the drum when known, and `hit` carries the track label, value and duration in seconds. Use the track label for exact choreography. Inferred drum hits and sticker previews have no scheduled note.
-- For sliced drums, set `drum` on the note value, for example `{drum: 'snare'}`. Give successive hits of a rapid fill a zero-based `drumRoll` index to alternate hands. For a recording with several strokes in one note, `{drum: 'kick', drumSteps: ['kick', 'hat', 'snare', null]}` places the strokes at equal subdivisions of the note. The first step is already played by the note. Use up to 32 steps and leave rests as `null`.
-- On `beat`, the count is the zero-based quarter note. On `frame`, it is the fractional bar position and `detail` indicates playback. Derive long movements from that position to follow seeks and tempo changes. Update the registered elements directly instead of re-rendering React every frame.
-- On a frame, the sixth argument to `react` is a shared, read-only snapshot of the master mix. Use `spectrum.bass`, `spectrum.mid` or `spectrum.treble` for a smoothed value from 0 to 1. Read it immediately. The next frame reuses the same object.
-- The shared clock and hit queue live in `components/motion/bus.ts`. The `useMotion` hook subscribes and cleans up. Live covers unmount the overlay on pause or reduced motion. Social images use only the still renderer.
-- For artwork covers, the release archive includes the matching public song's JPEG print, optional scene and same-name JPEG background. Check the archive list in `scripts/catalog.ts` before using other assets.
+`paint` gets the same local canvas tools as a plugin screen. The cover clock follows the song through seeks and video clips. Use `audio.bass`, `audio.mid` and `audio.treble` for mix energy, `cue` for the envelope from named tracks, and `strength` for a bar curve. Cover + vinyl exports read energy from the rendered audio. An imported mix has no track cues. Keep the still underneath the animation and leave scheduling and cleanup to Studio.
+
+For fast hits, set `decay: .15` to snap to full intensity and fade exponentially with a 150 ms time constant. The default envelope rises gradually. Use exact track labels from the song, including after any track rename. [Birdstrike](../covers/artwork/motion/birdstrike.jsx) follows the roll, reinforced kick and crash.
+
+Live motion stops on pause and respects reduced motion. Sticker reactions use the same audio bus. See the [drum cue guide](../songs/README.md#give-the-drummer-the-right-hits) for sliced hits.
+
+For artwork covers, the release archive includes the matching public song's JPEG print, optional scene and same-name JPEG background. Check the archive list in `scripts/catalog.ts` before using other assets.
 
 ### Photographic covers
 
-[Iron Bend](../covers/artwork/motion/iron-bend.jsx) lays a second photograph of the elevated track over its print, and exports a scene and a reaction from [film](../components/motion/film.tsx).
+[Iron Bend](../covers/artwork/motion/iron-bend.jsx) lays a second photograph of the elevated track over its print, and exports a single `scene({print, plate, fragment, ...})`.
 
 - Import the matching JPEG as `print`. An optional `plate` adds a second exposure from the motion directory.
 - Set `fps` for the stepped cadence, `cues` for the track labels and `curve` for the intensity at each one-based bar number. The shared playback clock interpolates between those points.
-- Set `band` to `'bass'`, `'mid'` or `'treble'` to send that level to the shader as `audio`. It defaults to zero. Keep its effect local to one detail and preserve the scene at zero.
+- Set `band` to `'bass'`, `'mid'` or `'treble'` to send that level to the shader as `audio`. It defaults to zero. The `vec3 bands` uniform also supplies bass, mid and treble in `x`, `y` and `z` for independent details. Preserve the scene at zero.
+- Use an optional `prepare(gl)` to upload procedural textures once after the program is linked. Units 0 and 1 belong to the print and plate. [Silver Halide](../covers/artwork/motion/silver-halide.jsx) grows its frost on unit 2. Use a repeatable seed so a clip matches playback. Try `/scene?id=silver-halide&live=1` in development to adjust its layers.
 - Supply a WebGL 2 fragment with `vec3 expose(vec2 p, vec3 c)`. The top-left corner is (0, 0) in a 640 × 800 print. Return the original color `c` wherever nothing moves. Sample the print with `photo(p)` and the optional plate with `texture(layer, p/size).rgb`.
 - `t` is stepped song time in seconds, `bar` is the zero-based fractional position, `strength` follows the curve and `cue` rises and fades on matching notes. The original SVG stays visible if WebGL 2 or a texture is unavailable.
 

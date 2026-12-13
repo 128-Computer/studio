@@ -30,6 +30,7 @@ test('library pull requests map songs, plugins and pack manifests back', () => {
   assert.equal(mapPath('library', 'songs/night-bus.js'), 'songs/night-bus.js')
   assert.equal(mapPath('library', 'README.md'), 'export/library/README.md')
   assert.equal(mapPath('library', 'songs/_draft.js'), null)
+  assert.equal(mapPath('library', 'lib/scene.ts'), 'lib/scene.ts')
   assert.equal(mapPath('library', 'lib/engine.ts'), null)
 })
 

@@ -4,7 +4,9 @@
 // faces, live meters for a track, undo for edits made on a face, and the set
 // of open plugin windows. The contract is in lib/agent-guide.md.
 import {useEffect, useMemo, useState, useSyncExternalStore} from 'react'
+import {sceneView} from '../../components/scenes/view'
 import {pluginPopup} from './pluginPopup'
+import {trackSignal} from './trackSignal'
 import {insertMeter} from '../audio/pluginTracks'
 import * as engine from '../audio/engine'
 import {bundledManifest} from './plugins'
@@ -59,41 +61,33 @@ export function unitsIn(text: string, manifests: PluginManifest[]) {
   return out.sort((a, b) => a.call.at - b.call.at)
 }
 
-// A face is a React component, or {render(el, props) → {update, destroy}}.
-// It comes from the plugin module's `ui` export, or the manifest's `ui` file.
-const faces = new Map()
-export function loadFace(m) {
-  const mod = engine.loadedPlugins().find(p => p.id === m.id)?.module
-  if (mod?.ui) return Promise.resolve(mod.ui)
-  if (!m.ui) return Promise.resolve(null)
-  if (!faces.has(m.id)) {
-    const file = String(m.ui).replace(/^\.\//, '')
-    const p = /\.jsx$/.test(file) ? import(`../../plugins/${m.id}/${file.slice(0, -4)}.jsx`)
-      : /\.js$/.test(file) ? import(`../../plugins/${m.id}/${file.slice(0, -3)}.js`) : Promise.reject(new Error('ui must be a .js or .jsx file'))
-    faces.set(m.id, p.then(x => x.default ?? x.ui ?? (x.render ? x : null)).catch(e => { console.warn(`[128] ${m.id} face: ${e.message}`); return null }))
-  }
-  return faces.get(m.id)
+// Each bundled face has a single scene export. Parameter-only plugins
+// use the host's automatic controls without loading a visual module.
+const faces = new Map<string,Promise<Awaited<ReturnType<typeof readFace>>>>()
+async function readFace({id,ui}: PluginManifest) {
+  const module = ui === 'face.js' ? await import(`../../plugins/${id}/face.js`)
+    : ui === 'face.jsx' ? await import(`../../plugins/${id}/face.jsx`) : null
+  const view = sceneView(module?.default)
+  const layers = Object.fromEntries(await Promise.all(
+    Object.entries<string>(view.assets ?? {}).map(async ([key,src]) => {
+      const url = '/plugins/'+id+'/art/'+src
+      const image = new Image()
+      image.src = url
+      await image.decode().catch(()=>{ throw Error('Missing image '+src) })
+      return [key,{url}]
+    })
+  ))
+  return {view,art:{layers}}
 }
 
-// ─── Artwork ───────────────────────────────────────────────
-// A face may ship images in plugins/<id>/art/ with an art.json listing each
-// layer's place at 1x. Loaded once, images decoded before the face shows.
-const arts = new Map()
-const ART = (() => { try { return import.meta.webpackContext('../../plugins', {recursive: true, regExp: /^\.\/[^/]+\/art\/art\.json$/}) } catch { return null } })()
-export const assetUrl = (m, file) => `/plugins/${m.id}/${String(file).replace(/^\.?\//, '')}`
-export function loadArt(m) {
-  if (typeof window === 'undefined') return Promise.resolve(null)
-  if (!arts.has(m.id)) {
-    const key = `./${m.id}/art/art.json`, dir = assetUrl(m, 'art/')
-    arts.set(m.id, Promise.resolve(ART?.keys().includes(key) ? ART(key) : null).then(async a => {
-      if (!a?.layers) return null
-      const layers: Record<string, {src: string, url: string}> = {}
-      for (const [k, l] of Object.entries<{src: string}>(a.layers)) layers[k] = {...l, url: dir + l.src}
-      await Promise.all(Object.values(layers).map(l => { const img = new Image(); img.src = l.url; return img.decode().catch(() => console.warn(`[128] ${m.id} art: ${l.src} didn't load`)) }))
-      return {...a, layers}
-    }).catch(() => null))
-  }
-  return arts.get(m.id)
+export function loadFace(m: PluginManifest) {
+  if (!m.ui) return Promise.resolve(null)
+  if (!faces.has(m.id)) faces.set(m.id, readFace(m).catch(error=>{
+    faces.delete(m.id)
+    console.warn('[128] '+m.id+' face: '+error.message)
+    return null
+  }))
+  return faces.get(m.id)
 }
 
 // ─── Meters ────────────────────────────────────────────────
@@ -119,37 +113,32 @@ function watchHaps() {
 }
 function unwatchHaps() { if (--users <= 0 && offHaps) { latest.clear(); offHaps(); offHaps = null; users = 0 } }
 
-const frameCache = new Map()
 export function meterFor(trackId, instrument?: string) {
-  const analyser = () => {
-    if (!engine.getState().playing) return null
-    const i = engine.trackIds().indexOf(trackId)
-    return i < 0 ? null : G.webaudio?.analysers?.[i + 1] ?? null
-  }
-  let buf = null
-  const read = () => {
-    const now = performance.now()
-    const c = frameCache.get(trackId)
-    if (c && now - c.at < 8) return c
+  const analyser = () => engine.getState().playing ? engine.trackAnalyser(trackId) : null
+  const signal = () => {
     const a = analyser()
-    let rms = 0, peak = 0
-    if (a) {
-      if (!buf || buf.length !== a.fftSize) buf = new Float32Array(a.fftSize)
-      a.getFloatTimeDomainData(buf)
-      let s = 0
-      for (let k = 0; k < buf.length; k += 2) { const v = buf[k]; s += v * v; const m = v < 0 ? -v : v; if (m > peak) peak = m }
-      rms = Math.sqrt(s / (buf.length / 2))
-    }
-    const out = {at: now, rms: Math.min(1, rms), peak: Math.min(1, peak)}
-    frameCache.set(trackId, out)
-    return out
+    return a ? trackSignal(a) : undefined
+  }
+  function copy(target, data) {
+    if (!data) { target.fill(0); return false }
+    if (target.length >= data.length) target.set(data)
+    else for (let i=0; i<target.length; i++) target[i] = data[i]
+    return true
   }
   return {
     analyser,
-    level: () => read().rms,
-    peak: () => read().peak,
-    scope(target) { const a = analyser(); if (!a) return target.fill(0), false; if (target.length >= a.fftSize) a.getFloatTimeDomainData(target); else { const t = new Float32Array(a.fftSize); a.getFloatTimeDomainData(t); target.set(t.subarray(0, target.length)) } return true },
-    spectrum(target) { const a = analyser(); if (!a) return target.fill(0), false; a.getByteFrequencyData(target); return true },
+    audio: {
+      get bass() { return signal()?.band(40,130) ?? 0 },
+      get mid() { return signal()?.band(1500,4000) ?? 0 },
+      get treble() { return signal()?.band(7000,13000) ?? 0 },
+      get peak() { return signal()?.read().peak ?? 0 },
+      get attack() { return signal()?.read().attack ?? 0 },
+    },
+    stereo: () => engine.trackPeaks(trackId),
+    level: () => signal()?.read().rms ?? 0,
+    peak: () => signal()?.read().peak ?? 0,
+    scope: target => copy(target, signal()?.read().samples),
+    spectrum: target => copy(target, signal()?.spectrum()),
     insert: (name: string) => insertMeter(G.webaudio, trackId, name),
     event: () => latest.get(trackId),
     onNote(fn: (event: any, duration: number) => void) {

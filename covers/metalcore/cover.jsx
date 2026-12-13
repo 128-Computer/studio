@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Blackthorn. All geometry is drawn in the cover kit's 400 × 500 viewBox.
+import {scene} from '../../lib/scene'
 const clamp = (n, lo, hi) => Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo
 const series = (n, fn) => Array.from({length: n}, (_, i) => fn(i))
 const round = x => +x.toFixed(1)
@@ -250,7 +251,7 @@ function Caption({name, song, kit, credits, params, bone, red}) {
   </>
 }
 
-export default function Blackthorn({song, facts, credits, params, ground, ink, rand, kit}) {
+function Blackthorn(kit, {song, facts, credits, params, ground, ink, rand}) {
   const paper = kit.PAIRS.find(p=>p.id==='paper')
   const black = paper.ink, bone = paper.ground
   // Print the selected accent against the paper pair. Use the brighter
@@ -286,3 +287,5 @@ export default function Blackthorn({song, facts, credits, params, ground, ink, r
     <path fill={bone} opacity=".68" d={wearPath(rand('lint'),Math.round(980*wear),.83)}/>
   </>
 }
+
+export default scene({draw: Blackthorn})

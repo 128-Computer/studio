@@ -127,8 +127,9 @@ test('sharing round trips Unicode and bounds compressed input after inflation', 
 
 test('extension guide contains a valid plugin, song and map', async () => {
   const docs = await readFile('docs/EXTENSIONS.md', 'utf8')
-  const blocks = [...docs.matchAll(/```(json|js)\n([\s\S]*?)\n```/g)].map(m => m[2])
-  const [plugin, setup, song, pack, map] = blocks
+  const blocks = [...docs.matchAll(/```(json|js)\n([\s\S]*?)\n```/g)]
+  const [plugin, pack, map] = blocks.filter(m => m[1] === 'json').map(m => m[2])
+  const [setup, song] = blocks.filter(m => m[1] === 'js').map(m => m[2])
   validatePlugin('quiet', JSON.parse(plugin), true)
   assert.match(setup, /chain\('quiet'/)
   assert.equal((await validateSong(song)).ok, true)

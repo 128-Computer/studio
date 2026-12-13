@@ -51,7 +51,7 @@ export async function renderMp3(code: string, {onProgress}: {onProgress?: (fract
 
 // A same-origin frame can pass float buffers directly. Only the CLI needs base64.
 export async function renderInFrame(code: string, onChunk?: (samples: Float32Array) => void, onProgress?: (fraction: number) => void,
-  options: {compareMaster?: import('./audio/masterFx').Master | false, mix?: import('./contracts').Mix, from?: number, to?: number, tail?: number, tracks?: string[], capture?: 'post' | 'pre', signal?: AbortSignal} = {}) {
+  options: {onNote?: import('./contracts').RenderOptions['onNote'], compareMaster?: import('./audio/masterFx').Master | false, mix?: import('./contracts').Mix, from?: number, to?: number, tail?: number, tracks?: string[], capture?: 'post' | 'pre', signal?: AbortSignal} = {}) {
   const {signal, ...range} = options
   signal?.throwIfAborted()
   const frame = Object.assign(document.createElement('iframe'), {src: '/render', title: 'render', hidden: true})

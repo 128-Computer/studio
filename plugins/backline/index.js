@@ -16,6 +16,7 @@ export default async function setup({chain, insert, worklet}) {
     const tau = seconds => 1 - Math.exp(-1 / (fs * seconds))
     const pole = f => 1 - Math.exp(-2 * Math.PI * f / fs)
     const smooth = tau(.006), attack = tau(.008), recovery = tau(.087)
+    const wooferPole = pole(155)
     const tightPole = pole(290), micPole = pole(2470), dc = pole(42)
     // A different cone and mic position in each channel, in series with
     // the preamp. Direct form II, with constants calculated once.
@@ -83,6 +84,7 @@ export default async function setup({chain, insert, worklet}) {
         this.to = o.params
         this.live = o.live
         this.nextMeter = 0
+        this.woofer = this.excursion = 0
         this.leftPeak = this.rightPeak = 0
         this.q = []
         this.port.onmessage = ({data}) => {
@@ -103,12 +105,16 @@ export default async function setup({chain, insert, worklet}) {
           out[0][i] = this.l(input[0]?.[i] ?? 0,p)
           out[1][i] = this.r((input[1] ?? input[0])?.[i] ?? 0,p)
           if (this.live) {
+            // Meter the low end after the cabinet. Keep this outside the audio path.
+            this.woofer += wooferPole*((out[0][i]+out[1][i])*.5-this.woofer)
+            this.excursion = Math.max(this.excursion, Math.abs(this.woofer))
             this.leftPeak = Math.max(this.leftPeak, Math.abs(out[0][i]))
             this.rightPeak = Math.max(this.rightPeak, Math.abs(out[1][i]))
           }
         }
         if (this.live && currentFrame >= this.nextMeter) {
-          this.port.postMessage({left: this.leftPeak, right: this.rightPeak})
+          this.port.postMessage({left: this.leftPeak, right: this.rightPeak, bass: this.excursion})
+          this.excursion = 0
           this.nextMeter = currentFrame + fs / 30
           this.leftPeak = this.rightPeak = 0
         }

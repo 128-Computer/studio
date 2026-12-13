@@ -1,5 +1,6 @@
 'use client'
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {scene} from '../../lib/scene'
 import {useEffect, useRef} from 'react'
 
 const W = 640, H = 248
@@ -10,22 +11,37 @@ const abs = {position: 'absolute', pointerEvents: 'none'}
 
 // The glow belongs to the track. Keep the printed sun visible between notes.
 function Horizon({kit: {Img}, art, meter, frame, off}) {
-  const light = useRef(null)
+  const light = useRef(null), lanes = useRef([])
   useEffect(() => {
-    let last = 0
+    let last = 0, travel = 0
     return frame(dt => {
       const level = off ? 0 : Math.min(1, meter.level() * 9)
       last = Math.max(level, last * Math.exp(-dt * 4.6))
       light.current.style.opacity = last.toFixed(3)
+      const air = off ? 0 : meter.audio.treble
+      travel += dt*(.08+.24*last+.14*air)
+      lanes.current.forEach((path,i)=>{
+        const u = (travel*(1+i*.14)+.34*i)%1
+        path.style.strokeDashoffset = String(1-u)
+        path.style.opacity = String(Math.min(1,(last+air)*Math.sin(Math.PI*u)*1.65))
+      })
     })
   }, [meter, frame, off])
   return <div style={{...abs, left: 12, top: 12, width: 224, height: 224, overflow: 'hidden',
     borderRadius: 5, boxShadow: '0 1px 0 #728188, 0 -1px 2px #000, 0 0 0 3px #0d1b21',
     background: 'linear-gradient(#cb3010, #ff7b29 46%, #00222f 47%)'}}>
-    <Img art={art} name="coast"/>
+    <Img art={art} name="coast" x={0} y={0} w={224} h={224}/>
     <div ref={light} style={{...abs, inset: 0, opacity: 0, mixBlendMode: 'screen',
       background: 'radial-gradient(circle 76px at 61.5% 42%, #ffd675 0%, #fb813c9c 60%, transparent 100%)'}}/>
     <svg viewBox="0 0 224 224" width="224" height="224" style={{...abs}} aria-hidden="true">
+      {/* Follow the three lanes already painted into the sleeve. */}
+      <g fill="none" stroke="#fff7b3" strokeLinecap="round" style={{mixBlendMode:'screen'}}>
+        {['M70 115 Q-42 121 85 130 C240 141 218 149 0 177',
+          'M38 122 C158 139 265 140 144 161 Q50 176 2 218',
+          'M70 126 C263 139 249 155 170 172 Q94 190 72 224'].map((d,i)=>
+          <path key={i} d={d} ref={el=>{lanes.current[i]=el}} pathLength="1" strokeDasharray=".075 .925"
+            strokeWidth={1+i*.8} opacity="0"/>)}
+      </g>
       <g transform="translate(14 30) skewX(-13)" fill={paper}>
         <text fontFamily={font} fontSize="25" fontWeight="1000" letterSpacing="-1.2"
           stroke={paper} strokeWidth=".65" textLength="197" lengthAdjust="spacingAndGlyphs">SLIPSTREAM</text>
@@ -53,7 +69,7 @@ function Dial({kit: {Knob, Img}, art, spec, x, y}) {
             strokeWidth={mark ? 1.8 : 1.1} stroke={lit ? orange : mark ? paper : '#94a3a0'}/>
         })}
       </svg>
-      <Img art={art} name="dial" style={{filter: 'drop-shadow(1px 3px 3px #040b0fc9)'}}/>
+      <Img art={art} name="dial" x={10} y={10} w={60} h={60} style={{filter: 'drop-shadow(1px 3px 3px #040b0fc9)'}}/>
       {!locked && <svg width="80" height="80" viewBox="-40 -40 80 80" aria-hidden="true">
         <g transform={`rotate(${t*270-135})`}>
           <path d="M0 -22 V-10" stroke="#fffbdf" strokeWidth="4.3" strokeLinecap="round"/>
@@ -71,7 +87,7 @@ function Dial({kit: {Knob, Img}, art, spec, x, y}) {
   </Knob>
 }
 
-export default function Slipstream({kit, art, meter, frame, off, specs}) {
+function Slipstream(kit, {art, meter, frame, off, specs}) {
   return <div style={{position: 'relative', width: W, height: H, borderRadius: 9, overflow: 'hidden',
     background: 'repeating-linear-gradient(#f7fcff04 0 1px, #030e1106 1px 2px, transparent 2px 4px), linear-gradient(115deg, #344951, #213a44 46%, #12242e 100%)',
     boxShadow: 'inset 0 1px 0 #ffffff70, inset 0 -3px 2px #061117, inset 0 0 0 1px #0e181e, inset 0 0 22px #0e171d50'}}>
@@ -84,4 +100,12 @@ export default function Slipstream({kit, art, meter, frame, off, specs}) {
       x={315 + i%3 * 126} y={54 + Math.floor(i/3) * 117}/>)}
   </div>
 }
-Slipstream.size = {width: W, height: H}
+
+export default scene({
+  assets: {
+    'coast': 'coast.webp',
+    'dial': 'dial.webp',
+  },
+  width: W, height: H,
+  draw: Slipstream,
+})

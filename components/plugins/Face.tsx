@@ -6,7 +6,7 @@
 import React, {createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
 import {splitTracks} from '../../lib/song/parse'
 import {readParams, writeParam, formatValue, findCalls} from '../../lib/extensions/pluginParams'
-import {loadFace, loadArt, assetUrl, meterFor, watchHaps, unwatchHaps, beginEdit, endEdit, undoEdit, redoEdit} from '../../lib/extensions/pluginUi'
+import {loadFace, meterFor, watchHaps, unwatchHaps, beginEdit, endEdit, undoEdit, redoEdit} from '../../lib/extensions/pluginUi'
 import * as hardware from './Hardware'
 import * as ink from './ink'
 import css from './plugins.module.css'
@@ -15,6 +15,7 @@ const Ctx = createContext(null)
 import {runtime as G} from '../../lib/audio/hot'
 import {adjustInsert} from '../../lib/audio/pluginTracks'
 import {onFrame} from '../../lib/audio/frame'
+import {subscribe} from '../../lib/audio/engine'
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const t01 = (v, s) => (v - s.min) / ((s.max - s.min) || 1)
 const fromT = (t, s) => s.min + clamp(t, 0, 1) * (s.max - s.min)
@@ -128,17 +129,17 @@ function DefaultFader({t, vertical, length, thickness, theme}) {
   </svg>
 }
 
-// Artwork helpers. Layers come from art.json; positions are 1x face pixels.
+// Artwork helpers. Images come from scene assets; positions are 1x face pixels.
 const imgStyle: React.CSSProperties = {position: 'absolute', pointerEvents: 'none', userSelect: 'none', display: 'block'}
 function Img({art, name, x, y, w, h, style}) {
   const l = art?.layers?.[name]
   if (!l) return null
-  return <img src={l.url} alt="" draggable={false} style={{...imgStyle, left: x ?? l.x, top: y ?? l.y, width: w ?? l.w, height: h ?? l.h, ...style}}/>
+  return <img src={l.url} alt="" draggable={false} style={{...imgStyle, left: x ?? 0, top: y ?? 0, width: w, height: h, ...style}}/>
 }
 // Inside a <Knob>: the lit body stays still and only the pointer turns, so the light doesn't move.
 function KnobArt({art, name, t, size, from = -135, to = 135}) {
   const body = art?.layers?.[`knob-${name}-body`], ptr = art?.layers?.[`knob-${name}-pointer`]
-  const s = {...imgStyle, left: 0, top: 0, width: size ?? body?.w, height: size ?? body?.h}
+  const s = {...imgStyle, left: 0, top: 0, width: size, height: size}
   return <span style={{position: 'relative', display: 'block', width: s.width, height: s.height}}>
     {body && <img src={body.url} alt="" draggable={false} style={s}/>}
     {ptr && <img src={ptr.url} alt="" draggable={false} style={{...s, transform: `rotate(${from + t * (to - from)}deg)`}}/>}
@@ -146,15 +147,14 @@ function KnobArt({art, name, t, size, from = -135, to = 135}) {
 }
 function SwitchArt({art, name, on, style}) {
   const l = art?.layers?.[`switch-${name}-${on ? 'on' : 'off'}`] ?? art?.layers?.[`switch-${name}-off`]
-  return l ? <img src={l.url} alt="" draggable={false} style={{...imgStyle, position: 'relative', width: l.w, height: l.h, ...style}}/> : null
+  return l ? <img src={l.url} alt="" draggable={false} style={{...imgStyle, position: 'relative', ...style}}/> : null
 }
 function CapArt({art, name, style}) {
   const l = art?.layers?.[`fader-${name}-cap`]
-  return l ? <img src={l.url} alt="" draggable={false} style={{...imgStyle, width: l.w, height: l.h, ...style}}/> : null
+  return l ? <img src={l.url} alt="" draggable={false} style={{...imgStyle, ...style}}/> : null
 }
-const hasArt = (art, ...names) => !!art && names.every(n => art.layers?.[n])
 
-export const kit = {Knob, Fader, Switch, Img, KnobArt, SwitchArt, CapArt, hasArt, ...hardware, ...ink}
+export const kit = {Knob, Fader, Switch, Img, KnobArt, SwitchArt, CapArt, ...hardware, ...ink}
 
 // Faces that don't bring their own: one knob per param.
 function Plain({specs, track, plugin}) {
@@ -173,7 +173,8 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
     // Some browsers defer localhost requests from a blank popup. Resolve
     // the studio's cached images here and free the URLs when the face leaves.
     const assets: string[] = []
-    Promise.all([loadFace(unit.plugin), loadArt(unit.plugin)]).then(async ([f, a]) => {
+    loadFace(unit.plugin).then(async loaded => {
+      let a = loaded?.art
       if (!live) return
       if (mode === 'popup' && a?.layers) {
         const layers = {...a.layers}
@@ -191,7 +192,7 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
         }))
         a = {...a, layers}
       }
-      if (live) { setArt(a); setFace(() => f) }
+      if (live) { setArt(a); setFace(() => loaded?.view ?? null) }
     })
     return () => {
       live = false
@@ -274,9 +275,17 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
   useEffect(() => { watchHaps(); return unwatchHaps }, [])
 
   // Only subscribe while this face is on screen.
-  const subs = useRef(new Set<(dt: number, seconds: number) => void>())
+  const subs = useRef(new Set<(dt: number, seconds: number) => boolean | void>())
   const root = useRef(null)
-  const frame = useCallback(fn => { subs.current.add(fn); return () => { subs.current.delete(fn) } }, [])
+  const wake = useRef<() => void>(null)
+  useLayoutEffect(() => { wake.current?.() }, [code, override, unit.off])
+  const interactive = useRef(new Set())
+  const frame = useCallback((fn, {audition = false} = {}) => {
+    subs.current.add(fn)
+    if (audition) interactive.current.add(fn)
+    wake.current?.()
+    return () => { subs.current.delete(fn); interactive.current.delete(fn) }
+  }, [])
   useEffect(() => {
     const doc: Document = root.current.ownerDocument
     const host = doc.defaultView
@@ -288,19 +297,39 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
       id = host.requestAnimationFrame(next)
       return () => host.cancelAnimationFrame(id)
     }
-    let unsubscribe: () => void, last = 0, seen = true
+    const reduced = host.matchMedia('(prefers-reduced-motion: reduce)')
+    let unsubscribe: (() => void) | undefined, last = 0, seen = true, settle = 0
+    const stop = () => { unsubscribe?.(); unsubscribe = undefined; last = 0 }
     const tick = now => {
+      const manual = interactive.current.size > 0
+      if (!manual && last && now-last < (reduced.matches ? 150 : 32)) return
+      if (meter.playing()) settle = now + 1600
       const dt = Math.min(.1, last ? (now - last) / 1000 : 1 / 60)
       last = now
-      for (const fn of subs.current) { try { fn(dt, now / 1000) } catch (e) { console.warn('[128] face frame', e) } }
+      let pending = false
+      for (const fn of subs.current) {
+        try { if (fn(dt, now / 1000) === true) pending = true } catch (e) { console.warn('[128] face frame', e) }
+      }
+      if (!manual && !pending && now >= settle) stop()
     }
-    const run = () => { unsubscribe?.(); last = 0; if (seen && !doc.hidden) unsubscribe = animate(tick) }
+    const run = () => {
+      if (!seen || doc.hidden) stop()
+      else if (!unsubscribe && subs.current.size) unsubscribe = animate(tick)
+    }
+    wake.current = run
+    const unlisten = subscribe(() => { if (meter.playing()) run() })
     const io = new host.IntersectionObserver(([e]) => { seen = e.isIntersecting; run() })
     if (root.current) io.observe(root.current)
     doc.addEventListener('visibilitychange', run)
     run()
-    return () => { unsubscribe?.(); io.disconnect(); doc.removeEventListener('visibilitychange', run) }
-  }, [])
+    return () => {
+      wake.current = null
+      stop()
+      unlisten()
+      io.disconnect()
+      doc.removeEventListener('visibilitychange', run)
+    }
+  }, [meter])
 
   const [width, setWidth] = useState(0)
   useLayoutEffect(() => {
@@ -322,8 +351,8 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
     write(pairs)
     endEdit(codeRef.current)
   }
-  const props = {edit: {begin, set, end, commit}, params: values, patterned, specs: unit.specs, set: (n, v) => { begin(); set(n, v); end() }, reset, meter, analyser: meter.analyser,
-    frame, toggleBypass: onToggle, theme, size, track: {id: track.id, name: track.name}, plugin: unit.plugin, fn: unit.base ?? unit.fn, off: !!unit.off, art, asset: f => assetUrl(unit.plugin, f), kit, React, h: React.createElement}
+  const props = {edit: {begin, set, end, commit}, params: values, patterned, specs: unit.specs, set: (n, v) => { begin(); set(n, v); end() }, reset, meter,
+    frame, toggleBypass: onToggle, theme, size, track: {id: track.id, name: track.name}, plugin: unit.plugin, fn: unit.base ?? unit.fn, off: !!unit.off, art, kit}
 
   const keys = e => {
     if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return
@@ -336,15 +365,8 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
     style={{width: mode === 'popup' ? 'min(100%, calc((100dvh - 56px) * ' + (design.width / design.height) + '))' : undefined, height: scale ? design.height * scale : undefined, aspectRatio: scale ? undefined : `${design.width} / ${design.height}`, '--theme': theme}}>
     {face && scale > 0 && <Ctx.Provider value={ctx}>
       <div className={css.stage} style={{width: design.width, height: design.height, transform: `scale(${scale})`}}>
-        {face.render ? <Imperative face={face} props={props}/> : React.createElement(face, props)}
+        {React.createElement(face, props)}
       </div>
     </Ctx.Provider>}
   </div>
-}
-
-function Imperative({face, props}) {
-  const el = useRef(null), inst = useRef(null)
-  useEffect(() => { inst.current = face.render(el.current, props); return () => inst.current?.destroy?.() }, [face]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { inst.current?.update?.(props) })
-  return <div ref={el} style={{width: '100%', height: '100%'}}/>
 }

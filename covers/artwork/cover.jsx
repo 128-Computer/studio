@@ -2,6 +2,7 @@
 // Next serves each print as a cacheable, content-hashed asset. Only the
 // server component layer (the static share-card rasterizer) needs inline bytes.
 // Small and card covers use the WebP copies from `pnpm images` when present.
+import {scene} from '../../lib/scene'
 const prints = import.meta.webpackContext('./prints', {recursive: false, regExp: /^\.\/[a-z0-9-]+\.jpg$/})
 const sized = {
   thumb: import.meta.webpackContext('./prints/thumb', {recursive: false, regExp: /^\.\/[a-z0-9-]+\.webp$/}),
@@ -19,8 +20,10 @@ function source(name, res) {
   return prints('./' + name + '.jpg').default.src
 }
 
-export default function Artwork({song, params, ink, kit, res = 'full'}) {
+function Artwork(kit, {song, params, ink, res = 'full'}) {
   const name = params.art || song.slug
   if (!available.has('./' + name + '.jpg')) return <kit.Title title={song.title} fill={ink}/>
-  return <image width="400" height="500" preserveAspectRatio="xMidYMid slice" href={source(name, res)}/>
+  kit.image(source(name, res))
 }
+
+export default scene({draw: Artwork})

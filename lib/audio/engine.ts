@@ -875,7 +875,10 @@ export function setBpm(bpm) {
 
 // Handy from the devtools console, and a seed for a future agent API.
 export const audioContext = (): AudioContext | undefined => webaudio?.getAudioContext?.()
-export const trackAnalyser = (index: number): AnalyserNode | undefined => webaudio?.analysers?.[index + 1]
+export function trackAnalyser(track: number | string): AnalyserNode | undefined {
+  const index = typeof track === 'number' ? track : order.indexOf(track)
+  return index < 0 ? undefined : webaudio?.analysers?.[index + 1]
+}
 export const inputAnalyser = () => G.masterTap?.pre?.l
 
 // For offline rendering: the raw song (code only, no browser mixer moves),

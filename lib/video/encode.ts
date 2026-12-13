@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output, WebMOutputFormat, canEncodeAudio, canEncodeVideo} from 'mediabunny'
 import {createFilm, sizes, type Design, type Shape} from './art'
+import {motionFor} from '../../components/scenes/covers'
 import {clip, RATE, type Range} from './audio'
 
 const fps = 30
@@ -16,7 +17,12 @@ export type Format = Awaited<ReturnType<typeof formatFor>>
 export async function encode(code: string, design: Design, range: Range, mix: AudioBuffer | null,
   format: Format, signal: AbortSignal, progress: (status: string, fraction: number) => void) {
   progress('Rendering audio', 0)
-  const {buffer: original, bpm} = await clip(code, design.song.bpm, mix, range, signal, p => progress('Rendering audio', p * .25))
+  const tracks = design.scene === 'cover' && motionFor(design.song)?.cues
+  const cues: number[] = []
+  const collect = tracks?.length ? (track: string, bar: number) => {
+    if (tracks.includes(track)) cues.push(bar)
+  } : undefined
+  const {buffer: original, bpm} = await clip(code, design.song.bpm, mix, range, signal, p => progress('Rendering audio', p * .25), collect)
   signal.throwIfAborted()
   let buffer = original
   if (format === 'webm') {
@@ -40,8 +46,10 @@ export async function encode(code: string, design: Design, range: Range, mix: Au
   const audio = new AudioBufferSource({codec: mp4 ? 'aac' : 'opus', bitrate: 192000})
   output.addVideoTrack(video, {frameRate: fps})
   output.addAudioTrack(audio)
-  const film = createFilm(canvas, {...design, song: {...design.song, bpm}}, buffer)
+  const film = createFilm(canvas, {...design, song: {...design.song, bpm}}, buffer, cues)
   try {
+    await film.ready
+    signal.throwIfAborted()
     await output.start()
     const count = Math.ceil(buffer.duration * fps)
     // Interleave one second of PCM with each second of frames, respecting codec backpressure.

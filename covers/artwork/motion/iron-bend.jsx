@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {film} from '../../../components/motion/film'
+import {scene} from '../../../lib/scene'
 import print from '../prints/iron-bend.jpg'
 import plate from './iron-bend.jpg'
 
-export const {Scene: defaultScene, react} = film({
+export default scene({
   print, plate, fps: 12,
   band: 'bass',
   cues: ["rails","street"],
@@ -36,16 +36,28 @@ vec3 expose(vec2 p,vec3 c) {
       car+=textureGrad(layer,sampleAt,dx,dy).rgb*.2;
     }
     car=car*vec3(.92,.98,1.09)+vec3(.039,.041,.049);
+    // Only lit carriage windows brighten. The train body keeps its black point.
+    float glass=smoothstep(.27,.72,car.r);
+    car=screen(car,vec3(.8,.51,.17)*glass*(.65*bands.y+.3*bands.z));
     car*=.86+.16*strength+.12*cue+.12*smoothstep(10.,320.,x);
     // Sparse glints stay locked to the aged printing stock.
     car+=.04*(hash(floor(p))-.5);
     c=mix(c,car,mask*.976);
   }
   float buzz=pow(noise(vec2(floor(t*4.),9.)),9.);
-  float light=.09+.034*sin(t*3.2)+.27*buzz+.065*cue;
+  float light=.09+.034*sin(t*3.2)+.27*buzz+.065*cue+.18*bands.y;
   c=screen(c,vec3(1.,.55,.13)*light*spot(p,vec2(59,449),vec2(42,29)));
+  // Break the shop lights into short, displaced strips in the puddles.
+  if(p.y>620.) {
+    float row=floor(p.y*.36);
+    float shard=hash(vec2(row,floor(t*6.)));
+    float offset=(shard-.5)*(9.+40.*audio)+9.*sin(.35*row+t*2.);
+    float wet=spot(p,vec2(362.+offset,700.),vec2(40.,74.))
+      +spot(p,vec2(466.-offset,734.),vec2(31.,57.));
+    float glint=smoothstep(.36,.93,shard)*wet;
+    c=screen(c,vec3(1.,.69,.34)*glint*(.08+.38*audio+.28*bands.z));
+  }
   float reflection=spot(p,vec2(46.,728.),vec2(24.,86.))*noise(p*vec2(.04,.65));
   return screen(c,vec3(1.,.49,.13)*reflection*(light+.15*audio));
 }`,
 })
-export default defaultScene

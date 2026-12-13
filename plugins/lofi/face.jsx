@@ -1,10 +1,11 @@
 // Byte Me: a lo-fi box with a tiny CRT that shows the track, crushed, as it plays.
+import {scene} from '../../lib/scene'
 import {useEffect, useMemo, useRef} from 'react'
 
 const W = 640, H = 200
 const SX = 34, SY = 26, SW = 200, SH = 120
 
-export default function ByteMe({params, frame, meter, kit}) {
+function ByteMe(kit, {params, frame, meter}) {
   const {Ink, Pen, Blot, Word, Screw, DieCut, Knob, Fader, INK, HAND, MONO, ell, box, jit} = kit
   const {O, ULTRA, PAPER, ACID} = INK
   const ref = useRef({leds: []})
@@ -56,13 +57,13 @@ export default function ByteMe({params, frame, meter, kit}) {
       s.t += dt
       const playing = meter.playing(), lvl = meter.level()
       const hits = meter.hits()
-      if (hits !== s.last) { s.last = hits; if (playing) s.flash = 1 }
+      s.flash = Math.max(s.flash,meter.audio.attack)
       s.flash = Math.max(0, s.flash - dt * 6)
       const live = playing && meter.scope(data)
       const awake = live && lvl > .004
       r.faceIdle?.setAttribute('opacity', awake ? 0 : 1)
       if (!awake) {
-        s.blink = (s.t % 3.4) < .12 ? .1 : 1
+        s.blink = playing && (s.t % 3.4) < .12 ? .1 : 1
         r.eyes?.setAttribute('transform', `translate(0 ${SY + SH / 2}) scale(1 ${s.blink}) translate(0 ${-(SY + SH / 2)})`)
         r.wave?.setAttribute('d', '')
         r.ghost?.setAttribute('d', s.prev = '')
@@ -87,6 +88,20 @@ export default function ByteMe({params, frame, meter, kit}) {
         r.wave?.setAttribute('d', d)
         s.prev = d
       }
+      // Block dropout follows the crushed signal. The held pixels shed
+      // short horizontal streaks as the bit depth drops.
+      let dropout=''
+      if (awake) {
+        const size=Math.round(2+rate*.45)
+        for (let i=0;i<16;i++) {
+          const value=data[i*31]
+          if (Math.abs(value)*(5+squash*8)+s.flash<.68) continue
+          const x=SX+Math.floor(i*SW/16), y=SY+Math.floor(SH/2+Math.tanh(value*7)*(SH/2-5))
+          dropout+='M'+x+' '+y+'h'+(size+Math.round((16-bits)*s.flash))
+        }
+      }
+      r.dropout?.setAttribute('d',dropout)
+      r.ghost?.setAttribute('transform','translate('+Math.round(s.flash*rate)+' 3)')
       r.wave?.setAttribute('stroke-width', (2.2 + s.flash * 1.4).toFixed(2))
       r.led?.setAttribute('fill', s.flash > .3 ? ULTRA : PAPER)
       r.cone?.setAttribute('transform', `translate(556 150) scale(${(1 + Math.min(.16, lvl * (.4 + squash) * .9)).toFixed(3)})`)
@@ -101,6 +116,7 @@ export default function ByteMe({params, frame, meter, kit}) {
       <g clipPath="url(#bm-screen)">
         <path ref={reg('ghost')} fill="none" stroke={ACID} strokeWidth={2} opacity={.28} strokeLinejoin="miter"/>
         <path ref={reg('wave')} fill="none" stroke={ACID} strokeWidth={2.4} strokeLinejoin="miter"/>
+        <path ref={reg('dropout')} stroke={PAPER} strokeWidth={3}/>
         <g ref={reg('faceIdle')}>
           <g ref={reg('eyes')}>
             <rect x={SX + 58} y={SY + 38} width={18} height={26} fill={ACID}/>
@@ -127,7 +143,6 @@ export default function ByteMe({params, frame, meter, kit}) {
     <span style={{position: 'absolute', left: 462, top: 148, font: `700 11px ${MONO}`, color: O, pointerEvents: 'none'}}>{Math.round(params.squash * 100)}%</span>
   </div>
 }
-ByteMe.size = {width: W, height: H}
 
 function Chunky({t, kit, steps = 11}) {
   const {INK} = kit
@@ -140,3 +155,8 @@ function Chunky({t, kit, steps = 11}) {
     </g>
   </svg>
 }
+
+export default scene({
+  width: W, height: H,
+  draw: ByteMe,
+})

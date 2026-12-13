@@ -40,7 +40,9 @@ export default function VideoSheet({song, code, loop, onClose}: {song: Song, cod
   const limit = selection.unit === 'bars' ? barCount : Math.max(1, Math.round(duration * 10)) / 10
   const full = mode === 'full'
   const valid = full || validClip(selection, limit)
+  const previewBar = useRef(0)
   const range = full || !valid ? {from: 0, to: barCount} : barRange(selection, song.bpm)
+  previewBar.current = range.from
   const seconds = Math.min(duration, range.to * per) - range.from * per
   const film = useRef<ReturnType<typeof createFilm> | null>(null)
   const busy = !!job
@@ -66,7 +68,11 @@ export default function VideoSheet({song, code, loop, onClose}: {song: Song, cod
   useEffect(() => {
     if (!proof) return
     try {
-      film.current = createFilm(preview.current, {song, shape, scene, art: proof.art, from: 0})
+      const current = createFilm(preview.current, {song, shape, scene, art: proof.art, from: 0})
+      film.current = current
+      current.ready?.then(() => {
+        if (film.current === current) current.draw(0, previewBar.current)
+      })
     } catch (e) { setError(e.message) }
     return () => { film.current?.close(); film.current = null }
   }, [proof, shape, scene, song])

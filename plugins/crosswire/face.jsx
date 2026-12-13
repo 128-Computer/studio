@@ -1,37 +1,53 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {scene} from '../../lib/scene'
 import {useRef} from 'react'
 
-export default function Crosswire(face) {
-  const {Panel, Dial, Rail, Screen, Detail, Readout, rect: box} = face.kit
+function Crosswire(kit, face) {
+  const {Panel, Dial, Rail, Screen, Detail, Readout, rect: box} = kit
   const send = face.fn==='wire'
-  const history = useRef([[],[]])
-  const bins = new Uint8Array(24)
-  const scope = index => (g,w,h,m) => {
-    const columns = history.current[index]
-    if (m.playing()) {
-      const bands = m.insert('crosswire-128')?.bands
-      if (send) m.spectrum(bins)
-      columns.push(Array.from({length:24},(_,i) => send ? bins[i]/255 : Math.min(1, Math.sqrt((bands?.[index*24+i] ?? 0)*12))))
-      if (columns.length>88) columns.shift()
-    }
+  const history = useRef([])
+  const bins = new Uint8Array(256)
+  const scope = index => ({ctx:g,width:w,height:h}, {meter:m, audio}) => {
     if (send && index === 1) {
       g.fillStyle='#130c05'; g.fillRect(0,0,w,h)
       g.fillStyle=g.shadowColor='#ffba51'; g.shadowBlur=9; g.textAlign='center'
       g.font='bold 12px monospace'; g.fillText('CARRIER SEND',w/2,21)
+      g.fillRect(18,72,Math.min(1,m.level()*9)*(w-36),3)
       g.font='bold 32px monospace'; g.fillText('0'+Math.round(face.params.bus),w/2,56)
       return
     }
-    if (!columns.length) return
+    // Scroll a tiny phosphor buffer and write only the incoming column.
+    if (!m.playing()) { history.current[index]=null; return }
+    let strip = history.current[index]
+    if (!strip) {
+      const canvas = g.canvas.ownerDocument.createElement('canvas')
+      canvas.width=88; canvas.height=24
+      strip = history.current[index] = canvas.getContext('2d')
+    }
+    const bands = !send && m.insert('crosswire-128')?.bands
+    if (!bands) m.spectrum(bins)
+    strip.drawImage(strip.canvas,-1,0)
+    let strongest=0, row=0
+    for (let j=0;j<24;j++) {
+      const v=bands ? Math.min(1,Math.sqrt(bands[index*24+j]*12)) : bins[Math.floor(1.25**j)]/255
+      if (v>strongest) { strongest=v; row=j }
+      strip.fillStyle='rgb('+Math.floor(36+219*v)+' '+Math.floor(13+174*v*v)+' '+Math.floor(4+48*v)+')'
+      strip.fillRect(87,23-j,1,1)
+    }
     g.fillStyle='#140c05';g.fillRect(0,0,w,h)
-    columns.forEach((col,x) => col.forEach((v,j) => {
-      g.fillStyle='rgb('+Math.floor(36+219*v)+' '+Math.floor(13+174*v*v)+' '+Math.floor(4+48*v)+')'
-      g.fillRect(x*w/columns.length,h-4*(j+1),w/columns.length+.25,3.7)
-    }))
+    g.imageSmoothingEnabled=false
+    if (!index) { g.translate(w,0); g.scale(-1,1) }
+    g.drawImage(strip.canvas,0,0,w,h)
+    g.fillStyle='#ffe6a4'
+    g.globalAlpha=strongest
+    g.fillRect(w-8-audio.attack*15,(23-row)*h/24,8+audio.attack*15,3)
+    g.globalAlpha=1
+    if (!index) { g.translate(w,0); g.scale(-1,1) }
     g.fillStyle='#ffdf94';g.font='bold 13px monospace';g.fillText(index?'B':'A',8,15)
   }
   return <Panel face={face}>
-    <Screen face={face} rect={[113,40,175,94]} style={{borderRadius:17}} draw={scope(0)}/>
-    <Screen face={face} rect={[352,40,175,94]} style={{borderRadius:17}} draw={scope(1)}/>
+    <Screen face={face} rect={[113,40,175,94]} style={{borderRadius:17}} paint={scope(0)}/>
+    <Screen face={face} rect={[352,40,175,94]} style={{borderRadius:17}} paint={scope(1)}/>
     <Detail face={face} source={[249,153,55,38]} dest={[349,153]} style={{maskImage:'linear-gradient(90deg,transparent,black 10%,black 85%,transparent)'}}/>
     <Rail face={face} name={send?'thru':'morph'} x={159} y={172} length={321} cap={[355,155,38,34]}/>
     {send ? <>
@@ -56,3 +72,9 @@ export default function Crosswire(face) {
     </>}
   </Panel>
 }
+
+export default scene({
+  assets: {panel: 'skin.webp'},
+  width: 640, height: 200,
+  draw: Crosswire,
+})

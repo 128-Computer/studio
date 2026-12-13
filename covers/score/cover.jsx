@@ -1,4 +1,5 @@
 // Score: the song as a sequencer page. One lane per track, sixteen steps.
+import {scene} from '../../lib/scene'
 const GUESS = {
   kick: r => '1000100010001000'.replace(/0/g, () => r() < .1 ? '1' : '0'),
   snare: r => r() < .5 ? '0000100000001000' : '0000100000001001',
@@ -34,7 +35,7 @@ function Lane({t, x, y, w, h, ink, rand, i}) {
   })}</g>
 }
 
-export default function Score({song, facts, credits, params, ink, rand, kit}) {
+function Score(kit, {song, facts, credits, params, ink, rand}) {
   const {W, Title, Mono, creditLine} = kit
   const tracks = facts.tracks.filter(t => !t.muted).slice(0, params.lanes)
   const shown = tracks.length ? tracks : ['kick', 'hat', 'snare', 'bass', 'pad', 'lead'].map(kind => ({id: kind, name: kind, kind, steps: '', notes: []}))
@@ -58,3 +59,5 @@ export default function Score({song, facts, credits, params, ink, rand, kit}) {
     {params.credit >= .5 && <Mono x={380} y={478} fill={ink} size={9} anchor="end" opacity={.85}>{creditLine(credits).slice(0, 34)}</Mono>}
   </>
 }
+
+export default scene({draw: Score})

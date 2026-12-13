@@ -74,7 +74,11 @@ for (const entry of await readdir('plugins', {withFileTypes: true})) {
   validatePlugin(id, manifest, true)
   if (catalog.packs.includes(id)) throw new Error('Ambiguous @uses ' + id)
   await regularFile(dir, ['index.js'])
-  if (manifest.ui === 'face.jsx') await regularFile(dir, ['face.jsx'])
+  if (manifest.ui) {
+    if (!['face.jsx','face.js'].includes(manifest.ui)) throw Error('Invalid scene file for '+id)
+    await regularFile(dir, [manifest.ui])
+    assets.add(dir + '/' + manifest.ui)
+  }
   if (!catalog.plugins.includes(id)) throw new Error('Review plugins/' + id + ' before adding it to catalog.json')
   const manual = await readPluginManual(manifest)
   if (manual) assets.add(dir + '/' + manual.file)
@@ -85,11 +89,11 @@ for (const entry of await readdir('plugins', {withFileTypes: true})) {
     assets.add(preview)
     for (const w of [640, 1280]) if (previews.has(id + '.' + w + 'w.webp')) assets.add('public/plugin-faces/' + id + '.' + w + 'w.webp')
   }
-  for (const file of ['index.js', 'plugin.json', ...(manifest.ui === 'face.jsx' ? ['face.jsx'] : [])]) assets.add(dir + '/' + file)
+  for (const file of ['index.js', 'plugin.json']) assets.add(dir + '/' + file)
   const art = await readdir(dir + '/art', {withFileTypes: true}).catch(() => [])
   for (const e of art) {
     if (e.isSymbolicLink()) throw new Error('Linked artwork in ' + dir)
-    if (e.isFile() && /^[^._].*\.(json|webp|png|jpe?g|svg|avif)$/i.test(e.name)) {
+    if (e.isFile() && /^[^._].*\.(webp|png|jpe?g|svg|avif)$/i.test(e.name)) {
       await regularFile(dir, ['art', e.name])
       assets.add(dir + '/art/' + e.name)
     }

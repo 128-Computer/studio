@@ -1,7 +1,0 @@
-{
-  "scale": 3,
-  "layers": {
-    "coast": {"src": "coast.webp", "x": 0, "y": 0, "w": 224, "h": 224},
-    "dial": {"src": "dial.webp", "x": 10, "y": 10, "w": 60, "h": 60}
-  }
-}

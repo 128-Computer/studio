@@ -1,11 +1,12 @@
 // Orbit: a round sequencer. Each ring is a track, sixteen steps around.
+import {scene} from '../../lib/scene'
 const arc = (cx, cy, r, a0, a1) => {
   const p = a => [cx + r * Math.cos(a), cy + r * Math.sin(a)]
   const [x0, y0] = p(a0), [x1, y1] = p(a1)
   return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`
 }
 
-export default function Orbit({song, facts, credits, params, ink, ground, rand, kit}) {
+function Orbit(kit, {song, facts, credits, params, ink, ground, rand}) {
   const {Title, Mono, creditLine} = kit
   const tracks = facts.tracks.filter(t => !t.muted).slice(0, params.rings)
   const rings = tracks.length ? tracks : [...Array(6)].map((_, i) => ({id: 'r' + i, steps: ''}))
@@ -30,3 +31,5 @@ export default function Orbit({song, facts, credits, params, ink, ground, rand, 
     <Mono x={200} y={474} fill={ink} size={9.5} anchor="middle">{[(song.key || '').toUpperCase(), params.credit >= .5 && creditLine(credits)].filter(Boolean).join('  ·  ').slice(0, 52)}</Mono>
   </>
 }
+
+export default scene({draw: Orbit})

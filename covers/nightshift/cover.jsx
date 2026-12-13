@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Nightshift. Two inks, printed in layers from the skyline to the wet road.
+import {scene} from '../../lib/scene'
 const series = (n, f) => Array.from({length:n}, (_,i)=>f(i))
 const path = (n, f) => series(n, f).join('')
 const q = x => +x.toFixed(1)
@@ -206,7 +207,7 @@ function Weather({rand, params, ink, ground}) {
   </>
 }
 
-export default function Nightshift({song, credits, facts, params, ink, ground, rand, kit}) {
+function Nightshift(kit, {song, credits, facts, params, ink, ground, rand}) {
   const active = facts.tracks.filter(t=>!t.muted).slice(0,19)
   const tracks = active.length ? active : [{id:'rain'}]
   const pens = {ink,ground}
@@ -224,3 +225,5 @@ export default function Nightshift({song, credits, facts, params, ink, ground, r
     <rect x="8" y="8" width="384" height="484" stroke={ink} strokeWidth="2" fill="none"/>
   </>
 }
+
+export default scene({draw: Nightshift})

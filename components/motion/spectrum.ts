@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-export type Spectrum = {bass: number, mid: number, treble: number}
+export type {Spectrum} from '../../lib/scene'
 
 // The analyser's byte magnitudes are logarithmic. Reject the noise floor,
 // then soften fast attacks and let details settle over a few film frames.

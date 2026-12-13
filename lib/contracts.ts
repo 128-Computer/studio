@@ -37,6 +37,7 @@ export type FolderSources = {
 }
 export type RenderOptions = {
   checkDrums?: boolean
+  onNote?: (track: string, bar: number) => void
   compareMaster?: import('./audio/masterFx').Master | false
   mix?: Mix
   folder?: FolderSources

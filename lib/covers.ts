@@ -6,6 +6,7 @@
 //   // @cover lilac            colours only; the platform's default style
 // Every style in covers/ is bundled; a new folder is picked up on the next build
 // (in dev, as soon as it's saved).
+import {sceneView} from '../components/scenes/view'
 import {PAIRS} from './brand'
 
 const CTX = (() => { try { return import.meta.webpackContext('../covers', {recursive: true, regExp: /^\.\/[a-z0-9-]+\/cover\.(jsx|json)$/}) } catch { return null } })()
@@ -21,7 +22,7 @@ export function coverComponent(id) {
   const key = `./${id}/cover.jsx`
   if (!CTX?.keys().includes(key)) return null
   const m = CTX(key)
-  return m.default ?? null
+  return sceneView(m.default) ?? null
 }
 
 function readParams(text) {

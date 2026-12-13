@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Editions • original screen prints on the studio's 400 × 500 jacket.
 // Draw lettering as outlines so posters and small SVGs need no font files.
+import {scene} from '../../lib/scene'
 const paper = '#fff3d5', black = '#11121a'
 const repeat = (n, f) => Array.from({length:n}, (_, i) => f(i))
 const lines = (n, f) => repeat(n, f).join('')
@@ -357,7 +358,7 @@ const plates = [
   Iron, Marina, Silver, Sirocco, Rain, Wire, Vesper,
 ]
 
-export default function Editions({song, params, rand}) {
+function Editions(_kit, {song, params, rand}) {
   const Plate = Number.isInteger(params.plate) && plates[params.plate] || TestCard
   const r = rand('paper')
   return <g data-plate={params.plate}>
@@ -368,3 +369,5 @@ export default function Editions({song, params, rand}) {
     </g>}
   </g>
 }
+
+export default scene({draw: Editions})

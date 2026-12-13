@@ -11,13 +11,13 @@ export async function decodeMix(file: File) {
   return new OfflineAudioContext(2, 1, RATE).decodeAudioData(await file.arrayBuffer())
 }
 
-export async function clip(code: string, bpm: number, mix: AudioBuffer | null, range: Range, signal: AbortSignal, progress: (p: number) => void) {
+export async function clip(code: string, bpm: number, mix: AudioBuffer | null, range: Range, signal: AbortSignal, progress: (p: number) => void, onNote?: (track: string, bar: number) => void) {
   const {from, to} = range
   // Warm the release tails before entering a loop. The engine can set its own tempo.
   const window = renderWindow(range)
   const chunks: Float32Array[] = []
   if (!mix) {
-    const info = await renderInFrame(code, samples => { chunks.push(samples) }, progress, {...window, tail: 0, mix: getState().mix, signal})
+    const info = await renderInFrame(code, samples => { chunks.push(samples) }, progress, {...window, onNote, tail: 0, mix: getState().mix, signal})
     bpm = info.cps * 240
   }
   signal.throwIfAborted()

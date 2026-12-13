@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {scene} from '../../lib/scene'
 import {useEffect, useRef, useState} from 'react'
 import {boundaries, groove, preview, sliceCount} from './index.js'
 
@@ -15,8 +16,8 @@ function literal(raw) {
   return null
 }
 
-export default function Rupture(face) {
-  const {Panel, Screen, Dial, Readout, Switch, Detail, rect: box} = face.kit
+function Rupture(kit, face) {
+  const {Panel, Screen, Dial, Readout, Switch, Detail, rect: box} = kit
   const {meter, frame, params:p, patterned, edit} = face
   const [hit, show] = useState(null)
   const [drag, move] = useState(null)
@@ -57,7 +58,7 @@ export default function Rupture(face) {
     clearTimeout(timer.current)
     timer.current = setTimeout(()=>message(''),1800)
   }
-  function draw(g,w,h,m) {
+  function draw({ctx:g,width:w,height:h}, {meter:m}) {
     const mid = h/2
     g.fillStyle='#0018ae';g.fillRect(0,0,w,h)
     g.fillStyle='#03a9ee';g.fillRect(b[k]*w,0,(b[k+1]-b[k])*w,h)
@@ -67,7 +68,21 @@ export default function Rupture(face) {
       if (m.playing()) {
         const position = (m.time()-data.t)*data.rate*data.speed
         if (position>=0 && position<data.last-data.bounds[data.k]) {
-          g.fillStyle='white';g.fillRect((data.reverse ? data.last-position : data.bounds[data.k]+position)*w/data.n,0,2,h)
+          const head=(data.reverse ? data.last-position : data.bounds[data.k]+position)*w/data.n
+          const step=data.reverse ? 1 : -1
+          const impact=m.audio.attack, level=Math.min(1,m.peak()*5)
+          g.fillStyle='#fff87c'
+          for(let i=1;i<=8;i++) {
+            const x=head+step*i*3
+            const sample=data.wave[Math.floor(x/w*data.wave.length)] ?? 0
+            const rise=(.3+sample)*level*(1-i/9)
+            const y=mid*(1-rise)
+            g.globalAlpha=rise
+            g.fillRect(x,y,2,h-2*y+1)
+            if (impact>.1) g.fillRect(x,mid+(i%2?1:-1)*(mid-y+impact*6),2,2)
+          }
+          g.globalAlpha=1
+          g.fillStyle='white';g.fillRect(head,0,2,h)
         }
       }
     } else {
@@ -107,7 +122,7 @@ export default function Rupture(face) {
       {pad(bank+1)}–{pad(Math.min(size,bank+8))}{size>8?' ▸':''}</button>
     <button type="button" disabled={!cuts} style={tool(366,115,!cuts)} aria-live="polite"
       title="Copy these slices as a one-cycle Strudel pattern" onClick={copy}>{status||'COPY GROOVE'}</button>
-    <Screen face={face} rect={[32,70,453,31]} draw={draw}/>
+    <Screen face={face} rect={[32,70,453,31]} paint={draw}/>
     {cuts && <div style={{...box(32,70,453,31), touchAction:'none'}}>
       {b.slice(1,-1).map((x,j) => {
         const i = j+1
@@ -162,3 +177,9 @@ export default function Rupture(face) {
     </Switch>)}
   </Panel>
 }
+
+export default scene({
+  assets: {panel: 'skin.webp'},
+  width: 640, height: 200,
+  draw: Rupture,
+})

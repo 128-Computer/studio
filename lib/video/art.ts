@@ -2,6 +2,8 @@
 import type {Song} from '../contracts'
 import {display, mono, pairFor, drawMark} from '../brand'
 import {createShow, SCENES} from '../stage/show'
+import {motionFor} from '../../components/scenes/covers'
+import {openScene, type Player} from '../../components/scenes/player'
 import {analyser} from './signal'
 
 export const sizes = {square: [1080, 1080], portrait: [1080, 1920], landscape: [1920, 1080]} as const
@@ -64,7 +66,7 @@ function record(size: number, color: string, text: string) {
   return disc
 }
 
-export function createFilm(canvas: HTMLCanvasElement, design: Design, buffer?: AudioBuffer) {
+export function createFilm(canvas: HTMLCanvasElement, design: Design, buffer?: AudioBuffer, cues: number[] = []) {
   const {shape, scene, song, art, from} = design
   const [w, h] = sizes[shape], wide = w > h, tall = h > w
   const {ground, ink} = pairFor(song)
@@ -76,6 +78,14 @@ export function createFilm(canvas: HTMLCanvasElement, design: Design, buffer?: A
   stage.height = Math.round(canvas.height * .75)
   const show = cover ? null : createShow(stage, {offline: true})
   show?.scene(SCENES.findIndex(x => x.id === scene))
+  // A decoded mix has no note metadata. Its spectrum still drives the same
+  // scene. The static SVG remains the fallback without WebGL or a texture.
+  let player: Player | undefined, closed = false, nextCue = 0
+  const shot = cover ? motionFor(song) : null
+  const ready = shot && openScene(document.createElement('canvas'),shot,640).then(p=>{
+    if (closed) p.close()
+    else player = p
+  }).catch(error=>console.warn('[cover]',song.slug,error))
   const accent = ground === '#0c0c0d' ? ink : ground
   const disc = cover && record(820, accent, ground === accent ? ink : ground)
   const margin = wide ? 94 : 64, bottom = tall ? h - 236 : h - 72
@@ -88,7 +98,8 @@ export function createFilm(canvas: HTMLCanvasElement, design: Design, buffer?: A
   }
   const sleeve = (x: number, y: number, height: number) => {
     const width = height * .8
-    if (art) g.drawImage(art, x, y, width, height)
+    if (player && shot && shot.fragment) g.drawImage(player.canvas,x,y,width,height)
+    else if (art) g.drawImage(art, x, y, width, height)
     else {
       g.fillStyle = ground
       g.fillRect(x, y, width, height)
@@ -96,9 +107,14 @@ export function createFilm(canvas: HTMLCanvasElement, design: Design, buffer?: A
       text(song.title.toUpperCase(), x + 32, y + height * .6, width - 64, display(height * .17), ink)
       drawMark(g, x + 32, y + height - 68, width - 64, ink)
     }
+    if (player && shot && shot.paint) {
+      g.shadowBlur = 0
+      g.drawImage(player.canvas,x,y,width,height)
+    }
   }
   return {
-    close: () => show?.stop(),
+    ready,
+    close() { closed = true; player?.close(); show?.stop() },
     draw(time: number, start = from) {
       const pos = start + time * song.bpm / 240
       const section = song.sections.findLast(s => s.bar <= pos)?.name ?? ''
@@ -107,6 +123,15 @@ export function createFilm(canvas: HTMLCanvasElement, design: Design, buffer?: A
         spec: Uint8Array.from({length: 128}, (_, i) => 42 + 150 * Math.abs(Math.cos(i * .38) * Math.sin(.9 + i * .15))),
         wave: Uint8Array.from({length: 512}, (_, i) => 127 + 90 * Math.sin(i * .075)),
         low: .4, mid: .32, high: .24, energy: .17,
+      }
+      if (player) {
+        while (nextCue && cues[nextCue-1] > pos) nextCue--
+        while (nextCue < cues.length && cues[nextCue] <= pos) nextCue++
+        if (player.lost()) {
+          player.close()
+          player = undefined
+        } else player.draw(pos, song.bpm, cues[nextCue-1] ?? -Infinity,
+          {bass:audio.low,mid:audio.mid,treble:audio.high,peak:audio.energy})
       }
       g.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0)
       if (show) {

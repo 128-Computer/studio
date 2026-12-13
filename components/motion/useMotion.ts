@@ -13,6 +13,7 @@ function watch(change: () => void) {
 }
 const reduced = () => matchMedia(query).matches
 const still = () => true
+export const useReducedMotion = () => useSyncExternalStore(watch, reduced, still)
 
 export type Parts = Record<string, SVGElement[]>
 export type Reaction = (parts: Parts, kind: string, count: number, detail?: string | boolean, hit?: Hit, spectrum?: Readonly<Spectrum>) => void
@@ -36,7 +37,7 @@ function registry() {
 
 export function useMotion(react: Reaction, live: boolean) {
   const {reg, parts} = useMemo(registry, [])
-  const quiet = useSyncExternalStore(watch, reduced, still)
+  const quiet = useReducedMotion()
   const active = live && !quiet && !!react
   useEffect(() => {
     if (!active) return

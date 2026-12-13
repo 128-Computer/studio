@@ -27,6 +27,15 @@ test('a plain plugin passes and a risky one fails with reasons', () => {
   for (const why of [/run\.sh is not a file/, /invalid id/, /license/, /talks to the network/, /imports "https:\/\/evil/]) assert.match(errors, why)
 })
 
+test('only a rack face can import the shared scene module', () => {
+  const source = "import {scene} from '../../lib/scene'"
+  for (const face of ['face.js', 'face.jsx']) {
+    assert.deepEqual(scanCode(face, source).errors, [])
+    assert.ok(scanCode(face, source.replace('/scene', '/audio/engine')).errors.length)
+  }
+  assert.ok(scanCode('index.js', source).errors.length)
+})
+
 test('outside pull requests may only touch plugins', () => {
   const root = plugin({'plugin.json': JSON.stringify(manifest), 'index.js': 'export default () => {}'})
   assert.match(checkChanged(root, ['plugins/wobble/index.js', 'README.md']).errors.join(), /README\.md: pull requests from outside/)

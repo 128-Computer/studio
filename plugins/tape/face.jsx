@@ -1,10 +1,11 @@
 // Meltdown: a reel-to-reel that's been left in the sun.
+import {scene} from '../../lib/scene'
 import {useEffect, useMemo, useRef} from 'react'
 
 const W = 640, H = 200
 const RL = [222, 90], RR = [358, 90]
 
-export default function Meltdown({params, frame, meter, kit}) {
+function Meltdown(kit, {params, frame, meter}) {
   const {Ink, Pen, Blot, Word, Screw, DieCut, Knob, INK, HAND, MONO, ell, box, arc, jit} = kit
   const {O, FLARE, PAPER, ACID} = INK
   const ref = useRef({})
@@ -55,7 +56,8 @@ export default function Meltdown({params, frame, meter, kit}) {
   const reels = useMemo(() => [reel(...RL, 11), reel(...RR, 17)], []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const s = {a: 0, speed: 0, vu: 0, last: 0, peek: 0, peekV: 0, sag: 0, t: 0}
+    const s = {left: 0, right: 0, speed: 0, vu: 0, last: 0, peek: 0, peekV: 0, sag: 0, t: 0}
+    const flux = new Float32Array(21)
     const drips = [0, 1, 2, 3, 4].map(i => ({x: 172 + i * 58 + (i % 2) * 9, len: 0}))
     return frame((dt, now) => {
       const r = ref.current, {drive, wow, age} = p.current
@@ -63,20 +65,33 @@ export default function Meltdown({params, frame, meter, kit}) {
       s.t += dt
       s.speed += ((playing ? 1 : 0) - s.speed) * Math.min(1, dt * (playing ? 3 : 1.4))
       const flutter = 1 + wow * .22 * Math.sin(s.t * (2 + age * 5)) + wow * .06 * Math.sin(s.t * 23)
-      s.a += dt * 150 * s.speed * flutter
       const pos = meter.position(), side = Math.abs(((pos / 32) % 2) - 1)
-      const packL = 20 + side * 26, packR = 46 - side * 26
+      // Conserve the area of the two tape packs and their linear tape speed.
+      const packL = Math.sqrt(400+1716*side), packR = Math.sqrt(400+1716*(1-side))
+      const advance = dt*4800*s.speed*flutter
+      s.left += advance/packL
+      s.right += advance/packR
       r.packL?.setAttribute('r', packL.toFixed(1))
       r.packR?.setAttribute('r', packR.toFixed(1))
-      r.reelL?.setAttribute('transform', `rotate(${(s.a % 360).toFixed(1)} ${RL[0]} ${RL[1]})`)
-      r.reelR?.setAttribute('transform', `rotate(${((s.a * 1.13) % 360).toFixed(1)} ${RR[0]} ${RR[1]})`)
+      r.reelL?.setAttribute('transform', `rotate(${(s.left % 360).toFixed(1)} ${RL[0]} ${RL[1]})`)
+      r.reelR?.setAttribute('transform', `rotate(${(s.right % 360).toFixed(1)} ${RR[0]} ${RR[1]})`)
       const hits = meter.hits()
       if (hits !== s.last) { if (playing) { s.peekV -= 90 + lvl * 160; s.sag += 3 + wow * 6 } s.last = hits }
       s.peekV += (-s.peek * 180 - s.peekV * 9) * dt
       s.peek += s.peekV * dt
       s.sag *= Math.exp(-dt * 6)
-      const sag = s.sag + wow * 4 * s.speed * (1 + Math.sin(s.t * (1.4 + wow * 3)))
+      const sag = Math.min(9,s.sag) + wow * 4 * s.speed * (1 + Math.sin(s.t * (1.4 + wow * 3)))
       r.tape?.setAttribute('d', `M${RL[0] - packL * .72} ${RL[1] + packL * .7}L178 160Q290 ${(161 + sag * 2).toFixed(1)} 402 160L${RR[0] + packR * .72} ${RR[1] + packR * .7}`)
+      // A short record of the signal leaving the head on the take-up side.
+      flux.copyWithin(1,0,20)
+      flux[0]=Math.min(1,peak*4)
+      let marks=''
+      for(let i=0;i<flux.length;i++) {
+        const x=313+4*i, u=(x-178)/224
+        const y=160+2*u*(1-u)*(1+2*sag), h=Math.round(flux[i]*6)
+        if (h) marks+='M'+x+' '+Math.round(y-h)+'v'+2*h
+      }
+      r.flux?.setAttribute('d',marks)
       r.worm?.setAttribute('transform', `translate(0 ${(Math.max(-18, s.peek) + (playing ? 0 : 10)).toFixed(1)})`)
       const db = lvl > 0 ? 20 * Math.log10(lvl) + 6 : -60
       const target = Math.max(-.9, Math.min(.9, ((db + 22) / 25) * 1.8 - .9 + drive * .15 * Math.min(1, lvl * 4)))
@@ -105,6 +120,7 @@ export default function Meltdown({params, frame, meter, kit}) {
         <path d="M288 152Q291.5 155 295 152" fill="none" stroke={O} strokeWidth={1.4} strokeLinecap="round"/>
       </g>
       <path ref={reg('tape')} fill="none" stroke={O} strokeWidth={3.2} strokeLinejoin="round"/>
+      <path ref={reg('flux')} stroke={FLARE} strokeWidth={2}/>
       <rect x={270} y={158} width={40} height={18} rx={3} fill={O}/>
       <text x={290} y={171} fontFamily={MONO} fontWeight={800} fontSize={8} fill={FLARE} textAnchor="middle">HEAD</text>
       <Ink p={ell(178, 160, 6, 6, 3)} fill={PAPER} w={2}/>
@@ -119,7 +135,6 @@ export default function Meltdown({params, frame, meter, kit}) {
     </Knob>)}
   </div>
 }
-Meltdown.size = {width: W, height: H}
 
 function ChickenHead({t, kit}) {
   const {INK} = kit
@@ -134,3 +149,8 @@ function ChickenHead({t, kit}) {
     </g>
   </svg>
 }
+
+export default scene({
+  width: W, height: H,
+  draw: Meltdown,
+})

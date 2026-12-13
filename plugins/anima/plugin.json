@@ -65,7 +65,7 @@
       }
     ]
   },
-  "ui": "face.jsx",
+  "ui": "face.js",
   "example": "// @uses anima\nkeys: note(\"c4 g4 eb5 ~ bb4 g4 ~ d5\").anima({material: .4, decay: 2.2}).gain(.46)",
   "examples": [
     {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {graphics} from '../../lib/scene'
 import {useEffect, useRef, type CSSProperties} from 'react'
 
 export {box as rect}
@@ -6,7 +7,7 @@ const box = (left, top, width, height): CSSProperties => ({position: 'absolute',
 
 export function Panel({face, children}) {
   return <div data-panel={face.plugin.id} style={{...box(0, 0, 640, 200), color: 'white'}}>
-    <face.kit.Img art={face.art} name="panel"/>
+    <face.kit.Img art={face.art} name="panel" w={640} h={200}/>
     {children}
   </div>
 }
@@ -46,25 +47,26 @@ export function Rail({face, name, x, y, length, vertical = false, cap, round = 5
   </Fader>
 }
 
-// The host stops frame callbacks when the face scrolls out of view.
-export function Screen({face, rect, draw, style = {}}) {
+
+// Only paint the small animated layer.
+export function Screen({face, rect, paint, style = {}}) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [x,y,w,h] = rect
   useEffect(() => {
     const ctx = canvas.current.getContext('2d')
     ctx.setTransform(2,0,0,2,0,0)
-    let last = -1
-    const paint = (_, now) => {
-      if (now - last < .032) return
-      last = now
+    const g = graphics(ctx,w,h), meter = face.meter
+    const tick = (_, time) => {
       ctx.save()
-      ctx.clearRect(0,0,w,h)
-      draw(ctx, w, h, face.meter, now)
-      ctx.restore()
+      try {
+        ctx.clearRect(0,0,w,h)
+        const bar = meter.position()
+        paint(g,{time,bar,beat:bar*4,cue:0,strength:1,meter,audio:meter.audio})
+      } finally { ctx.restore() }
     }
-    paint(0,0)
-    return face.frame(paint)
-  }, [face.frame, face.meter, draw, w, h])
+    tick(0,0)
+    return face.frame(tick)
+  }, [face.frame, face.meter, paint, w, h])
   return <canvas aria-hidden ref={canvas} width={w*2} height={h*2} style={{...box(x,y,w,h), pointerEvents: 'none', ...style}}/>
 }
 

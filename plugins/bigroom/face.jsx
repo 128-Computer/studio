@@ -1,4 +1,5 @@
 // Big Room: a reverb tank with a duck in it, and a ball that bounces once per echo.
+import {scene} from '../../lib/scene'
 import {useEffect, useMemo, useRef} from 'react'
 
 const W = 640, H = 200
@@ -12,7 +13,7 @@ const frac = c => {
   return `${n / d}/${16 / d}`
 }
 
-export default function BigRoom({params, frame, meter, kit}) {
+function BigRoom(kit, {params, frame, meter}) {
   const {Ink, Pen, Word, Screw, Knob, INK, HAND, MONO, ell, box, jit, halftone} = kit
   const {O, ULTRA, PAPER, ACID} = INK
   const ref = useRef({})
@@ -66,6 +67,7 @@ export default function BigRoom({params, frame, meter, kit}) {
   useEffect(() => {
     const ripples = []
     const trail = []
+    let splashAt=-1, power=0, source=0
     const s = {last: 0, t: 0, drop: null, duck: CX + 10, duckV: 0, lvl: FLOOR - 30 - p.current.space * 70}
     let seed = 1
     const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
@@ -77,6 +79,12 @@ export default function BigRoom({params, frame, meter, kit}) {
       s.t += dt
       const playing = meter.playing(), lvl = meter.level()
       const hits = meter.hits()
+      const attack=meter.audio.attack
+      if (attack>.12 && s.t-splashAt>.17) {
+        splashAt=s.t; power=attack; source=Math.max(l+22,Math.min(rr-22,s.duck-27))
+        ripples.push({x:source,t:0,a:attack*10})
+        if (ripples.length>10) ripples.shift()
+      }
       if (hits !== s.last) {
         if (playing) {
           ripples.push({x: l + R() * (rr - l), t: 0, a: 3 + lvl * 26 * (.4 + space)})
@@ -97,12 +105,19 @@ export default function BigRoom({params, frame, meter, kit}) {
         }
         return y
       }
-      let d = `M${l} ${FLOOR}`
-      for (let x = l; x <= rr; x += 6) d += `L${x} ${surf(x).toFixed(1)}`
-      d += `L${rr} ${surf(rr).toFixed(1)}L${rr} ${FLOOR}Z`
-      r.water?.setAttribute('d', d)
       let line = ''
-      for (let x = l; x <= rr; x += 6) line += `${x === l ? 'M' : 'L'}${x} ${surf(x).toFixed(1)}`
+      for (let x = l; x <= rr; x += 6) line += (x===l?'M':'L')+x+' '+surf(x).toFixed(1)
+      line+='L'+rr+' '+surf(rr).toFixed(1)
+      r.water?.setAttribute('d',line+'L'+rr+' '+FLOOR+'H'+l+'Z')
+      let spray=''
+      for (let j=-2;j<=2;j++) {
+        const u=(s.t-splashAt)*2.3-Math.abs(j)*.08
+        if (u<0 || u>=1) continue
+        const x=source+j*u*10
+        const y=s.lvl-(12+power*28)*(1-.18*Math.abs(j))*4*u*(1-u)
+        spray+='M'+Math.round(x)+' '+Math.round(y)+'l'+(j*.65)+' '+Math.round((2*u-1)*4)
+      }
+      r.spray?.setAttribute('d',spray)
       r.surface?.setAttribute('d', line)
       s.duckV += ((CX + Math.sin(s.t * .3) * half * .45 - s.duck) * .6 - s.duckV * .8) * dt
       s.duck = Math.max(l + 22, Math.min(rr - 22, s.duck + s.duckV * dt * 10))
@@ -128,6 +143,7 @@ export default function BigRoom({params, frame, meter, kit}) {
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       {art}
       <path ref={reg('water')} fill="url(#br-dots)" opacity={.55}/>
+      <path ref={reg('spray')} stroke={PAPER} strokeWidth={3} strokeLinecap="round"/>
       <path ref={reg('surface')} fill="none" stroke={PAPER} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round"/>
       {tank}
       <g ref={reg('duck')}>
@@ -146,7 +162,6 @@ export default function BigRoom({params, frame, meter, kit}) {
     <span style={{position: 'absolute', left: 506, top: 150, width: 42, textAlign: 'center', font: `800 11px ${kit.DISPLAY}`, color: PAPER, letterSpacing: '.04em', pointerEvents: 'none'}}>{frac(params.time)}</span>
   </div>
 }
-BigRoom.size = {width: W, height: H}
 
 function Dial({t, kit}) {
   const {INK} = kit
@@ -160,3 +175,8 @@ function Dial({t, kit}) {
     </g>
   </svg>
 }
+
+export default scene({
+  width: W, height: H,
+  draw: BigRoom,
+})

@@ -11,9 +11,10 @@ import {routePluginHap} from './pluginTracks'
 import {offerPlugin} from '../extensions/plugins'
 import * as engine from './engine'
 import {installMaster, normalizeMaster} from './master'
+import {silentHap} from '../stage/hits'
 import {parseMeta} from '../song/parse'
 
-export async function renderSong(code: string, {folder, mix, compareMaster, from = 0, to, tracks, capture = 'post', sampleRate = 44100, tail = 4, measure = false, checkDrums = measure, onChunk, onProgress}: import('../contracts').RenderOptions = {}) {
+export async function renderSong(code: string, {folder, mix, compareMaster, from = 0, to, tracks, capture = 'post', sampleRate = 44100, tail = 4, measure = false, checkDrums = measure, onNote, onChunk, onProgress}: import('../contracts').RenderOptions = {}) {
   const meta = parseMeta(code)
   await engine.init()
   const {webaudio, sounds} = engine.internals()
@@ -124,6 +125,8 @@ export async function renderSong(code: string, {folder, mix, compareMaster, from
         await webaudio.webaudioOutput(routePluginHap(webaudio, h, start, cps), start, cps)
         count++
         onsets[Math.floor(+h.whole.begin) - from]++
+        if (onNote && !silentHap(h.value) && h.value.velocity !== 0 && mix?.[h.context.track]?.gain !== 0)
+          onNote(h.context.track, +h.whole.begin)
         drums?.add(h.context.track, h.value, +h.whole.begin, start)
       } catch (e) {
         const data = webaudio.soundMap.get()[h.value?.s]?.data

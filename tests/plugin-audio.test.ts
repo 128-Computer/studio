@@ -125,3 +125,21 @@ test('Backline applies ride offsets without changing the shared knobs', async ()
     worklet() {},
   })
 })
+
+test('Backline cone follows low frequencies without altering the audio',async()=>{
+  const {make,scope}=await processor('backline')
+  function level(hz:number) {
+    const samples=Float32Array.from({length:512},(_,i)=>.4*Math.sin(i*hz*2*Math.PI/scope.sampleRate))
+    let bass=0
+    const render=(live:boolean)=>{
+      const amp=make({mix:0},{live})
+      amp.port.postMessage=reading=>{bass=reading.bass}
+      const out=[new Float32Array(512),new Float32Array(512)]
+      amp.process([[samples,samples]],[out])
+      return out
+    }
+    assert.deepEqual(render(true),render(false))
+    return bass
+  }
+  assert.ok(level(80)>4*level(2400))
+})

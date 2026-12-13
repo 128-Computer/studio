@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {useEffect, useRef, useState} from 'react'
+import {scene} from '../../lib/scene'
+import {useEffect, useId, useRef, useState} from 'react'
 
 const abs = {position:'absolute'}
 const print = {font:'900 15px/1 Helvetica Neue, Arial, sans-serif',letterSpacing:1.1,color:'#142e2b'}
@@ -19,9 +20,25 @@ const pages = [
 ]
 const hint = 'Sweep across strings to strum. Hold a fret, then drag up or down to bend.'
 
+// Sample the vibration modes between the finger and bridge. The slow
+// strobe follows pitch, keeping the fundamental readable at screen rates.
+function stringPath(x,dy,phase,attack,overtone,mode) {
+  let d = 'M0 0L'+x+' '+dy
+  const a = attack*Math.sin(phase), b = overtone*Math.sin(phase*mode+.6)
+  const c = .23*attack*Math.sin(phase*3-.8)
+  for (let j=1;j<24;j++) {
+    const u=j/24, r=u*Math.PI
+    const v=dy*(1-u)+a*Math.sin(r)+b*Math.sin(mode*r)+c*Math.sin(3*r)
+    d+=' L'+(x+(738-x)*u).toFixed(1)+' '+v.toFixed(2)
+  }
+  return d+' L738 0'
+}
+
 function Neck({face, base}) {
   const {meter,off,frame,params,track} = face
   const lines = useRef([]), dots = useRef([]), notes = useRef([]), hand = useRef(null)
+  const light = useId()
+  const trails = useRef([]), poles = useRef([])
   const [selected,select] = useState(55)
   const [error,setError] = useState(false)
   const disabled = off || track.id === '__preview'
@@ -38,9 +55,9 @@ function Neck({face, base}) {
     strike(5-string,fret,p,Math.max(.02,duration-delay),delay)
   }),[meter,off])
   useEffect(()=>{
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const media = lines.current[0].ownerDocument.defaultView.matchMedia('(prefers-reduced-motion: reduce)')
     return frame(()=>{
-      const now = meter.time()
+      const now = meter.time(), reduce = media.matches
       notes.current.forEach((n,row)=>{
         if (!n) return
         const {p,fret,duration} = n
@@ -50,25 +67,39 @@ function Neck({face, base}) {
         const tail = .045+p.ring**2*.86*(1-p.mute)
         if (off || t>duration+tail || (!n.manual && !meter.playing())) {
           path.setAttribute('d',plain)
+          trails.current[row].style.opacity = '0'
+          for (const pole of poles.current[row].children) pole.style.opacity='0'
           marker.style.opacity = '0'
           notes.current[row] = null
           return
         }
-        const energy = Math.exp(-t*(1.8+8*p.mute))+.22*p.feedback
+        const energy = Math.exp(-t*(1.55+11*p.mute))*(1-.6*p.legato)
+        const sustain = p.feedback*(1-Math.exp(-3*t))*(1-p.mute)
         const fade = Math.exp(-5*Math.max(0,t-duration)/tail)
         const cell = clamp(fret-base,0,10)
         const slide = reduce ? 0 : p.slide*Math.max(0,1-t*7)**2
         const x = clamp((wire[cell]+wire[cell+1])/2+slide*44,14,492)
         const bend = n.pull+p.bend*clamp((t-.05)*4,0,1)+.35*p.vibrato*Math.sin(33*t)
         const dy = reduce ? 0 : clamp(-6*bend,-19,19)*fade
-        const wave = reduce ? 0 : (7+p.pick*7)*Math.sin(t*(64-5*row))*energy*fade
-        path.setAttribute('d','M0 0L'+x+' '+dy+' Q'+((x+738)/2)+' '+wave+' 738 0')
+        const phase = t*(32-2.8*row)*2**((fret+bend)/36)
+        const attack = (3+4*p.pick)*energy*fade
+        const harmonic = (2.2*energy*Math.exp(-6*t)+4.8*sustain)*fade
+        const trail = trails.current[row]
+        path.setAttribute('d',reduce ? plain : stringPath(x,dy,phase,attack,harmonic,p.harmonic))
+        trail.style.opacity = reduce ? '0' : String(.32*fade*(energy+sustain))
+        if (!reduce) trail.setAttribute('d',stringPath(x,dy,phase-.93,attack,harmonic,p.harmonic))
+        // Pole pieces glow only beneath the sounding string, on the selected pickup.
+        for (let i=0;i<2;i++) {
+          const pole=poles.current[row].children[i]
+          const power=energy*(.7+.3*p.pick)+sustain*(.6+.3*Math.sin(phase))
+          pole.style.opacity=reduce || p.pickup===2*i ? '0' : String(Math.min(1,power*fade))
+        }
         marker.style.transform = 'translate('+(x-14)+'px,'+(y(row)+dy-14)+'px)'
         marker.style.opacity = String(fade)
         const label = fret<base?'‹'+fret:fret>base+10?fret+'›':pitch(tuning[row]+fret)
         if (marker.textContent !== label) marker.textContent = label
       })
-    })
+    }, {audition:true})
   },[meter,off,base,frame])
   function play(row,fret) {
     const p = {...params,strum:0}
@@ -115,7 +146,19 @@ function Neck({face, base}) {
   }
   return <>
     <svg width="800" height="203" style={{...abs,inset:0,pointerEvents:'none'}} aria-hidden="true">
+      <defs>
+        <radialGradient id={light}>
+          <stop stopColor="#ffffdd"/><stop offset=".16" stopColor="#fff4ad"/>
+          <stop offset=".4" stopColor="#ff6600" stopOpacity=".94"/>
+          <stop offset="1" stopColor="#ff3400" stopOpacity="0"/>
+        </radialGradient>
+      </defs>
       {tuning.map((m,i)=><g key={m} transform={'translate(0 '+y(i)+')'} style={{filter:'drop-shadow(0 3px 1.5px #000d)'}}>
+        <g ref={el=>{poles.current[i]=el}} fill={'url(#'+light+')'}>
+          <ellipse cx="563" rx="28" ry="15" opacity="0"/>
+          <ellipse cx="653" rx="28" ry="15" opacity="0"/>
+        </g>
+        <path ref={el=>{trails.current[i]=el}} stroke="#fff2bf" strokeWidth={1.7+i*.45} opacity="0" fill="none"/>
         <path ref={el=>{lines.current[i]=el}} d={plain} stroke={i<3?'#ffffeb':'#f5dbad'} strokeWidth={1.2+i*.43}
           strokeLinecap="round" fill="none"/>
       </g>)}
@@ -179,10 +222,10 @@ function Logo({base,setBase}) {
   </>
 }
 
-export default function Fretboard(face) {
+function Fretboard(kit, face) {
   const [page,change] = useState(0)
   const [base,setBase] = useState(0)
-  const {art,kit:{Knob}} = face
+  const {art} = face, {Knob} = kit
   const layers = art?.layers
   if (!layers) return null
   return <div data-fretboard="" style={{position:'relative',width:800,height:320,overflow:'hidden',background:'#447665'}}>
@@ -209,4 +252,9 @@ export default function Fretboard(face) {
     </Knob>)}
   </div>
 }
-Fretboard.size = {width:800,height:320}
+
+export default scene({
+  width: 800, height: 320,
+  assets: {body: 'surf.webp', dial: 'ivory.webp', pick: 'pick.webp'},
+  draw: Fretboard,
+})

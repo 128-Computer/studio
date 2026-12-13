@@ -21,6 +21,7 @@ export function mapPath(source: Source, path: string): string | null {
   if (!path || path.includes('..') || path.startsWith('/') || path.startsWith('.github/')) return null
   if (source === 'studio') return path
   if (source === 'library') {
+    if (path === 'lib/scene.ts') return path
     if (path === 'README.md' || /^LICENSES\/[\w.-]+$/.test(path)) return 'export/library/' + path
     if (/^songs\/[\w-]+\.(js|notes\.md)$/.test(path) && !path.startsWith('songs/_')) return path
     if (/^(plugins|packs)\/[\w-]+\/[\w./-]+$/.test(path)) return path

@@ -9,7 +9,7 @@ import {join, extname} from 'node:path'
 
 export const LIMITS = {code: 64_000, art: 1_000_000, manual: 50_000, folder: 5_000_000, files: 60}
 const ID = /^[a-z0-9][a-z0-9-]*$/
-const FILE = /^(plugin\.json|index\.js|face\.jsx|[A-Za-z0-9][\w.-]*\.md|art\/[\w.-]+\.(webp|png|json|md))$/
+const FILE = /^(plugin\.json|index\.js|face\.jsx?|[A-Za-z0-9][\w.-]*\.md|art\/[\w.-]+\.(webp|png|json|md))$/
 const IDENT = /^[a-zA-Z_]\w*$/
 const LICENSE = 'GPL-3.0-or-later'
 
@@ -81,7 +81,8 @@ export function scanCode(name, code) {
   if (HIDDEN.test(code)) errors.push(`${name} contains invisible characters.`)
   for (const m of code.matchAll(/^\s*import\s[^'"]*from\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]/gm)) {
     const from = m[1] ?? m[2]
-    if (from !== 'react' && !/^\.\/[\w-]+\.(js|jsx)$/.test(from)) errors.push(`${name} imports "${from}". Plugins may import only react and their own files.`)
+    if (/^face\.jsx?$/.test(name) && from === '../../lib/scene') continue
+    if (from !== 'react' && !/^\.\/[\w-]+\.(js|jsx)$/.test(from)) errors.push(`${name} imports "${from}". Plugins may import react and their own files. Faces may also import ../../lib/scene.`)
   }
   const lines = code.split('\n')
   for (const [re, why] of FORBIDDEN) {
@@ -105,7 +106,7 @@ export function checkPlugin(root, id) {
   for (const f of files) {
     const size = statSync(join(dir, f)).size
     total += size
-    if (!FILE.test(f)) { errors.push(`${f} is not a file a plugin may contain (plugin.json, index.js, face.jsx, Markdown, art/*.webp|png|json|md).`); continue }
+    if (!FILE.test(f)) { errors.push(`${f} is not a file a plugin may contain (plugin.json, index.js, face.js or face.jsx, Markdown, art/*.webp|png|json|md).`); continue }
     const ext = extname(f).slice(1)
     if (MAGIC[ext] && !MAGIC[ext](readFileSync(join(dir, f)))) errors.push(`${f} is not really a .${ext} file.`)
     const limit = /\.(js|jsx)$/.test(f) ? LIMITS.code : /\.md$/.test(f) ? LIMITS.manual : LIMITS.art

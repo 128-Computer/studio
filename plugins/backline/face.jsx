@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {scene} from '../../lib/scene'
 import {useEffect, useRef} from 'react'
 
 const abs = {position:'absolute'}
@@ -20,8 +21,7 @@ function Badge() {
   </svg>
 }
 
-function Faceplate({face, dial}) {
-  const {kit:{Knob}} = face
+function Faceplate({Knob, dial}) {
   return <>
     <Badge/>
     {controls.map(([name,x,size])=><Knob key={name} name={name} size={size} style={{left:x-size/2,top:235-size/2}}>
@@ -42,25 +42,38 @@ function Cabinet({face, layers}) {
   const {kit:{Surface}, meter, frame, params, off, toggleBypass} = face
   const needle = useRef(null), cone = useRef(null), heat = useRef(null)
   useEffect(()=>{
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let vu = 0, punch = 0, idle = false
+    const media = cone.current.ownerDocument.defaultView.matchMedia('(prefers-reduced-motion: reduce)')
+    let vu=0, speed=0, punch=0, warm=0, idle=false
     return frame(dt=>{
       const live = !off && meter.insert('backline-128')
-      const peak = live ? Math.max(live.left, live.right) : 0
+      const peak = live ? Math.max(live.left,live.right) : 0
       if (idle && peak < .0001) return
-      // Calibrate the non-linear scale against the printed -20, -10, -5 and 0 ticks.
+      // The movement has a spring return and a damped stop at each end.
       const db = 20*Math.log10(peak+.00001)+12
       const target = Math.min(1,Math.max(0,db < -10 ? .21+(db+10)*.017 : db < -5
         ? .37+(db+5)*.032 : .73+db*.072))
-      vu += (target-vu)*(1-Math.exp(-dt*(target>vu?20:6)))
-      punch += (Math.min(1,peak*3)-punch)*(1-Math.exp(-dt*36))
-      idle = vu < .001 && punch < .001
-      needle.current.style.transform = 'rotate('+(-36+71*vu)+'deg)'
-      if (!reduce) {
-        cone.current.style.transform = 'scale('+(1+.028*punch)+')'
-        heat.current.style.opacity = String(.1+.85*punch)
+      for (let left=dt;left>0;left-=1/120) {
+        const h=Math.min(left,1/120), k=target>vu ? 28 : 15
+        speed+=h*(k*k*(target-vu)-1.42*k*speed)
+        vu+=h*speed
+        if (vu<0 || vu>1) { vu=Math.max(0,Math.min(1,vu)); speed=0 }
       }
-    })
+      const load=Math.min(1,(live?.bass || 0)*6)
+      punch+=(load-punch)*(1-Math.exp(-dt*(load>punch?65:21)))
+      const drive=Math.min(1,peak*4)
+      warm+=(drive-warm)*(1-Math.exp(-dt*(drive>warm?5:1.9)))
+      idle=vu<.001 && Math.abs(speed)<.01 && punch<.001 && warm<.001
+      needle.current.style.transform='rotate('+(-36+71*(idle?0:vu))+'deg)'
+      const quiet=media.matches || idle
+      cone.current.style.transform='scale('+(quiet?1:1+.038*punch)+')'
+      cone.current.style.filter=quiet?'':'brightness('+(1+.48*punch)+')'
+      // The centre filament holds heat. The outer pair follow the stereo attack.
+      const tubes=heat.current.children
+      for (let i=0;i<3;i++) {
+        const transient=i===1 ? warm : Math.min(1,4*((i===0?live?.left:live?.right) ?? 0))
+        tubes[i].style.opacity=String(.1+(quiet?0:.53*warm+.37*transient))
+      }
+    }, {audition:true})
   },[frame,meter,off])
   // Move from the surround to the dust cap. Raise the mic to blend in the room.
   const x = 55+params.mic*102, y = 186-params.room*84
@@ -85,21 +98,29 @@ function Cabinet({face, layers}) {
       <div ref={needle} style={{...abs,left:93,top:32,width:2,height:138,background:'#25130c',boxShadow:'2px 2px 2px #5b27007a',
         transformOrigin:'bottom',transform:'rotate(-36deg)'}}/>
     </div>
-    <div ref={heat} style={{...abs,left:542,top:31,width:217,height:108,mixBlendMode:'screen',opacity:.1,
-      background:'radial-gradient(ellipse,#ffdc69 2%,#ff5900a6 33%,transparent 68%) 50% 50% / 68px 100% repeat-x'}}/>
+    <div ref={heat} aria-hidden="true" style={{...abs,left:549,top:33,width:204,height:104,mixBlendMode:'screen',pointerEvents:'none'}}>
+      {[0,1,2].map(i=><i key={i} style={{...abs,left:i*68,width:68,height:104,opacity:.1,
+        background:'radial-gradient(ellipse,#ffffcb 1%,#ffb628 14%,#ff4c00aa 37%,transparent 71%)',
+        maskImage:'repeating-linear-gradient(black 0 16px,#0002 17px 21px,black 22px)'}}/>)}
+    </div>
     <button type="button" aria-label="Amp power" aria-pressed={!off} title={off?'Turn amp on':'Bypass amp'} disabled={!toggleBypass}
       onClick={toggleBypass} onDoubleClick={e=>e.stopPropagation()} style={{...abs,left:537,top:25,width:230,height:120,
         border:0,borderRadius:15,cursor:toggleBypass?'pointer':'default',background:off?'#090500dc':'transparent'}}/>
   </>
 }
 
-export default function Backline(face) {
+function Backline(kit, face) {
   const layers = face.art?.layers
   if (!layers) return null
   return <div data-backline="" style={{position:'relative',width:800,height:320,overflow:'hidden',background:'#3a1c0d'}}>
     <img src={layers.body.url} alt="" width={800} height={320} draggable={false} style={{...abs,inset:0}}/>
     <Cabinet face={face} layers={layers}/>
-    <Faceplate face={face} dial={layers.dial.url}/>
+    <Faceplate Knob={kit.Knob} dial={layers.dial.url}/>
   </div>
 }
-Backline.size = {width:800,height:320}
+
+export default scene({
+  width: 800, height: 320,
+  assets: {body: 'cabinet.webp', dial: 'bakelite.webp', mic: 'mic.webp'},
+  draw: Backline,
+})

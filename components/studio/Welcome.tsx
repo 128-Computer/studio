@@ -4,7 +4,8 @@ import {onFrame} from '../../lib/audio/frame'
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
 import * as engine from '../../lib/audio/engine'
 import {DialogTrigger, Dialog, Button as RACButton} from 'react-aria-components'
-import LiveCover, {sceneFor} from '../brand/LiveCover'
+import LiveCover from '../brand/LiveCover'
+import {motionFor} from '../scenes/covers'
 import ProviderMark from '../brand/ProviderMark'
 import type {parseMeta} from '../../lib/song/parse'
 import Icon from '../Icon'
@@ -188,7 +189,7 @@ function Card({s, original = undefined, onNotes, cued, eng, onOpen, onCue, onRem
         <Icon name={playing ? 'pause' : 'play'} size={16}/>
       </IconButton>
       {onRemove && <IconButton plain className="songCardRemove" label={`Remove ${s.title} from this browser`} tooltip="Remove from this browser" placement="top" onPress={() => onRemove(s.slug)}>×</IconButton>}
-      {playing && !sceneFor(s) && <Drummer size={58} className="songCardDrummer"/>}
+      {playing && !motionFor(s) && <Drummer size={58} className="songCardDrummer"/>}
     </div>
     {renaming?.id === s.slug && renaming.where === 'welcome' ? <div className="songCardText renaming">
       <InlineEdit value={s.title} label={'Rename ' + s.title} onCommit={v => { onRenameEnd?.(); onRename?.(s.slug, v) }} onCancel={onRenameEnd}/>

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A two-plate handbill, folded through the middle of the photograph.
+import {scene} from '../../lib/scene'
 const list = (n, f) => Array.from({length: n}, (_,i) => f(i))
 const trace = (n, f) => list(n, f).join('')
 const q = n => Math.round(n*10)/10
@@ -97,7 +98,7 @@ function Rail({tracks, ink, right}) {
   })}/>
 }
 
-export default function Carbon({song, facts, credits, params, ink, ground, kit, rand}) {
+function Carbon(kit, {song, facts, credits, params, ink, ground, rand}) {
   const [name,...names] = (String(song.title || '').trim() || 'Untitled').toUpperCase().split(/\s+×\s+/)
   const words=(name || 'UNTITLED').split(/\s+/)
   const artist=names.join(' × ') || song.genre?.toUpperCase() || '128.COMPUTER'
@@ -146,3 +147,5 @@ export default function Carbon({song, facts, credits, params, ink, ground, kit, 
     <path fill={paper} d={powder(1880)}/>
   </>
 }
+
+export default scene({draw: Carbon})

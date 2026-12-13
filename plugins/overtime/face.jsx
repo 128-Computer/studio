@@ -1,26 +1,36 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {useState} from 'react'
+import {scene} from '../../lib/scene'
+import {useState, useRef} from 'react'
 
 const lengths = ['1/32','1/16','1/8','1/4','1/2','1','2','4','8']
 const modes = ['Loop','Half','Reverse','Hold']
-export default function Overtime(face) {
-  const {Panel, Dial, Rail, Screen, Surface, Detail, rect: box} = face.kit
+function Overtime(kit, face) {
+  const {Panel, Dial, Rail, Screen, Surface, Detail, rect: box} = kit
   const [volume, select] = useState(false)
   const p = face.params, prefix = volume ? 'v' : 't'
   const names = [0,1,2,3,4].map(i => prefix+i)
   const bounds = [41,55,345,70]
   const color = volume ? '#4cfff9' : '#ff41f6'
-  const bins = new Uint8Array(112)
-  function draw(g,w,h,m) {
+  const history = useRef(new Float32Array(88))
+  function draw({ctx:g,width:w,height:h}, {meter:m}) {
     const info = m.insert('overtime-128')
     const mode = 'mode' in face.patterned ? info?.mode ?? p.mode : p.mode
     const length = 'length' in face.patterned ? info?.length ?? p.length : p.length
     g.fillStyle = '#0b0413'; g.fillRect(0,0,w,h)
-    g.fillStyle = '#462252'
-    for (let x=0;x<w;x+=4) for (let y=0;y<h;y+=4) g.fillRect(x,y,1,1)
-    m.spectrum(bins)
-    g.fillStyle = '#9721ca99'
-    bins.forEach((v,i) => g.fillRect(i*3, h/2-v/10,2,v/5))
+    const tape = history.current
+    const running = m.playing()
+    if (running) {
+      tape.copyWithin(0,1)
+      tape[87] = Math.min(1,m.level()*8)
+    } else tape.fill(0)
+    for (let i=0;i<88;i++) {
+      const x=10+3*i, amp=tape[i]*29
+      g.fillStyle=i%11 ? '#462252' : '#663271'
+      g.fillRect(x,34,2,2)
+      if (i%11===0) g.fillRect(x,5,1,60)
+      g.fillStyle=volume ? '#138398ad' : '#ac26e099'
+      g.fillRect(x,35-amp,2,2*amp)
+    }
     g.strokeStyle = g.shadowColor = color; g.shadowBlur = 7; g.lineWidth = 1.7
     g.beginPath()
     for (let i=0;i<5;i++) {
@@ -31,13 +41,24 @@ export default function Overtime(face) {
       g.beginPath(); g.moveTo(x,top)
     }
     if (m.playing() && info) {
-      g.fillStyle = 'white'; g.fillRect(10+264*info.phase,0,1.4,h)
+      const phase=info.phase, j=Math.min(3,Math.floor(phase*4))
+      const x=10+264*phase
+      const u=mode===2 ? 1-phase : mode===1 ? phase*.5 : mode===4
+        ? p['t'+j]+(p['t'+(j+1)]-p['t'+j])*(phase*4-j) : phase
+      const read=10+264*u
+      g.shadowBlur=0
+      g.fillStyle=color; g.globalAlpha=.16+.25*m.audio.attack
+      g.fillRect(x,4,read-x,h-8)
+      g.globalAlpha=1
+      g.fillStyle='white'; g.fillRect(x,0,1.4,h)
+      g.fillStyle='#7afcff'; g.fillRect(read-2,3,4,6)
+      g.fillRect(read-1,9,2,h-12)
     }
     g.fillStyle='#fdbaff'; g.font='bold 17px monospace'; g.textAlign='center'
     g.fillText(lengths[Math.round(length)],311,23)
   }
   return <Panel face={face}>
-    <Screen face={face} rect={bounds} style={{borderRadius:6}} draw={draw}/>
+    <Screen face={face} rect={bounds} style={{borderRadius:6}} paint={draw}/>
     <Surface face={face} rect={[51,63,264,54]} names={names} label={volume ? 'Draw gain' : 'Draw playback position'}
       change={(x,y) => ({[names[Math.round(x*4)]]:y, ...(!volume && {mode:4})})}/>
     {['TIME','VOL'].map((label,i) => <button key={label} type="button" aria-pressed={volume===!!i}
@@ -58,3 +79,9 @@ export default function Overtime(face) {
     })}
   </Panel>
 }
+
+export default scene({
+  assets: {panel: 'skin.webp'},
+  width: 640, height: 200,
+  draw: Overtime,
+})

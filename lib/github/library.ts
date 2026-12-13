@@ -6,7 +6,7 @@ import type {RepoFile} from './client.ts'
 
 export const LIBRARY = {owner: '128-Computer', repo: 'library'}
 export const LIBRARY_GUIDE = `https://github.com/${LIBRARY.owner}/${LIBRARY.repo}/blob/main/CONTRIBUTING.md`
-export const PLUGIN_FILE = /^(plugin\.json|index\.js|face\.jsx|[A-Za-z0-9][\w.-]*\.md|art\/[\w.-]+\.(webp|png|json|md))$/
+export const PLUGIN_FILE = /^(plugin\.json|index\.js|face\.jsx?|[A-Za-z0-9][\w.-]*\.md|art\/[\w.-]+\.(webp|png|json|md))$/
 
 const line = (s: unknown) => String(s ?? '').replace(/[\r\n<>]/g, ' ').trim().slice(0, 300)
 
@@ -32,7 +32,7 @@ ${String(example ?? `// @uses ${id}`).slice(0, 2000).replaceAll('\`\`\`', "'''")
 <summary>Reviewer checklist</summary>
 
 - [ ] **Check plugins** passed. Read every line it lists for review.
-- [ ] Read all of \`index.js\` and \`face.jsx\`. It only shapes sound and draws its face, however it is spelled.
+- [ ] Read all of \`index.js\` and any \`face.js\` or \`face.jsx\`. It only shapes sound and draws its face, however it is spelled.
 - [ ] Loaded it from a connected folder and played the example.
 - [ ] The name, description and art are fine to show on /plugins/${id}.
 
