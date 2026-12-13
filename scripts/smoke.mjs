@@ -3,7 +3,7 @@ import {chromium} from 'playwright-core'
 import {readProject} from '../lib/storage/project.ts'
 import {decodeShare} from '../lib/shareCodec.ts'
 import {root, server, url} from './smoke-server.mjs'
-import {readFile} from 'node:fs/promises'
+import {readFile, readdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 
@@ -1308,7 +1308,7 @@ try {
   assert.match(await page.evaluate(() => window.copiedLink), /s\("step:1"\)/)
   assert.equal(await page.locator('.welcome').evaluate(el => el.scrollWidth <= el.clientWidth), true)
   console.log('Plugin examples, on-demand samples and Strudel snippets passed')
-  let guideShots = 0
+  const guideShots = []
   for (const path of ['/guide', '/guide/studio', '/guide/agent', '/guide/songs', '/guide/github', '/guide/more', '/guide/for-agents', '/about', '/stickers', '/poster/iron-bend']) {
     const beforeVisit = requests.length
     await visit(path)
@@ -1326,14 +1326,13 @@ try {
     }
     if (path.startsWith('/guide')) {
       const images = page.locator('.guideShot img')
-      guideShots += await images.count()
+      guideShots.push(...await images.evaluateAll(nodes => nodes.map(img => new URL(img.src).pathname)))
       assert.equal(await images.evaluateAll(nodes => nodes.every(img =>
         img.alt && img.closest('a')?.href === img.src && img.closest('figure')?.querySelector('figcaption')?.textContent)), true)
       await images.evaluateAll(nodes => Promise.all(nodes.map(img => { img.loading = 'eager'; return img.decode() })))
       assert.equal(await page.locator('.guide').evaluate(el => el.scrollWidth <= el.clientWidth), true)
     }
     if (path === '/guide/studio') assert.equal(await page.locator('.guideShot img[src="/guide/mastering.png"]').count(), 1)
-    if (path === '/guide/more') assert.equal(guideShots, 13)
     if (path === '/guide/agent') {
       const setup = page.locator('.guideSetup')
       await setup.getByText('See the prompt').click()
@@ -1348,6 +1347,9 @@ try {
       nodes.filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.tagName))
     assert.deepEqual(overflow, [], path + ' should fit a narrow screen')
   }
+  const screenshots = (await readdir(resolve(root, 'guide'))).filter(file => file.endsWith('.png'))
+  assert.deepEqual(guideShots.sort(), screenshots.map(file => '/guide/' + file).sort(),
+    'Each exported guide screenshot should appear exactly once')
   // Transfer selected private audio between isolated profiles. No server-side
   // song or sample state is shared, including on a reload of the new draft.
   const projectPage = async path => {
