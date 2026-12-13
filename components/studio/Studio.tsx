@@ -452,7 +452,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     if (source) text = remixCode(text, source, location.origin)
     const name = (shared ? v.summary.title : title?.trim()) || title?.trim() || v.summary.title
     const go = () => { place(text, title, shared); toast.success(`Brought in ${name}`, {description: `${v.summary.tracks} tracks · ${v.summary.bpm} BPM`}) }
-    if (shared && community && isGuest() && !v.warnings.length) return go()
+    if (shared && isGuest()) return go()
     if (shared) return setShared({title: name, summary: v.summary, warnings: v.warnings, code: text, go, from, community})
     if (!v.warnings.length) return go()
     toast.warning('Check this song before it plays', {description: v.warnings.join(' ') + ' Only bring it in if you trust where it came from.',
@@ -1004,6 +1004,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
     {sandbox ? <SandboxFrame src={sandbox} onKeep={s => bring(s.code, s.title, {shared: true, keep: true})} onLeave={() => home()} onSidebar={() => setSidebar(v => !v)}/>
+    : framed && !slug ? <div className="main"><div className="surface welcomeSurface"><div className="loading"><div><div className="spinner"/>Loading song…</div></div></div></div>
     : !slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} loadingCue={!!cued && (previewSource === null || eng.starting)} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
     <PluginRackProvider code={code} setCode={setCode} onLive={onLive} tracks={tracks} evaluated={evaluated != null}>
     <div className="main">

@@ -30,6 +30,7 @@
   .glass .iconButton.play { width: 46px; }
   .lcd > div { padding: 0 8px; min-width: 0; }
   .surface { margin: 0; border-radius: 0; box-shadow: 0 -.5px 0 var(--sep); }
+  .guestBanner { margin: 0; border-radius: 0; }
   .statusbar { display: none; }
   .tabBar {
     display: grid; grid-template-columns: repeat(3, 1fr); flex: none;
