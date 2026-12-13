@@ -1,0 +1,21 @@
+{
+  "_base": "/packs/birdstrike/",
+  "bsCanopy": [
+    "bsCanopy.wav"
+  ],
+  "bsFlute": [
+    "bsFlute.wav"
+  ],
+  "bsLift": [
+    "bsLift.wav"
+  ],
+  "bsSong": [
+    "bsSong.wav"
+  ],
+  "bsTrill": [
+    "bsTrill.wav"
+  ],
+  "bsWing": [
+    "bsWing.wav"
+  ]
+}

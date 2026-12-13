@@ -42,6 +42,10 @@ The closing percussion hit in [Iron Bend](songs/iron-bend.js), `ibJoint.flac`, l
 - Pufermufin recorded [LOVELY CHINESE GUZHENG BOWED.wav](https://freesound.org/people/Pufermufin/sounds/396903/). The glissando, bow and taps come from 0.09–3.94, 5.25–11.50 and 22.55–24.66 seconds. The first attack of the glissando becomes the plucked melody in the second verse.
 - HenKonen's [Drum break 3.wav](https://freesound.org/people/HenKonen/sounds/682218/) supplies the hits and four little fills. The pack filters, pitches and saturates the cuts and layers a synthesized pitch sweep into the kick. The bass uses synthesized partials and a brief filtered noise attack.
 
+## Birdstrike
+
+The [Birdstrike pack](packs/birdstrike/pack.json) cuts six phrases from Diana Tudor's recording of a [Common Blackbird song (Turdus merula)](https://commons.wikimedia.org/wiki/File:Common_Blackbird_song_(Turdus_merula).ogg), 30 March 2022, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The excerpts are filtered, faded, slowed, reversed and retuned. Birdstrike's other sounds are synthesized in the song.
+
 ## Room Takes
 
 The [57 edits](packs/room-takes/sounds.json) use [CC0](https://creativecommons.org/publicdomain/zero/1.0/) recordings. [Audizer](https://audizer.com/free-drum-kits/acoustic/) supplied the drum mixes from Karoryfer Samples’ [Gogodze Phu Vol II](https://shop.karoryfer.com/pages/free-gogodze-phu-vol-ii) and [Swirly Drums](https://shop.karoryfer.com/pages/free-swirly-drums), and Versilian Studios’ [Virtuosity Drums](https://versilian-studios.com/virtuosity-drums/) with Austin McMahon. The Knight upright, concert harp, marimba and bowed vibraphone come from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL).

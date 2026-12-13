@@ -155,7 +155,7 @@ export default async function Guide() {
       <Shot name="agent">Open the sparkle button and describe your change. With <b>Chat app</b> selected, <b>Copy prompt + code</b> includes your current draft. You decide where to paste it.</Shot>
 
       <h2 id="skills">Agent skills</h2>
-      <p>The prompt points your agent to <a href="/SKILL.md">the skill library</a>. It can read one part at a time. No installation is required.</p>
+      <p>The prompt points your agent to <a href="/SKILL.md">the skill library</a>. It can read one part at a time. No installation is required. To install them for an agent like Claude Code, Codex or Cursor, run <code>npx skills add 128-Computer/skills</code>.</p>
       <dl className="guideSkills">{[
         ['Producer', 'Turn a brief into a playable song.'],
         ['Reference', 'Count the bars between two moments you love.'],

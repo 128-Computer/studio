@@ -13,6 +13,7 @@ node_modules/
 # Existing public sample maps use these reviewed recordings.
 !/packs/afterhours/ah*.wav
 !/packs/room-takes/rt*.wav
+!/packs/birdstrike/bs*.wav
 
 /.worktrees/
 /.impeccable/
