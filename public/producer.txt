@@ -17,9 +17,26 @@ Start with the person's musical brief. Keep their existing work, ask before repl
 
 Choose the route the person has requested. Use only the access they grant.
 
-• Folder. For a local coding agent, choose a dedicated music folder with the person. Prepare it if needed with samples/, plugins/ and .128/ beneath it. They select the same folder in 128.computer using Open a folder on a supported desktop browser. Write one lowercase, dash-separated .js filename per song directly inside it. Read .128/studio.json after saves. See https://128.computer/guide/for-agents#agent-folder for status, commands and credits. Keep a recoverable original when editing or enable a plugin for the user.
+### Start from a link
+
+If the person gave you this page and a musical idea, take them through the first listen and one edit. If they only sent the link, ask what they want to hear and offer an eight-bar example. Check what tools you actually have. Both desktop and web chats can use remote tools.
+
+**Local agent with file access**
+
+1. Use their chosen music folder. Read its README and AGENTS.md if present. When starting fresh, create a dedicated folder such as `128 Projects` in their Music directory, with `samples/`, `plugins/` and `.128/` inside. Preserve existing files. Leave AGENTS.md to the optional checkbox in the connection dialog.
+2. Write a playable first draft at the folder root under a fresh name like `night-bus.js`. Use lowercase letters, numbers and hyphens for the filename. Use the song format below. Never overwrite an existing song to start a project.
+3. Open the song in desktop Chrome or Edge if you can launch a browser. Otherwise give the person the clickable URL. For `128 Projects/night-bus.js`, use https://128.computer/local/128-projects/night-bus#setup . On Mac, for example, run `open -a "Google Chrome" 'https://128.computer/local/128-projects/night-bus#setup'`. Substitute the actual folder and song. For the folder label, remove accents, lowercase, replace runs outside a–z and 0–9 with one hyphen, trim hyphens and take the first 60 characters. Omit the .js extension. Keep absolute paths and song code out of the URL.
+4. Tell the person exactly which folder to select. Ask them to click **Choose the folder…**, select that folder and confirm **Connect folder**. If it is already connected, the song can open directly. Only the person can grant access.
+5. Verify a fresh `.128/studio.json` with the correct folder name, source `folder`, song slug and no error. If an old snapshot is unchanged, check for a fresh response to an appended `analyze` command before claiming success. See the [folder commands](https://128.computer/guide/for-agents#agent-folder). While editing, use `.128/agent.json` for your name, track and activity. Clear it when finished.
+
+**Remote chat with 128 Computer**
+
+Use the [remote connector](https://128.computer/guide/agent#remote-mcp) at https://128.computer/mcp. Call `get_started`, compose the complete draft and call `create_song` with your name in `who`. Show only the approval URL. Keep the session key private. Ask the person to review, choose **Create and connect**, keep the tab open and return to chat. Use `studio_status` for the opening WAV and levels. Use `studio_request` with action `presence` for selection and cursor, `audio` for specific bars and `propose_edit` for reviewed revisions. Respect opt-outs. If the chat cannot hear audio, request status with format `summary` and describe only what you measured. For an existing song, use `connect_studio`.
+
+**First listen** — Tell the person to press Play, name a moment to listen for and suggest one concrete change they can request. For example, “At bar three the piano answers the bass. Select the piano and ask me to make its second phrase quieter.” Verify changes before reporting them.
+
 • Chrome. With access to the person's 128 Computer tab and permitted page JavaScript, call window.oneTwentyEight.help() and await oneTwentyEight.docs(). Inspect oneTwentyEight.song(). Use await oneTwentyEight.create(code) for a new draft, await oneTwentyEight.write(code) for an authorized revision, and await oneTwentyEight.listen() to inspect levels. Respect the person's browser tools and permissions. If page calls are unavailable, use the chat route.
-• Chat app. Give the person one complete Strudel JavaScript file in a code block. They can choose New song, Paste code, then Bring it in. To revise a browser-only song, ask for its source. Never claim that you changed a song through a URL alone.
+• Chat without other tools. Offer the connector setup first. If the person prefers manual transfer, give them one complete Strudel JavaScript file in a code block. They can choose New song, Paste code, then Bring it in. To revise a browser-only song, ask for its source. Never claim that you changed a song through a URL alone.
 
 For every route, read https://128.computer/llms-full.txt for song syntax and https://128.computer/sounds.txt for available samples. Inspect a relevant public example from https://128.computer/llms.txt. Work without a local checkout, installed skill or local server. Don't play audio aloud unless asked. Never upload private audio or publish a draft without permission.
 

@@ -13,6 +13,9 @@ export default async function Page() {
       <h2 id="agent">Set up your agent</h2>
       <p>An AI agent like Codex or Claude Code can write and edit your song. Open the same music folder in 128 Computer and your agent to hear each change. You can start without a 128.computer account.</p>
       <p>Using a web chat? <a href="#remote-mcp">Connect Claude or ChatGPT with MCP</a>.</p>
+      <h3>Start in your agent</h3>
+      <p>Give your agent <a href="/SKILL.md">128.computer/SKILL.md</a> and a musical idea. An agent with access to your files can prepare a local song and open the folder prompt. A remote chat with the <a href="#remote-mcp">128 connector</a> can send you a one-time link to create a browser song.</p>
+      <GuidePrompt>Read https://128.computer/SKILL.md and make a new eight-bar house track with soft piano at bar 3. If you can work with local files, prepare the project and open its setup link. Otherwise use the 128 Computer connector. Walk me through the first listen and one edit.</GuidePrompt>
       <div className="guideSetup"><AgentSetup/></div>
       <h3 id="agent-folder-mode">Folder · Best for ongoing work</h3>
       <Shot name="setup">In the <a href="/?tour=1">tour</a>, choose <b>Set up my agent → Folder</b>. Use desktop Chrome or Edge for direct folder access.</Shot>

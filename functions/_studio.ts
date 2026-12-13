@@ -139,10 +139,28 @@ export async function connect(db: StudioDB, initial: 'measure'|'idle'|{code: str
 }
 
 export async function status(db: StudioDB, session: string) {
-  const row = await lookup(db, 'receipt', session)
-  if (!row) return {status: 'expired'}
-  if (row.phase !== 'ready') return {status: row.phase}
-  return {status: 'ready', job: row.job, result: await unseal(db, session, row)}
+  let row = await lookup(db, 'receipt', session)
+  // Disconnect and replacement discard old clip parts immediately. If a
+  // multipart read races either operation, report the new state. Never return
+  // a partial clip or silently suppress an error on an unchanged job.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!row) return {status: 'expired'}
+    if (row.phase !== 'ready') return {status: row.phase}
+    if (!row.payload.startsWith('@')) return {status: 'ready', job: row.job, result: await unseal(db, session, row)}
+    let result: Record<string, unknown>
+    try { result = await unseal(db, session, row) }
+    catch (error) {
+      const current = await lookup(db, 'receipt', session)
+      if (current?.phase === 'ready' && current.job === row.job) throw error
+      row = current
+      continue
+    }
+    const current = await lookup(db, 'receipt', session)
+    if (current?.phase === 'ready' && current.job === row.job)
+      return {status: 'ready', job: row.job, result}
+    row = current
+  }
+  return {status: row?.phase === 'ready' ? 'queued' : row?.phase ?? 'expired', retryAfterSeconds: 1}
 }
 
 export async function enqueue(db: StudioDB, session: string, op: Operation) {

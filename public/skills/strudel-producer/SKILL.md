@@ -15,9 +15,10 @@ Let the person enable devices, external outputs and SysEx in Settings. Never emb
 
 ## Choose the available route
 
+- **First visit** — Follow the [local and remote setup steps](https://128.computer/SKILL.md). With local access, open the song’s `/local/<folder>/<song>#setup` link and check the studio snapshot after the user connects. With the remote 128 Computer connector, use `get_started` and `create_song`. Keep the session key private. After approval, ask for `studio_status` and listen if audio is available.
 - **Folder agent** — Use a dedicated music folder with `samples/`, `plugins/` and `.128/`. The user connects it with **Open a folder** in desktop Chrome or Edge. Write a new lower-case `song-name.js` at its root, or revise the requested file. Check `.128/studio.json` after 128 Computer sees the save. Leave existing files and plugin permissions intact. For recurring preferences use [optional project memory](references/memory.md) with consent.
 - **Browser agent** — With an authorized tab and permitted page calls, inspect `window.oneTwentyEight.help()`, `await oneTwentyEight.docs()` and `oneTwentyEight.song()`. Await `oneTwentyEight.create(code)` for a separate draft or `oneTwentyEight.write(code)` for an authorized change. Check for errors, inspect track names and save the intended draft. Transport bars count from zero, section labels from one.
-- **Chat** — If access is limited, work from pasted source and attached audio. Return one complete JavaScript code block for **New song → Paste code → Bring it in**. Mark untested or unheard work. Never claim a tab or file changed from a chat response.
+- **Chat without a connector or file access** — If access is limited, work from pasted source and attached audio. Return one complete JavaScript code block for **New song → Paste code → Bring it in**. Mark untested or unheard work. Never claim a tab or file changed from a chat response.
 
 Read the [song contract](https://128.computer/llms-full.txt), [sound list](https://128.computer/sounds.txt) and a relevant [example](https://128.computer/llms.txt) when accessible. Give each track its own label. At one cycle per 4/4 bar use `setcpm(BPM/4)` with the numeric BPM. The website works without a repository.
 

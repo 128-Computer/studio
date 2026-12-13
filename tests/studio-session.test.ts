@@ -105,6 +105,25 @@ test('only one browser can claim a request, credentials are separate and the lin
   assert.equal((await db.prepare('SELECT payload FROM studio_sessions').first()).payload,null)
 })
 
+test('disconnect during a multipart audio read returns closed without exposing the stale clip', async t => {
+  const {db,browser} = fixture(t)
+  const {url,session} = await connect(db,'measure')
+  const {writer} = await browser({action:'allow',approval:url.split('=')[1]})
+  const {job} = await browser({action:'poll',writer})
+  await browser({action:'finish',writer,job,result:{wav:'x'.repeat(95000)}})
+  const racing = {prepare(sql:string) {
+    if (!sql.startsWith('SELECT ciphertext')) return db.prepare(sql)
+    return {...db.prepare(sql), bind(...args:unknown[]) {
+      const statement = db.prepare(sql).bind(...args)
+      return {...statement, async first<T>() {
+        if (args[1] === 1) await browser({action:'disconnect',writer})
+        return statement.first<T>()
+      }}
+    }}
+  }}
+  assert.deepEqual(await status(racing,session),{status:'closed'})
+})
+
 test('large clips and source cross bounded SQL bindings, expire and clear on replacement or disconnect', async t => {
   const {db,browser} = fixture(t)
   const {url,session} = await connect(db,'measure')

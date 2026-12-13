@@ -29,6 +29,10 @@ for (const asset of ['stage-scenes.webp', 'studio-tour.mp4', 'studio-tour.vtt', 
   assert.ok(files.has(asset), 'Missing public asset ' + asset)
 }
 assert.ok((await read('producer.txt')).includes('native audio'))
+for (const path of ['SKILL.md', 'producer.txt', 'skills/strudel-producer/SKILL.md']) {
+  const guide = await read(path)
+  assert.ok(guide.includes('#setup') && guide.includes('create_song'), 'Missing local or remote handoff in ' + path)
+}
 assert.equal(await read('AGENTS.md'), await readFile('public/AGENTS.md', 'utf8'))
 const skills = await json('skills/manifest.json')
 assert.ok(!files.has('skills/github-status.py') && !Object.hasOwn(skills.sha256, 'skills/github-status.py'))
