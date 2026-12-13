@@ -34,3 +34,13 @@
 .details { margin: 4px 0 12px; font-size: 13px; }
 .details summary { color: var(--label-2); cursor: default; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+
+.signIn { position: relative; display: flex; align-items: center; gap: 6px; width: 100%; }
+.signInButton.signInButton { flex: 1; justify-content: center; gap: 7px; min-width: 0; }
+.help { display: inline-flex; }
+.helpButton { width: 20px; height: 20px; flex: none; border: 1px solid var(--sep-strong); border-radius: 50%; background: none; color: var(--label-2); font: 600 11px/1 var(--font); cursor: default; padding: 0; }
+.helpButton:hover, .helpButton[aria-expanded=true] { background: var(--fill); color: var(--label); }
+.helpButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.helpCard { position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; z-index: 50; padding: 10px 12px; border-radius: 10px; background: var(--elevated); box-shadow: 0 10px 30px rgb(0 0 0 / .35), 0 0 0 .5px var(--separator); color: var(--label); font: 12px/1.45 var(--font); text-wrap: pretty; }
+.helpCard::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+.helpCard a { color: var(--accent-text); font-weight: 550; }

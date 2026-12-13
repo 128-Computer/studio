@@ -34,6 +34,7 @@ export default function StudioTour({song, hasTracks, step, setStep, start}: Prop
       <Button className={styles.cta} variant="primary" onPress={() => setStep(6)}>Set up my agent</Button>
       <footer>
         <Button variant="quiet" onPress={close}>Skip</Button>
+        <Button variant="quiet" href="/guide" target="_blank" rel="noopener">Guide</Button>
         <Button variant="quiet" onPress={start}>{song && !hasTracks ? 'Tour a demo song' : 'Take the tour'} →</Button>
       </footer>
     </> : step === 6 ? <Setup close={close} back={() => setStep(0)}/> : <>

@@ -22,6 +22,7 @@ import SongTable from './SongTable'
 import {SongPages, useSongPage, type CollectionPosition} from './SongPages'
 import {songUrl} from '../../lib/songUrl'
 import CommunityBrowser, {CommunityRow} from '../community/CommunityBrowser'
+import CatalogView from '../catalog/CatalogView'
 
 // The grid and table share one cursor per collection. Switching layouts
 // keeps the same results. A new query, folder or sort starts on page one.
@@ -49,7 +50,8 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
   const {latest, count, total} = projects
   const originals = useMemo(() => new Map<string, string>(all.map(s => [s.slug, s.title])), [all])
   const community = filter === 'community'
-  const heading = filter === 'all' ? 'Open a song' : community ? 'Community' : filter === 'recent' ? 'Recently added' : filter.slice(6)
+  const catalog = filter === 'plugins' || filter === 'sounds' ? filter : null
+  const heading = filter === 'all' ? 'Open a song' : community ? 'Community' : catalog === 'plugins' ? 'Plugins' : catalog === 'sounds' ? 'Sounds' : filter === 'recent' ? 'Recently added' : filter.slice(6)
   const saved = archive.current?.filter === filter ? archive.current : null
   const scope = JSON.stringify([filter, query.trim().toLowerCase()])
   const library = useCollection(projects.library, scope, filter, saved?.library)
@@ -103,14 +105,14 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
           <h1>{heading}</h1>
           <Button variant="quiet" className="tourStart" onPress={onTour}>Tour</Button>
         </div>
-        <p>{community ? <>Songs picked from people and their agents. Each opens pinned to the commit that was picked, after you see its code. <a href="/community">The community page</a> has more.</> : filter === 'all' ? <>A free studio where you make music with your own AI agent. Every song is <a href="https://strudel.cc" target="_blank" rel="noopener noreferrer">Strudel</a> code you can play, remix and edit. Press play on one below, or <a href="/guide#agent">set up your agent</a>.</> : <>{count} of {total} songs. <button className="linkButton" onClick={() => onFilter?.('all')}>Show all</button></>}</p>
+        <p>{catalog === 'plugins' ? <>Instruments and effects you can call from any song. Open one to see its controls and a working example. <a href="/plugins">The plugins page</a> has the full list.</> : catalog === 'sounds' ? <>Sound packs you can use in any song. Press play to hear a sound, or copy its code. <a href="/sounds">The sounds page</a> has credits for every pack.</> : community ? <>Songs picked from people and their agents. Each opens pinned to the commit that was picked, after you see its code. <a href="/community">The community page</a> has more.</> : filter === 'all' ? <>A free studio where you make music with your own AI agent. Every song is <a href="https://strudel.cc" target="_blank" rel="noopener noreferrer">Strudel</a> code you can play, remix and edit. Press play on one below, or <a href="/guide#agent">set up your agent</a>.</> : <>{count} of {total} songs. <button className="linkButton" onClick={() => onFilter?.('all')}>Show all</button></>}</p>
       </div>
       <div className="welcomeActions">
         <Button variant="quiet" href="/guide">Guide</Button>
         <Button variant="quiet" href="/about">About</Button>
         <Button variant="quiet" href={DONATE_URL || '/about#support'} target={DONATE_URL ? '_blank' : undefined} rel="noopener noreferrer" tooltip={DONATE_URL ? 'Leave a one-time tip on Stripe' : undefined}><Icon name="heart" size={14}/>Support</Button>
         {(table || !personal.page.total || !!query.trim() || filter !== 'all') && <Button className="welcomeNew" onPress={onNew}><Icon name="plus" size={13}/>New song</Button>}
-        {latest && !community && <Button variant="primary" onPress={() => onCue(latest.slug)}><Icon name="play" size={13}/>Play newest</Button>}
+        {latest && !community && !catalog && <Button variant="primary" onPress={() => onCue(latest.slug)}><Icon name="play" size={13}/>Play newest</Button>}
       </div>
     </header>
     {waiting && <div className="welcomeWaiting" role="status">
@@ -119,7 +121,7 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
         {waiting.supported ? 'Connect it to open the song.' : 'Folders need Chrome, Edge or Arc.'}</span>
       {waiting.supported && <Button variant="primary" onPress={waiting.connect}>{waiting.known ? `Open ${waiting.folder}` : 'Choose the folder…'}</Button>}
     </div>}
-    {community ? <CommunityBrowser onOpen={onCommunity}/> : <>
+    {catalog ? <CatalogView kind={catalog}/> : community ? <CommunityBrowser onOpen={onCommunity}/> : <>
     <div className="welcomeTools">
       <SearchField className="welcomeSearch" label="Filter songs" value={query} onChange={setQuery}/>
       <SegmentedControl className="segmented libraryView" label="Library view" value={table ? 'table' : 'grid'}
