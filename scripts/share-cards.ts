@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Server functions that give /gist/… and /gh/… links the song's own preview
+// tags and card (lib/shareCard.ts), built from the verified static export.
+import assert from 'node:assert/strict'
+import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises'
+import {join, resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {buildAtlas} from '../lib/server/shareAtlas.ts'
+
+export async function prepareShareCards(root: string, out: string) {
+  const dir = join(out, 'functions')
+  for (const sub of ['gist', 'gh', 'share-card']) await mkdir(join(dir, sub), {recursive: true})
+  for (const [file, dest] of [['lib/shareCard.ts', '_shareCard.ts'], ['lib/githubSource.ts', '_githubSource.ts'], ['lib/brand.ts', '_brand.ts']]) {
+    await copyFile(join(root, file), join(dir, dest))
+  }
+  const shell = await readFile(join(out, 'index.html'), 'utf8')
+  await writeFile(join(dir, '_shareData.ts'), `export const shell = ${JSON.stringify(shell)}\nexport const packed = ${JSON.stringify(await buildAtlas())}\n`)
+  await writeFile(join(dir, '_share.ts'), [
+    "import {shareHandlers, unpackAtlas, type Atlas} from './_shareCard.ts'",
+    "import {parseGitHubPath} from './_githubSource.ts'",
+    "import {pairFor} from './_brand.ts'",
+    "import {shell, packed} from './_shareData.ts'",
+    'let atlas: Promise<Atlas> | undefined',
+    'export const {page, card} = shareHandlers({shell, parse: parseGitHubPath, pairFor: seed => pairFor(seed), atlas: () => (atlas ??= unpackAtlas(packed as never))})',
+  ].join('\n') + '\n')
+  // Spacefast routes by file name: /gist/*, /gh/* and /share-card/*.
+  for (const sub of ['gist', 'gh']) await writeFile(join(dir, sub, '[...rest].ts'), "import {page} from '../_share.ts'\nexport const GET = page\nexport const HEAD = page\n")
+  await writeFile(join(dir, 'share-card', '[...rest].ts'), "import {card} from '../_share.ts'\nexport const GET = card\nexport const HEAD = card\n")
+
+  // Exercise the published modules without the network.
+  const {page} = await import(pathToFileURL(resolve(dir, '_share.ts')).href)
+  const home = await page(new Request('https://128.computer/gist/not-a-gist'))
+  assert.equal(await home.text(), shell)
+  assert.match(home.headers.get('content-security-policy'), /frame-ancestors 'self' https:\/\/128\.computer/)
+}
