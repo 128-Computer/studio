@@ -56,7 +56,8 @@ if (release) {
     throw new Error('Commit the pending public build inputs before preparing a release.')
   const dir = process.argv[3]
   const room = (path: string) => path.startsWith('packs/room-takes/')
-  archive(join(dir, '128-computer.tar.gz'), [...selected].filter(path => !room(path)))
+  const packAudio = (path: string) => /^packs\/[\w-]+\/.+\.(wav|flac|mp3|ogg|aiff?|m4a)$/i.test(path)
+  archive(join(dir, '128-computer.tar.gz'), [...selected].filter(path => !room(path) && !packAudio(path)))
   archive(join(dir, 'room-takes.tar.gz'), [...selected].filter(room))
   console.log('Archived public files from ' + revision)
 } else if (process.argv[2]) archive(process.argv[2], [...selected])
