@@ -39,6 +39,8 @@ Copy link uses `/s/<slug>` for an unchanged published song. An edited song, a br
 
 Songs and approved plugins execute with the page’s authority. Parsing, suspicious-code warnings and hash-based approval help a person review code. They provide no sandbox. A connected folder can be changed by local programs. Keep unrelated documents and credentials elsewhere. A changed plugin requires fresh approval. A share link carries source code in its fragment.
 
+Songs from other people never run on the main origin. Shared links, `/gh/` and `/gist/` links and community picks open in the guest studio (`play.128.computer`, or `127.0.0.1` when the main studio is on `localhost`). It is the same app on a separate origin, so it can't read the GitHub sign-in, accounts, browser songs or a connected folder; GitHub and folders are switched off there, and the GitHub functions refuse its origin. `lib/guest.ts` decides where a song opens. To keep a guest song, copy its code and paste it into a new song in your own studio.
+
 ## Checks and releases
 
 1. `pnpm check` runs both TypeScript configurations, Node tests for editing and agent contracts, and catalog checks. The test suite uses an isolated temporary folder.

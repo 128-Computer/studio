@@ -56,6 +56,9 @@ export function describe(src: GitHubSource) {
   return src.kind === 'repo' ? `${src.owner}/${src.repo}/${src.path}` : `gist ${src.id.slice(0, 8)}${src.file ? ' · ' + src.file : ''}`
 }
 
+export const studioPath = (src: GitHubSource) => src.kind === 'gist'
+  ? ['/gist', src.id, ...(src.file ? [src.file] : [])].map((p, i) => i ? encodeURIComponent(p) : p).join('/')
+  : ['/gh', src.owner, src.repo, src.ref, ...src.path.split('/')].map((p, i) => i ? encodeURIComponent(p) : p).join('/')
 export const isCommunity = (src: GitHubSource) => src.kind === 'repo' && src.owner === COMMUNITY.owner && src.repo === COMMUNITY.repo
 
 async function text(res: Response) {

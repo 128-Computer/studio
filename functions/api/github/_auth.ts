@@ -75,7 +75,7 @@ export function readGrant(body: any) {
 }
 
 async function exchange(fetcher: Fetch, params: Record<string, string>) {
-  const res = await fetcher(TOKEN_URL, {method: 'POST', redirect: 'error',
+  const res = await fetcher(TOKEN_URL, {method: 'POST', redirect: 'manual',
     headers: {accept: 'application/json', 'content-type': 'application/json', 'user-agent': '128.computer'}, body: JSON.stringify(params)})
   if (!res.ok) return null
   const text = await res.text()

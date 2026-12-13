@@ -68,7 +68,7 @@ export function readEmail(list: any): string | null | undefined {
 
 async function github(fetcher: Fetch, token: string, path: string) {
   try {
-    const res = await fetcher(API + path, {redirect: 'error', signal: AbortSignal.timeout(5000),
+    const res = await fetcher(API + path, {redirect: 'manual', signal: AbortSignal.timeout(5000),
       headers: {authorization: 'Bearer ' + token, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': '128.computer'}})
     if (Number(res.headers.get('content-length')) > MAX_REPLY) return {status: 502, json: null}
     const text = await res.text()

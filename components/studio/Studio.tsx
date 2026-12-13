@@ -36,9 +36,9 @@ import {NewSongSheet, EmptySong} from './BringSong'
 import {SharedSongSheet} from './SharedSongSheet'
 import {setReferenceSource, copySongReference, clearPicks} from '../../lib/reference'
 import {SITE_URL} from '../../lib/site'
-import {parseGitHubPath, fetchGitHubSong, describe as describeGitHub, isCommunity, type GitHubSource} from '../../lib/githubSource'
+import {parseGitHubPath, fetchGitHubSong, describe as describeGitHub, isCommunity, studioPath, type GitHubSource} from '../../lib/githubSource'
 import type {CommunitySong} from '../../lib/community'
-import {readShareHash} from '../../lib/share'
+import {readShareHash, shareUrl} from '../../lib/share'
 import {LOCAL_SONGS_KEY, isLocal, getLocal, putLocal, removeLocal, listLocal, createLocal, BLANK, STARTER} from '../../lib/storage/localSongs'
 import {installSongDrop} from '../../lib/songDrop'
 import {copiedTemplate, remixCode} from '../../lib/song/remix'
@@ -51,6 +51,8 @@ import {songUrl, songFromLocation, folderFromLocation} from '../../lib/songUrl'
 import {PluginRackProvider, PluginWindows} from '../plugins/Rack'
 import {openOwnSong} from '../github/openOwn'
 import {track} from '../../lib/account'
+import {guestOrigin, guestUrlFor, isGuest} from '../../lib/guest'
+import GuestBanner from './GuestBanner'
 
 const HistorySheet = dynamic(() => import('./HistorySheet'))
 const MasterSheet = dynamic(() => import('../mixer/MasterSheet'))
@@ -167,6 +169,12 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode}: 
   const [terminal, setTerminal] = useState(false) // the terminal panel in the Code view
   const [termFocus, setTermFocus] = useState(0)
   const [shared, setShared] = useState(null) // a shared link waiting to be checked
+  const [guest, setGuest] = useState(false)
+  useEffect(() => {
+    if (!isGuest()) return
+    setGuest(true)
+    const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.append(m)
+  }, [])
   const loadId = useRef(0)
   const notesSeek = useRef<{id: number, bar: number} | null>(null)
   const posReady = useRef(null) // the song whose saved position has been restored
@@ -400,6 +408,10 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode}: 
   // A shared link is someone else's code, so it always stops at a check first.
   const bring = useCallback(async (text: string, title?: string, {shared = false, from = '', community = false} = {}) => {
     if (text == null) return place(null, title)
+    if (shared && guestUrlFor('/')) {
+      location.assign(await shareUrl(text, title || '', guestOrigin()))
+      return
+    }
     const v = await validateSong(text, title)
     if (!v.ok) return toast.error(shared ? "Can't open that shared song" : "Can't bring that in", {description: v.errors.join(' ')})
     const source = !shared && copiedTemplate(text, songs, location.origin)
@@ -484,11 +496,15 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode}: 
   // A shared link (/#t=…&s=…, lib/share.ts) carries a whole song. Read it once,
   // clear the hash, and bring it in through the same checks as paste and drop.
   useEffect(() => {
-    const take = () => readShareHash().then(s => {
+    const take = () => {
+      const away = /[#&](s|r)=/.test(location.hash) && guestUrlFor('/' + location.hash)
+      if (away) return location.replace(away)
+      return readShareHash().then(s => {
       if (!s) return
       history.replaceState(null, '', location.pathname + location.search)
       bring(s.code, s.title, {shared: true})
-    }).catch(e => toast.error("Can't open that shared song", {description: e.message}))
+      }).catch(e => toast.error("Can't open that shared song", {description: e.message}))
+    }
     take()
     addEventListener('hashchange', take)
     return () => removeEventListener('hashchange', take)
@@ -496,6 +512,8 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode}: 
   // A song on GitHub (/gh/owner/repo/ref/path.js or /gist/id) is someone
   // else's code too, so it takes the same check as a shared link.
   const openGitHub = useCallback((src: GitHubSource, community = isCommunity(src)) => {
+    const away = guestUrlFor(studioPath(src))
+    if (away) { window.open(away, '_blank', 'noopener'); return }
     const id = toast.loading('Opening from GitHub…', {description: describeGitHub(src)})
     fetchGitHubSong(src).then(s => { toast.dismiss(id); bring(s.code, s.title, {shared: true, from: s.from, community}) })
       .catch(e => toast.error("Can't open that song from GitHub", {id, description: e.message}))
@@ -503,6 +521,8 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode}: 
   useEffect(() => {
     const src = parseGitHubPath(location.pathname)
     if (!src) return
+    const away = guestUrlFor(location.pathname + location.search)
+    if (away) return location.replace(away)
     history.replaceState(null, '', '/')
     openGitHub(src)
   }, [openGitHub])
@@ -866,7 +886,8 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode}: 
   commandCtx.current = {open, tracks, songs, share}
   useEffect(() => folder.onCommand(c => folder.runCommand(c, commandCtx.current)), [])
 
-  return <div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '')}>
+  return <div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (guest ? ' guestMode' : '')}>
+    {guest && <GuestBanner code={code}/>}
     <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)}/>
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
     {!slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :

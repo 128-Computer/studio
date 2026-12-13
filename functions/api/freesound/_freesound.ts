@@ -143,9 +143,10 @@ export const BUSY = 'Freesound is busy, try again in a minute'
 async function upstream(fetcher: Fetch, url: string, key: string) {
   let res: Response
   try {
-    res = await fetcher(url, {redirect: 'error', headers: {authorization: 'Token ' + key, accept: 'application/json', 'user-agent': '128.computer'},
+    res = await fetcher(url, {redirect: 'manual', headers: {authorization: 'Token ' + key, accept: 'application/json', 'user-agent': '128.computer'},
       signal: AbortSignal.timeout(10_000)})
   } catch { return {fail: json({error: 'freesound unreachable'}, 502)} }
+  if (res.status >= 300 && res.status < 400 || res.type === 'opaqueredirect') return {fail: json({error: 'freesound unreachable'}, 502)}
   if (res.status === 429) {
     const retry = res.headers.get('retry-after')
     return {fail: json({error: 'busy', message: BUSY}, 429, /^\d{1,5}$/.test(retry ?? '') ? {'retry-after': retry} : {'retry-after': '60'})}

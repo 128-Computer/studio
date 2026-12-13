@@ -30,6 +30,7 @@ const POLL = 700
 const FRESH = 90000
 
 import {runtime as G} from '../audio/hot'
+import {isGuest} from '../guest.ts'
 const H = G.folder ??= {}
 for (const [k, v] of Object.entries({dir: null, stored: null, files: new Map(), written: new Map(), offset: null, report: {}, lastStudio: '', recent: [],
   songListeners: new Set(), renameListeners: new Set(), pluginListeners: new Set(), commandListeners: new Set(), listeners: new Set(),
@@ -83,7 +84,7 @@ const remember = async () => {
 
 // ─── Connecting ──────────────────────────────────────────────
 
-export const supported = () => typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function'
+export const supported = () => typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function' && !isGuest()
 
 // Called once by the studio. Restores the last folder if the browser still
 // allows it; otherwise offers "Reconnect" (a click is needed to ask again).

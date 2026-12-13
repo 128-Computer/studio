@@ -118,7 +118,7 @@ test('the handler refuses, explains and caches', async () => {
   assert.equal(r.body.results.length, 1)
   assert.equal(r.body.results[0].description, undefined)
   assert.equal(calls[0].init.headers.authorization, 'Token ' + KEY)
-  assert.equal(calls[0].init.redirect, 'error')
+  assert.equal(calls[0].init.redirect, 'manual')
   assert.ok(!calls[0].url.includes(KEY))
 
   r = await read(await handle(req('/api/freesound/sounds/12345'), env, fetcher(raw)))
