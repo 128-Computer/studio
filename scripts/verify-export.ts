@@ -238,4 +238,5 @@ for (const slug of catalog.songs) {
   assert.equal(await read('songs/' + slug + '.js'), await readFile('songs/' + slug + '.js', 'utf8'))
 }
 assert.ok((await read('llms-full.txt')).includes('window.oneTwentyEight.help()'))
+assert.doesNotMatch(await read('_headers'), /^\s*Strict-Transport-Security\s*:/im, 'Spacefast manages Strict-Transport-Security at the platform edge')
 console.log('Verified static routes, agent docs, song sources, packs and artwork indexes')
