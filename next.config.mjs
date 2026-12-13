@@ -35,7 +35,14 @@ export default {
     return config
   },
   ...(dev && {async rewrites() {
-    return [{source: '/my/:id', destination: '/'}, {source: '/folder/:id', destination: '/'}, {source: '/local/:folder/:id', destination: '/'}, {source: '/gh/:path*', destination: '/'}, {source: '/gist/:path*', destination: '/'}, {source: '/api/:path*', destination: 'http://127.0.0.1:' + (process.env.FUNCTIONS_PORT || 3129) + '/api/:path*'}]
+    return [
+      {source: '/r/:path*', destination: '/'},
+      {source: '/p/:path*', destination: '/share'},
+      ...['embed', 'poster'].flatMap(view => [
+        {source: '/' + view + '/:kind(gh|gist)/:path*', destination: '/share'},
+        {source: '/' + view + '/:key(snapshot|[a-fA-F0-9]{20,40})', destination: '/share'},
+      ]),
+      {source: '/my/:id', destination: '/'}, {source: '/folder/:id', destination: '/'}, {source: '/local/:folder/:id', destination: '/'}, {source: '/gh/:path*', destination: '/'}, {source: '/gist/:path*', destination: '/'}, {source: '/api/:path*', destination: 'http://127.0.0.1:' + (process.env.FUNCTIONS_PORT || 3129) + '/api/:path*'}]
   }}),
   devIndicators: false,
   poweredByHeader: false,

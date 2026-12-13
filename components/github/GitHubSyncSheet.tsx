@@ -1,4 +1,5 @@
 'use client'
+import {playerLink} from '../../lib/songLinks'
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Save to GitHub when signed in: pick a connected repository and save. The
 // song remembers its file, so later saves update it. A file that changed on
@@ -52,7 +53,7 @@ export default function GitHubSyncSheet({code, slug, title, onClose, onOpenFile}
       if (r.mode !== 'commit') return
       setConflict(null); setRelink(false)
       track('save_github')
-      setDone({repo: `${r.file.owner}/${r.file.repo}`, link: r.link, commitUrl: r.commitUrl, sampleBase: r.sampleBase})
+      setDone({repo: `${r.file.owner}/${r.file.repo}`, link: playerLink(r.link), commitUrl: r.commitUrl, sampleBase: r.sampleBase})
     } catch (e) {
       setError(errorText(e))
     } finally { setWorking(false) }
@@ -82,7 +83,7 @@ export default function GitHubSyncSheet({code, slug, title, onClose, onOpenFile}
     {done ? <>
       <p>Saved to {done.repo} in <a href={done.commitUrl} target="_blank" rel="noopener noreferrer">this commit</a>. Later saves update the same file.</p>
       {done.sampleBase && <p className={styles.note}>Its samples were saved too. Load them from <code>{done.sampleBase}</code>.</p>}
-      <div className={styles.link}><code title={done.link}>{done.link}</code><Button onPress={copyLink}>Copy the 128 link</Button></div>
+      <div className={styles.link}><code title={done.link}>{done.link}</code><Button onPress={copyLink}>Copy listening link</Button></div>
       <p className={styles.note}>This link is pinned to the commit, so it always opens exactly this version.</p>
       <footer className={styles.footer}><span className={styles.spacer}/><Button variant="primary" onPress={onClose}>Done</Button></footer>
     </> : conflict ? <>

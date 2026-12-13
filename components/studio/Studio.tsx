@@ -17,7 +17,7 @@ import {useTrackAnalysis} from '../arrange/useTrackAnalysis'
 import VisualView from '../arrange/VisualView'
 import CodeView from '../code/CodeView'
 import {installStudio, type StudioBridge} from '../../lib/studioApi'
-import {useExport} from './useExport'
+import {copyListeningLink, useExport} from './useExport'
 import {useStudioShortcuts} from './useStudioShortcuts'
 import {DOWNLOAD_SHORTCUT} from './shortcutList'
 import dynamic from 'next/dynamic'
@@ -40,7 +40,8 @@ import {NewSongSheet, EmptySong} from './BringSong'
 import {SharedSongSheet} from './SharedSongSheet'
 import {setReferenceSource, copySongReference, clearPicks} from '../../lib/reference'
 import {SITE_URL} from '../../lib/site'
-import {parseGitHubPath, fetchGitHubSong, describe as describeGitHub, isCommunity, studioPath, type GitHubSource} from '../../lib/githubSource'
+import {editorSource as parseGitHubPath} from '../../lib/songLinks'
+import {fetchGitHubSong, describe as describeGitHub, isCommunity, studioPath, type GitHubSource} from '../../lib/githubSource'
 import type {CommunitySong} from '../../lib/community'
 import {readShareHash, shareUrl} from '../../lib/share'
 import {LOCAL_SONGS_KEY, isLocal, getLocal, putLocal, removeLocal, listLocal, createLocal, BLANK, STARTER} from '../../lib/storage/localSongs'
@@ -176,6 +177,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   const [shared, setShared] = useState(null) // a shared link waiting to be checked
   const [guest, setGuest] = useState(false)
   const [framed, setFramed] = useState(false) // this guest page is inside 128.computer's sandbox frame
+  const sharedSource = useRef<{code: string, source: GitHubSource} | null>(null)
   const [sandbox, setSandbox] = useState<string | null>(null) // the guest page framed here
   // The guest origin only runs inside the main origin's frame and keeps no songs.
   const guestChecked = useRef(false)
@@ -265,7 +267,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     const preview = params.get('tour') === '1'
     const demo = params.get('lesson') === '1' ? 'lesson' : params.get('demo')
     if (window.top === window && !location.hash && demo && (demo === 'lesson' || bundledPlugins().some(p => p.id === demo))) setDemoId(demo)
-    else if (!location.hash && window.top === window && (preview || !read('128.tourSeen', false))) {
+    else if (!location.hash && window.top === window && (preview || (!location.pathname.startsWith('/r/') && !parseGitHubPath(location.pathname) && !read('128.tourSeen', false)))) {
       setTour(0)
       write('128.tourSeen', true)
     }
@@ -513,6 +515,8 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   useEffect(() => {
     const own = songFromLocation()
     if (slug) open(slug, {push: false, text: initialCode ?? undefined})
+    else if (own && initialSongs.some(song => song.slug === own)) open(own, {push: false})
+    else if (location.pathname.startsWith('/r/') && !parseGitHubPath(location.pathname) && !location.hash) say('This song link is incomplete or unavailable.')
     else if (isLocal(own) && getLocal(own) != null) { history.replaceState(null, '', songUrl(own) + location.hash); open(own, {push: false}) }
     else if (isLocal(own)) history.replaceState(null, '', '/')
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -559,7 +563,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     const away = guestUrlFor(studioPath(src))
     if (away) { history.pushState(null, '', studioPath(src)); openSandbox(away); return }
     const id = toast.loading('Opening from GitHub…', {description: describeGitHub(src)})
-    fetchGitHubSong(src).then(s => { toast.dismiss(id); bring(s.code, s.title, {shared: true, from: s.from, community}) })
+    fetchGitHubSong(src).then(s => { toast.dismiss(id); sharedSource.current = {code: s.code, source: src}; bring(s.code, s.title, {shared: true, from: s.from, community}) })
       .catch(e => toast.error("Can't open that song from GitHub", {id, description: e.message}))
   }, [bring])
   useEffect(() => {
@@ -856,14 +860,16 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
       {label: own || folder.isFolderId(id) ? 'Duplicate' : 'Remix', onAction: () => duplicateSong(s)},
       ...(!guest ? copyActions(s, folderState.status === 'open' ? folderState.name : null, copySong) : []),
       {label: 'Download .js', onAction: async () => { try { downloadCode(isOpen ? codeRef.current : await songText(id), folder.slugOf(id), own || folder.isFolderId(id) ? undefined : location.origin + '/s/' + id); toast(`Downloaded ${folder.slugOf(id)}.js`) } catch (e) { toast.error(String(e.message ?? e)) } }},
-      !folder.isFolderId(id) && {label: 'Copy link', onAction: () => navigator.clipboard.writeText(location.origin + (own ? '/' : '/s/' + id))
-        .then(() => toast(own ? 'Copied a link to 128.computer' : 'Copied the link', own ? {description: 'This song only lives in your browser, so others can\'t open it yet. Send them the .js file instead.'} : undefined))},
+      {label: 'Copy listening link', onAction: () => copyListeningLink(workingSong(id).then(async ({text}) => ({
+        code: text, title: s.title,
+        published: !own && !folder.isFolderId(id) && text === await songText(id) ? id : null,
+      })))},
       own && '-',
       own && {label: 'Delete', danger: true, onAction: () => removeMine(id)},
       folder.isFolderId(id) && '-',
       folder.isFolderId(id) && {label: 'Move to trash', danger: true, onAction: () => trashFolderSong(id)},
     ]
-  }, [canSave, cue, duplicateSong, openFromList, removeMine, trashFolderSong, folderState.status, folderState.name, guest, copySong])
+  }, [canSave, cue, duplicateSong, openFromList, removeMine, trashFolderSong, folderState.status, folderState.name, guest, copySong, workingSong])
   const {folderMenu, folderPathSheet} = useFolderPathMenu()
   const listProps = {folderMenu, menuFor: songMenu, renaming, onRename: renameSong, onRenameEnd: () => setRenaming(null)}
 
@@ -906,7 +912,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   }
   const closeSheet = useCallback(() => setSheet(null), [])
   const showTerminal = useCallback(on => { setTerminal(on); if (on) setTermFocus(n => n + 1) }, [])
-  const {share, exportAs} = useExport(code, slug, meta, !!current, tracks.length, disk)
+  const {share, exportAs} = useExport(code, slug, meta, !!current, tracks.length, disk, sharedSource.current)
   const downloadSong = () => exportAs('js')
   useStudioShortcuts({slug, cued, cue, downloadSong, setAutomation, selected, view, terminal, meta, tracks, songs, setSheet, setSidebar, setView, setSelected, showTerminal, open, run, save, toggleLoop, say, codeRef, actions})
 

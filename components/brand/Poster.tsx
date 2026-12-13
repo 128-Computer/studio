@@ -42,7 +42,7 @@ function wrap(g, words, max, sep = ' ') {
   return lines
 }
 
-function draw(g, {meta, rows, names, pair, number, total, slug}) {
+function draw(g, {meta, rows, names, pair, number, total, slug, shared}) {
   const {ground, ink} = pair
   const inner = W - 2 * M
   g.setTransform(SCALE, 0, 0, SCALE, 0, 0)
@@ -77,7 +77,7 @@ function draw(g, {meta, rows, names, pair, number, total, slug}) {
   let b = H - M
   drawMark(g, M, b - 12, 176, ink)
   text(`COMPOSED BY ${(meta.by || 'an agent').toUpperCase()}`, M + 200, b - 1, mono(13))
-  text(`128.COMPUTER/S/${slug.toUpperCase()}`, W - M, b - 1, mono(13), 'right')
+  text(shared ? "128.COMPUTER" : `128.COMPUTER/P/${slug.toUpperCase()}`, W - M, b - 1, mono(13), 'right')
   b -= 30; rule(b, 3)
 
   const secs = meta.sections
@@ -157,7 +157,7 @@ function draw(g, {meta, rows, names, pair, number, total, slug}) {
   for (const l of lines) { text(l, M - size * .02, ty, display(size)); ty += size * .84 }
 }
 
-export default function Poster({slug, code, number, total}) {
+export default function Poster({slug, code, number, total, back = `/p/${slug}`, shared = false}) {
   const canvas = useRef(null)
   const [data, setData] = useState(null)
   const [shift, setShift] = useState(0)
@@ -179,8 +179,8 @@ export default function Poster({slug, code, number, total}) {
     if (!data) return
     const c = canvas.current
     c.width = W * SCALE; c.height = H * SCALE
-    draw(c.getContext('2d'), {...data, pair, number, total, slug})
-  }, [data, pair, number, total, slug])
+    draw(c.getContext('2d'), {...data, pair, number, total, slug, shared})
+  }, [data, pair, number, total, slug, shared])
 
   useEffect(() => {
     const k = e => {
@@ -205,7 +205,7 @@ export default function Poster({slug, code, number, total}) {
 
   return <div className="posterPage" style={{'--ground': pair.ground, '--ink': pair.ink}}>
     <div className="posterBar">
-      <a className="cell" href={`/s/${slug}`} title="Back to the song">← Song</a>
+      <a className="cell" href={back} target={shared ? '_blank' : '_self'} rel="noopener"  title="Back to the song">← Song</a>
       <span className="cell grow">{data?.meta.title ?? slug} · Poster</span>
       <button className="cell" onClick={() => setShift(s => s - 1 + PAIRS.length)} title="Previous colours (←)">←</button>
       <span className="cell swatch" title={`Colours: ${pair.id}`}><i/>{pair.id}</span>

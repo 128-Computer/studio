@@ -33,7 +33,7 @@ Use the existing React Aria controls and tokens. `app/globals.css` orders featur
 
 The library and social images share the SVG renderer in `components/brand/Cover.tsx`. Open `/og/iron-bend.png` during development to inspect the 1200 × 630 result. The static build renders one PNG per catalog entry from its cover style, palette, seed, track data and credits. The image route uses Sharp on the build host. Playback and browsing require no image generation.
 
-Copy link uses `/s/<slug>` for an unchanged published song. An edited song, a browser or folder song, or a development share keeps the source in the URL fragment so it can travel without an upload. A preview service receives only the page URL for these links and sees the site image.
+The Share menu uses one song key for four views. `/p/` plays the song, `/r/` opens the studio, `/embed/` shows the stem player and `/poster/` shows the printable poster. `lib/songLinks.ts` builds and reads those paths. A key is a published slug, a Gist ID, `gist/<id>/<filename>`, `gh/<owner>/<repo>/<ref>/<path>`, or `snapshot` with code in the URL fragment. Snapshots contain no private recordings. GitHub and snapshot songs run only in the guest frame. Existing studio paths and hash links remain valid.
 
 ## Security model
 

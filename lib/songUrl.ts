@@ -3,6 +3,7 @@
 // browser at /my/<name>, songs in a connected folder at /local/<folder>/<file>.
 // The static host rewrites /my/* and /local/* to the studio (public/_redirects),
 // which opens the song from the path. Old /folder/<file> and /?song=<id> links still open.
+import {parseSongPath} from './songLinks'
 import {isLocal} from './storage/localSongs'
 import {getState} from './storage/folder'
 import {isFolderId, slugOf, folderSlug, parseFolderPath} from './storage/folderPath'
@@ -15,6 +16,8 @@ export function songFromLocation(loc = location) {
   const p = loc.pathname
   let m
   if ((m = p.match(/^\/s\/([\w-]+)\/?$/))) return m[1]
+  const route = parseSongPath(p)
+  if (route?.view === 'r' && route.source.kind === 'library') return route.source.slug
   if ((m = p.match(/^\/my\/([\w-]+)\/?$/))) return 'my-' + m[1]
   const local = parseFolderPath(p)
   if (local) return local.id

@@ -37,7 +37,8 @@ export default function CommunitySongView({song, notes, collection}: {song: Comm
         {song.description && <p className="lede">{song.description}</p>}
         {song.remix && <p className="note">Remix of {song.remix}</p>}
         <p className="communityActions">
-          <a className="button primary" href={studioPath(song)}>Open in 128 Computer</a>
+          <a className="button primary" href={'/p' + studioPath(song)}>Listen</a>
+          <a className="button quiet" href={'/r' + studioPath(song)}>Open in 128 Computer</a>
           <a className="button quiet" href={github} target="_blank" rel="noopener noreferrer">Code on GitHub</a>
         </p>
       </div>

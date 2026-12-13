@@ -278,7 +278,7 @@ export function withPreview(shell: string, {title, description, url, image}: {ti
 }
 
 export type ShareDeps = {
-  shell: string, atlas: () => Promise<Atlas>, pairFor: (seed: string) => Pair,
+  shell: string, listener?: string, library?: Record<string, Meta>, atlas: () => Promise<Atlas>, pairFor: (seed: string) => Pair,
   parse: (pathname: string) => GitHubSource | null, fetcher?: typeof fetch,
 }
 const HEADERS = {
@@ -323,12 +323,21 @@ export function shareHandlers(deps: ShareDeps) {
     const url = new URL(request.url)
     const src = deps.parse(url.pathname)
     const html = (body: string) => new Response(body, {headers: {...HEADERS, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300'}})
-    if (!src) return html(deps.shell)
+    const shell = url.pathname.startsWith('/p/') ? deps.listener ?? deps.shell : deps.shell
+    // The framed player fetches the song itself. It never needs link previews.
+    if (url.hostname === 'play.128.computer') return html(shell)
+    const slug = /^\/(?:p|r)\/([\w-]+)\/?$/.exec(url.pathname)?.[1]
+    if (slug && deps.library && Object.hasOwn(deps.library, slug)) {
+      const meta = deps.library[slug]
+      return html(withPreview(shell, {title: meta.title, description: describeSong(meta), url: url.origin + url.pathname,
+        image: url.origin + '/og/' + slug + '.png'}))
+    }
+    if (!src) return html(shell)
     try {
       const meta = await cachedSong(src, url.pathname, fetcher)
-      return html(withPreview(deps.shell, {title: meta.title, description: describeSong(meta), url: url.origin + url.pathname,
+      return html(withPreview(shell, {title: meta.title, description: describeSong(meta), url: url.origin + url.pathname,
         image: url.origin + '/share-card' + url.pathname + '.png'}))
-    } catch { return html(deps.shell) }
+    } catch { return html(shell) }
   }
   const card = async (request: Request) => {
     const url = new URL(request.url)

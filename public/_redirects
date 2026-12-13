@@ -1,6 +1,10 @@
 /my/* / 200
 /folder/* / 200
 /local/* / 200
+/p/* /share.html 200
+/r/* / 200
+/embed/* /share.html 200
+/poster/* /share.html 200
 /gh/* / 200
 /gist/* / 200
 /community/* /community/_fallback.html 200

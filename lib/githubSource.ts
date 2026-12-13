@@ -34,6 +34,13 @@ export function parseGitHubPath(pathname: string): GitHubSource | null {
   return null
 }
 
+// New player and remix links use the same GitHub source as old editor links.
+export function sharedGitHubSource(pathname: string) {
+  const key = pathname.replace(/^\/(p|r|embed|poster)\//, '').replace(/\/$/, '')
+  if (GIST.test(key)) return {kind: 'gist' as const, id: key.toLowerCase()}
+  return parseGitHubPath('/' + key)
+}
+
 // Turns a GitHub web or raw link into the studio path that opens it.
 export function studioPathFor(url: string): string | null {
   let u: URL

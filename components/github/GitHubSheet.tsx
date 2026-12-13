@@ -1,4 +1,5 @@
 'use client'
+import {playerLink} from '../../lib/songLinks'
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Share → Save to GitHub. Without a server it opens GitHub's own "new file"
 // page with the song filled in, and the person presses Commit. With the
@@ -56,7 +57,7 @@ export default function GitHubSheet({code, slug, title, onClose, onOpenFile}: {c
       const r = await saveSong(t, {code, title, fallbackSlug: slug, samples})
       if (r.mode !== 'commit') return
       track('save_github')
-      setDone({link: r.link, pinned: true, prefilled: true, uploadUrl: null, commitUrl: r.commitUrl, sampleBase: r.sampleBase})
+      setDone({link: playerLink(r.link), pinned: true, prefilled: true, uploadUrl: null, commitUrl: r.commitUrl, sampleBase: r.sampleBase})
     } catch (e) {
       setError(String(e?.message ?? e))
     }
@@ -68,7 +69,7 @@ export default function GitHubSheet({code, slug, title, onClose, onOpenFile}: {c
     if (!plan.prefilled) copyLater(code).catch(() => toast.error("Couldn't copy the code", {description: 'Copy it from the editor, then paste it on GitHub.'}))
     window.open(plan.url, '_blank', 'noopener,noreferrer')
     track('save_github')
-    setDone({link: plan.link, pinned: false, prefilled: plan.prefilled, uploadUrl: plan.uploadUrl})
+    setDone({link: playerLink(plan.link), pinned: false, prefilled: plan.prefilled, uploadUrl: plan.uploadUrl})
   }
 
   const copyLink = () => copyLater(done.link).then(() => toast.success('Copied the 128 link'), () => toast.error("Couldn't copy the link"))
@@ -83,7 +84,7 @@ export default function GitHubSheet({code, slug, title, onClose, onOpenFile}: {c
         : <p>{done.prefilled ? 'GitHub opened in a new tab with the song filled in. Press Commit changes there.' : 'The song is too long to put in the address, so it\'s on your clipboard. Paste the song, then commit.'}</p>}
       {done.uploadUrl && <p className={styles.note}>This song uses samples from this browser or your folder. Samples have to be uploaded on <a href={done.uploadUrl} target="_blank" rel="noopener noreferrer">GitHub&apos;s upload page</a>, then loaded with <code>samples(…)</code> from GitHub.</p>}
       {done.sampleBase && <p className={styles.note}>Its samples were saved too. Load them from <code>{done.sampleBase}</code>.</p>}
-      <div className={styles.link}><code title={done.link}>{done.link}</code><Button onPress={copyLink}>Copy the 128 link</Button></div>
+      <div className={styles.link}><code title={done.link}>{done.link}</code><Button onPress={copyLink}>Copy listening link</Button></div>
       <p className={styles.note}>{done.pinned
         ? 'This link is pinned to the commit, so it always opens exactly this version.'
         : 'This link follows the branch, so it opens whatever is committed there later. A link with a commit SHA in place of the branch never changes.'}</p>

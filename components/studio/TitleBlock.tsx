@@ -29,7 +29,7 @@ export default function TitleBlock({librarySong, original, onOriginal, meta, edi
     onDuplicate && {label: librarySong ? 'Remix' : 'Duplicate', onAction: onDuplicate},
     ...drag.menu(meta),
     onExport && {label: 'Download .js', shortcut: DOWNLOAD_SHORTCUT, onAction: () => onExport('js')},
-    onExport && {label: 'Copy link', onAction: () => onExport('link')},
+    onExport && {label: 'Copy listening link', onAction: () => onExport('link')},
   ], {label: 'Song'})
 
   const sub = [field('genre'), field('key')].filter(Boolean)

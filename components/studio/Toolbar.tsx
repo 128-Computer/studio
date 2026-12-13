@@ -12,7 +12,9 @@ import TitleBlock from './TitleBlock'
 import {DOWNLOAD_SHORTCUT} from './shortcutList'
 import {useNarrow} from '../../lib/useNarrow'
 
-const EXPORTS = [{id: 'link', label: 'Copy link'}, {id: 'embed', label: 'Copy embed code'}, {id: 'copy', label: 'Copy code'}, {id: 'js', label: 'Download song (.js)', shortcut: DOWNLOAD_SHORTCUT}, {id: 'zip', label: 'Export project (.zip)…'}, {id: 'github', label: 'Save to GitHub…'}, {id: 'community', label: 'Submit to the community…'}, {id: 'video', label: 'Export video…'}, {id: 'mp3', label: 'Download MP3'}, {id: 'wav', label: 'Download WAV'}]
+const EXPORTS = [{id: 'link', label: 'Copy listening link'}, {id: 'remix-link', label: 'Copy remix link'},
+  {id: 'embed', label: 'Copy embed code'}, {id: 'poster-link', label: 'Copy poster link'},
+  {id: 'copy', label: 'Copy code'}, {id: 'js', label: 'Download song (.js)', shortcut: DOWNLOAD_SHORTCUT}, {id: 'zip', label: 'Export project (.zip)…'}, {id: 'github', label: 'Save to GitHub…'}, {id: 'community', label: 'Submit to the community…'}, {id: 'video', label: 'Export video…'}, {id: 'mp3', label: 'Download MP3'}, {id: 'wav', label: 'Download WAV'}]
 import {VIEWS} from './views'
 
 export default function Toolbar({onFolderCopy, code, librarySong, original, onOriginal, onTour, agentOpen, setAgentOpen, notesLabel, onNotes, meta, edited, dirty, eng, view, setView, onSidebar, onRun, onRevert, onHistory, onSave, canSave, onLoop, onBpm, onExport, onShare, agent, slug, onMeta, titleEdit, onDuplicate, saveTo, dock, onDock}) {
@@ -162,7 +164,7 @@ export default function Toolbar({onFolderCopy, code, librarySong, original, onOr
         <Icon name="export" size={17}/>
       </MenuButton>
       <MenuButton label="More" tooltip="More song options" className="iconButton moreButton" placement="bottom end"
-        onAction={id => id === 'remix' ? onDuplicate() : id === 'tour' ? onTour() : id === 'notes' ? onNotes() : id === 'poster' ? window.open(`/poster/${meta.slug}`, '_blank', 'noopener') : id === 'stage' ? openStage() : id === 'history' ? onHistory() : id === 'revert' ? onRevert() : onExport(id)}
+        onAction={id => id === 'remix' ? onDuplicate() : id === 'tour' ? onTour() : id === 'notes' ? onNotes() : id === 'stage' ? openStage() : id === 'history' ? onHistory() : id === 'revert' ? onRevert() : onExport(id)}
         items={[...(librarySong && edited ? [{id: 'remix', label: 'Remix'}] : []), {id: 'tour', label: 'Tour'}, ...(notesLabel ? [{id: 'notes', label: notesLabel}] : []), ...(onHistory ? [{id: 'history', label: 'Version history'}] : []), {id: 'revert', label: 'Revert to saved', isDisabled: !edited}, {id: 'poster', label: 'Set poster…'}, ...(narrow ? [] : [{id: 'stage', label: 'Open visuals window', shortcut: 'V'}])]}>
         <Icon name="more" size={18}/>
       </MenuButton>
