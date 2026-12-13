@@ -163,7 +163,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   const [canSave, setCanSave] = useState(false)
   const canSaveRef = useRef(canSave)
   canSaveRef.current = canSave
-  const [previewSource, setPreviewSource] = useState('')
+  const [previewSource, setPreviewSource] = useState<string | null>(null)
   const [cued, setCued] = useState(null) // playing from the start screen, not open
   const [edits, setEdits] = useState([]) // edits that arrived from disk, newest first
   const [agent, setAgent] = useState(null) // what an agent says it's working on
@@ -471,21 +471,22 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   const cue = useCallback(async next => {
     if (next === cuedRef.current) {
       // While the source is in flight the engine may still hold the last song.
-      if (!previewSource) stopCue()
+      if (previewSource === null || engine.getState().starting) stopCue()
       else engine.toggle()
       return
     }
     const id = ++cueId.current
     engine.stop()
     setCued(next)
-    setPreviewSource('')
+    setPreviewSource(null)
     try {
       const text = await songText(next)
       if (id !== cueId.current) return
       const key = projectId(next, text)
       const source = read(draftKey(key), null)?.code ?? text
       const result = await engine.load(source, {bars: parseMeta(source, next).bars})
-      if (id !== cueId.current || result?.stale) return
+      if (id !== cueId.current) return
+      if (result?.stale) { setCued(null); return }
       setPreviewSource(source)
       engine.replaceMix(read(mixKey(key), {}))
       engine.seek(0)
@@ -985,11 +986,11 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   useEffect(() => folder.onCommand(c => folder.runCommand(c, commandCtx.current)), [])
 
   return <SongTransfers copy={copySong} guest={guest}><div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (guest ? ' guestMode' : '')}>
-    {guest && <GuestBanner code={code} title={meta.title || ''}/>}
+    {guest && <GuestBanner code={code} title={meta.title || ''} slug={slug}/>}
     <StudioMetadata song={current} browse={browse} detail={!!detail} privateSong={!!slug && !current}/>
     <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
-    {!slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
+    {!slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} loadingCue={!!cued && (previewSource === null || eng.starting)} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
     <PluginRackProvider code={code} setCode={setCode} onLive={onLive} tracks={tracks} evaluated={evaluated != null}>
     <div className="main">
       <Toolbar onFolderCopy={async name => {

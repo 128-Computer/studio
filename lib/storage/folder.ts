@@ -4,7 +4,7 @@
 // it works on the static site. Every <slug>.js in the folder is a song,
 // samples/ holds audio, and .128/ is how an agent and the studio talk:
 //   .128/agent.json      written by the agent: who, song, track, note, status
-//   .128/oneTwentyEight.json     written here when something changes: what the person sees
+//   .128/studio.json     written here when something changes: what the person sees
 //   .128/commands.jsonl  appended by the agent, run here once each
 //   .128/history/        one JSON file per song, maintained by Studio
 //   .128/trash/          deleted songs and plugins, so they can be restored
@@ -252,7 +252,7 @@ async function connect(handle) {
   try {
     const meta = await dir('.128', true)
     if (H.offset == null) {
-      const prev = await readJson(meta, 'oneTwentyEight.json')
+      const prev = await readStudio(meta)
       H.offset = prev?.commands?.offset ?? (await size(meta, 'commands.jsonl'))
     }
     await scan(true)
@@ -267,14 +267,14 @@ async function connect(handle) {
 // ─── One studio per folder ───────────────────────────────────
 
 // Every open tab follows the folder, but only the one used last writes
-// oneTwentyEight.json and runs commands, so two tabs never both obey "play".
+// studio.json and runs commands, so two tabs never both obey "play".
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('128-folder') : null
 H.tab ??= Math.random().toString(36).slice(2)
 H.leader ??= false
 async function lead() {
   if (!H.dir || document.visibilityState !== 'visible') return
   if (!H.leader) {
-    const prev = await dir('.128', false).then(m => m && readJson(m, 'oneTwentyEight.json')).catch(() => null)
+    const prev = await dir('.128', false).then(m => m && readStudio(m)).catch(() => null)
     H.offset = Math.max(H.offset ?? 0, prev?.commands?.offset ?? 0)
     H.lastStudio = ''
   }
@@ -497,6 +497,14 @@ async function readJson(parent, name) {
   const f = await fileOf(parent, name)
   try { return f ? JSON.parse(await f.text()) : null } catch { return null }
 }
+// A browser API rename briefly changed the snapshot filename too. Recover
+// the latest command offset from either version so commands aren't replayed.
+async function readStudio(meta) {
+  const [current, renamed] = await Promise.all([
+    readJson(meta, 'studio.json'), readJson(meta, 'oneTwentyEight.json'),
+  ])
+  return (renamed?.at ?? 0) > (current?.at ?? 0) ? renamed : current
+}
 const size = async (parent, name) => (await fileOf(parent, name))?.size ?? 0
 async function writeVerified(root, name, text) {
   await writeText(root, name, text)
@@ -677,7 +685,7 @@ export async function runCommand({cmd, args, song = undefined, offset = 0, limit
   }
 }
 
-// ─── Studio state: .128/oneTwentyEight.json ──────────────────────────
+// ─── Studio state: .128/studio.json ──────────────────────────
 
 // The studio passes what it knows (song, title, track, view, error); the
 // playhead and levels are read here.
@@ -739,7 +747,7 @@ async function writeStudio() {
   if (json === H.lastStudio) return
   H.lastStudio = json
   const meta = await dir('.128', true)
-  await writeText(meta, 'oneTwentyEight.json', JSON.stringify({...s, at: Date.now()}, null, 2) + '\n')
+  await writeText(meta, 'studio.json', JSON.stringify({...s, at: Date.now()}, null, 2) + '\n')
 }
 
 // ─── Samples: samples/ ───────────────────────────────────────

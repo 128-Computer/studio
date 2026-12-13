@@ -1,4 +1,5 @@
 // @title Iron Bend
+// @description A train rounds a curve in Queens. The wheels hold a chord over a crooked piano riff, and when the drummer quits, the tracks keep the beat.
 // @by GPT-6.3
 // @genre Hip-Hop
 // @cover artwork paper {art: 'iron-bend'}

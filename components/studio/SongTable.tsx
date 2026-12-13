@@ -6,6 +6,7 @@ import {formatTime} from '../../lib/song/parse'
 import {duration, type SongColumn, type SongSort} from '../../lib/song/sort'
 import {songUrl} from '../../lib/songUrl'
 import Icon from '../Icon'
+import PreviewButton from './PreviewButton'
 import {useSongDrag} from './SongDrag'
 import LiveCover from '../brand/LiveCover'
 import {IconButton, InlineEdit, NavLink, contextMenu, openContextMenu} from '../ui'
@@ -23,6 +24,7 @@ type Props = {
   sort: SongSort
   onSort: (column: SongColumn) => void
   cued: string
+  loadingCue: boolean
   playing: boolean
   onOpen: (id: string) => void
   onCue: (id: string) => void
@@ -43,7 +45,7 @@ function moveRow(e: KeyboardEvent<HTMLAnchorElement>) {
   next?.querySelector<HTMLAnchorElement>('.projectName')?.focus()
 }
 
-export default function SongTable({label, songs, sort, onSort, cued, playing, onOpen, onCue, menuFor,
+export default function SongTable({label, songs, sort, onSort, cued, loadingCue, playing, onOpen, onCue, menuFor,
   renaming, onRename, onRenameEnd, details, originals}: Props) {
   const drag = useSongDrag()
   return <div className="projectList">
@@ -67,9 +69,7 @@ export default function SongTable({label, songs, sort, onSort, cued, playing, on
         return <tr key={s.slug} {...(renaming?.id === s.slug ? {} : drag.source(s))} className={on ? 'cued' : undefined} {...contextMenu(menu, {label: s.title})}>
           <td data-col="title">
             <div className="projectTitle">
-              <IconButton label={(active ? 'Pause ' : 'Play ') + s.title} tooltip={false} onPress={() => onCue(s.slug)}>
-                <Icon name={active ? 'pause' : 'play'} size={13}/>
-              </IconButton>
+              <PreviewButton variant="row" title={s.title} loading={on && loadingCue} playing={active} onPress={() => onCue(s.slug)}/>
               {renaming?.id === s.slug && renaming.where === 'welcome'
                 ? <InlineEdit value={s.title} label={'Rename ' + s.title} onCommit={v => { onRenameEnd(); onRename(s.slug, v) }} onCancel={onRenameEnd}/>
                 : <NavLink className="projectName" href={songUrl(s.slug)} onOpen={() => onOpen(s.slug)}

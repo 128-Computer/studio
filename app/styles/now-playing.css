@@ -12,6 +12,12 @@
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 2px 10px #0000004d;
   opacity: 0; scale: .85; transition: opacity .15s, scale .2s cubic-bezier(.3, 1.4, .5, 1), translate .2s cubic-bezier(.3, .7, .2, 1);
 }
+.previewSpinner {
+  display: inline-block; flex: none; box-sizing: border-box; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor; border-right-color: currentColor; animation: spin .75s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .previewSpinner { animation: none; } }
 .songCardPlay svg { margin-left: 2px; }
 .songCard.cued .songCardPlay svg { margin-left: 0; }
 .songCardArt:hover .songCardPlay, .songCard.cued .songCardPlay, .songCardPlay:focus-visible { opacity: 1; scale: 1; }
@@ -43,8 +49,22 @@
   backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
   box-shadow: 0 -.5px 0 var(--sep-strong);
 }
-.nowText { display: flex; flex-direction: column; gap: 2px; min-width: 120px; }
+.nowText { display: flex; flex-direction: column; gap: 2px; width: clamp(120px, 14vw, 200px); min-width: 0; }
 .nowText b { font-weight: 600; }
+.nowText > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nowText > span { font-size: 11px; color: var(--label-2); font-variant-numeric: tabular-nums; }
-.nowTrack { flex: 1; height: 4px; border-radius: 2px; background: var(--fill-2); overflow: hidden; }
-.nowTrack i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.nowTrack {
+  flex: 1; display: flex; align-items: center; gap: 10px; min-width: 140px;
+  font-size: 11px; font-variant-numeric: tabular-nums; color: var(--label-2);
+}
+.nowTrack span { min-width: 4ch; }
+.nowTrack input[type="range"] {
+  flex: 1; width: 0; height: 36px; --fill-to: 0%; cursor: pointer; touch-action: none; accent-color: var(--accent);
+}
+.nowTrack input:disabled { cursor: wait; opacity: .5; }
+.nowTrack input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 6px; }
+.nowTrack input::-webkit-slider-thumb { opacity: 0; }
+.nowTrack input:is(:hover, :focus-visible, :active)::-webkit-slider-thumb { opacity: 1; }
+@media (hover: none) {
+  .nowTrack input::-webkit-slider-thumb { opacity: 1; }
+}

@@ -1,4 +1,4 @@
-.welcome > .welcomeGrid:last-child, .welcome > .welcomeGrid:has(+ .nowPlaying) { margin-bottom: 0; }
+.welcome > .welcomeGrid:last-child { margin-bottom: 0; }
 
 /* ─── Song actions in the toolbar: connect, share, export, more ─── */
 .toolGroup { display: inline-flex; align-items: center; gap: 2px; }

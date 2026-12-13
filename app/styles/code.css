@@ -61,8 +61,12 @@
 .t-note { color: var(--code-note); }
 .t-rest { color: var(--code-rest); }
 .t-op { color: var(--code-op); }
-.editor pre .t-number.scrub, .editor pre .t-note.scrub { pointer-events: auto; cursor: move; border-radius: 3px; position: relative; z-index: 2; }
+.editor pre .t-number.scrub, .editor pre .t-note.scrub { pointer-events: auto; touch-action: none; cursor: move; border-radius: 3px; position: relative; z-index: 2; }
 .editor pre .t-note.scrub { cursor: ns-resize; }
+/* touch-action does not apply to non-replaced inline elements. */
+@media (any-pointer: coarse) {
+  .editor pre .scrub { display: inline-block; vertical-align: top; }
+}
 .editor pre .scrub:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
 .editor.dragging, .editor.dragging * { cursor: grabbing !important; }
 .editor.dragging textarea { caret-color: transparent; }

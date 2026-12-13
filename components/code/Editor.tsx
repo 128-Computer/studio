@@ -99,13 +99,17 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
     const tok = e.target.closest?.('.scrub')
     if (!tok || e.button !== 0) return
     e.preventDefault()
+    // The highlighted span is replaced on every edit. Keep the pointer
+    // on the stable editor even when a touch leaves the original token.
     const el0 = e.currentTarget
+    el0.setPointerCapture(e.pointerId)
     const offset = Number(tok.dataset.o)
     const original = tok.textContent
     const isNote = tok.classList.contains('t-note')
     const x0 = e.clientX, y0 = e.clientY
     let text = original, moved = false
     const move = ev => {
+      if (ev.pointerId !== e.pointerId) return
       const dx = ev.clientX - x0, dy = ev.clientY - y0
       if (!moved && Math.hypot(dx, dy) < 3) return
       if (!moved) { moved = true; el0.classList.add('dragging') }
@@ -117,11 +121,13 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
       onChange(updated)
       onLive?.()
     }
-    const up = () => {
+    const up = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return
+      removeEventListener('pointercancel', up)
       removeEventListener('pointermove', move)
       removeEventListener('pointerup', up)
       el0.classList.remove('dragging')
-      if (!moved) {
+      if (!moved && ev.type === 'pointerup') {
         const el = area.current
         el.focus()
         el.selectionStart = el.selectionEnd = offset + Math.round(original.length / 2)
@@ -129,6 +135,7 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
     }
     addEventListener('pointermove', move)
     addEventListener('pointerup', up)
+    addEventListener('pointercancel', up)
   }
 
   const songOpts = {sections: song?.sections, bars: song?.bars}

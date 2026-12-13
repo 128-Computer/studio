@@ -36,6 +36,7 @@ function useKeyEdit(c) {
   return (name, v) => {
     c.begin()
     c.set(name, v)
+    if (c.immediateKeys) return c.end()
     clearTimeout(timer.current)
     timer.current = window.setTimeout(() => c.end(), 700)
   }
@@ -165,7 +166,7 @@ function Plain({specs, track, plugin}) {
 }
 Plain.size = {width: 520, height: 120}
 
-export default function PluginFace({unit, track, theme = '#0a84ff', code, setCode, onLive = undefined, onToggle = undefined, mode = 'rack', maxScale = 1, className = ''}) {
+export default function PluginFace({unit, track, theme = '#0a84ff', code, setCode, onLive = undefined, onToggle = undefined, immediateKeys = false, mode = 'rack', maxScale = 1, className = ''}) {
   const [Face, setFace] = useState(undefined)
   const [art, setArt] = useState(null)
   useEffect(() => {
@@ -343,7 +344,7 @@ export default function PluginFace({unit, track, theme = '#0a84ff', code, setCod
   const scale = width ? Math.min(maxScale, width / design.width) : 0
   const size = {mode, width: design.width, height: design.height, scale}
 
-  const ctx = useMemo(() => ({specs: unit.specs, values, patterned, set, begin, end, theme}), [unit.specs, values, patterned, set, begin, end, theme])
+  const ctx = useMemo(() => ({specs: unit.specs, values, patterned, set, begin, end, theme, immediateKeys}), [unit.specs, values, patterned, set, begin, end, theme, immediateKeys])
   // Commit a completed gesture (including lists or related controls) as
   // one source edit. Continuous scalar controls use the live path above.
   const commit = (pairs: Record<string, number | number[]>) => {

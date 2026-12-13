@@ -21,7 +21,7 @@ If the piano vanishes under a break, compare the first exposed chord and the fir
 
 ## Isolate the cause
 
-Render with the studio. For example, `await oneTwentyEight.audio('wav', {from: 69, to: 88, tracks: ['keys']})`. Render the complementary track list over exactly the same bars, then the full mix. Use unchanged source gains and verify whether shared FX, limiter or solo routing affect comparisons. Avoid summing independently mastered tracks as if they were raw stems.
+Render with 128 Computer. For example, `await oneTwentyEight.audio('wav', {from: 69, to: 88, tracks: ['keys']})`. Render the complementary track list over exactly the same bars, then the full mix. Use unchanged source gains and verify whether shared FX, limiter or solo routing affect comparisons. Avoid summing independently mastered tracks as if they were raw stems.
 
 Listen through the seam in full, together as the suspected pair, alone and with the suspect muted. A misleading instrument label is common. Recheck the busiest return and the sparsest entrance. Change one variable on a fixed backing, switch back, then judge full versions at matched loudness.
 

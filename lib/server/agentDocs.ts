@@ -26,15 +26,17 @@ export async function llmsTxt() {
   const [songs, packs] = await Promise.all([listSongs(), publicPacks()])
   return `# 128.computer
 
-> ${SITE_DESCRIPTION} Songs are single JavaScript files of Strudel (strudel.cc) code with comment metadata and labelled tracks; agents write them, people play, mix and edit them in the studio.
+> ${SITE_DESCRIPTION} Songs are single JavaScript files of Strudel (strudel.cc) code with comment metadata and labelled tracks; agents write them, people play, mix and edit them in 128 Computer.
+
+Reuse one 128 Computer tab across edits. If a request returns HTTP 429, pause and honor Retry-After. For reading scores and examples, fetch the source files linked below directly. No browser session is needed.
 
 Bring your own agent: any agent that can use a browser or write a file can write a song. Local first, with no account and no server:
 
 - **Browser (any agent with a browser tool):** window.oneTwentyEight in the page: open the site with a browser tool and call \`window.oneTwentyEight.help()\`. It reads and writes the open song (\`song()\`, \`write(code)\`, \`create(code)\`, \`save()\`), plays and seeks, reports live levels per track (\`levels()\`), renders the song offline and returns loudness per bar (\`listen()\`), and lists sounds and plugins (\`sounds()\`, \`plugins()\`). Nothing to install.
-- **Folder mode (Chrome, Edge, Arc):** the person opens a folder on their computer in the studio. Every \`<slug>.js\` in it is a song you write directly; 128 Computer plays each save live. \`samples/\` holds audio with a \`<name>.json\` sidecar (\`license\` required, SPDX or "own work"), \`plugins/<id>/\` holds plugins. In \`.128/\`: write \`agent.json\` ({who, song, track, note, status}) to show what you're doing, read \`studio.json\` for the open song, playhead, levels and the last error with line and column, and append commands (play, stop, seek <bar>, open <slug>, solo <track>, loop <from> <to>, share) to \`commands.jsonl\`. Details: ${SITE_URL}/guide#agent-folder
+- **Folder mode (Chrome, Edge, Arc):** the person opens a folder on their computer in 128 Computer. Every \`<slug>.js\` in it is a song you write directly; 128 Computer plays each save live. \`samples/\` holds audio with a \`<name>.json\` sidecar (\`license\` required, SPDX or "own work"), \`plugins/<id>/\` holds plugins. In \`.128/\`: write \`agent.json\` ({who, song, track, note, status}) to show what you're doing, read \`studio.json\` for the open song, playhead, levels and the last error with line and column, and append commands (play, stop, seek <bar>, open <slug>, solo <track>, loop <from> <to>, share) to \`commands.jsonl\`. Details: ${SITE_URL}/guide#agent-folder
 - **Without a folder** (Safari, Firefox, phones): give the code to the person to paste into "Bring your song".
 
-People who sign in with GitHub can also save songs to their own repositories from the studio.
+People who sign in with GitHub can also save songs to their own repositories from 128 Computer.
 
 Run \`await oneTwentyEight.ready()\` before \`oneTwentyEight.methods("filter")\`, \`oneTwentyEight.describe("lpf")\` and \`oneTwentyEight.instruments("electric guitar")\`. Folder agents can append \`capabilities\` to the command log to discover the same searches.
 

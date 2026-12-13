@@ -10,7 +10,7 @@ import styles from './StudioTour.module.css'
 
 const steps = [
   {at: '.trackRow.selected .trackHead', sticker: 'fader', title: 'Edit in 128 Computer',
-    body: 'Every track is code. In Visual, click the arrow beside a track to see what’s playing. Let’s open one.'},
+    body: <>Every track is written in Strudel code. In Visual, click the arrow beside a track to see what’s playing. <a href="https://strudel.cc/workshop/first-sounds/" target="_blank" rel="noopener noreferrer">Strudel docs ↗</a></>},
   {at: '.trackRow[data-tour-track] ~ .inlineCode .inlineMain > :first-child', sticker: 'braces', title: 'Get more control in code',
     body: 'Drag a number, note or chord up or down. Switch to Code to see the whole song in one file, ready for your agent to edit.'},
   {at: '.soundsPanel[aria-label="Sounds"] .soundsPanelHead', sticker: 'headphones', title: 'Find a sound',

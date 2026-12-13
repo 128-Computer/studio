@@ -13,6 +13,7 @@ import {loadPlugins, resetPlugins} from '../extensions/plugins'
 import {allUses} from '../extensions/pluginCatalog'
 import {configureLiveRooms, liveSend} from './liveRooms'
 import {installMaster, normalizeMaster, setSongMaster} from './master'
+import {audioContext as gestureContext, installUnlock} from './unlock'
 
 // Audio objects live on globalThis so a hot reload in development reuses them
 // instead of orphaning a scheduler that keeps playing with no way to stop it.
@@ -66,11 +67,14 @@ export function onHap(fn: (hit: Hit) => void) { hapListeners.add(fn); return () 
 // browser, before React hydrates, so init() after mount finds them ready.
 function loadModules() {
   return G.modules ??= Promise.all([
-    import('@strudel/core'), import('@strudel/mini'), import('@strudel/tonal'),
-    import('@strudel/webaudio'), import('@strudel/transpiler'),
+    import(/* webpackChunkName: "strudel-runtime" */ '@strudel/core'),
+    import(/* webpackChunkName: "strudel-runtime" */ '@strudel/mini'),
+    import(/* webpackChunkName: "strudel-runtime" */ '@strudel/tonal'),
+    import(/* webpackChunkName: "strudel-runtime" */ '@strudel/webaudio'),
+    import(/* webpackChunkName: "strudel-runtime" */ '@strudel/transpiler'),
   ])
 }
-if (typeof window !== 'undefined') loadModules().catch(() => { G.modules = null })
+if (typeof window !== 'undefined') { installUnlock(); loadModules().catch(() => { G.modules = null }) }
 
 export function init() {
   if (ready) {
@@ -163,8 +167,9 @@ export function init() {
     }
     webaudio.initAudioOnFirstClick()
     // webaudioRepl() passes getAudioContext() to setAudioContext(), which
-    // closes the "previous" context: the same one. Give it a fresh context.
-    const audioContext = new AudioContext()
+    // closes the "previous" context: the same one. Give it the context the
+    // first tap already unlocked.
+    const audioContext = gestureContext()
     const liveRooms = configureLiveRooms(audioContext)
     repl = webaudio.webaudioRepl({
       audioContext,

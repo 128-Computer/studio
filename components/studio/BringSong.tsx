@@ -96,7 +96,7 @@ export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, 
       <div className="emptySongDrop">
         <Sticker name="drop" size={96} tilt={-8} live/>
         <h2>Write with your agent</h2>
-        <p>Open <b>{folder?.name ?? 'this checkout'}</b> in Codex or Claude Code. Ask it to edit <code>{folder ? file.slice(file.lastIndexOf('/') + 1) : `songs/${slug}.js`}</code>. 128 Computer reloads each save.</p>
+        <p>Your song is one code file. Open <b>{folder?.name ?? 'this checkout'}</b> in Codex or Claude Code. Ask it to edit <code>{folder ? file.slice(file.lastIndexOf('/') + 1) : `songs/${slug}.js`}</code>. 128 Computer reloads each save.</p>
         <AgentBrief newSong value={brief} onChange={changeBrief}/>
         <div className="emptySongActions">
           <Button variant="primary" onPress={() => navigator.clipboard.writeText(prompt).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) })}><Icon name="code" size={14}/>{copied ? 'Copied' : 'Copy prompt'}</Button>
@@ -119,7 +119,7 @@ export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, 
     <div className="emptySongDrop">
       <Sticker name="drop" size={96} tilt={-8} live/>
       <h2>Bring your song</h2>
-      <p>Drop a <code>.js</code> file or project ZIP anywhere, paste code with <kbd>⌘V</kbd>, or start from a beat.</p>
+      <p>Your whole song is code. Drop a <code>.js</code> file or project ZIP, paste code with <kbd>⌘V</kbd>, or start from a beat.</p>
       <div className="emptySongActions">
         <Button variant="primary" onPress={paste}><Icon name="code" size={14}/>Paste code</Button>
         <Button onPress={async () => { const f = await pickSongFile(onProject); if (f) onCode(f.text) }}>Choose file…</Button>

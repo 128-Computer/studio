@@ -117,14 +117,14 @@ export default async function Guide() {
       <h2 id="edit">Edit the kick</h2>
       <p>For a quick balance change, move the first fader in <b>Mix</b>. To change the part itself, go back to <b>Visual</b> and click the arrow beside <b>Double skin</b>. Its code opens right under the waveform.</p>
       <Shot name="code">Drag <code>1.103</code> down to <code>.9</code> in the kick code. Leave the filter at <code>26</code> to hear just the level change.</Shot>
-      <p>In the editor, drag a number up or down to change it. Drag a note like <code>g4</code> to change its pitch, or drag a chord like <code>[c4,eb4,g4]</code> to move all three notes together. Try it in <a href="/?tour=1">Try a guided song</a>.</p>
+      <p>In the editor, drag a number up or down to change it. Drag a note like <code>g4</code> to change its pitch, or drag a chord like <code>[c4,eb4,g4]</code> to move all three notes together. <a href="/s/demo?lesson=1">Try it in a guided song</a>.</p>
       <p>Listen again with the bass playing. Can you still follow the kick? Put the number back to compare. For an edit across several tracks, <a href="#agent">ask your agent</a> to work from this version.</p>
       <Shot name="mix">In <b>Mix</b>, tap <b>S</b> on Double skin to hear the kick alone. Tap the yellow <b>S</b> again to hear it with the bass.</Shot>
       <p>To change the whole song, open <b>Mix → Master → FX</b>. Try Gentle glue, choose a busy bar, then press <b>Measure A/B</b> and <b>Play matched</b>. Switch between the original and the draft. Listen for the kick losing its punch. <b>Apply to song</b> writes the draft to the code. The volume adjustment used for comparison stays out of exports.</p>
       <Shot name="mastering">The draft measured 0.4 dB louder over bars 7–10. <b>Play matched</b> turns it down by that much for the comparison.</Shot>
       <h3>Keep or undo a change</h3>
       <ul>
-        <li><b>Drag numbers and notes</b> in the code. You hear the change as you drag.</li>
+        <li><b>Drag numbers, notes and chords</b> in the code. You hear the change as you drag.</li>
         <li><b>Type anything</b>, then press <kbd>⌘↵</kbd> (Ctrl+Enter). The song picks up your change without stopping.</li>
         <li><b>Mute and solo</b>: select a track and press <kbd>M</kbd> or <kbd>S</kbd>. <kbd>⇧M</kbd> clears them.</li>
         <li>Choose <b>Remix</b> on a library song to open your own copy with the current mix and credits. If you’ve already edited it, use <b>More → Remix</b>. The copy goes into your connected folder or <b>Your songs</b> in this browser. Double-click its title to rename it. The link below opens the original.</li>
@@ -228,7 +228,7 @@ export default async function Guide() {
       <p>In the pop-out, press <kbd>L</kbd> or click <b>Code</b> to weave one line of live code into the scene. In Tide, the line reflects in the water. The line rotates between sounding voices. Notes light up as you hear them. For songs such as Iron Bend, you see the call that generated the sound. When no exact position is available, the track label lights instead. Press <kbd>L</kbd> again to hide the code. Drag the bar slider to cue the song. Open <b>Mix</b> to change the palette, motion speed and response to sound. Auto flash enables flashes and strobe bursts. Press <kbd>H</kbd> to hide the controls. Put it on a second screen or a projector, and press <kbd>?</kbd> in it for its controls. The poster button makes a set poster from the song itself, ready to download as a PNG.</p>
 
       <h2 id="stickers">Stickers</h2>
-      <p>Open <b>Stickers</b> and drag them onto the studio. They dance to whatever's playing. Scroll over one to turn it, and drop it on the bin to take it off. The whole set is on the <a href="/stickers">sticker page</a>.</p>
+      <p>Open <b>Stickers</b> and drag them onto 128 Computer. They dance to whatever's playing. Scroll over one to turn it, and drop it on the bin to take it off. The whole set is on the <a href="/stickers">sticker page</a>.</p>
 
       <h2 id="keys">Keyboard shortcuts</h2>
       <p>Press <kbd>?</kbd> in 128 Computer to see these any time. Single keys work when you're not typing in the code. On Windows and Linux, use Ctrl for ⌘.</p>

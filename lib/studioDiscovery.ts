@@ -106,7 +106,7 @@ export function makeDiscovery(githubStatus: () => ReturnType<typeof import('./gi
   }
   function check() {
     refresh()
-    if (!catalog) throw Error('Run await oneTwentyEight.ready() before searching the studio.')
+    if (!catalog) throw Error('Run await oneTwentyEight.ready() before searching 128 Computer.')
   }
   function methods(query = '') {
     check()

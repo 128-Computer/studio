@@ -56,7 +56,7 @@ export function songSchema(song: LibrarySong) {
 
 export const pluginsMeta = pageMeta({
   title: 'Plugins', path: '/plugins',
-  description: 'Browse Strudel instruments and effects for 128.computer. See each plugin’s controls and try a working example in the studio.',
+  description: 'Browse Strudel instruments and effects for 128.computer. See each plugin’s controls and try a working example in 128 Computer.',
 })
 
 export const soundsMeta = pageMeta({

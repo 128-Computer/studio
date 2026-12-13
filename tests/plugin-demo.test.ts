@@ -5,7 +5,8 @@ import {readFileSync} from 'node:fs'
 import catalog from '../catalog.json' with {type: 'json'}
 import {pluginDemo, appendDemo} from '../lib/extensions/pluginDemo.ts'
 import {parseMeta, splitTracks} from '../lib/song/parse.ts'
-import {guidedSong, melody, validMelody} from '../components/plugins/guidedSong.ts'
+import {tokenize, transposeNote} from '../lib/song/tokenize.ts'
+import {beat, lesson, padRow} from '../components/plugins/guidedSong.ts'
 
 const plugin = (id: string) => JSON.parse(readFileSync('plugins/' + id + '/plugin.json', 'utf8'))
 
@@ -37,14 +38,31 @@ test('adding a tweaked demo preserves the project, avoids label collisions and i
   assert.equal(next.id, 'part3')
 })
 
-test('guided song is opt-in, adds one layer at a time and accepts only notes and rests', () => {
+test('guided song keeps the empty demo and carries the user’s edits into each lesson', () => {
   assert.equal(splitTracks(readFileSync('songs/demo.js', 'utf8')).length, 0)
-  const score = step => guidedSong(step, '10001000', '00100010', 'anima', melody, '.bigroom({echo: .6})')
-  assert.equal(splitTracks(score(0)).length, 2)
-  assert.equal(splitTracks(score(1)).length, 3)
-  assert.doesNotMatch(score(1), /bigroom/)
-  assert.match(score(2), /\.bigroom\(\{echo: .6\}\)/)
-  assert.ok(validMelody(melody))
-  assert.ok(validMelody('eb4 ~ g#4'))
-  for (const text of ['~ ~', 'c5")', 'c4 '.repeat(17), '', 'c7']) assert.ok(!validMelody(text))
+  const drums = lesson(0, '', '')
+  const edited = padRow(drums.text, 'ahFloor').toggle(3).replace('.65', '.52')
+  assert.match(edited, /ahFloor ahFloor/)
+  assert.equal(padRow(edited, 'ahSnap').toggle(2).includes('~ ~ ~ ~ ~ ~ ahSnap ~'), true)
+  assert.equal(padRow('kick: s("bd*4")', 'ahFloor'), null)
+  assert.equal(lesson(0, '', '').text, beat)
+  const keys = lesson(1, drums.prefix + edited, '')
+  assert.doesNotMatch(keys.prefix, /bigroom/)
+  const fx = lesson(2, keys.prefix + keys.text.replace('eb5', 'a4'), '.bigroom({echo: .6})')
+  const full = lesson(3, fx.prefix + fx.text, '').text
+  assert.equal(splitTracks(full).length, 3)
+  assert.ok(full.includes(edited))
+  assert.match(full, /@uses afterhours anima bigroom/)
+  assert.match(full, /a4 d5/)
+  assert.match(full, /\.bigroom\(\{echo: .6\}\)/)
+})
+
+test('a bracketed chord drags as one token and stops at the pitch limit', () => {
+  const code = 'note("[c4, eb4,g4] g4 [c4 d4]").gain(.2)'
+  const html = tokenize(code)
+  assert.match(html, /data-o="6">\[c4, eb4,g4\]<\/span>/)
+  assert.equal(html.replace(/<[^>]+>/g, ''), code)
+  assert.equal(transposeNote('[c4, eb4,g4]', 2), '[d4, f4,a4]')
+  assert.equal(transposeNote('[c4,eb4,g4]', -2), '[a#3,db4,f4]')
+  assert.equal(transposeNote('[g8,c9]', 1), '[g8,c9]')
 })

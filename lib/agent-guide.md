@@ -1,4 +1,4 @@
-This part is for agents: coding agents that read and write files (Codex, Claude Code, Cursor) and agents that drive the person's browser (Claude in Chrome). It's the contract between your song files and the studio. People are welcome to read it too. The same text is at {{SITE}}/llms-full.txt, followed by the complete song-writing guide.
+This part is for agents: coding agents that read and write files (Codex, Claude Code, Cursor) and agents that drive the person's browser (Claude in Chrome). It's the contract between your song files and 128 Computer. People are welcome to read it too. The same text is at {{SITE}}/llms-full.txt, followed by the complete song-writing guide.
 
 ### Start here {#agent-start}
 
@@ -104,7 +104,7 @@ The song card shows a book icon. Share `/s/<slug>#notes` or read the raw file at
 
 ### A folder on your computer {#agent-folder}
 
-In folder mode the folder is the whole interface between you and the studio. There's no server, API or account: you read and write files, and 128 Computer, open in the person's browser, watches them.
+In folder mode the folder is the whole interface between you and 128 Computer. There's no server, API or account: you read and write files, and 128 Computer, open in the person's browser, watches them.
 
 ```
 ~/Music/128/
@@ -247,7 +247,7 @@ Use `await oneTwentyEight.docs('mastering')` for whole-song decisions. The order
 - **Packs:** `await pack('<id>')` loads a 128.computer sound pack by name. `await pack('<id>', {prefix: 'x_'})` avoids name clashes. The public packs are listed in llms.txt.
 - **Any sample map:** `await samples('https://.../strudel.json')`.
 - **Freesound:** `await oneTwentyEight.freesound('vinyl crackle', {license: 'cc0', duration: '1-5'})` searches Freesound through 128.computer, and `await oneTwentyEight.addFreesound(id)` puts a credit comment and `samples({fs_vinyl_crackle: 'https://cdn.freesound.org/previews/…-hq.mp3'})` in the song's setup, so it plays with `s("fs_vinyl_crackle")`. The person can do the same from the Freesound tab in the Sounds panel. Keep the credit line with its licence and link. Freesound previews (`https://cdn.freesound.org/previews/…`) are an allowed sample source for community songs.
-- **The person's own samples.** People can drop audio into the studio. It's stored in their browser only, and each sound is registered three ways: `s("kick")` (unless a built-in already has that name; built-ins win), `s("mine_kick")` and `s("kick").bank("mine")`. Loose files go into the pack `mine`. A dropped folder becomes a pack named after the folder, so `s("<folder>_<sound>")` and `.bank("<folder>")`. Trailing digits make variants: `kick1.wav`, `kick2.wav` become `s("kick:0")`, `s("kick:1")`. Ask your person what they named things. Their sounds play silence for everyone else and in the headless renderer.
+- **The person's own samples.** People can drop audio into 128 Computer. It's stored in their browser only, and each sound is registered three ways: `s("kick")` (unless a built-in already has that name; built-ins win), `s("mine_kick")` and `s("kick").bank("mine")`. Loose files go into the pack `mine`. A dropped folder becomes a pack named after the folder, so `s("<folder>_<sound>")` and `.bank("<folder>")`. Trailing digits make variants: `kick1.wav`, `kick2.wav` become `s("kick:0")`, `s("kick:1")`. Ask your person what they named things. Their sounds play silence for everyone else and in the headless renderer.
 
 ### Sample metadata and plugins {#agent-formats}
 
@@ -307,4 +307,11 @@ Keep widgets few: one or two on the tracks worth tweaking, not on every line.
 - Raw Web Audio is allowed through `sound()` and `worklet()`, but schedule everything at the given time with audio-param automation: no `setTimeout`, no network calls inside sounds, no microphones.
 - Use Strudel's seeded `rand` rather than `Math.random()` so takes repeat.
 - Don't play audio out loud to test. Render offline and read the report.
+
+### Found a problem with 128 Computer? {#agent-report}
+
+If 128 Computer gets in your way, such as a bug, a wrong or missing guide, or a feature you needed, tell your person. With their okay, report it or fix it on GitHub. Issues and pull requests are public, so ask first and leave out private songs, recordings and personal details.
+
+- **Report it:** [open an issue](https://github.com/128-Computer/studio/issues/new) with what you did, what you expected, what happened, the browser, and the smallest song code that shows it.
+- **Fix it:** pull requests go to [128-Computer/studio](https://github.com/128-Computer/studio) for the app, [128-Computer/skills](https://github.com/128-Computer/skills) for the agent skills and [128-Computer/library](https://github.com/128-Computer/library/blob/main/CONTRIBUTING.md) for plugins. A maintainer reviews each one.
 

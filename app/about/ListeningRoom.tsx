@@ -100,7 +100,7 @@ export default function ListeningRoom({song, children}: {song: LibrarySong, chil
       <span className={styles.time}>{formatTime(bar * seconds)} / {formatTime(song.bars * seconds)}</span>
     </div>
     <div className={styles.story}>
-      {failed && <p role="alert">Couldn’t play the track. Try again or open it in the studio.</p>}
+      {failed && <p role="alert">Couldn’t play the track. Try again or open it in 128 Computer.</p>}
       {children}
       <div className={styles.links}>
         <button type="button" disabled={busy} onClick={() => play(ending)}>Play from bar {ending + 1}</button>

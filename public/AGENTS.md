@@ -33,7 +33,7 @@ answer: arrange([4, silence], [4, note("~ c4 ~ e4").s("triangle").gain(0.12)])
 ## Working with 128 Computer live
 
 - Check .128/studio.json for the active song and track. Confirm that source is "folder" and song matches the filename without .js. A saved report can be stale when 128 Computer is closed or another folder is active.
-- Save complete revisions in small steps. After each save, check for errors in the studio. Leave .128/studio.json and .128/history/ to the studio.
+- Save complete revisions in small steps. After each save, check for errors in 128 Computer. Leave .128/studio.json and .128/history/ to 128 Computer.
 - To show progress, write .128/agent.json with your actual name, song and track. For example, {"who":"Your name","song":"night-bus","track":"pulse","note":"Adjusting timing","status":"working"}. Set status to "done" when finished.
 - For the open folder song, append a command such as `analyze 1 8` followed by a newline to .128/commands.jsonl. Never replace the log. Check the matching new entry in commands.recent in .128/studio.json for success and the correct song. Before a major edit, use `checkpoint Before changes` if capabilities.history is 1.
 - If you have access to the 128 Computer tab, use `await oneTwentyEight.listen()` to measure the render silently. Report what you actually heard and what you only measured. Only start audible playback on request.
@@ -51,6 +51,8 @@ Let the person enable devices, external outputs and SysEx in Settings. Never emb
 In a browser call `await oneTwentyEight.ready()` before `oneTwentyEight.instruments('electric guitar')` or `oneTwentyEight.describe('lpf')`. Use the exact `call` and `uses` from each instrument. Check licensing before publishing. See the [installed Strudel documentation](https://128.computer/strudel-reference.json).
 
 ## Optional production skills
+
+If 128 Computer itself gets in your way, tell the user. With their okay, [open an issue](https://github.com/128-Computer/studio/issues/new) or a pull request on GitHub. Leave private songs and personal details out.
 
 Seven [128.computer skills](https://github.com/128-Computer/skills#install) are available for songwriting, arrangement, samples, mixing, mastering, listening and reference analysis. Start with `$strudel-producer` if installed. Otherwise read the [production guide](https://128.computer/SKILL.md) directly.
 

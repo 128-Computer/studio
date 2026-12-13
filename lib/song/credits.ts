@@ -13,6 +13,8 @@ const MAKERS = [
   ['DeepSeek', /\bdeepseek\b/i],
   ['Alibaba', /\b(qwen)\b/i],
   ['Moonshot', /\bkimi\b/i],
+  // Antigravity can run other makers' models. Prefer any named model above.
+  ['Google', /\bantigravity\b/i],
 ] as const
 
 export type Maker = typeof MAKERS[number][0]

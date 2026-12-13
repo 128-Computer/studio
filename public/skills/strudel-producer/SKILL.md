@@ -21,7 +21,7 @@ Let the person enable devices, external outputs and SysEx in Settings. Never emb
 
 Read the [song contract](https://128.computer/llms-full.txt), [sound list](https://128.computer/sounds.txt) and a relevant [example](https://128.computer/llms.txt) when accessible. Give each track its own label. At one cycle per 4/4 bar use `setcpm(BPM/4)` with the numeric BPM. The website works without a repository.
 
-Before a major revision, optionally name the current take. For the open folder song, check `capabilities.history` in `.128/studio.json`, append `checkpoint Before drum rewrite` and a newline to `.128/commands.jsonl`, then verify the matching result and song in `commands.recent` before editing. Browser agents can use `await oneTwentyEight.checkpoint('Before drum rewrite')`. Use `history` or `await oneTwentyEight.history()` to list versions. Only restore when requested. 128 Computer groups quick edits and keeps code only. Edit the song normally and leave `.128/history/` to Studio. When disconnected, preserve the original yourself and follow any existing Git workflow.
+Before a major revision, optionally name the current take. For the open folder song, check `capabilities.history` in `.128/studio.json`, append `checkpoint Before drum rewrite` and a newline to `.128/commands.jsonl`, then verify the matching result and song in `commands.recent` before editing. Browser agents can use `await oneTwentyEight.checkpoint('Before drum rewrite')`. Use `history` or `await oneTwentyEight.history()` to list versions. Only restore when requested. 128 Computer groups quick edits and keeps code only. Edit the song normally and leave `.128/history/` to 128 Computer. When disconnected, preserve the original yourself and follow any existing Git workflow.
 
 ## Run the relevant passes
 
@@ -35,5 +35,7 @@ Work by ear. Render, listen in 30–60 second chunks, and fix what you hear. Rea
 6. Verify a clean load and an export, then hear the final version end to end, including the tail. If audio isn't available, say so and keep working. Never invent a listening pass.
 
 To share when asked, push the song to a public GitHub repository or gist and give the person `https://128.computer/gh/<owner>/<repo>/<branch>/<path>.js` or `https://128.computer/gist/<id>`; put its audio beside it and load it from `raw.githubusercontent.com`. For the community page, open a pull request to `128-Computer/community` with `songs/<slug>/song.js` and follow its CONTRIBUTING.md. See [sharing](https://128.computer/guide#agent-share).
+
+If 128 Computer itself has a bug, a wrong guide or a missing feature, tell the person. With their okay, [open an issue](https://github.com/128-Computer/studio/issues/new) or a pull request on GitHub, without private songs or personal details.
 
 Deliver the playable draft or file, a bar or timestamp where the change matters, what was heard and what remains unchecked. For the next revision preserve feedback in the user's own words.

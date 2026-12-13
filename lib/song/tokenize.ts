@@ -2,7 +2,7 @@
 // Highlighting that keeps the text identical, so offsets match hap locations.
 const KEYWORDS = new Set(['const', 'let', 'var', 'return', 'function', 'if', 'else', 'new', 'true', 'false', 'null', 'undefined', 'await', 'async'])
 const CODE = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\.)*`?)|(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g
-const MINI = /([a-gA-G](?:#|b|s)?-?\d)(?![\w#])|(~)|([\[\]<>{}(),*\/@!?:|_.^%])|(\d+(?:\.\d+)?)|([A-Za-z][\w#]*)|(\s+)|([\s\S])/g
+const MINI = /(\[[a-gA-G](?:#|b|s)?-?\d(?:\s*,\s*[a-gA-G](?:#|b|s)?-?\d)+\])|([a-gA-G](?:#|b|s)?-?\d)(?![\w#])|(~)|([\[\]<>{}(),*\/@!?:|_.^%])|(\d+(?:\.\d+)?)|([A-Za-z][\w#]*)|(\s+)|([\s\S])/g
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const span = (cls: string, s: string) => `<span class="t-${cls}">${esc(s)}</span>`
@@ -35,9 +35,9 @@ export function callAt(code: string, caret: number) {
 function mini(body: string, base: number) {
   let out = ''
   for (const m of body.matchAll(MINI)) {
-    const [s, note, rest, op, num, word] = m
+    const [s, chord, note, rest, op, num, word] = m
     const at = base + m.index
-    out += note ? scrub('note', s, at) : rest ? span('rest', s) : op ? span('op', s) : num ? scrub('number', s, at) : word ? span('string', s) : esc(s)
+    out += chord || note ? scrub('note', s, at) : rest ? span('rest', s) : op ? span('op', s) : num ? scrub('number', s, at) : word ? span('string', s) : esc(s)
   }
   return out
 }
@@ -83,7 +83,18 @@ export function nudgeNumber(text: string, steps: number) {
   return out
 }
 
-export function transposeNote(text: string, semis: number) {
+export function transposeNote(text: string, semis: number): string {
+  if (!semis) return text
+  if (text.startsWith('[')) {
+    // Keep the voicing intact when one pitch reaches the editor limit.
+    let limited = false
+    const chord = text.replace(/[a-gA-G](?:#|b|s)?-?\d/g, note => {
+      const next = transposeNote(note, semis)
+      if (next === note) limited = true
+      return next
+    })
+    return limited ? text : chord
+  }
   const m = text.match(/^([a-gA-G])(#|b|s)?(-?\d)$/)
   if (!m) return text
   const pc = STEP[m[1].toLowerCase()] + (m[2] === 'b' ? -1 : m[2] ? 1 : 0)

@@ -4,7 +4,9 @@ import {useEffect, useRef, useState, useSyncExternalStore} from 'react'
 import * as engine from '../../lib/audio/engine'
 import {bundledPlugins} from '../../lib/extensions/pluginCatalog'
 import {pluginDemo} from '../../lib/extensions/pluginDemo'
-import {guidedSong, melody, validMelody} from './guidedSong'
+import Editor from '../code/Editor'
+import {Sticker} from '../stickers/Stickers'
+import {lesson, padRow, voices} from './guidedSong'
 import {unitsIn} from '../../lib/extensions/pluginUi'
 import {togglePluginCall} from '../../lib/extensions/pluginEdits'
 import {splitTracks} from '../../lib/song/parse'
@@ -14,16 +16,18 @@ import type {DemoFrame} from './DemoSheet'
 import styles from './Demo.module.css'
 
 const lessons = [
-  ['Make a beat', 'Press Play, then tap a square to add or remove a hit. Try a second kick just before the snare.'],
-  ['Add a melody', 'Switch between a clear bell and Anima’s plucked sound. Listen to how the notes fade.'],
-  ['Shape the sound', 'Turn Echo up on Big Room. Switch to Dry to hear the original melody.'],
-  ['Make it yours', 'Change a note or replace it with ~ for a rest. Keep the song to continue in the studio.'],
+  ['drummer', 'Make a beat', 'Your whole song is Strudel code. Press Play and tap a square to see the beat change below. Drag a gain number up or down to adjust the volume.', 'Add a melody'],
+  ['headphones', 'Play a chord', 'The notes in brackets play together as a chord. Drag the chord or a single note up or down. Switch instruments to hear the same part on a bell.', 'Add an effect'],
+  ['duck', 'Give the melody an echo', 'An effect plugin changes a track’s audio. Turn up Echo on Big Room, then choose Dry to hear the original melody. To add one yourself, open the Plugins sidebar and drag an effect onto a track.', 'Try an agent prompt'],
+  ['computer', 'Make the next edit with your agent', 'Here’s the whole song. Copy it with this request and paste it into Codex or Claude Code. You can also open the song in 128 Computer and keep editing.', 'Keep as new song'],
 ]
+const prompt = 'Keep the melody, add a warm bass line and give the drums a fill every fourth bar.'
 
-function Pads({label, value, change}) {
+function Pads({label, row, change}) {
+  if (!row) return null
   return <div className={styles.pads}><span>{label}</span>
-    {[...value].map((hit, i) => <button key={i} aria-label={label + ' step ' + (i + 1)} aria-pressed={hit === '1'}
-      onClick={() => change(value.slice(0, i) + (hit === '1' ? '0' : '1') + value.slice(i + 1))}/>)}
+    {row.hits.map((hit, i) => <button key={i} aria-label={label + ' step ' + (i + 1)} aria-pressed={hit !== '~'}
+      onClick={() => change(row.toggle(i))}/>)}
   </div>
 }
 
@@ -39,29 +43,42 @@ function Player({plugin, demo, guided}) {
   const frame = window.frameElement as DemoFrame
   const root = useRef<HTMLElement>(null)
   const [step, setStep] = useState(0)
-  const [kick, setKick] = useState('10001000')
-  const [snare, setSnare] = useState('00100010')
-  const [voice, setVoice] = useState('anima')
-  const [notes, setNotes] = useState(melody)
-  const [draft, setDraft] = useState(melody)
-  const [score, setScore] = useState(guided ? demo.call : demo.code)
+  const [start, setStart] = useState(() => guided ? lesson(0, '', '') : {prefix: '', text: demo.code})
+  const pending = useRef(start.text)
+  const [draft, setDraft] = useState(start.text)
+  const [applied, setApplied] = useState(start.text)
   const [error, setError] = useState('')
+  const [checked, setChecked] = useState('')
+  const [copy, setCopy] = useState('')
   const transport = useSyncExternalStore(engine.subscribe, engine.getState)
-  const [title, hint] = guided ? lessons[step] : [plugin.name + ' · ' + demo.title, demo.hint]
-  const face = !guided || step === 2
-  const code = guided ? guidedSong(step, kick, snare, voice, notes, score) : score
-  const tracks = splitTracks(code)
-  const track = tracks.at(-1)
-  const text = code.slice(track.start, track.end)
-  const unit = unitsIn(text, [plugin])[0]
-  const shown = face ? text.slice(0, unit.call.at) + '\n  ' + text.slice(unit.call.at) : text
-  const update = (next: string) => {
-    if (!guided) return setScore(next)
-    const part = next.slice(splitTracks(next).at(-1).start)
-    const {call} = unitsIn(part, [plugin])[0]
-    setScore(part.slice(call.at, call.close + 1))
+  const [sticker, title, hint, action] = guided ? lessons[step] : ['', plugin.name + ' · ' + demo.title, demo.hint, frame.dataset.add ? 'Use in song' : 'Keep as new song']
+  const code = start.prefix + applied
+  const dirty = draft !== applied
+  const track = splitTracks(code).at(-1)
+  const text = track ? code.slice(track.start, track.end) : ''
+  const unit = unitsIn(text, [plugin]).find(u => track.start + u.call.at >= start.prefix.length)
+  const face = unit && (!guided || step === 2)
+  const voice = Object.keys(voices).find(key => applied.includes(voices[key]))
+  function apply(next: string) {
+    setCopy('')
+    pending.current = next
+    setDraft(next)
+    setApplied(next)
   }
+  const update = (next: string) => apply(next.slice(start.prefix.length))
   const toggle = () => update(togglePluginCall(code, track, unit.call))
+  function advance() {
+    if (!guided || step === 3) return frame.finishDemo?.(code)
+    const next = lesson(step + 1, code, demo.call)
+    setStart(next)
+    apply(next.text)
+    setStep(step + 1)
+  }
+  const request = 'Edit this 128.computer Strudel song. Read https://128.computer/llms.txt first. Return the complete edited song as one .js file. ' + prompt + '\n\n' + code
+  async function copyRequest() {
+    try { await navigator.clipboard.writeText(request); setCopy('Copied') }
+    catch { setCopy('manual') }
+  }
   useEffect(() => {
     const el = root.current
     const resize = new ResizeObserver(() => { frame.height = String(el.offsetHeight) })
@@ -72,47 +89,52 @@ function Player({plugin, demo, guided}) {
     return () => { removeEventListener('keydown', escape); resize.disconnect(); engine.stop() }
   }, [frame])
   useEffect(() => {
+    let current = true
     setError('')
-    engine.load(code, {bars: 2}).catch(e => setError(e.message))
+    setChecked('')
+    engine.load(code, {bars: 2}).then(result => {
+      if (current && !result.stale) setChecked(code)
+    }).catch(e => { if (current) setError(e.message) })
+    return () => { current = false }
   }, [code])
-  const reset = () => {
-    if (!guided) return setScore(demo.code)
-    if (step === 2) setScore(demo.call)
-    if (step === 0) { setKick('10001000'); setSnare('00100010') }
-    if (step === 1) setVoice('anima')
-    if (step === 3) { setNotes(melody); setDraft(melody) }
-  }
-  const invalid = guided && step === 3 && !validMelody(draft)
   return <main className={styles.player} ref={root}>
-    <h3>{guided && <span>{step + 1} / 4</span>}{title}</h3>
-    <p>{hint}</p>
+    {guided && <div className={styles.art} data-step={step}>
+      <Sticker key={sticker} name={sticker} live size={116} tilt={-6}/>
+      <span>{step + 1} of {lessons.length}</span>
+    </div>}
+    <h3>{title}</h3>
+    <p>{hint}{guided && step === 0 && <> <a href="https://strudel.cc/workshop/first-sounds/" target="_blank" rel="noopener noreferrer">Strudel docs ↗</a></>}</p>
     <div className={styles.controls}>
       <Button variant="primary" onPress={() => {
         if (transport.playing || transport.starting) engine.stop()
         else engine.play().catch(e => setError(e.message))
       }}>{transport.starting ? 'Starting…' : transport.playing ? 'Stop' : 'Play'}</Button>
-      {face && demo.effect && <SegmentedControl label="Compare" value={unit.off ? 'dry' : 'wet'} onChange={toggle}
+      {!dirty && face && demo.effect && <SegmentedControl label="Compare" value={unit.off ? 'dry' : 'wet'} onChange={toggle}
         items={[{id: 'dry', label: 'Dry'}, {id: 'wet', label: 'Wet'}]}/>}
-      {guided && step === 1 && <SegmentedControl label="Instrument" value={voice} onChange={setVoice}
+      {!dirty && guided && step === 1 && voice && <SegmentedControl label="Instrument" value={voice}
+        onChange={v => apply(applied.replace(voices[voice], voices[v]))}
         items={[{id: 'bell', label: 'Bell'}, {id: 'anima', label: 'Anima'}]}/>}
-      <Button variant="quiet" onPress={reset}>Reset</Button>
+      {dirty && <Button onPress={() => apply(draft)}>Run edits</Button>}
+      <Button variant="quiet" onPress={() => apply(start.text)}>{guided ? 'Reset step' : 'Reset'}</Button>
     </div>
-    {guided && step === 0 && <>
-      <Pads label="Kick" value={kick} change={setKick}/>
-      <Pads label="Snare" value={snare} change={setSnare}/>
+    {!dirty && guided && step === 0 && <>
+      <Pads label="Kick" row={padRow(applied, 'ahFloor')} change={apply}/>
+      <Pads label="Snare" row={padRow(applied, 'ahSnap')} change={apply}/>
     </>}
-    {face && <PluginFace unit={unit} track={track} code={code} setCode={update} onToggle={demo.effect ? toggle : undefined}/>}
-    {guided && step === 3 ? <>
-      <label className={styles.edit}>note("<input aria-label="Melody" value={draft} maxLength={80} spellCheck={false} aria-invalid={invalid}
-        onChange={e => { setDraft(e.target.value); if (validMelody(e.target.value)) setNotes(e.target.value.trim().toLowerCase()) }}/>")</label>
-      {invalid && <p role="alert">Use up to 16 notes like c4 or eb5, separated by spaces. Keep at least one note.</p>}
-    </> : <pre>{guided && step === 0 ? code.slice(tracks[0].start).trim().replace('\n\n', '\n') : shown}</pre>}
+    {!dirty && face && <PluginFace immediateKeys unit={unit} track={track} code={code} setCode={update} onToggle={demo.effect ? toggle : undefined}/>}
+    {guided ? <div className={styles.edit}>
+      <Editor key={step} label="Song code" value={draft} base={start.prefix.length} gutter={false} live={!dirty && checked === code}
+        onChange={next => { pending.current = next; setDraft(next); setCopy('') }}
+        onRun={() => apply(draft)} onLive={dirty ? undefined : () => apply(pending.current)}/>
+    </div> : unit && <pre className={styles.example}>{text.slice(0, unit.call.at) + '\n  ' + text.slice(unit.call.at)}</pre>}
     {error && <p role="alert">{error}</p>}
+    {guided && step === 3 && <>
+      <blockquote>“{prompt}”</blockquote>
+      {copy === 'manual' && <textarea aria-label="Copy prompt and song manually" readOnly value={request} onFocus={e => e.target.select()}/>}
+    </>}
     <footer>
-      {guided && step > 0 && <Button onPress={() => setStep(step - 1)}>Back</Button>}
-      <Button variant="quiet" onPress={() => frame.finishDemo?.()}>Discard</Button>
-      {guided && step < 3 ? <Button onPress={() => setStep(step + 1)}>Next →</Button>
-        : <Button isDisabled={!!error || invalid} onPress={() => frame.finishDemo?.(code)}>{frame.dataset.add ? 'Use in song' : 'Keep as new song'}</Button>}
+      {guided && step === 3 && <Button isDisabled={dirty || !!error || checked !== code} onPress={copyRequest}>{copy === 'Copied' ? copy : 'Copy prompt + song'}</Button>}
+      <Button variant="primary" isDisabled={dirty || !code.trim() || checked !== code || !!error} onPress={advance}>{action}{guided && step < 3 && ' →'}</Button>
     </footer>
   </main>
 }

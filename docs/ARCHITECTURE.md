@@ -1,4 +1,4 @@
-# How the studio works
+# How 128 Computer works
 
 A song is a text file. The editor, mixer and arrangement read the same source. UI edits rewrite the relevant part of the file. The engine evaluates a complete revision and reports its tracks. The current draft stays available after a syntax error.
 
@@ -17,7 +17,7 @@ Use TypeScript for app modules and TSX for React. Keep songs, plugin entry point
 
 `.dev.ts` routes are available only on the development server. `.prod.ts` routes generate static files. The catalog controls public songs and packs. A new bundled plugin needs review because webpack discovers modules under `plugins/`. Never place untrusted code there.
 
-The scheduler and decoded audio survive development reloads. Visual meters share the clock in `lib/audio/frame.ts`. Unsubscribe on unmount. Use the shared hit feed for note events. `useDiskWatch` gates polling on development or an open folder. The studio and renderer keep independent audio contexts and Strudel state. The renderer receives approved plugin URLs and local sample mappings for each export. A CLI render has no access to a connected browser folder.
+The scheduler and decoded audio survive development reloads. Visual meters share the clock in `lib/audio/frame.ts`. Unsubscribe on unmount. Use the shared hit feed for note events. `useDiskWatch` gates polling on development or an open folder. 128 Computer and renderer keep independent audio contexts and Strudel state. The renderer receives approved plugin URLs and local sample mappings for each export. A CLI render has no access to a connected browser folder.
 
 During playback the engine scans eight bars for sample URLs, updates the window every four bars and runs up to four preload requests. Timeline analysis works in four-bar slices and yields after five milliseconds between queries. Clip drawings subscribe to their own waveform revisions. Two workers fill sample envelopes. Long scores use fewer visual samples per bar without changing the audio sample rate. One song remains in the arrangement cache in memory. Completed plugin buffers have a 64 MiB reuse budget. Active voices and third-party decoded sample caches have separate lifetimes.
 
@@ -39,7 +39,7 @@ Copy link uses `/s/<slug>` for an unchanged published song. An edited song, a br
 
 Songs and approved plugins execute with the page’s authority. Parsing, suspicious-code warnings and hash-based approval help a person review code. They provide no sandbox. A connected folder can be changed by local programs. Keep unrelated documents and credentials elsewhere. A changed plugin requires fresh approval. A share link carries source code in its fragment.
 
-Songs from other people never run on the main origin. Shared links, `/gh/` and `/gist/` links and community picks open in the guest studio (`play.128.computer`, or `127.0.0.1` when the main studio is on `localhost`). It is the same app on a separate origin, so it can't read the GitHub sign-in, accounts, browser songs or a connected folder; GitHub and folders are switched off there, and the GitHub functions refuse its origin. `lib/guest.ts` decides where a song opens. To keep a guest song, copy its code and paste it into a new song in your own studio.
+Songs from other people never run on the main origin. Shared links, `/gh/` and `/gist/` links and community picks open in the guest window (`play.128.computer`, or `127.0.0.1` when the main site is on `localhost`). It is the same app on a separate origin, so it can't read the GitHub sign-in, accounts, browser songs or a connected folder; GitHub and folders are switched off there, and the GitHub functions refuse its origin. `lib/guest.ts` decides where a song opens. To keep a guest song, copy its code and paste it into a new song in your own 128 Computer.
 
 ## Checks and releases
 

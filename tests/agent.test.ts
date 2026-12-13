@@ -19,6 +19,13 @@ test('song credits preserve author order, recognize model providers and leave pe
   assert.deepEqual(parseMeta('// @title Untitled').credits, [])
 })
 
+test('Antigravity uses the Google mark unless a model is credited', () => {
+  const {credits} = parseMeta('// @by Antigravity, Google Antigravity, Ada (antigravity), Gemini 3 Pro (Antigravity), Grok (Antigravity)')
+  assert.deepEqual(credits.map(c => c.maker), ['Google', 'Google', 'Google', 'Google', 'xAI'])
+  assert.equal(credits[0].name, 'Antigravity')
+  assert.equal(credits[2].note, 'antigravity')
+})
+
 test('each native effect appends plain code without a plugin dependency', () => {
   const code = '// @bars 96\n\nbass: note("c2") // keep'
   const meta = parseMeta(code)

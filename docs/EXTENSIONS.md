@@ -130,7 +130,7 @@ Preview prints the URL. Render writes PNGs to `renders/scenes`. Test checks load
 
 ### Plugin windows
 
-In the rack, the diagonal arrow opens a resizable browser window. The overlapping rectangles float the panel inside Studio. You can also detach a floating panel from its title bar. **Dock** brings it back. Allow pop-ups for this site if the browser blocks them. Keep 128 Computer open to run the audio engine. Switching songs closes its plugin windows.
+In the rack, the diagonal arrow opens a resizable browser window. The overlapping rectangles float the panel inside 128 Computer. You can also detach a floating panel from its title bar. **Dock** brings it back. Allow pop-ups for this site if the browser blocks them. Keep 128 Computer open to run the audio engine. Switching songs closes its plugin windows.
 
 Use the face's `frame` subscription for animation. It follows the window that displays the face. Ordinary faces run at up to about 30 fps while visible, slow down for reduced motion and sleep after the transport stops. A callback can return true while a background operation is pending. Use `frame(callback, {audition:true})` for live input that can arrive while stopped. For custom DOM work, use the element's `ownerDocument` and its `defaultView`.
 

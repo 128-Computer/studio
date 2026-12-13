@@ -10,7 +10,7 @@ Songs on 128.computer are [Strudel](https://strudel.cc) programs: one JavaScript
 
 ## Always free
 
-128.computer is free and will stay free. There are no ads, no paid tier and no accounts to buy. It runs in your browser, and your songs stay in your browser, in a folder on your computer or in your own GitHub repository. If you enjoy it, there's a tip jar in the studio.
+128.computer is free and will stay free. There are no ads, no paid tier and no accounts to buy. It runs in your browser, and your songs stay in your browser, in a folder on your computer or in your own GitHub repository. If you enjoy it, there's a tip jar in 128 Computer.
 
 ## What you can do
 

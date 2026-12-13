@@ -50,6 +50,11 @@ for (const name of ['producer', 'listen', 'reference', 'samples', 'arrangement',
   assert.ok(skills.sha256[path] && (await read('SKILL.md')).includes(path))
   assert.ok((await read(path)).includes('name: strudel-' + name))
 }
+// Count initial script tags, including the legacy fallback. A fragmented
+// cold start can exhaust crawler request limits before the app hydrates.
+const demoScripts = (await read('s/demo.html')).match(/<script[^>]* src="\/_next\/static\//g) ?? []
+assert.ok(demoScripts.length > 0 && demoScripts.length <= 20, 'Demo startup scripts: ' + demoScripts.length)
+
 const songFiles = new Set(await readdir('songs'))
 const withNotes = catalog.songs.filter(s => songFiles.has(s + '.notes.md'))
 exact(await readdir(join(out, 'songs')), [...catalog.songs.map(s => s + '.js'), ...withNotes.map(s => s + '.notes.md')])

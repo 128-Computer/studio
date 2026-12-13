@@ -1,25 +1,31 @@
-Mobb Deep was the reference for **Iron Bend**. The opening chord came from a train in Queens.
+Try tapping along with the kick in [the last two bars](#bar-43). You can keep going for a few hits after the drummer stops. By then you’re tapping along with the wheels of a train.
 
-In [the opening bars](#bar-1), listen for a high, wavering chord over the clack of the tracks. Both sounds come from [beneleven’s recording of the elevated N and W trains](https://freesound.org/people/beneleven/sounds/114290/) rounding a curve in Queens.
+That’s the pleasure of **Iron Bend**. Spend two minutes listening to the same stretch of elevated track and you start to hear a whole band in it.
 
-## The bend
+## The sound of the curve
 
-At twelve seconds into the field recording, the wheels squeal in two pitches, a fifth apart. The score drops them to B-flat and F. The clack comes from an earlier stretch of the same recording. In the opening, it stays close to street pitch.
+In [beneleven’s recording of the N and W trains in Queens](https://freesound.org/people/beneleven/sounds/114290/), the wheels sing as they take the bend. There are two pitches in that squeal, almost a fifth apart. Slowed down, they settle around B-flat and F. Even slowed down, the notes keep sliding in and out of tune with each other.
 
-The train comes back at [Brake lights, bar 13](#bar-13). By [Empty platform, bar 31](#bar-31), the wheel sound has dropped another octave.
+In [the opening bars](#bar-1), the clatter underneath comes from a few seconds earlier in the recording. It runs close to its original speed. The wheels seem to hang in the air while the train rattles on underneath them.
 
-## Would the beat take a verse?
+## A little ahead of the snare
 
-Once the instrumental was finished, we tried the voices from Mobb Deep’s “Shook Ones, Pt. II” over it in a separate listening mix. The beat stayed at 89 BPM. The edits that made room for Havoc were tiny. We shortened the drum fill before his entrance, softened three guzheng notes and pulled the trains back under the quiet lines.
+The sound that could pass for a horn at [bar 3](#bar-3) is [unfa’s upright piano](https://freesound.org/people/unfa/sounds/342647/). There’s a hard knock at the front of the note and a little wobble as it rings out. Cut the note short and it barks. Let it ring and it starts to sound like the train.
 
-The version here is the instrumental. Try counting a verse over [the drum break at bar 31](#bar-31). That was the moment the two parts clicked.
+The high piano note jumps in just ahead of the second beat. The snare, cut from [HenKonen’s drum break](https://freesound.org/people/HenKonen/sounds/682218/), lands a hair behind it. That tiny gap makes the piano sound impatient, even with the tempo fixed at 89 BPM.
 
-At [Out of sight, bar 43](#bar-43), listen for the last few knocks after the drums stop. The train takes over the kick pattern. Each knock combines one track joint at two speeds with a little of the wheel squeal. You can play it yourself as **Joint** in the Iron Bend pack.
+What sticks with me about Mobb Deep’s “Shook Ones, Pt. II” is how much tension you can hear in the spaces between lines. Here the piano keeps trying to get a word in early. You can almost hear the drawl of the voice that would fit over it.
 
-## The other samples
+## One string
 
-- [unfa’s upright piano](https://freesound.org/people/unfa/sounds/342647/) was cut into eight pieces. A few notes get just a fraction of a beat. Two longer phrases slip through.
-- The little plucked melody in the second verse comes from the very start of a slide on [Pufermufin’s guzheng](https://freesound.org/people/Pufermufin/sounds/396903/).
-- [HenKonen’s drum break](https://freesound.org/people/HenKonen/sounds/682218/) supplied the hits and four short fills.
+Right at the end of [bar 8](#bar-8), three quick notes go up a half step and back down. F, G-flat, F. They come from the first instant of a slide across [Pufermufin’s guzheng](https://freesound.org/people/Pufermufin/sounds/396903/). In the recording you can hear each string catch for an instant before the notes tumble into one another. The tune here uses just the first one, a D, played back at different speeds.
 
-All four recordings are [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+At [A different line](#bar-21), the piano drops low and the plucks take the lead. Listen closely to a long pluck. The string gives it that sharp, bright beginning. What you hear ringing at the end is the upright.
+
+## Out of sight
+
+At [Empty platform](#bar-31), the drums thin out and the wheels come back an octave lower. By [the last bar](#bar-44), a single clack from a track joint is playing the kick pattern. Two copies of the clack at different speeds give it weight. A scrap of wheel squeal gives it a pitch.
+
+Go straight back to [the beginning](#bar-1). You might hear the beat before the drums come in.
+
+The four linked recordings are [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The bass is synthesized. You can play the last knock as **Joint** in the Iron Bend pack.

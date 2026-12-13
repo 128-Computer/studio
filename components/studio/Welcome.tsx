@@ -21,6 +21,7 @@ import type {LibrarySong} from '../../lib/contracts'
 import {newest, sortSongs, type SongColumn} from '../../lib/song/sort'
 import {useSongDrag} from './SongDrag'
 import SongTable from './SongTable'
+import PreviewButton from './PreviewButton'
 import {SongPages, useSongPage, type CollectionPosition} from './SongPages'
 import {songUrl} from '../../lib/songUrl'
 import CommunityBrowser, {CommunityRow} from '../community/CommunityBrowser'
@@ -46,7 +47,7 @@ function useCollection(songs: LibrarySong[], q: string, source: string, saved?: 
   return {page, position, onSort}
 }
 
-export default function Welcome({folderMenu, archive, projects, query, setQuery, waiting = null, onTour, onNotes, songs: all, mine = [], filter = 'all', detail = null, catalog: catalogData = undefined, onFilter, onNew, onRemove, onOpen, onCommunity, onSidebar, cued, eng, onCue, onStop, menuFor, renaming, onRename, onRenameEnd}) {
+export default function Welcome({folderMenu, archive, projects, query, setQuery, waiting = null, onTour, onNotes, songs: all, mine = [], filter = 'all', detail = null, catalog: catalogData = undefined, onFilter, onNew, onRemove, onOpen, onCommunity, onSidebar, cued, loadingCue, eng, onCue, onStop, menuFor, renaming, onRename, onRenameEnd}) {
   const drag = useSongDrag()
   const dir = folder.useFolder()
   const table = useSettings().libraryView === 'table'
@@ -81,7 +82,7 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
     previousFolder.current = dir.name
   }, [dir.name, cued, playingSong, onStop])
 
-  const list = {menuFor, renaming, onRename, onRenameEnd, cued, onOpen, onCue}
+  const list = {menuFor, renaming, onRename, onRenameEnd, cued, loadingCue, onOpen, onCue}
   function collection(group: ReturnType<typeof useCollection>, label: string, name: string, local = false) {
     const {page, position, onSort} = group
     const contents = <>
@@ -115,7 +116,8 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
           <Button variant="quiet" href={CONTRIBUTE_URL} target="_blank" rel="noopener noreferrer" tooltip="How to contribute, on GitHub"><Icon name="github" size={14}/>Contribute</Button>
           <Button variant="quiet" href={DONATE_URL || '/about#support'} target={DONATE_URL ? '_blank' : undefined} rel="noopener noreferrer" tooltip={DONATE_URL ? 'Leave a one-time tip on Stripe' : undefined}><Icon name="heart" size={14}/>Tip jar</Button>
           {(table || !personal.page.total || !!query.trim() || filter !== 'all') && <Button className="welcomeNew" onPress={onNew}><Icon name="plus" size={13}/>New song</Button>}
-          {latest && !community && !catalog && <Button variant="primary" onPress={() => onCue(latest.slug)}><Icon name="play" size={13}/>Play newest</Button>}
+          {latest && !community && !catalog && <PreviewButton variant="newest" loading={latest.slug === cued && loadingCue}
+            playing={latest.slug === cued && eng.playing} onPress={() => onCue(latest.slug)}/>}
         </div>
       </div>
       <p>{catalog === 'plugins' ? <>Instruments and effects you can call from any song. Open one to see its controls and a working example. Made one? <a href="/guide#contribute">Add it to the library</a>.</> : catalog === 'sounds' ? <>Sound packs you can use in any song. Press play to hear a sound, or copy its code. Have recordings to share? <a href="/guide#contribute">Contribute a pack</a>.</> : community ? <>Songs picked from people and their agents. Each opens pinned to the commit that was picked, after you see its code. <a href="/community">The community page</a> has more.</> : filter === 'all' ? <>A free app where you make music with your own AI agent. Every song is <a href="https://strudel.cc" target="_blank" rel="noopener noreferrer">Strudel</a> code. You and your agent can edit every part, from the beat to the effects. Press play on one below, or <a href="/guide#agent">set up your agent</a>.</> : <>{count} of {total} songs. <button className="linkButton" onClick={() => onFilter?.('all')}>Show all</button></>}</p>
@@ -144,7 +146,7 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
       collection(library, 'library', filter === 'all' ? `Library · ${library.page.total} ${library.page.total === 1 ? 'song' : 'songs'}` : 'Library')}
     {library.page.last > 0 && <div className="welcomeSection welcomePagesEnd"><span/><SongPages page={library.page} label="library"/></div>}
     </>}
-    {playingSong && <NowPlaying song={playingSong} eng={eng} onOpen={() => onOpen(playingSong.slug)} onToggle={() => onCue(playingSong.slug)} onStop={onStop}/>}
+    {playingSong && <NowPlaying key={playingSong.slug} song={playingSong} eng={eng} loading={loadingCue} onOpen={() => onOpen(playingSong.slug)} onToggle={() => onCue(playingSong.slug)} onStop={onStop}/>}
   </div>
 }
 
@@ -177,7 +179,7 @@ function FolderPicker({dir, folderMenu}) {
       </MenuButton>
 }
 
-function Card({s, original = undefined, onNotes, cued, eng, onOpen, onCue, onRemove = undefined, menuFor, renaming, onRename, onRenameEnd}) {
+function Card({s, original = undefined, onNotes, cued, loadingCue, eng, onOpen, onCue, onRemove = undefined, menuFor, renaming, onRename, onRenameEnd}) {
   const drag = useSongDrag()
   const on = s.slug === cued, playing = on && eng.playing
   const length = s.bars && s.bpm ? formatTime(s.bars * 240 / s.bpm) : ''
@@ -185,9 +187,8 @@ function Card({s, original = undefined, onNotes, cued, eng, onOpen, onCue, onRem
   return <div {...(renaming?.id === s.slug ? {} : drag.source(s))} className={'songCard' + (on ? ' cued' : '')} {...(menuFor ? contextMenu(() => menuFor(s, 'welcome'), {label: s.title}) : {})}>
     <div className="songCardArt">
       <NavLink className="songCardOpen" href={songUrl(s.slug)} onOpen={() => onOpen(s.slug)} aria-label={`Open ${s.title}`}><LiveCover song={s} playing={playing} size="large" res="card"/></NavLink>
-      <IconButton plain className="songCardPlay" label={playing ? `Pause ${s.title}` : `Play ${s.title}`} tooltip={playing ? 'Pause' : 'Play'} shortcut={on ? 'Space' : undefined} placement="top" onPress={() => onCue(s.slug)}>
-        <Icon name={playing ? 'pause' : 'play'} size={16}/>
-      </IconButton>
+      <PreviewButton variant="card" title={s.title} loading={on && loadingCue} playing={playing}
+        shortcut={on ? 'Space' : undefined} onPress={() => onCue(s.slug)}/>
       {onRemove && <IconButton plain className="songCardRemove" label={`Remove ${s.title} from this browser`} tooltip="Remove from this browser" placement="top" onPress={() => onRemove(s.slug)}>×</IconButton>}
       {playing && !motionFor(s) && <Drummer size={58} className="songCardDrummer"/>}
     </div>
@@ -235,24 +236,65 @@ function CardCredit({song}: {song: ReturnType<typeof parseMeta>}) {
   </DialogTrigger>
 }
 
-function NowPlaying({song, eng, onOpen, onToggle, onStop}) {
+function NowPlaying({song, eng, loading, onOpen, onToggle, onStop}) {
   const drag = useSongDrag()
-  const bar = useRef(null), sect = useRef(null), fill = useRef(null)
+  const bar = useRef<HTMLSpanElement>(null), sect = useRef<HTMLSpanElement>(null)
+  const slider = useRef<HTMLInputElement>(null), elapsed = useRef<HTMLSpanElement>(null)
+  const bars = loading ? song.bars : eng.bars
+  const cps = loading ? song.bpm / 240 : eng.cps
+  const duration = formatTime(bars / cps)
   useEffect(() => {
-    const tick = () => {
-      const pos = engine.position()
-      if (bar.current) bar.current.textContent = formatBar(Math.min(pos, song.bars - .001))
-      if (sect.current) sect.current.textContent = sectionAt(song, pos)?.name ?? ''
-      if (fill.current) fill.current.style.transform = `scaleX(${Math.min(1, pos / song.bars)})`
+    const input = slider.current
+    if (!input || loading) return
+    let scrubbing = false, lastTime = ''
+    const draw = (pos: number) => {
+      const time = formatTime(pos / cps)
+      const beat = formatBar(Math.min(pos, bars - .001))
+      const section = sectionAt(song, pos)?.name ?? ''
+      if (bar.current && bar.current.textContent !== beat) bar.current.textContent = beat
+      if (sect.current && sect.current.textContent !== section) sect.current.textContent = section
+      if (elapsed.current && time !== lastTime) {
+        lastTime = time
+        elapsed.current.textContent = time
+        input.setAttribute('aria-valuetext', time + ' of ' + duration)
+      }
+      input.style.setProperty('--fill-to', pos / bars * 100 + '%')
     }
+    const tick = () => {
+      if (scrubbing) return
+      const pos = Math.max(0, Math.min(engine.position(), bars))
+      input.valueAsNumber = pos
+      draw(pos)
+    }
+    // Native input previews the drag. Change seeks once on release or per key press.
+    const preview = () => { scrubbing = true; draw(input.valueAsNumber) }
+    const commit = () => { scrubbing = false; engine.seek(input.valueAsNumber) }
+    const cancel = () => { scrubbing = false; tick() }
+    input.addEventListener('input', preview)
+    input.addEventListener('change', commit)
+    input.addEventListener('pointercancel', cancel)
     tick()
-    return onFrame(tick)
-  }, [song])
+    const stop = onFrame(tick)
+    return () => {
+      stop()
+      input.removeEventListener('input', preview)
+      input.removeEventListener('change', commit)
+      input.removeEventListener('pointercancel', cancel)
+    }
+  }, [song, loading, bars, cps, duration])
   return <div className="nowPlaying" role="region" aria-label="Now playing">
     <Drummer size={46}/>
-    <div className="nowText" {...drag.source(song)}><b>{song.title}</b><span><span ref={sect}/> · Bar <span ref={bar}>001.1</span></span></div>
-    <div className="nowTrack"><i ref={fill}/></div>
-    <IconButton label={eng.playing ? 'Pause' : 'Play'} tooltip="Play or pause" shortcut="Space" placement="top" onPress={onToggle}><Icon name={eng.playing ? 'pause' : 'play'} size={17}/></IconButton>
+    <div className="nowText" {...drag.source(song)}>
+      <b>{song.title}</b>
+      {loading && <span role="status">Loading…</span>}
+      <span hidden={loading}><span ref={sect}/> · Bar <span ref={bar}>001.1</span></span>
+    </div>
+    <div className="nowTrack">
+      <span ref={elapsed}>0:00</span>
+      <input ref={slider} type="range" aria-label="Seek" min={0} max={bars} step="any" defaultValue={0} disabled={loading}/>
+      <span>{duration}</span>
+    </div>
+    <PreviewButton variant="player" loading={loading} playing={eng.playing} shortcut="Space" onPress={onToggle}/>
     <IconButton label="Stop" placement="top" onPress={onStop}><Icon name="stop" size={16}/></IconButton>
     <Button onPress={onOpen}>Open</Button>
   </div>

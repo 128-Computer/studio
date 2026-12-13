@@ -1,23 +1,19 @@
-There was a perfectly good hook in **Silver Halide** until somebody asked what it would sound like with a train horn.
+There are two trains in **Silver Halide**. One of them gives you a good long look at the other going by.
 
-The first version opened with a guitar attack and a singer drawing breath, cut together and sent bouncing between the speakers. That sound is still here. It’s called **Silver grains** in the mixer. It used to get the first word.
+[HarveyHenkelmann’s AirChime K5LA](https://commons.wikimedia.org/wiki/File:AirChime_K5LA.ogg) is the big chord. Listen at [the turn from bar 8 to bar 9](#bar-8). The short blast leaves a D hanging, the long one brings it down to C-sharp. There’s a little bend as the air comes on. Even tuned to the band, it takes a moment for the horn to find its voice.
 
-## Two trains
+[The passing diesel](https://freesound.org/people/craigsmith/sounds/438779/) comes from the USC Cinema collection, digitized by Craig Smith. Wait for its pitch to fall away. The interesting part is what the wheels do once the loudest sound has gone past.
 
-[HarveyHenkelmann’s AirChime K5LA](https://commons.wikimedia.org/wiki/File:AirChime_K5LA.ogg) supplied the big chord. Four bands of sound from the blast were tuned to F-sharp, A, B and C-sharp. You can still hear the pitch move as the air comes on. The short blast leaves a D hanging. The longer one brings it down to C-sharp. Try [bars 8 and 9](#bar-8).
+## Three, two, three
 
-The train that actually goes past you is [a different diesel](https://freesound.org/people/craigsmith/sounds/438779/), from the USC Cinema collection, digitized by Craig Smith. Its pitch falls away as the wheels take over.
+Four knocks, with gaps of roughly three, two and three sixteenths between them. Try tapping that rhythm against the break. The middle pair come almost on top of each other.
 
-## Getting ahead of the beat
+The **Relay** part plays it on one bell picked out of the second long horn blast. Isolate a steady pitch and its overtones, tune it to F-sharp and you have a keyboard with a little air leaking through every note. Fragments of the rhythm turn up all over the track. Listen for the fourth note to complete the tune at [bar 211](#bar-211).
 
-The model for the long build was Junkie XL’s remix of “Legacy” by M.O.S. One of the lessons from listening to the full ten-minute mix was how much anticipation you can get from a sound that takes time to open up.
+## Just before the beat
 
-Start at [bar 208](#bar-208). The long horn comes in a hair before the next downbeat. By the time the bass lands, the chord is already wide open. The two trains meet again in [the last crossing, bar 277](#bar-277).
+Start one bar early, at [bar 208](#bar-208). The horn is already sounding when the bass lands. Eight bars after [Wheels under glass](#bar-209), the drummer takes over. Eight more and the shaker comes in. The long bending line at [Two trains](#bar-241) is **Singing rail**, a synthesizer answering the horn.
 
-## What the wheels played
+That slow approach owes something to Junkie XL’s remix of “Legacy” by M.O.S. You can hear a sound coming from a long way off and still be surprised by its size when it reaches you.
 
-There’s a second long blast about eight seconds into HarveyHenkelmann’s recording. Listen closely and you can pick out one steady note inside the chord. I pulled out that note and its overtones, tuned it to F-sharp and played it like a keyboard. Listen for it on the **Relay** track.
-
-The tune came from the other train. After the diesel passes the microphone, four knocks go by in quick succession. Count the gaps in sixteenths and they come out close to three, two, three. You get little pieces of that rhythm early on. The horn finally plays all four notes at [bar 211](#bar-211).
-
-Follow the wheels from [bar 209](#bar-209). Eight bars later the drummer takes over, and eight bars after that the shaker comes in. By [bar 241](#bar-241) the horn has a partner. The long, bending reply is a synthesizer called **Singing rail**.
+At [the last crossing](#bar-277), listen for both trains together.

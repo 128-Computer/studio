@@ -25,6 +25,9 @@ export default {
       enforce: 'pre',
       loader: fileURLToPath(new URL('./scripts/strudel-url.mjs', import.meta.url)),
     })
+    // Cold studio loads can hit the edge's crawler request limit before
+    // hydration. Keep the initial fan-out small without pulling in lazy tools.
+    if (!dev && !isServer) config.optimization.splitChunks.maxInitialRequests = 4
     if (dev && config.cache?.type === 'filesystem') {
       const entries = ['plugins', 'covers'].map(dir => readdirSync(dir).sort())
       config.cache.version += JSON.stringify(entries)

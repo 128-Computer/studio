@@ -103,6 +103,29 @@ try {
         meta.scrollWidth <= meta.clientWidth && (!duration || duration.scrollWidth <= duration.clientWidth)
     })), 'Song card captions must fit on two rows at ' + page.viewportSize().width + 'px')
   }
+  // Hold the score response so even a fast local preview has a loading phase.
+  const previewURL = url + '/songs/tension-wire.js'
+  const holdPreview = Promise.withResolvers()
+  // Let the request finish before Playwright removes its interception.
+  await page.route(previewURL, async route => {
+    await holdPreview.promise
+    await route.continue()
+  }, {times: 1})
+  try {
+    await page.locator('.songCardPlay[aria-label="Play Tension Wire"]').click()
+    await page.locator('.songCardPlay[aria-label="Cancel loading Tension Wire"] .previewSpinner').waitFor()
+    await page.locator('.nowPlaying .previewSpinner').waitFor()
+    await page.getByRole('radio', {name: 'Table view'}).click()
+    const cancelPreview = page.locator('.projectTable [aria-label="Cancel loading Tension Wire"]')
+    await cancelPreview.locator('.previewSpinner').waitFor()
+    await cancelPreview.click()
+    await page.locator('.nowPlaying').waitFor({state: 'detached'})
+    assert.equal(await page.locator('.previewSpinner').count(), 0)
+    await page.getByRole('radio', {name: 'Grid view'}).click()
+  } finally {
+    holdPreview.resolve()
+  }
+
   // Two personal songs can share art. Only the playing song's thumbnail
   // should animate, without turning the homepage into an open song.
   await page.evaluate(() => {
@@ -147,8 +170,26 @@ try {
     assert.equal(await page.locator('.sidebar .songRow[aria-current]').count(), 0)
     assert.equal(new URL(page.url()).pathname, '/')
   }
+  const scrubber = page.getByRole('region', {name: 'Now playing'}).getByRole('slider', {name: 'Seek'})
+  const range = await scrubber.boundingBox()
+  const midpoint = range.y + range.height / 2
+  const halfway = await scrubber.evaluate(input => Number(input.max) / 2)
+  await page.mouse.move(range.x + range.width * .2, midpoint)
+  await page.mouse.down()
+  await page.mouse.move(range.x + range.width / 2, midpoint, {steps: 6})
+  await page.mouse.up()
+  await page.waitForFunction(target => {
+    const song = oneTwentyEight.song()
+    return song.playing && Math.abs(song.position - target) < 1
+  }, halfway)
   await page.locator('.nowPlaying [aria-label="Pause"]').click()
   await previewRows.locator('[data-motion], .playingDot').waitFor({state: 'detached'})
+  await scrubber.press('Home')
+  await page.waitForFunction(() => oneTwentyEight.song().position === 0)
+  assert.equal(await page.evaluate(() => oneTwentyEight.song().playing), false)
+  await page.locator('.welcome').evaluate(el => el.scrollTop = el.scrollHeight)
+  assert.ok(await page.locator('.nowPlaying').evaluate(el =>
+    el.getBoundingClientRect().top - el.previousElementSibling.getBoundingClientRect().bottom >= 16))
   await page.locator('.nowPlaying [aria-label="Stop"]').click()
   await page.evaluate(() => {
     localStorage.removeItem('128.mysongs')
@@ -1176,6 +1217,34 @@ try {
   await page.locator('textarea').first().waitFor()
   await page.setViewportSize({width: 320, height: 680})
   // Public catalogs share the studio shell and load pack audio only on demand.
+  await visit('/s/demo?lesson=1')
+  const lesson = page.frameLocator('iframe[src*="#demo=lesson"]')
+  const lessonButton = name => lesson.getByRole('button', {name, exact: true})
+  const lessonCode = lesson.getByLabel('Song code')
+  const lessonDocs = lesson.getByRole('link', {name: /Strudel docs/})
+  assert.equal(await lessonDocs.getAttribute('href'), 'https://strudel.cc/workshop/first-sounds/')
+  assert.equal(await lessonDocs.getAttribute('target'), '_blank')
+  await lessonButton('Kick step 2').click()
+  assert.match(await lessonCode.inputValue(), /ahFloor ahFloor/)
+  await lessonButton('Reset step').click()
+  assert.doesNotMatch(await lessonCode.inputValue(), /ahFloor ahFloor/)
+  await lessonButton('Add a melody →').click()
+  const chord = lesson.locator('.t-note.scrub').first()
+  await chord.click({trial: true})
+  const pos = await chord.boundingBox()
+  await page.mouse.move(pos.x + 8, pos.y + 6)
+  await page.mouse.down()
+  await page.mouse.move(pos.x + 8, pos.y - 12)
+  await page.mouse.up()
+  assert.match(await lessonCode.inputValue(), /\[d4,f4,a4\]/)
+  await lessonButton('Add an effect →').click()
+  await lesson.locator('input[type=range]').first().press('ArrowUp')
+  await lessonButton('Try an agent prompt →').click()
+  assert.match(await lessonCode.inputValue(), /\[d4,f4,a4\][\s\S]*space: \.25/)
+  await page.getByRole('button', {name: 'Close demo'}).click()
+  assert.equal(await page.evaluate(() => oneTwentyEight.song().tracks.length), 0)
+  console.log('Guided edits, reset and closing without changing the demo')
+
   // Stop the previous song's preloader before observing catalog traffic.
   // A sample requested by Iron Bend can finish after the next navigation.
   await page.goto('about:blank')
@@ -1186,7 +1255,7 @@ try {
   await fold.locator('img').evaluate(img => img.decode())
   assert.equal(await page.locator('a[href="/plugins/bigroom"]').count(), 0)
   await fold.click()
-  const pluginExamples = page.getByRole('link', {name: /^Try .* in studio$/})
+  const pluginExamples = page.getByRole('link', {name: /^Try .* in 128 Computer$/})
   await pluginExamples.first().waitFor()
   const links = await pluginExamples.evaluateAll(els => els.map(a => a.getAttribute('href')))
   assert.ok(links.length >= 2 && new Set(links).size === links.length)
@@ -1386,7 +1455,7 @@ try {
   const confirmFolder = dialog.getByRole('button', {name: 'Connect folder'})
   assert.equal(await guideOption.isChecked(), false)
   await dialog.getByText('Preview instructions', {exact: true}).click()
-  const instructions = await readFile('public/AGENTS.md', 'utf8')
+  const instructions = await readFile(resolve(root, 'AGENTS.md'), 'utf8')
   assert.equal(await dialog.locator('pre').textContent(), instructions)
   await guideOption.check()
   await confirmFolder.click()
