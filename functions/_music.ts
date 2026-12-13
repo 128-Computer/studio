@@ -1,7 +1,42 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Catalog operations have no user data. Mix checks use separate per-request capabilities.
 import {actions, connect, enqueue, status, type Operation, type StudioDB} from './_studio.ts'
-import {splitTracks} from '../lib/song/parse.ts'
+
+export function topTrackLabels(code: string): string[] {
+  const labels: string[] = []
+  let depth = 0, mode: '' | 'block' | '"' | "'" | '`' = '', lineStart = true, i = 0
+  while (i < code.length) {
+    const c = code[i], next = code[i + 1]
+    if (mode === 'block') {
+      if (c === '*' && next === '/') { mode = ''; i += 2; continue }
+      if (c === '\n') lineStart = true
+      i++; continue
+    }
+    if (mode === '"' || mode === "'" || mode === '`') {
+      if (c === '\\') { i += 2; continue }
+      if (c === mode) { mode = ''; i++; continue }
+      if (c === '\n' && mode !== '`') { mode = ''; lineStart = true; i++; continue }
+      i++; continue
+    }
+    if (lineStart && depth === 0 && mode === '') {
+      const m = code.slice(i).match(/^[ \t]*([a-zA-Z_]\w*)[ \t]*:(?!:)/)
+      if (m && /^[ \t]*[a-zA-Z_]/.test(code.slice(i)) && !code.startsWith(' ', i) && !code.startsWith('\t', i)) {
+        const raw = m[1]
+        const muted = raw.startsWith('_') && raw.length > 1
+        labels.push(muted ? raw.slice(1) : raw)
+      }
+      lineStart = false
+    }
+    if (c === '\n') { lineStart = true; i++; continue }
+    if (c === '/' && next === '/') { while (i < code.length && code[i] !== '\n') i++; continue }
+    if (c === '/' && next === '*') { mode = 'block'; i += 2; continue }
+    if (c === '"' || c === "'" || c === '`') { mode = c; i++; continue }
+    if (c === '(' || c === '[' || c === '{') depth++
+    else if (c === ')' || c === ']' || c === '}') depth = Math.max(0, depth - 1)
+    i++
+  }
+  return labels
+}
 const site = 'https://128.computer'
 const maxSource = 48000
 const pageSize = 10
@@ -183,7 +218,7 @@ export async function perform(music: Music, name: string, input: unknown): Promi
       const {errors, warnings} = music.screen(source)
       if (warnings.length) errors.push('Remove browser, network or dynamic code before sharing a music preview.')
       const title = source.match(/^\/\/[ \t]*@title[ \t]+(.+)$/m)?.[1].trim().slice(0, 80) || 'Untitled'
-      const labels = splitTracks(source).map(t => t.id)
+      const labels = topTrackLabels(source)
       const known = new Set([...c.packs, ...c.plugins.map(p => p.id)])
       const uses = new Set(Array.from(source.matchAll(/^\/\/[ \t]*@uses[ \t]+(.+)$/gm), m => m[1]).flatMap(v => v.trim().split(/[,\s]+/)).map(id => id.split('@')[0]))
       for (const id of uses) if (!known.has(id)) { errors.push('Unknown public dependency. Check @uses against get_started.'); break }

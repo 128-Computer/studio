@@ -16,6 +16,7 @@ import {handle as handleAccount} from '../functions/api/account/_account.ts'
 import {handle as handleFreesound} from '../functions/api/freesound/_freesound.ts'
 import {d1} from '../scripts/d1-sqlite.ts'
 import {ensureSchema} from '../functions/api/account/_db.ts'
+import {topTrackLabels} from '../functions/_music.ts'
 
 test('splitTracks preserves multi-line tracks across interior blank lines, comments, objects and long titles', async () => {
   const longTitle = 'Lead synth — wide stereo detuned sawtooth melody in D minor'
@@ -56,6 +57,7 @@ test('splitTracks preserves multi-line tracks across interior blank lines, comme
 
   const tracks = splitTracks(code)
   assert.deepEqual(tracks.map(t => t.id), ['lead', 'sub'])
+  assert.deepEqual(topTrackLabels(code), ['lead', 'sub'])
   assert.equal(tracks[0].name, longTitle)
   assert.match(code.slice(tracks[0].start, tracks[0].end), /\.tape\(\{drive: \.3\}\)/)
   assert.match(code.slice(tracks[0].end, tracks[1].start), /const between = 0\.5/)
