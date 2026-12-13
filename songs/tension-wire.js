@@ -1,10 +1,12 @@
 // @title Tension Wire
+// @description A cable knocks against a metal post in groups of three. A singer hesitates over one note, and the strings carry the pulse through 32 bars without a kick.
 // @genre Progressive House
 // @bpm 130
 // @key G minor
 // @bars 224
 // @cover artwork paper {art: 'tension-wire'}
 // @by GPT-6.3
+// @uses tape sixty
 // @section 1 Bethnal Green
 // @section 17 Undertow
 // @section 33 In a vision
@@ -34,7 +36,10 @@ if(session) {
 await pack('tension-wire')
 await pack('live-hands')
 await pack('second-reading')
-master({gain:session ? 3.27 : 3.32,drive:.26,ceiling:-6.1,release:.105})
+master({gain:2.16,drive:0,ceiling:-6.5,release:.105,fx:[
+  {type:'glue',threshold:-18.5,ratio:1.4,attack:35,release:135},
+  {type:'stereo',width:1.05,monoBelow:85}
+]})
 const sec = 60/130
 const sweep = (...points) => signal(t => {
   const b = Number(t)+1
@@ -218,14 +223,27 @@ const tongue_ = {
 tongue: echo(arrange([20,silence],[4,tongue_.C],[6,tongue_.A],[2,silence],
   [6,tongue_.A],[2,tongue_.B],[4,silence],[4,tongue_.C],[6,tongue_.B],[4,tongue_.A],[6,silence],
   [4,tongue_.A],[4,tongue_.C],[6,tongue_.B],[2,silence],[4,tongue_.A],[4,silence],
-  [24,silence],[4,tongue_.C],[8,silence],[4,tongue_.A],[4,tongue_.B],[4,silence],
+  [36,silence],[4,tongue_.A],[4,tongue_.B],[4,silence],
   [6,tongue_.B],[2,tongue_.A],[4,silence],[4,tongue_.C],[8,silence],
   [6,tongue_.B],[2,silence],[4,tongue_.C],[4,tongue_.A],[4,silence],[4,tongue_.B],[4,tongue_.C],[4,silence],
   [6,tongue_.A],[2,tongue_.B],[4,tongue_.C],[20,silence]),2,.23,.41)
   .speed(floorPitch).gain(sweep([21,.183],[39,.176],[48,.168],[55,.194],[60,.159],[79,.14],[85,.165],[119,.133],[131,.167],[148,.134],[155,.176],[161,.118],[172,.101],[191,.126],[201,.167])).velocity(".75 1 .91 .81").legato(1.12).release(.072).hpf(146)
   .lpf(sweep([20,432],[32,950],[40,1580],[52,584],[59,1960],[67,442],[77,1920],[87,728],[113,495],[130,735],[144,1650],[161,619],[174,1940],[182,830],[193,1250],[205,431])).pan(.316)
 
+// Stage cues follow the main strokes inside each take. The audio keeps its live timing.
+const strokeName = {k:'kick',s:'snare',h:'hat',o:'open',p:'perc'}
+const takeCues = (...takes) => {
+  const grids=takes.map(t=>Array.from(t,c=>strokeName[c]||null))
+  return v=>{
+    const drumSteps=grids[v.n||0]
+    return {...v,drum:drumSteps[0],drumSteps}
+  }
+}
+
 // Ludwig · two bars of room
+const roomCues=takeCues('k.hhs.hh'+'k.h.shho'+'k.hhs.hh'+'khhhs.ho',
+  'k.hhshhhk.hhshhh','k..hs.hhkh.hsh..','k.hhs.hhkhhhshoh')
+const cutRoomCues=takeCues('','k.hhshhhk.hh....')
 const roomkit_ = {
   A:s("twRoom").slow(2).velocity(.815),
   B:s("<twRoom:1 twRoom:1 twRoom:1 twRoom:3>"),
@@ -234,7 +252,7 @@ const roomkit_ = {
   E:s("twRoom:1").end(.72).release(.07)
 }
 roomkit: arrange([8,roomkit_.C],[6,roomkit_.A],[1,roomkit_.C],[1,roomkit_.D],
-  [6,roomkit_.A],[2,roomkit_.C],[4,roomkit_.B],[2,roomkit_.A],[1,roomkit_.D],[1,roomkit_.E],
+  [6,roomkit_.A],[6,roomkit_.B],[2,roomkit_.A],[1,roomkit_.D],[1,roomkit_.E],
   [8,roomkit_.A],[4,roomkit_.B],[4,roomkit_.A],[8,roomkit_.C],[6,roomkit_.A],[1,roomkit_.C],[1,silence],
   [8,roomkit_.A],[4,roomkit_.B],[4,roomkit_.C],[4,roomkit_.B],[2,roomkit_.A],[1,roomkit_.D],[1,roomkit_.E],
   [30,silence],[2,roomkit_.C],[8,roomkit_.C],[4,roomkit_.A],[4,roomkit_.B],
@@ -242,26 +260,30 @@ roomkit: arrange([8,roomkit_.C],[6,roomkit_.A],[1,roomkit_.C],[1,roomkit_.D],
   [8,roomkit_.A],[8,roomkit_.B],[8,roomkit_.A],[4,roomkit_.B],[2,roomkit_.A],[2,roomkit_.C],
   [4,roomkit_.A],[4,roomkit_.B],[8,roomkit_.A],[6,roomkit_.C],[1,roomkit_.D],[8,roomkit_.C],[1,silence])
   .filterHaps(keepHands)
+  .withValue(v=>v.end===.72 ? cutRoomCues(v) : roomCues(v))
+  .tape({drive:.16,wow:0,age:0}).postgain(.795)
   .hpf(271).late(.002)
   .lpf(sweep([1,2470],[8,4890],[16,8440],[26,5770],[39,11130],[47,8230],[49,2320],[61,4510],[65,8870],[77,4750],[82,11620],[88,6670],
     [119,1370],[126,3160],[136,3910],[137,10420],[144,10690],[151,9460],[153,2770],[159,4330],[161,11410],[177,10320],[189,12120],[195,9570],[211,7230],[224,1790]))
   .gain(sweep([1,.156],[9,.208],[15,.232],[31,.226],[40,.239],[51,.203],[67,.241],[88,.245],[119,.146],[125,.227],[136,.232],[151,.246],[154,.18],[161,.219],[179,.206],[193,.24],[209,.199],[218,.18],[224,.106]))
   .mul(gain(sweep([1,.6],[9,.81],[16,.91],[21,.81],[38,.84],[52,.72],[62,.92],[72,.81],[83,.93],[87,.74],
-    [119,.82],[128,.9],[137,.85],[142,.91],[151,.93],[154,.78],[161,.97],[172,.92],[177,1.06],[181,.99],
-    [187,.95],[191,.84],[198,.92],[211,.79],[219,.62])))
+    [119,.82],[128,.9],[137,.81],[142,.85],[151,.85],[154,.78],[161,.86],[172,.82],[177,.87],[181,.86],
+    [187,.83],[191,.8],[198,.92],[211,.79],[219,.62])))
 
 // Played hats · hold the brightest strokes for the last ascent
 const top_ = {
   A:s("<gpLift:1 ~ gpLift:2 ~>"),
   B:s("<gpLift gpLift:1 gpLift gpLift:2 gpLift gpLift:2 gpLift ~>"),
-  C:s("<gpLift gpLift gpLift:1 gpLift gpLift:2 gpLift gpLift:1 gpLift:2>")
+  C:s("<gpLift gpLift gpLift:1 gpLift gpLift:2 gpLift gpLift:1 gpLift:2>"),
+  D:s("<gpLift gpLift:1 gpLift ~>")
 }
-top: arrange([14,silence],[2,top_.A],[12,silence],[4,top_.A],[8,top_.B],[4,top_.C],[4,top_.A],
+top: arrange([14,silence],[2,top_.A],[12,silence],[1,top_.D],[7,silence],[4,top_.D],[4,top_.C],[4,top_.A],
   [16,silence],[8,top_.B],[4,top_.A],[4,silence],[7,top_.C],[1,silence],
-  [48,silence],[8,top_.B],[7,top_.C],[9,silence],
-  [8,top_.B],[6,top_.C],[2,silence],[8,top_.C],[7,top_.B],[1,silence],
+  [48,silence],[4,top_.D],[4,silence],[7,top_.C],[9,silence],
+  [4,top_.D],[4,silence],[6,top_.C],[2,silence],[4,top_.D],[4,silence],[4,top_.D],[3,top_.B],[1,silence],
   [8,top_.B],[4,top_.A],[20,silence])
-  .gain(sweep([14,.106],[38,.129],[64,.105],[86,.134],[137,.125],[163,.155],[177,.169],[190,.152],[201,.093]))
+  .withValue(takeCues('h.h.h.h.h.h.h.h.', 'hh.hhhh.h.hhhhhh', 'hh.hhhhh.hhhhh.h'))
+  .gain(sweep([14,.106],[38,.129],[64,.105],[86,.134],[137,.116],[163,.123],[177,.13],[190,.128],[201,.093]))
   .hpf(4100).lpf(sweep([12,5260],[36,9240],[77,8720],[87,9840],[138,9370],[152,10800],[161,9250],[186,11200],[205,6710])).pan(.316)
 
 // Palm · heel and fingertips
@@ -279,6 +301,9 @@ palm: arrange([8,silence],[4,palm_.C],[4,palm_.A],[8,palm_.D],[4,palm_.B],[4,pal
   [8,palm_.D],[4,palm_.C],[4,palm_.B],[8,palm_.D],[4,palm_.B],[4,palm_.C],
   [8,palm_.D],[4,palm_.B],[4,palm_.C],[4,palm_.A],[12,silence])
   .filterHaps(keepHands)
+  // Leave the Ludwig pickups and the turn into each four-bar phrase clear.
+  .filterHaps(h=>![28,31,164,171,180,188].includes(1+Math.floor(+h.whole.begin)))
+  .withValue(takeCues('p.pp.pp.pp.ppppp','p.ppppppp.p.p.p.','pppp..p...pppp..','ppppppppp..p..p.'))
   .hpf(165).lpf(sweep([9,2190],[38,3500],[52,4690],[66,2630],[88,4330],[91,1530],[109,1690],[122,4270],[155,3130],[170,4420],[198,3630],[210,1960]))
   .pan(.264).gain(sweep([9,.086],[27,.087],[36,.078],[51,.102],[62,.102],[69,.076],[83,.089],[90,.084],[118,.087],[128,.081],[147,.071],[155,.086],[161,.064],[182,.062],[194,.093],[211,.086])).orbit(3).room(.121).size(1.82).velocity("<.97 .86 .94 .88 1 .77 .89 .97>")
 
@@ -298,15 +323,18 @@ hands: echo(arrange([12,silence],[4,hands_.D],[6,hands_.A],[2,silence],[4,hands_
   [4,hands_.B],[4,hands_.C],[4,hands_.A],[4,silence],[6,hands_.B],[2,hands_.C],[6,hands_.A],[2,silence],
   [4,hands_.C],[4,hands_.B],[4,hands_.D],[4,silence],[6,hands_.A],[10,silence]),4,.174,.367)
   .filterHaps(keepHands)
+  .withValue(v=>({...v,drum:'perc'}))
   .gain(sweep([13,.095],[30,.104],[35,.098],[53,.118],[67,.099],[81,.109],[91,.098],[113,.101],[132,.105],[147,.095],[157,.112],[162,.069],[183,.072],[197,.113],[205,.092])).pan(.798).hpf(193).lpf(5570).release(.067)
 
+// Trade four-bar phrases with the played hats on the climb.
 // Fine sand · the drummer pushes forward into the chorus
 const air_={A:s("<gpSand ~ gpSand:1 ~>"),B:s("<gpSand:1 gpSand gpSand:1 ~>"),C:s("<gpSand gpSand:1 gpSand:1 gpSand>")}
-air: arrange([22,silence],[2,air_.A],[8,silence],[4,air_.B],[4,air_.A],[4,air_.C],[20,silence],
+air: arrange([32,silence],[4,air_.B],[4,silence],[4,air_.C],[20,silence],
   [4,air_.B],[8,air_.A],[4,silence],[8,air_.C],[4,air_.A],[10,silence],[4,air_.B],[6,silence],[4,air_.A],[12,silence],
-  [4,air_.B],[4,silence],[8,air_.C],[8,air_.A],[8,silence],[8,air_.A],[6,air_.C],[2,silence],[4,air_.B],[8,air_.C],[4,silence],
+  [4,air_.B],[8,silence],[4,air_.C],[20,silence],[4,air_.B],[12,silence],[4,air_.C],[8,silence],
   [8,air_.A],[4,air_.B],[20,silence])
-  .hpf(3100).lpf(9580).gain(sweep([22,.081],[43,.109],[65,.096],[88,.104],[89,.039],[92,.017],[103,.041],[115,.054],[129,.065],[144,.099],[168,.104],[186,.122],[199,.089])).pan(.753)
+  .withValue(takeCues('p.ppp.ppp.ppp.p.','p.p.p.p.p.p.p.p.'))
+  .hpf(3100).lpf(9580).gain(sweep([22,.081],[43,.109],[65,.096],[88,.104],[89,.039],[92,.017],[103,.041],[115,.054],[129,.065],[144,.087],[168,.093],[186,.099],[199,.089])).pan(.753)
 
 // Flag halyard · the first three strokes
 const wire_ = {
@@ -334,12 +362,12 @@ wire: echo(arrange([2,wire_.C],[2,silence],[2,wire_.A],[1,silence],[1,wire_.D],[
 
 // Spring · only the last stroke goes to tape
 spring: cues('twThrow',[
-  [4.75,0,.86,1.04,5,.29],[15.5,2,.93,.97,5,.75],[22.75,4,.8,.97,5,.37],[32.5,1,.98,1.04,5,.68],
+  [4.75,0,.86,1.04,5,.29],[15.5,2,.93,.97,5,.75],[22.75,4,.39,.97,5,.37],[32.5,1,.71,1.04,5,.68],
   [38.75,3,.91,.97,5,.32],[48.5,5,.93,1.04,5,.66],[57.25,0,.82,1.04,5,.31],[64.5,3,.97,.97,5,.63],
   [72.75,4,.89,.97,5,.66],[79.5,2,.84,.97,5,.27],[87.75,1,1.03,1.04,5,.3],[93.5,0,.74,1.04,5,.71],
   [104.25,5,.78,1.04,5,.26],[116.75,2,.85,.97,5,.34],[124.5,4,.85,.97,5,.3],[136.75,3,1,.97,5,.68],
   [144.5,0,.78,1.04,5,.27],[152.75,5,.97,1.04,5,.64],[160.5,1,.86,1.04,5,.38],[168.75,4,.83,.97,5,.25],
-  [175.5,2,.86,.97,5,.65],[188.5,3,.88,.97,5,.72],[192.75,5,1,1.04,5,.36],[200.5,4,.79,.97,5,.27],
+  [175.5,2,.86,.97,5,.65],[188.5,3,.68,.97,5,.72],[192.75,5,1,1.04,5,.36],[200.5,4,.79,.97,5,.27],
   [208.75,1,.88,1.04,5,.71],[216.75,0,.9,1.04,5,.33],[221.25,2,.66,.97,5,.62]])
   .hpf(315).lpf(6280).gain(.151)
 
@@ -389,7 +417,8 @@ bow: cues('twBow',[[28.5,0,.64,1,7,.67],[39.5,0,.79,.999,7,.62],[61,0,.75,1,7,.7
   [124,0,.79,1,7,.69],[132.5,0,.89,1,7,.64],[141,0,1,.998,7.5,.62],[149,0,.87,1,7,.34],[155.5,0,.98,1,7,.65],
   [161,0,.94,1,7.4,.67],[165,0,.94,.998,7.4,.34],[169,0,.99,1,7.4,.66],[173,0,.92,1,7.4,.36],
   [177,0,.92,1,7.4,.61],[181,0,.99,1,7.4,.37],[185,0,.92,1,7.4,.64],[189,0,1,1,7.4,.37],[195,0,.82,.997,7,.6],[207.5,0,.66,1,7,.67]])
-  .attack(.37).release(.84).hpf(209).lpf(2120).gain(.141).orbit(8).room(.47).size(5.2)
+  .attack(.37).release(.84).hpf(209).lpf(2120).gain(.141)
+  .sixty({i:1,ii:0,mix:.22,hiss:0}).orbit(8).room(.43).size(5.2)
 
 // Current · the wire at double density
 const thread_ = {
@@ -413,7 +442,7 @@ thread: echo(arrange([26,silence],[2,thread_.A],[8,silence],[4,thread_.A],[16,si
   .filterHaps(h=>{const b=1+Number(h.whole.begin); return !(b>=95&&b<99 || b>=159.75&&b<161 || b>=175.75&&b<177 || b>=192.5&&b<193)})
   .s("twSpan").pan(sine.slow(11).range(.165,.381)).hpf(298).room(.248).size(2.74)
   .lpf(sweep([27,440],[39,922],[57,580],[68,976],[72,1770],[77,740],[85,2590],[90,646],[97,472],[104,1470],[110,3350],[113,860],[119,3700],[123,2950],[126,1250],[130,1020],[142,2430],[152,3210],[155,660],[161,2620],[170,3900],[176,1710],[181,2570],[188,4360],[193,1420],[207,490]))
-  .gain(sweep([26,.056],[39,.08],[59,.067],[69,.099],[85,.123],[92,.071],[98,.094],[108,.144],[114,.127],[119,.147],[123,.145],[127,.103],[140,.104],[153,.109],[160,.096],[176,.103],[191,.108],[195,.093],[206,.068]))
+  .gain(sweep([26,.056],[39,.08],[59,.067],[69,.099],[85,.123],[92,.071],[98,.094],[108,.144],[114,.127],[119,.147],[123,.145],[127,.103],[140,.104],[153,.098],[160,.093],[176,.091],[191,.096],[195,.093],[206,.068]))
 
 // Vanishing point · Wavestation and bowed fifths
 const span_ = {
@@ -426,14 +455,18 @@ const span_ = {
 const fifths = arrange([36,silence],[8,span_.A],[26,silence],[8,span_.A],[2,silence],[8,span_.A],
   [8,silence],[8,span_.A],[8,span_.B],[8,span_.A],[8,silence],[8,span_.A],[8,span_.A],[8,span_.D],[8,silence],
   [8,span_.B],[8,span_.C],[8,span_.B],[8,span_.E],[8,span_.A],[24,silence])
+  // Let the sung A resolve to B-flat without the pad holding A over it.
+  .filterHaps(h=>h.value.note!=='a4' || ![161,177].includes(1+Math.floor(+h.whole.begin)))
   .hpf(183).lpf(sweep([36,586],[76,810],[88,1290],[97,570],[111,1540],[119,941],[139,1330],[152,1930],[161,1560],[174,2450],[181,1710],[191,2860],[199,581]))
-  .gain(sweep([36,.044],[76,.056],[86,.078],[99,.083],[111,.091],[120,.068],[140,.08],[152,.103],[161,.081],[173,.094],[179,.082],[190,.096],[193,.079],[199,.042]))
+  .gain(sweep([36,.044],[76,.056],[86,.078],[99,.083],[111,.091],[120,.068],[140,.067],[152,.079],[161,.069],[173,.076],[179,.067],[190,.073],[193,.079],[199,.042]))
   .pan(sine.slow(9).range(.335,.748)).orbit(10).room(.479).size(5.58)
 span: session ? fifths.layer(
     p=>p.s("ncGlass").attack(.29).release(1.07).mul(gain(sweep([36,1.38],[96,1.23],[121,1.47],[152,1.55],[161,1.16],[192,1.03],[199,1.24]))),
     p=>p.s("guFelt").attack(.49).release(.87).mul(gain(sweep([36,.58],[86,.82],[103,.85],[140,.99],[161,1.04],[185,1.12],[199,.63]))))
   : fifths.s("twSpan")
 
+// Above the cable, trade the short line with Passing lights every four bars.
+// Halve the distance for the first eight bars of Over the roofs.
 // Slipstream · between echoes
 const lift = (root,mid,top,over) => phrase(2,[
   [1,root,.58,.94,1],[4,mid,.71,1.17,5],[7,top,.9,1.28,-4],[10,mid,.64,1.43],[12,root,.82,1.38,8],[15,over,.71,1.76,-6],
@@ -443,19 +476,20 @@ const slips_ = {
   B:lift('g3','d4','a4','g4'),
   C:lift('g3','d4','bb4','g4'),
   D:lift('bb3','f4','d5','bb4'),
-  E:lift('f3','c4','g4','a4'),
   F:lift('g3','d4','bb4','d5')
 }
 slips: arrange([72,silence],[4,slips_.A],[4,silence],[6,slips_.A],[14,silence],
   [6,slips_.A],[4,slips_.B],[2,slips_.C],[4,slips_.A],[4,slips_.B],
-  [4,slips_.B],[2,slips_.A],[4,silence],[6,slips_.B],[6,slips_.B],[2,slips_.C],[4,slips_.E],[4,slips_.C],
+  [4,slips_.B],[2,slips_.A],[4,silence],[6,slips_.B],
+  [4,slips_.B],[8,silence],[4,slips_.C],
   [2,silence],[4,slips_.A],[2,slips_.B],
-  [4,slips_.B],[4,slips_.C],[4,slips_.D],[4,slips_.E],[4,slips_.F],[4,slips_.C],[4,slips_.E],[4,slips_.B],[2,slips_.A],[30,silence])
-  .filterHaps(h=>{const b=1+Number(h.whole.begin); return !(b>=108&&b<113 || b>=144&&b<149 || b>=159.5&&b<161 || b>=174&&b<179 || b>=184&&b<187 || b>=192&&b<193)})
+  [4,slips_.B],[4,silence],[4,slips_.D],[4,silence],
+  [2,silence],[2,slips_.F],[2,silence],[2,slips_.C],[4,silence],[4,slips_.B],[2,slips_.A],[30,silence])
+  .filterHaps(h=>{const b=1+Number(h.whole.begin); return !(b>=108&&b<113 || b>=159.5&&b<161 || b>=192&&b<193)})
   .s("twSpan").hpf(391).orbit(11).pan(sine.slow(7).range(.643,.847))
-  .delay(.39).delaytime(sec*.5).delayfeedback(.38).room(.282).size(3.89)
+  .delay(sweep([1,.39],[132,.39],[145,.27],[157,.39],[161,.245],[191,.265],[194,.39])).delaytime(sec*.5).delayfeedback(.38).room(.282).size(3.89)
   .lpf(sweep([72,550],[83,1190],[101,483],[107,1460],[111,3670],[114,856],[120,3290],[123,2820],[128,741],[134,1720],[142,2780],[152,3720],[155,440],[162,2770],[168,3240],[175,1870],[182,3150],[190,4320],[194,510]))
-  .gain(sweep([73,.068],[86,.09],[101,.048],[110,.11],[113,.082],[120,.121],[123,.119],[128,.067],[133,.073],[139,.077],[150,.094],[156,.057],[161,.095],[171,.104],[177,.074],[185,.1],[191,.094],[194,.049]))
+  .gain(sweep([73,.068],[86,.09],[101,.048],[110,.11],[113,.082],[120,.121],[123,.119],[128,.067],[133,.073],[139,.077],[150,.094],[156,.057],[161,.086],[171,.089],[177,.074],[185,.088],[191,.09],[194,.049]))
 
 // Horizon · violins and Virus
 const sky_ = {
@@ -469,11 +503,11 @@ const sky_ = {
 }
 const horizon = echo(arrange([104,silence],[8,sky_.A],[24,silence],[8,sky_.A],[16,silence],
   [8,sky_.B],[8,sky_.C],[8,sky_.D],[8,sky_.E],[32,silence]),12,.24,.438)
-  .gain(sweep([105,.091],[137,.083],[161,.129],[172,.126],[181,.132],[192,.139])).hpf(364)
+  .gain(sweep([105,.091],[137,.083],[161,.111],[172,.109],[181,.114],[192,.118])).hpf(364)
   .lpf(sweep([104,935],[110,1720],[137,1220],[145,1930],[161,2320],[175,2660],[183,2850],[192,2170]))
   .room(.398).size(5.6).pan(.49)
 sky: session ? horizon.layer(
-    p=>p.s("guSilk").attack(.12).release(.56).mul(gain(sweep([105,.76],[137,1.1],[161,1.32],[177,1.5],[188,1.59],[192,1.48]))),
+    p=>p.s("guSilk").attack(.12).release(.56).mul(gain(sweep([105,.76],[137,1.1],[161,1.14],[177,1.21],[188,1.25],[192,1.16]))),
     p=>p.s("ncAir").attack(.17).release(.64).pan(.63).mul(gain(sweep([105,1.14],[137,1.2],[161,1.06],[176,.92],[185,.98],[192,1.12]))))
   : horizon.s("twSpan")
 
@@ -514,7 +548,7 @@ vowel: arrange([8,silence],[8,vowel_.A],[24,silence],[8,vowel_.A],[8,silence],[8
   .s("twGlass").orbit(14).hpf(269).pan(.456).room(.436).size(4.5)
   .delay(.265).delaytime(sec*.75).delayfeedback(.475)
   .gain(sweep([9,.087],[41,.108],[57,.119],[73,.124],[82,.116],[97,.044],[100,.12],[105,.149],[112,.118],
-    [129,.103],[139,.129],[153,.128],[161,.164],[169,.121],[177,.175],[185,.153],[193,.104],[200,.068]))
+    [129,.103],[139,.129],[153,.128],[161,.138],[169,.111],[177,.14],[185,.123],[193,.104],[200,.068]))
   .lpf(sweep([9,790],[46,1380],[61,1850],[72,1420],[81,2150],[92,780],[105,2470],[113,1190],
     [126,1380],[138,2270],[153,950],[162,2820],[169,1520],[177,3300],[190,2450],[198,910]))
 
@@ -534,11 +568,11 @@ const sparks_={
 }
 sparks: arrange([56,silence],[4,sparks_.A],[8,silence],[2,sparks_.B],[6,silence],[4,sparks_.A],[6,sparks_.B],
   [14,silence],[4,sparks_.A],[8,silence],[4,sparks_.B],[2,sparks_.C],[2,silence],
-  [8,silence],[4,sparks_.B],[4,sparks_.A],[4,sparks_.B],[4,sparks_.C],[4,sparks_.D],[4,sparks_.B],
-  [8,silence],[4,sparks_.B],[4,sparks_.C],[4,sparks_.E],[2,sparks_.D],[2,silence],
-  [4,sparks_.C],[4,sparks_.E],[4,sparks_.D],[2,sparks_.C],[34,silence])
+  [8,silence],[4,sparks_.B],[4,sparks_.A],[4,silence],[4,sparks_.C],[4,sparks_.D],[4,silence],
+  [12,silence],[4,sparks_.C],[4,silence],[2,sparks_.D],[2,silence],
+  [2,sparks_.C],[2,silence],[2,sparks_.E],[2,silence],[4,sparks_.D],[36,silence])
   .s("twGlass").hpf(370).lpf(sweep([56,930],[74,1170],[86,2800],[100,740],[118,3790],[132,950],[144,3070],
     [151,1780],[161,2410],[168,3470],[174,1190],[177,3040],[182,3900],[190,4880]))
   .orbit(15).delay(.324).delaytime(sec*.5).delayfeedback(.416).room(.228).size(3.49)
   .pan(sine.range(.26,.64).slow(5)).gain(sweep([56,.084],[68,.075],[84,.092],[102,.067],[116,.11],[131,.087],
-    [149,.081],[162,.092],[173,.1],[177,.114],[186,.108],[190,.117]))
+    [149,.071],[162,.083],[173,.085],[177,.092],[186,.091],[190,.095]))

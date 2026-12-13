@@ -1,5 +1,5 @@
 // @title Silver Halide
-// @description A train horn teaches the band a tune. The wheels of a passing diesel keep time under the break.
+// @description One locomotive supplies the notes, a second supplies the rhythm. Four knocks from a passing diesel turn into a tune for a single bell of an air horn.
 // @source HarveyHenkelmann, Craig Smith / USC Cinema, MusicRadar SampleRadar, Room Takes and Live Hands. See packs/silver-halide/SOURCES.md.
 // @genre Progressive Breaks
 // @bpm 128
@@ -7,7 +7,7 @@
 // @bars 288
 // @by GPT-6.3
 // @cover artwork cobalt {art: 'silver-halide'}
-// @uses slipstream
+// @uses slipstream tape
 // @section 1 Mainline
 // @section 17 The joints
 // @section 33 Mercury
@@ -29,7 +29,10 @@
 // Sources and reconstruction notes in packs/silver-halide/SOURCES.md
 
 setcpm(128/4)
-master({gain: .9, drive: 0, ceiling: -6.1, release: .1})
+master({gain:.93,drive:0,ceiling:-6.1,release:.1,fx:[
+  {type:'glue',threshold:-20,ratio:1.4,attack:35,release:145},
+  {type:'stereo',width:1.04,monoBelow:85}
+]})
 await pack('silver-halide')
 await pack('room-takes')
 await pack('studio-bank')
@@ -276,14 +279,23 @@ snare: score((hit,b,j)=>{
   }
 }).orbit(1).room(.105).size(1.18).postgain(.184)
 
+// Main attacks in each quarter of Break A, before the high-pass.
+const breakCues = [
+  ['hat','kick',null,'kick'], ['snare','hat','perc','kick'],
+  ['hat','snare',null,'kick'], ['kick',null,'snare',null]
+]
+
 // Break A · the wrists
 breaks: score((hit,b,j)=>{
   const p=force(b), light=aperture(b)
   if (!p || b<25 || onRails(b)) return
-  const slices = fill(b) ? [0,1,2] : j===3 ? [0,1,3,1] : j===6 ? [0,3,2,1] : [0,1,2,3]
+  // Give the toms the second half of the long fills.
+  const slices = fill(b) ? (b%16===0 ? [0,1] : [0,1,2])
+    : j===3 ? [0,1,3,1] : j===6 ? [0,3,2,1] : [0,1,2,3]
   slices.forEach((n,i)=>hit(b,i*4,4,'break',(.74+.26*drift(b,i))*p**.65,
-    {begin:n/4,end:(n+1)/4,speed:128/130,hcutoff:330+390*light,cutoff:870+light*5950},i%2?6:1))
-}).postgain(.167)
+    {begin:n/4,end:(n+1)/4,speed:128/130,hcutoff:330+390*light,cutoff:870+light*5950,
+      drum:breakCues[n][0],drumSteps:breakCues[n]},i%2?6:1))
+}).tape({drive:.14,wow:0,age:0}).postgain(.149)
 
 const woodLevel=line(9,.19,17,.39,25,.57,41,.79,48,.21,49,.89,65,1,80,.86,81,.74,96,.52,97,.35,113,.55,
     129,.43,145,.25,161,.39,169,.57,177,.23,185,.11,193,.43,201,.65,209,.34,225,.25,241,.39,257,.81,273,.58,281,.14,284,0)
@@ -300,7 +312,11 @@ hats: score((hit,b,j)=>{
   // for sixteen bars before the first full strip of brushed metal.
   const sand = j!==7 && j!==4
   if (sand) {
-    hit(b,0,16,'gpSand',air*.94,{n:j%2,speed:128/130,hcutoff:3650,cutoff:10100,pan:.65},2)
+    // The first take includes the next downbeat. Cut in the gap before it.
+    const strokes = j%2 ? [0,2,4,6,8,10,12] : [0,2,3,4,6,7,8,10,11,12,14]
+    hit(b,0,16,'gpSand',air*(b>=225 ? .82:.9),{
+      n:j%2,end:j%2 ? 1 : .975,speed:128/130,hcutoff:3650,cutoff:10100,pan:.65,
+      drum:'hat',drumSteps:Array.from({length:16},(_,i)=>strokes.includes(i)?'hat':null)},2)
   }
   for (let n of [2,6,10,14]) {
     if (sand || woodSteps(b).includes(n) || kicks(b,j).includes(n) || (fill(b) && n>=10)) continue
@@ -308,7 +324,7 @@ hats: score((hit,b,j)=>{
       {pan:.46+.15*drift(b,n),speed:.91+.04*drift(n,b),cutoff:9600,hcutoff:5100,attack:.007},7+5*drift(b,n))
   }
   if ([49,65,97,129,145,161,209,225,241,257].includes(b)) {
-    hit(b,0,21,'rtRide',1,{n:1,speed:.71,cutoff:12800,hcutoff:1280,pan:.44})
+    hit(b,0,21,'rtRide',b===145 || b>=225 ? .72 : .9,{n:1,speed:.71,cutoff:12800,hcutoff:1280,pan:.44})
   }
 }).orbit(1).room(.13).size(1.18).postgain(.145)
 
@@ -376,7 +392,7 @@ echo: score((hit,b)=>{
       {begin:.004,speed:b%16===1 ? .5:.375,attack:.008+.008*i,release:.173,
         pan:i%2 ? .75:.27,hcutoff:175,cutoff:2360-185*i},-18)
   }
-}).orbit(5).room(.38).size(2.95).postgain(.137)
+}).tape({drive:.11,wow:.13,age:.15}).orbit(5).room(.38).size(2.95).postgain(.125)
 
 // Silver grains · distant reflections
 shutter: score((hit,b,j)=>{
@@ -510,12 +526,14 @@ lead: score((hit,b,j,k)=>{
 
 // HOG · live strings
 guitar: score((hit,b,j)=>{
+  // Tuck the pick under the call, especially on the first exposed bend.
+  const tuck = [145,177,217,249,265].includes(b) ? .76 : b>=97 ? .84 : 1
   if ([69,87,97,137,145,153,177,217,249,265].includes(b)) {
-    hit(b,.12,45,'shBend',b<81 ? .47:b===177 ? .7 : .97,
-      {pan:.79,cutoff:b<97?1800:5800,hcutoff:206},-3)
+    hit(b,.12,45,'shBend',tuck*(b<81 ? .47:b===177 ? .7 : .97),
+      {pan:.79,cutoff:b<97?1800:4820,hcutoff:206},-3)
   }
   if ([91,99,107,119,131,139,147,155,163,171,187,221,227,235,245].includes(b)) {
-    hit(b,0,32,'shLetRing',b===91 ? .51 : .81,{pan:.25,cutoff:b<97?2600:6400,hcutoff:217},6)
+    hit(b,0,32,'shLetRing',b===91 ? .51 : [131,139,147,155,245].includes(b) ? .64 : .75,{pan:.25,cutoff:b<97?2600:6400,hcutoff:217},6)
   }
 }).orbit(3).delay(.12).delaytime(beat*1.5).delayfeedback(.24).room(.2).size(2.85).postgain(.161)
 
@@ -529,8 +547,10 @@ pad: score((hit,b,j)=>{
     // Thin the inner voices where the call needs to carry.
     if (between(b,97,160) && (i===3 || i===1 && between(b,129,144))) return
     if (between(b,209,256) && (i===2 || b<225 && i===3)) return
+    // Let the upper strings carry D against B minor on the last pass.
+    if ((b===243 || b===251) && i===3) return
     const top = between(b,225,240) && i===1
-    hit(b,i*.062,31.7,'sawtooth',level(b)*[.87,.69,.78,.6][i],
+    hit(b,i*.062,31.7,'sawtooth',level(b)*(between(b,129,160)||between(b,225,256) ? .91 : 1)*[.87,.69,.78,.6][i],
       {note:note+(top?12:0),pan:[.34,.69,.22,.76][i],cutoff:420+level(b)*1610,hcutoff:212,attack:.095})
   })
 }).slipstream({colour:.48,spread:.75,rise:.69,hold:.78,bite:.18,grit:.11}).orbit(2).room(.23).size(2.47).postgain(.12)
@@ -639,6 +659,6 @@ silver: score((hit,b)=>{
   }
   if ([45,77,89,121,137,157,189,201,217,237,253,269].includes(b)) {
     const big=[89,189,201,217].includes(b)
-    hit(b,0,big?128:64,'shsilver',b===201?1.12:big ? .77 : .46,{swell:true})
+    hit(b,0,big?128:64,'shsilver',b===201 ? .97:big ? .71 : .46,{swell:true})
   }
 }).orbit(3).room(.25).size(2.85).postgain(.104)
