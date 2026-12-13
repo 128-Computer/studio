@@ -34,13 +34,13 @@ export default function Privacy() {
       </ul>
 
       <h2 id="usage">Anonymous usage counts</h2>
-      <p>The studio counts a few things per day, such as plays, new songs and share links, so we can see what gets used. Each count is a day, an event name and a number. It carries no name, account, address or device.</p>
+      <p>128 Computer counts a few things per day, such as plays, new songs and share links, so we can see what gets used. Each count is a day, an event name and a number. It carries no name, account, address or device.</p>
 
       <h2 id="email">Email</h2>
       <p>We store your verified GitHub email in our account database. The updates box starts checked. Choose <b>Subscribe and continue</b> to join the list. Uncheck it, choose <b>No thanks</b> or dismiss the prompt to skip updates. Only subscribed addresses appear in the admin mailing list export. Change it any time with <b>Email updates</b> in the account menu.</p>
 
       <h2 id="delete">Deleting your account</h2>
-      <p>Open the account menu in the studio and choose <b>Delete my account</b>. That removes your profile, email and sign-in history and signs you out. The anonymous daily counts aren&apos;t linked to you, so they stay. To remove the app&apos;s access on GitHub too, revoke it in <a href="https://github.com/settings/apps/authorizations" target="_blank" rel="noopener noreferrer">GitHub settings</a>.</p>
+      <p>Open the account menu in 128 Computer and choose <b>Delete my account</b>. That removes your profile, email and sign-in history and signs you out. The anonymous daily counts aren&apos;t linked to you, so they stay. To remove the app&apos;s access on GitHub too, revoke it in <a href="https://github.com/settings/apps/authorizations" target="_blank" rel="noopener noreferrer">GitHub settings</a>.</p>
 
       <h2 id="contact">Contact</h2>
       <p>Questions or requests about your data: email <a href="mailto:hello@128.computer">hello@128.computer</a>.</p>

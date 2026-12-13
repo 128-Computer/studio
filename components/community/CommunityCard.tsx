@@ -19,7 +19,7 @@ export default function CommunityCard({song, onOpen, large = false}: {song: Comm
   return <div className={'songCard communityCard' + (large ? ' communityFeatured' : '')}>
     <div className="songCardArt">
       <a className="songCardOpen" href={href} onClick={open} aria-label={'Open ' + song.title}><CommunityCover song={song} eager={large}/></a>
-      <a className="songCardPlay" href={studio} onClick={open} aria-label={`Open ${song.title} in the studio`} title="Open in the studio">
+      <a className="songCardPlay" href={studio} onClick={open} aria-label={`Open ${song.title} in 128 Computer`} title="Open in 128 Computer">
         <Icon name="play" size={16}/>
       </a>
     </div>

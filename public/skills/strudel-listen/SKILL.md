@@ -5,13 +5,13 @@ description: Hear Strudel songs, references and samples through the model's nati
 
 # Listen by ear
 
-For a silent audition, `await studio.ready()` then pass an exact `studio.instruments()` key to `await studio.preview(key)`. Send the returned WAV to audio input. The folder command `listen` gives measurements for the open saved song. MIDI and OSC output require a separate recording to hear.
+For a silent audition, `await oneTwentyEight.ready()` then pass an exact `oneTwentyEight.instruments()` key to `await oneTwentyEight.preview(key)`. Send the returned WAV to audio input. The folder command `listen` gives measurements for the open saved song. MIDI and OSC output require a separate recording to hear.
 
 Produce by ear. Send real audio into your model's native audio input and react to what you hear: the groove, the hook, what carries each section, what feels wrong. Meters and score checks support specific decisions. They don't replace listening. Never play through speakers unless asked, and never claim to have heard audio that didn't reach you.
 
 ## Get the audio
 
-- **Browser:** `await studio.audio('wav')` renders the open song offline; `await studio.audio('wav', {from: 9, to: 24})` renders just those bars. Pass the Blob to your host's audio input. If the tab can't hand over audio, use a WAV from the song's download menu.
+- **Browser:** `await oneTwentyEight.audio('wav')` renders the open song offline; `await oneTwentyEight.audio('wav', {from: 9, to: 24})` renders just those bars. Pass the Blob to your host's audio input. If the tab can't hand over audio, use a WAV from the song's download menu.
 - **Any file:** `python3 scripts/hear.py FILE --start 30 --seconds 45` prints a base64 WAV (24 kHz mono by default) for hosts that take audio as data. Use `--channel stereo` when width or phase matters. In a Codex host, see [the helper](#codex-helper).
 - **Chat:** review attached recordings directly.
 
@@ -38,9 +38,9 @@ Never send a private file to a third-party service without consent.
 
 Use numbers for a specific production or mixing question, not as a routine:
 
-- clipping or headroom: `await studio.listen()` (peak, RMS per bar, silent bars, `preMaster`)
-- two parts fighting: `await studio.conflicts()`
-- drum hits and rolls: `await studio.drums()`
+- clipping or headroom: `await oneTwentyEight.listen()` (peak, RMS per bar, silent bars, `preMaster`)
+- two parts fighting: `await oneTwentyEight.conflicts()`
+- drum hits and rolls: `await oneTwentyEight.drums()`
 - matching loudness for an A/B: `ffmpeg -hide_banner -i FILE -af ebur128=peak=true -f null -`, then trim the louder clip with `hear.py --db`
 - content above 12 kHz: inspect a full-rate render
 

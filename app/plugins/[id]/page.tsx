@@ -41,7 +41,7 @@ export default async function PluginPage({params}: Props) {
       {description && <p>{description}</p>}
       <pre>{code}</pre>
       <div className={css.actions}>
-        <a href={href} aria-label={`Try ${title} in studio`}>Try in studio →</a>
+        <a href={href} aria-label={`Try ${title} in 128 Computer`}>Try in 128 Computer →</a>
         <CopyCode code={code}/>
       </div>
     </section>)}

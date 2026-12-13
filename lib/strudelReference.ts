@@ -14,8 +14,8 @@ export const extraGlobals = ['enableMotion', 'gamepad', ...Object.keys(motionNam
   'mondo', 'mondi', 'mondolang', 'loadOrc', 'loadCsound', 'loadCSound', 'loadcsound', 'csound', 'csoundm']
 export const discovery = {
   version: 1,
-  browser: ['await studio.ready()', 'studio.capabilities()', 'studio.githubStatus()', 'studio.methods("filter")', 'studio.describe("lpf")',
-    'studio.instruments("electric guitar")', 'studio.plugins()', 'await studio.pluginDemo("bigroom")', 'studio.effects()', 'await studio.analyze()', 'await studio.listen()', 'await studio.audio("wav")', 'await studio.preview("gm_electric_guitar_clean")', "await studio.docs('strudel')"],
+  browser: ['await oneTwentyEight.ready()', 'oneTwentyEight.capabilities()', 'oneTwentyEight.githubStatus()', 'oneTwentyEight.methods("filter")', 'oneTwentyEight.describe("lpf")',
+    'oneTwentyEight.instruments("electric guitar")', 'oneTwentyEight.plugins()', 'await oneTwentyEight.pluginDemo("bigroom")', 'oneTwentyEight.effects()', 'await oneTwentyEight.analyze()', 'await oneTwentyEight.listen()', 'await oneTwentyEight.audio("wav")', 'await oneTwentyEight.preview("gm_electric_guitar_clean")', "await oneTwentyEight.docs('strudel')"],
   folder: ['capabilities', 'methods filter', 'describe lpf', 'instruments electric guitar', 'docs strudel', 'listen'],
   links: {reference: '/strudel-reference.json', summaries: '/strudel.json', sounds: '/sounds.json', calls: '/sounds.txt',
     plugins: '/plugins.json', guide: '/llms-full.txt', skills: '/SKILL.md'},
@@ -32,7 +32,7 @@ export const discovery = {
   notation: {calls: [...xenCalls, 'mondo','mondi','mondolang'], setup: 'Use mondo or mondolang tagged templates. For tuning try i("0 2 4").xen("19edo").'},
   osc: {setup: 'Connect the local Strudel bridge in Settings.', bridge: 'ws://localhost:8080', address: '/dirt/play'},
   visuals: {methods: drawNames, inline: drawNames.map(n => '_' + n), hydra: ['initHydra', 'H'],
-    setup: 'Code shows drawings. W toggles inline widgets. V opens Visuals, where Strudel projects the live canvas. Hydra needs WebGL. detectAudio reads the studio master. feedStrudel maps drawings to s0.'},
+    setup: 'Code shows drawings. W toggles inline widgets. V opens Visuals, where Strudel projects the live canvas. Hydra needs WebGL. detectAudio reads the master output. feedStrudel maps drawings to s0.'},
   csound: {available: true, experimental: true, calls: ['loadOrc','loadCsound','loadCSound','loadcsound','csound','csoundm'],
     setup: 'Load orchestra code in the header. Csound 7.0.0 renders each note separately through the mixer. Requires WebAssembly, workers and network on first use.'},
 }
@@ -72,16 +72,16 @@ export function methodName(input: string) {
 }
 
 export const lookupCommands = ['capabilities', 'methods', 'instruments', 'describe', 'docs']
-export async function lookup(studio, cmd: string, query: string, offset = 0, limit = 12) {
-  const status = await studio.ready()
+export async function lookup(api, cmd: string, query: string, offset = 0, limit = 12) {
+  const status = await api.ready()
   if (cmd === 'capabilities') return status
-  if (cmd === 'methods' || cmd === 'instruments') return pageOf(studio[cmd](query), offset, limit)
+  if (cmd === 'methods' || cmd === 'instruments') return pageOf(api[cmd](query), offset, limit)
   if (cmd === 'docs') {
     if (query === 'strudel' || !query) return {links: status.links, commands: status.folder, methods: status.methods}
     if (!query.startsWith('strudel:')) throw Error('Try docs strudel or docs strudel:lpf')
     query = query.slice(8)
   }
-  const entry = studio.describe(query)
+  const entry = api.describe(query)
   if (!entry) throw Error('Unknown method. Try methods with a keyword.')
   return entry
 }

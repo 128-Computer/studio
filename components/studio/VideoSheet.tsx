@@ -136,8 +136,8 @@ export default function VideoSheet({song, code, loop, onClose}: {song: Song, cod
           <SegmentedControl label="Export range" items={modes} value={mode} onChange={setMode}/>
         </div>
         <div>Audio
-          <div className={styles.audio}><span title={mix?.name}>{mix?.name ?? 'Studio mix'}</span>
-            <Button small onPress={() => mix ? setMix(null) : picker.current.click()}>{mix ? 'Use Studio mix' : 'Use file…'}</Button>
+          <div className={styles.audio}><span title={mix?.name}>{mix?.name ?? 'Song mix'}</span>
+            <Button small onPress={() => mix ? setMix(null) : picker.current.click()}>{mix ? 'Use song mix' : 'Use file…'}</Button>
           </div>
           <input hidden type="file" accept="audio/*" ref={picker} onChange={e => { load(e.target.files[0]); e.target.value = '' }}/>
           {mix && <small>Bar 1 starts at the beginning of the file.{duration < song.bars * per && ' Audio ends at ' + clock(duration) + '.'}</small>}

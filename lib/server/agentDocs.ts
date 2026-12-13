@@ -30,17 +30,17 @@ export async function llmsTxt() {
 
 Bring your own agent: any agent that can use a browser or write a file can write a song. Local first, with no account and no server:
 
-- **Browser (any agent with a browser tool):** window.studio in the page: open the site with a browser tool and call \`window.studio.help()\`. It reads and writes the open song (\`song()\`, \`write(code)\`, \`create(code)\`, \`save()\`), plays and seeks, reports live levels per track (\`levels()\`), renders the song offline and returns loudness per bar (\`listen()\`), and lists sounds and plugins (\`sounds()\`, \`plugins()\`). Nothing to install.
-- **Folder mode (Chrome, Edge, Arc):** the person opens a folder on their computer in the studio. Every \`<slug>.js\` in it is a song you write directly; the studio plays each save live. \`samples/\` holds audio with a \`<name>.json\` sidecar (\`license\` required, SPDX or "own work"), \`plugins/<id>/\` holds plugins. In \`.128/\`: write \`agent.json\` ({who, song, track, note, status}) to show what you're doing, read \`studio.json\` for the open song, playhead, levels and the last error with line and column, and append commands (play, stop, seek <bar>, open <slug>, solo <track>, loop <from> <to>, share) to \`commands.jsonl\`. Details: ${SITE_URL}/guide#agent-folder
+- **Browser (any agent with a browser tool):** window.oneTwentyEight in the page: open the site with a browser tool and call \`window.oneTwentyEight.help()\`. It reads and writes the open song (\`song()\`, \`write(code)\`, \`create(code)\`, \`save()\`), plays and seeks, reports live levels per track (\`levels()\`), renders the song offline and returns loudness per bar (\`listen()\`), and lists sounds and plugins (\`sounds()\`, \`plugins()\`). Nothing to install.
+- **Folder mode (Chrome, Edge, Arc):** the person opens a folder on their computer in the studio. Every \`<slug>.js\` in it is a song you write directly; 128 Computer plays each save live. \`samples/\` holds audio with a \`<name>.json\` sidecar (\`license\` required, SPDX or "own work"), \`plugins/<id>/\` holds plugins. In \`.128/\`: write \`agent.json\` ({who, song, track, note, status}) to show what you're doing, read \`studio.json\` for the open song, playhead, levels and the last error with line and column, and append commands (play, stop, seek <bar>, open <slug>, solo <track>, loop <from> <to>, share) to \`commands.jsonl\`. Details: ${SITE_URL}/guide#agent-folder
 - **Without a folder** (Safari, Firefox, phones): give the code to the person to paste into "Bring your song".
 
 People who sign in with GitHub can also save songs to their own repositories from the studio.
 
-Run \`await studio.ready()\` before \`studio.methods("filter")\`, \`studio.describe("lpf")\` and \`studio.instruments("electric guitar")\`. Folder agents can append \`capabilities\` to the command log to discover the same searches.
+Run \`await oneTwentyEight.ready()\` before \`oneTwentyEight.methods("filter")\`, \`oneTwentyEight.describe("lpf")\` and \`oneTwentyEight.instruments("electric guitar")\`. Folder agents can append \`capabilities\` to the command log to discover the same searches.
 
-For Freesound, open [the studio](${SITE_URL}/s/demo) and call \`await window.studio.freesound("vinyl crackle", {pageSize: 5})\` in the page. Read \`results\` without opening a panel, playing audio or changing a song. The Freesound proxy requires a studio page. HTTP-only agents can search the [public studio catalog](${SITE_URL}/sounds.json) locally.
+For Freesound, open [128 Computer](${SITE_URL}/s/demo) and call \`await window.oneTwentyEight.freesound("vinyl crackle", {pageSize: 5})\` in the page. Read \`results\` without opening a panel, playing audio or changing a song. The Freesound proxy requires a 128 Computer page. HTTP-only agents can search the [public 128 Computer catalog](${SITE_URL}/sounds.json) locally.
 
-Try the [guided song](${SITE_URL}/s/demo?lesson=1) or inspect each bundled plugin’s two-bar demo in [plugins.json](${SITE_URL}/plugins.json). In the studio, \`await studio.pluginDemo('bigroom', {render: true})\` returns code and a WAV Blob without playing or editing.
+Try the [guided song](${SITE_URL}/s/demo?lesson=1) or inspect each bundled plugin’s two-bar demo in [plugins.json](${SITE_URL}/plugins.json). In 128 Computer, \`await oneTwentyEight.pluginDemo('bigroom', {render: true})\` returns code and a WAV Blob without playing or editing.
 
 ## Docs
 

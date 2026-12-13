@@ -10,7 +10,7 @@ export default function GuestBanner({code, title}: {code: string, title: string}
   return <div className="guestBanner" role="note">
     <Icon name="lock" size={13}/>
     <span><b>Guest studio.</b> Songs from other people play here, apart from your songs, folder and GitHub.</span>
-    {code && <button type="button" onClick={keep}>Keep in my studio</button>}
-    <a href={mainOrigin() + '/'}>Your studio →</a>
+    {code && <button type="button" onClick={keep}>Keep in my songs</button>}
+    <a href={mainOrigin() + '/'}>Go to 128 Computer →</a>
   </div>
 }

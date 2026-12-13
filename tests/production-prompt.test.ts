@@ -19,6 +19,6 @@ test('hosted setup needs neither a checkout nor a locally installed skill', () =
     assert.doesNotMatch(prompt, /127\.0\.0\.1|localhost|\/Users\/|pnpm render/)
   }
   assert.match(setupPrompt('folder', ''), /Open a folder/)
-  assert.match(setupPrompt('browser', ''), /studio\.create/)
+  assert.match(setupPrompt('browser', ''), /oneTwentyEight\.create/)
   assert.match(setupPrompt('chat', ''), /Paste code/)
 })

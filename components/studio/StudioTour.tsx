@@ -9,12 +9,12 @@ import AgentSetup from './AgentSetup'
 import styles from './StudioTour.module.css'
 
 const steps = [
-  {at: '.trackRow.selected .trackHead', sticker: 'fader', title: 'Edit in the studio',
+  {at: '.trackRow.selected .trackHead', sticker: 'fader', title: 'Edit in 128 Computer',
     body: 'Every track is code. In Visual, click the arrow beside a track to see what’s playing. Let’s open one.'},
   {at: '.trackRow[data-tour-track] ~ .inlineCode .inlineMain > :first-child', sticker: 'braces', title: 'Get more control in code',
     body: 'Drag a number, note or chord up or down. Switch to Code to see the whole song in one file, ready for your agent to edit.'},
   {at: '.soundsPanel[aria-label="Sounds"] .soundsPanelHead', sticker: 'headphones', title: 'Find a sound',
-    body: 'Preview an instrument here. Press + to add a track and Studio writes the code for you.'},
+    body: 'Preview an instrument here. Press + to add a track and 128 Computer writes the code for you.'},
   {at: '.pluginsPanel .soundsPanelHead', sticker: 'cassette', title: 'Shape it with plugins',
     body: 'Drag a plugin from this sidebar onto a track. An instrument plays the notes. An effect like Big Room adds echoes to the audio. Both appear in the code.'},
   {at: '.connectButton', sticker: 'computer', title: 'Best with your AI',
@@ -33,7 +33,7 @@ export default function StudioTour({onLesson, song, hasTracks, step, setStep, st
       <Film pauseStudio={pauseStudio}/>
       <h2>Work in the same folder</h2>
       <p>Your whole song is code. {folder.supported
-        ? 'Open your song folder in Studio and in Codex or Claude Code. Ask for a beat. Studio reloads the file each time your agent saves.'
+        ? 'Open your song folder in 128 Computer and in Codex or Claude Code. Ask for a beat. 128 Computer reloads the file each time your agent saves.'
         : 'Use desktop Chrome or Edge to share a music folder with your agent. You can also try a guided song right here.'}</p>
       <div className={styles.actions}>
         <Button variant="primary" onPress={folder.supported ? newSong : onLesson}>{folder.supported ? 'New song' : 'Try a guided song'}</Button>
@@ -48,7 +48,7 @@ export default function StudioTour({onLesson, song, hasTracks, step, setStep, st
     </> : step === 6 ? <Setup newSong={newSong} close={close} back={() => setStep(0)}/> : <>
       <header>
         <Sticker name={item.sticker} size={56} tilt={-7}/>
-        <div><span className={styles.stepCount}>Studio tour · {step} of {steps.length}</span><h2>{item.title}</h2></div>
+        <div><span className={styles.stepCount}>Tour · {step} of {steps.length}</span><h2>{item.title}</h2></div>
       </header>
       <p>{item.body}</p>
       <footer>
@@ -110,7 +110,7 @@ function Setup({close, back, newSong}: {newSong: () => void, close: () => void, 
     <AgentSetup buttonClass={styles.cta} folderAction={folder.supported ? <>
       <p>{folder.status === 'open'
         ? <>Create a song in <b>{folder.name}</b>. Open this folder in Codex or Claude Code and ask it to edit the song file.</>
-        : <>Choose <b>New song → Open a folder</b>. Use a dedicated music folder and open it in Codex or Claude Code too. Your agent edits the file and Studio reloads it.</>}</p>
+        : <>Choose <b>New song → Open a folder</b>. Use a dedicated music folder and open it in Codex or Claude Code too. Your agent edits the file and 128 Computer reloads it.</>}</p>
       <Button variant="primary" className={styles.cta} onPress={newSong}>New song</Button>
     </> : <p>For live file edits, open 128.computer in desktop Chrome or Edge. Choose <b>New song → Open a folder</b> and open the same folder in your agent. For a text-only assistant, choose Chat app.</p>}/>
     <footer><Button variant="quiet" onPress={back}>Back</Button><Button onPress={close}>Done</Button></footer>
@@ -168,7 +168,7 @@ function Tip({anchor, home, step, close, children}: {
       <svg width="18" height="9" viewBox="0 0 18 9"><path d="M0 9 9 0 18 9"/></svg>
     </OverlayArrow>
     <Dialog data-studio-tour="" className={styles.dialog}
-      aria-label={step === 0 ? 'Welcome to 128.computer' : step === 6 ? 'Set up my agent' : 'Studio tour, step ' + step + ' of ' + steps.length}>
+      aria-label={step === 0 ? 'Welcome to 128.computer' : step === 6 ? 'Set up my agent' : 'Tour, step ' + step + ' of ' + steps.length}>
       {children}
     </Dialog>
   </Popover>

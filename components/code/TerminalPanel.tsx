@@ -43,7 +43,7 @@ export default function TerminalPanel({code, api, onClose, focusKey}) {
     const [cmd, ...rest] = line.trim().split(/\s+/)
     const arg = rest.join(' ')
     if (lookupCommands.includes(cmd.toLowerCase())) {
-      const r = await lookup(window.studio, cmd.toLowerCase(), arg)
+      const r = await lookup(window.oneTwentyEight, cmd.toLowerCase(), arg)
       if (r.items) return print([r.items.length + ' of ' + r.total, ...r.items.map(item =>
         [item.uses, item.call ?? item.name, item.description ?? item.source].filter(Boolean).join(' · '))].join('\n'))
       return print(r.name ? [r.uses, r.name + '(' + r.params.join(', ') + ')', r.description, r.example].filter(Boolean).join('\n') : JSON.stringify(r, null, 2))
@@ -52,7 +52,7 @@ export default function TerminalPanel({code, api, onClose, focusKey}) {
       case '': return
       case 'help': case '?': return print(HELP)
       case 'analyze': {
-        const r = await window.studio.analyze({from: rest.length ? Number(rest[0]) : 1, to: rest[1] ? Number(rest[1]) : undefined,
+        const r = await window.oneTwentyEight.analyze({from: rest.length ? Number(rest[0]) : 1, to: rest[1] ? Number(rest[1]) : undefined,
           tracks: rest.length > 2 ? rest.slice(2) : undefined, limit: 3})
         const {harmony: h, momentum: m, collisions: c} = r
         return print([
@@ -71,7 +71,7 @@ export default function TerminalPanel({code, api, onClose, focusKey}) {
         ].join('\n'))
       }
       case 'conflicts': {
-        const r = await window.studio.conflicts({from: rest.length ? Number(rest[0]) : 1, to: rest[1] ? Number(rest[1]) : undefined, inspect: rest.includes('inspect')})
+        const r = await window.oneTwentyEight.conflicts({from: rest.length ? Number(rest[0]) : 1, to: rest[1] ? Number(rest[1]) : undefined, inspect: rest.includes('inspect')})
         if (!r.findings.length) return print(`Bars ${r.from}–${r.to} · nothing flagged from the score or measured samples. Still listen to the busiest bars.`)
         return print([
           `Bars ${r.from}–${r.to} · ${r.findings.length} to check, strongest first`,
@@ -86,7 +86,7 @@ export default function TerminalPanel({code, api, onClose, focusKey}) {
         ].join('\n'))
       }
       case 'check': {
-        const r = await window.studio.checkConflict(rest.length >= 4 ? {from: Number(rest[0]), to: Number(rest[1]), tracks: rest.slice(2, 4)} : rest[0])
+        const r = await window.oneTwentyEight.checkConflict(rest.length >= 4 ? {from: Number(rest[0]), to: Number(rest[1]), tracks: rest.slice(2, 4)} : rest[0])
         return print([
           `Bars ${r.from}–${r.to} · ${r.tracks.join(' / ')} · rendered before the master`,
           'Levels · ' + Object.entries(r.levelsDb).map(([k, v]) => k + ' ' + v + ' dB').join(' · '),

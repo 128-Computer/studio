@@ -17,7 +17,7 @@ export const metadata = pageMeta({
 const STEPS = '1000100010001000'
 
 const TOC = [
-  ['start', 'Start in a minute'], ['studio', 'The studio'], ['edit', 'Edit'], ['effects', 'Effects and plugins'],
+  ['start', 'Start in a minute'], ['studio', 'Around 128 Computer'], ['edit', 'Edit'], ['effects', 'Effects and plugins'],
   ['sounds', 'Find a sound'], ['agent', 'Set up your agent'], ['skills', 'Agent skills'], ['bring', 'Bring your song'], ['share', 'Share and export'], ['github', 'GitHub'], ['contribute', 'Contribute'],
   ['visuals', 'Visuals and posters'], ['stickers', 'Stickers'], ['keys', 'Keyboard shortcuts'], ['phones', 'Phones'], ['agents', 'For agents'],
 ]
@@ -102,7 +102,7 @@ export default async function Guide() {
       </ol>
       <p>For the story behind a song, open <b>Liner notes</b> from the book icon or tap <b>Notes</b> on a phone. Section links jump straight to the music.</p>
 
-      <h2 id="studio">The studio</h2>
+      <h2 id="studio">Around 128 Computer</h2>
       <p>The toolbar has play, stop and loop, then the position: bar, time, section and tempo. Drag any of those up or down to move through the song or change the tempo, and double-click to reset. A thin line under the code shows how far through the song you are, and you can drag it too.</p>
       <ul>
         <li><b>Visual</b> (<kbd>⌘1</kbd>) is the arrangement. Each track is a row with its waveform. Section names run along the top: click one to jump there. Open a row to edit that track's code in place.</li>
@@ -132,7 +132,7 @@ export default async function Guide() {
       </ul>
 
       <h2 id="effects">Effects and plugins</h2>
-      <p>A plugin can play your notes as an instrument or change a track’s audio with an effect. Choose <b>Plugins</b> in the toolbar to open the sidebar. Drag a plugin onto a track, or select the track and press <b>+</b>. Studio adds the plugin to the track’s code. Your agent can make the same edit. <a href="/plugins">Browse plugins and try examples →</a></p>
+      <p>A plugin can play your notes as an instrument or change a track’s audio with an effect. Choose <b>Plugins</b> in the toolbar to open the sidebar. Drag a plugin onto a track, or select the track and press <b>+</b>. 128 Computer adds the plugin to the track’s code. Your agent can make the same edit. <a href="/plugins">Browse plugins and try examples →</a></p>
       <ul>
         <li><b>Built into Strudel</b>: fades, filters, reverb, echo, sidechain, distortion, swing and more. Each one adds a line of plain Strudel code, so the song still plays anywhere Strudel runs. Start here.</li>
         <li><b>Plugins</b> include effects like time stretch and wavefolding. In <b>Visual</b> and <b>Mix</b>, click the plug beside a track name to open its rack. Hover to see the plugins in order. A number means several plugins are attached. The plug dims when all are switched off.</li>
@@ -148,23 +148,23 @@ export default async function Guide() {
       <p className="note">Your sounds stay in this browser (up to 50 MB a file and 500 MB in all). Anyone else playing your song hears silence where they'd be.</p>
 
       <h2 id="agent">Set up your agent</h2>
-      <p>Start with a local folder. Studio plays the song and your agent edits the same file. You can work without an account or an MCP server.</p>
+      <p>Start with a local folder. 128 Computer plays the song and your agent edits the same file. You can work without an account or an MCP server.</p>
       <div className="guideSetup"><AgentSetup/></div>
       <h3 id="agent-folder-mode">Folder · Best for ongoing work</h3>
       <Shot name="setup">In the <a href="/?tour=1">tour</a>, choose <b>Set up my agent → Folder</b>. Use desktop Chrome or Edge for direct folder access.</Shot>
       <p>Choose <b>New song → Open a folder</b>. Select a dedicated music folder, allow access and click <b>Connect folder</b>.</p>
-      <Shot name="folder"><b>Create AGENTS.md</b> starts unchecked. Select it to add <a href="/AGENTS.md">song instructions</a> and links to optional skills. You can preview the file before connecting. Studio preserves existing files, even empty ones.</Shot>
-      <p>Name the song <b>Night Bus</b> and choose <b>Create empty song</b>. Open that same folder in Codex or Claude Code. Try “Read AGENTS.md if present. In night-bus.js, write a house beat at 120 BPM in Strudel. Bring in the bass at bar 3.” Studio reloads the file on save. Press Play when the tracks appear.</p>
+      <Shot name="folder"><b>Create AGENTS.md</b> starts unchecked. Select it to add <a href="/AGENTS.md">song instructions</a> and links to optional skills. You can preview the file before connecting. 128 Computer preserves existing files, even empty ones.</Shot>
+      <p>Name the song <b>Night Bus</b> and choose <b>Create empty song</b>. Open that same folder in Codex or Claude Code. Try “Read AGENTS.md if present. In night-bus.js, write a house beat at 120 BPM in Strudel. Bring in the bass at bar 3.” 128 Computer reloads the file on save. Press Play when the tracks appear.</p>
       <p>On the home screen, choose <b>Table view</b> beside the filter. Click a column heading to sort, or use the arrow keys on a song name and press Enter to open it. Search covers the library, browser songs and the active folder.</p>
       <p>Drag a song between <b>Your songs</b> and a folder to copy it. You can drag from the sidebar, grid, table or open song title. Dropping a Library song creates a remix with its credits. You can also right-click a song to choose where to copy it.</p>
       <p>The original stays in place. The copy includes your current edits and mix. Mixer settings stay in this browser. Private recordings and folder plugins still need their original sources.</p>
       <p>Right-click a folder name in the sidebar and choose <b>Copy path</b> to send its location to your agent. If prompted, paste the path once. On a Mac, select the folder in Finder and press <kbd>⌥⌘C</kbd>. Use <b>Edit path</b> if you move the folder.</p>
-      <p>Choose the current folder name to add another folder or switch back. Give each folder a distinct name. One folder is active at a time, and Studio follows its songs, sounds, plugins and agent edits. Switching folders leaves your files in place.</p>
-      <p>For a browser or folder song, open <b>More → Version history</b>. Name a take before a big change, preview earlier versions from any bar and restore one or save a copy. Studio groups rapid edits and keeps the last 30 automatic versions plus named checkpoints. They contain song code only and stay out of shared links and project ZIPs.</p>
+      <p>Choose the current folder name to add another folder or switch back. Give each folder a distinct name. One folder is active at a time, and 128 Computer follows its songs, sounds, plugins and agent edits. Switching folders leaves your files in place.</p>
+      <p>For a browser or folder song, open <b>More → Version history</b>. Name a take before a big change, preview earlier versions from any bar and restore one or save a copy. 128 Computer groups rapid edits and keeps the last 30 automatic versions plus named checkpoints. They contain song code only and stay out of shared links and project ZIPs.</p>
       <h3 id="agent-browser">Chrome · Work in this tab</h3>
-      <p>Give a browser agent access to your studio tab. Ask it to make a separate draft. Check <b>Your songs</b> for the result.</p>
+      <p>Give a browser agent access to your 128 Computer tab. Ask it to make a separate draft. Check <b>Your songs</b> for the result.</p>
       <h3 id="agent-chat">Chat app · Trade code</h3>
-      <p>Use this when your AI can only reply in chat. <a href="#bring">Paste its code into the studio</a>. For the next pass, send back the current code and a bar number.</p>
+      <p>Use this when your AI can only reply in chat. <a href="#bring">Paste its code into 128 Computer</a>. For the next pass, send back the current code and a bar number.</p>
       <Shot name="agent">Open the sparkle button and describe your change. With <b>Chat app</b> selected, <b>Copy prompt + code</b> includes your current draft. You decide where to paste it.</Shot>
 
       <h2 id="skills">Agent skills</h2>
@@ -186,7 +186,7 @@ export default async function Guide() {
       <p>In the <a href="/">library</a>, choose <b>New song → Paste code</b>. Paste just the JavaScript, without the surrounding chat text or backticks. Review the code and choose <b>Bring it in</b>. You can also drop a trusted <code>.js</code> file onto the page.</p>
       <Shot name="bring">Here’s the eight-bar <a href="/skills/first-light.js" download>First light ↓</a> example pasted into <b>New song</b>. To open the downloaded file directly, use <b>Choose file…</b>.</Shot>
       <p>Play First light. The kick rests for bar 4. When it returns at 0:07.5, mute the hat to hear how much lift it adds.</p>
-      <p>To restore a project, drop the original <code>.zip</code> onto the studio or choose <b>New song → Choose file…</b>. Review the code and recordings first. <b>Import project</b> runs the song, creates a new browser copy and adds the recordings to <b>Your sounds</b>. Only import projects you trust. Identical sounds are reused. If a name conflicts, the import stops and leaves your recordings alone.</p>
+      <p>To restore a project, drop the original <code>.zip</code> onto 128 Computer or choose <b>New song → Choose file…</b>. Review the code and recordings first. <b>Import project</b> runs the song, creates a new browser copy and adds the recordings to <b>Your sounds</b>. Only import projects you trust. Identical sounds are reused. If a name conflicts, the import stops and leaves your recordings alone.</p>
       <p>Browser drafts disappear if you clear site data. Use <b>Download song</b> to keep a copy.</p>
 
       <h2 id="share">Share and export</h2>
@@ -194,11 +194,11 @@ export default async function Guide() {
       <ul>
         <li><b>Copy link</b> shares a published song’s page with its cover art. For edits, local songs and development previews, the link carries the code itself. Nothing is uploaded. The recipient can review the code before bringing it in.</li>
         <li><b>Copy embed code</b> gives you a player for your blog or site, with every stem shown. Sites that support oEmbed also accept the song's link. (Library songs only.)</li>
-        <li>Choose <b>Share → Export video</b> and select <b>Full song</b> or <b>Clip</b>. A clip starts with the current loop or eight bars from the playhead. Drag the two handles, enter bars or seconds, or pick a section or duration from <b>Choose range…</b>. Both bar numbers are included. Pick the cover or a Visuals scene, then choose a square, vertical or wide frame. The Studio mix includes mixer changes. <b>Use file…</b> takes a finished mix from your device, starting at bar 1. Preview the result before downloading. The browser creates an MP4 or, where needed, a WebM. Nothing gets posted.</li>
+        <li>Choose <b>Share → Export video</b> and select <b>Full song</b> or <b>Clip</b>. A clip starts with the current loop or eight bars from the playhead. Drag the two handles, enter bars or seconds, or pick a section or duration from <b>Choose range…</b>. Both bar numbers are included. Pick the cover or a Visuals scene, then choose a square, vertical or wide frame. The song mix includes mixer changes. <b>Use file…</b> takes a finished mix from your device, starting at bar 1. Preview the result before downloading. The browser creates an MP4 or, where needed, a WebM. Nothing gets posted.</li>
         <li>Click <b>Download .js</b> beside Visuals or press <kbd>Ctrl+D</kbd> to download the current Strudel code, including unsaved edits. On a phone, choose <b>Share → Download song (.js)</b>.</li>
         <li>To move a song with private recordings, choose <b>Share → Export project (.zip)…</b>. Select sounds from this browser or a connected folder. Check for names your code builds dynamically. The ZIP contains the current code and every take of each selected sound. Anyone with the file can extract the recordings. Custom packs and plugins need to be installed separately. <a href="#bring">Import the ZIP on another device</a>.</li>
         <li><b>Download MP3</b> or <b>WAV</b> renders the song, faster than real time.</li>
-        <li>To share through GitHub, put the <code>.js</code> file in a public repository or gist and send <code>128.computer/gh/&lt;owner&gt;/&lt;repo&gt;/&lt;branch&gt;/&lt;file&gt;.js</code> or <code>128.computer/gist/&lt;id&gt;</code>. It opens in the guest studio, like a shared link. Audio can sit beside it in the repository.</li>
+        <li>To share through GitHub, put the <code>.js</code> file in a public repository or gist and send <code>128.computer/gh/&lt;owner&gt;/&lt;repo&gt;/&lt;branch&gt;/&lt;file&gt;.js</code> or <code>128.computer/gist/&lt;id&gt;</code>. It opens in the guest window, like a shared link. Audio can sit beside it in the repository.</li>
         <li>To be listed on the <a href="/community">community page</a>, open a pull request to the community repository. A maintainer reviews and listens before it's merged.</li>
       </ul>
 
@@ -209,21 +209,21 @@ export default async function Guide() {
       <p>For agent access, see <a href="#agent-share">GitHub tools</a>. For account storage and email preferences, see <a href="/privacy">Privacy</a>.</p>
 
       <h3>Check GitHub from your agent</h3>
-      <p>In the studio tab, call <code>studio.githubStatus()</code>. A folder agent can read <code>capabilities.github</code> in <code>.128/studio.json</code>. A remembered login may need to reconnect. Always confirm where to save before committing.</p>
+      <p>In the 128 Computer tab, call <code>oneTwentyEight.githubStatus()</code>. A folder agent can read <code>capabilities.github</code> in <code>.128/studio.json</code>. A remembered login may need to reconnect. Always confirm where to save before committing.</p>
       <p>The <a href="/128-skills.zip" download>skills download</a> includes a read-only Chrome extension and a local MCP tool. See <a href="/skills/README.md">setup instructions</a>. Neither tool publishes songs.</p>
 
       <h2 id="contribute">Contribute</h2>
-      <p>The plugins, sound packs and songs in the studio are open source, and so is the studio. Open a pull request on GitHub and a maintainer reviews it before it ships.</p>
+      <p>The plugins, sound packs and songs in 128 Computer are open source, and so is 128 Computer. Open a pull request on GitHub and a maintainer reviews it before it ships.</p>
       <ul>
-        <li><b>A plugin</b>: make it in your songs folder, then right-click it in the studio and choose <b>Submit to the library…</b>. Or add a folder under <code>plugins/</code> in <a href="https://github.com/128-Computer/library">128-Computer/library</a> by hand, following <a href="https://github.com/128-Computer/library/blob/main/CONTRIBUTING.md">its guide</a>. <a href="https://github.com/128-Computer/studio/blob/main/docs/EXTENSIONS.md">Extension authoring</a> walks through a complete plugin with its controls, face and examples.</li>
+        <li><b>A plugin</b>: make it in your songs folder, then right-click it in 128 Computer and choose <b>Submit to the library…</b>. Or add a folder under <code>plugins/</code> in <a href="https://github.com/128-Computer/library">128-Computer/library</a> by hand, following <a href="https://github.com/128-Computer/library/blob/main/CONTRIBUTING.md">its guide</a>. <a href="https://github.com/128-Computer/studio/blob/main/docs/EXTENSIONS.md">Extension authoring</a> walks through a complete plugin with its controls, face and examples.</li>
         <li><b>A sound pack</b>: add a folder under <code>packs/</code> in the library with its <code>pack.json</code>, giving its credit, licence and sources. Say in the pull request where the audio can be downloaded.</li>
         <li><b>A song</b>: open a pull request to <a href="https://github.com/128-Computer/community">128-Computer/community</a> to be listed on the <a href="/community">community page</a>.</li>
-        <li><b>Skills and the studio</b>: improve the agent skills in <a href="https://github.com/128-Computer/skills">128-Computer/skills</a>, or fix and build the studio in <a href="https://github.com/128-Computer/studio">128-Computer/studio</a>.</li>
+        <li><b>Skills and 128 Computer</b>: improve the agent skills in <a href="https://github.com/128-Computer/skills">128-Computer/skills</a>, or fix and build 128 Computer in <a href="https://github.com/128-Computer/studio">128-Computer/studio</a>.</li>
       </ul>
       <p className="note">Your agent can do this too. Ask it to make a plugin or pack and open the pull request.</p>
 
       <h2 id="visuals">Visuals and posters</h2>
-      <p>Click <b>Visuals</b> beside Shortcuts or press <kbd>V</kbd> to open a window that follows the music. The studio and its pop-out share one player. Play, pause or seek in either window. Pausing holds the scene. A separately opened Visuals page follows the most recently started song in this browser. Pick a preview or press <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd> or <kbd>=</kbd>. <b>Auto</b> changes scenes with the song sections.</p>
+      <p>Click <b>Visuals</b> beside Shortcuts or press <kbd>V</kbd> to open a window that follows the music. 128 Computer and its pop-out share one player. Play, pause or seek in either window. Pausing holds the scene. A separately opened Visuals page follows the most recently started song in this browser. Pick a preview or press <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd> or <kbd>=</kbd>. <b>Auto</b> changes scenes with the song sections.</p>
       <Shot name="stage">Select <b>Dunes</b> and turn on <b>Code</b>. Watch the letters follow the ridge just above the controls.</Shot>
       <p>In the pop-out, press <kbd>L</kbd> or click <b>Code</b> to weave one line of live code into the scene. In Tide, the line reflects in the water. The line rotates between sounding voices. Notes light up as you hear them. For songs such as Iron Bend, you see the call that generated the sound. When no exact position is available, the track label lights instead. Press <kbd>L</kbd> again to hide the code. Drag the bar slider to cue the song. Open <b>Mix</b> to change the palette, motion speed and response to sound. Auto flash enables flashes and strobe bursts. Press <kbd>H</kbd> to hide the controls. Put it on a second screen or a projector, and press <kbd>?</kbd> in it for its controls. The poster button makes a set poster from the song itself, ready to download as a PNG.</p>
 
@@ -231,7 +231,7 @@ export default async function Guide() {
       <p>Open <b>Stickers</b> and drag them onto the studio. They dance to whatever's playing. Scroll over one to turn it, and drop it on the bin to take it off. The whole set is on the <a href="/stickers">sticker page</a>.</p>
 
       <h2 id="keys">Keyboard shortcuts</h2>
-      <p>Press <kbd>?</kbd> in the studio to see these any time. Single keys work when you're not typing in the code. On Windows and Linux, use Ctrl for ⌘.</p>
+      <p>Press <kbd>?</kbd> in 128 Computer to see these any time. Single keys work when you're not typing in the code. On Windows and Linux, use Ctrl for ⌘.</p>
       <GuideShortcuts/>
 
       <h2 id="phones">Phones</h2>

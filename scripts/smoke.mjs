@@ -39,10 +39,10 @@ try {
     console.log(path, (await page.title()).slice(0, 55))
   }
   await visit('/')
-  await page.waitForFunction(() => !!window.studio)
+  await page.waitForFunction(() => !!window.oneTwentyEight)
   for (const href of ['/plugins', '/sounds']) assert.equal(await page.locator('.sidebar a[href="' + href + '"]').count(), 1)
   const intro = page.getByRole('dialog', {name: 'Welcome to 128.computer'})
-  const tour = page.getByRole('dialog', {name: /^Studio tour/})
+  const tour = page.getByRole('dialog', {name: /^(Tour|Welcome)/})
   const handoff = page.getByRole('dialog', {name: 'Set up my agent'})
   await intro.waitFor()
   const film = intro.locator('video')
@@ -77,7 +77,7 @@ try {
   await intro.getByRole('button', {name: 'Skip', exact: true}).click()
   await intro.waitFor({state: 'hidden'})
   await visit('/')
-  await page.waitForFunction(() => !!window.studio)
+  await page.waitForFunction(() => !!window.oneTwentyEight)
   assert.equal(await intro.count(), 0)
   await page.getByRole('button', {name: 'Tour', exact: true}).click()
   await intro.waitFor()
@@ -162,7 +162,7 @@ try {
     return [style.height, style.borderRadius, style.backgroundColor, getComputedStyle(input).fontSize]
   })
   const libraryRows = page.locator('.sidebar .songRow[href^="/s/"]')
-  const libraryCount = await page.evaluate(() => studio.list().length)
+  const libraryCount = await page.evaluate(() => oneTwentyEight.list().length)
   assert.ok(libraryCount > 0)
   assert.equal(await libraryRows.count(), Math.min(24, libraryCount))
   assert.equal(await page.locator('.sidebar .songRow[href="/s/iron-bend"]').count(), 1)
@@ -207,7 +207,7 @@ try {
   assert.deepEqual(await searchStyle(archiveSearch), desktopSearch)
   await archiveSearch.fill('  gpt  ')
   // The home filter also narrows the sidebar without a second input.
-  const hits = await page.evaluate(() => studio.list().filter(s =>
+  const hits = await page.evaluate(() => oneTwentyEight.list().filter(s =>
     [s.title, s.genre, s.by].some(value => value?.toLowerCase().includes('gpt'))).length)
   assert.ok(hits > 0)
   assert.equal(await page.locator('.welcome .songCardOpen').count(), Math.min(48, hits))
@@ -224,7 +224,7 @@ try {
     dispatchEvent(new Event('128-mysongs'))
   }, count)
   await seedArchive(97)
-  await page.waitForFunction(() => studio.list().filter(s => s.slug.startsWith('my-page-')).length === 97)
+  await page.waitForFunction(() => oneTwentyEight.list().filter(s => s.slug.startsWith('my-page-')).length === 97)
   const cards = page.locator('.welcome .songCardRemove')
   const sideSongs = page.locator('.sidebar .songRow[href^="/my/"]')
   const firstCard = page.locator('.welcome .songCardOpen').first()
@@ -239,7 +239,7 @@ try {
   assert.equal(await cards.count(), 1)
   assert.equal(await firstCard.getAttribute('aria-label'), 'Open Fixture 96')
   await seedArchive(96)
-  await page.waitForFunction(() => !studio.list().some(s => s.slug === 'my-page-96'))
+  await page.waitForFunction(() => !oneTwentyEight.list().some(s => s.slug === 'my-page-96'))
   assert.equal(await firstCard.getAttribute('aria-label'), 'Open Fixture 48')
   await archiveSearch.fill('Fixture 31')
   assert.equal(await sideSongs.count(), 1)
@@ -278,9 +278,9 @@ try {
   await peer.keyboard.press('Space')
   await starting.waitFor()
   sampleGate.resolve()
-  await peer.waitForFunction(() => studio.song().playing)
+  await peer.waitForFunction(() => oneTwentyEight.song().playing)
   await peer.keyboard.press('Space')
-  await peer.waitForFunction(() => !studio.song().playing)
+  await peer.waitForFunction(() => !oneTwentyEight.song().playing)
   await peer.goto(url + '/')
   await peer.locator('.placedSticker').first().waitFor()
   const stickers = page.locator('.placedSticker')
@@ -341,17 +341,17 @@ try {
   await notes.waitFor({state: 'hidden'})
   // Keep all operations in one browser turn. Extra waits hide stale React closures.
   const first = await page.evaluate(async () => {
-    const id = await studio.create('// @title First\n\none: s("sine")')
-    const visible = studio.song().slug
-    const edit = await studio.write('// @title Keep me\n\none: s("sine")')
-    const saved = await studio.save()
-    const second = await studio.create('// @title Second\n\ntwo: s("sine")')
-    const invalid = await studio.write('broken: note(')
-    const immediateError = studio.song().error
-    const fixed = await studio.write('// @title Fixed\n\ntwo: s("sine")')
-    const cleared = studio.song().error
-    const savedSecond = await studio.save()
-    const original = await studio.open(id)
+    const id = await oneTwentyEight.create('// @title First\n\none: s("sine")')
+    const visible = oneTwentyEight.song().slug
+    const edit = await oneTwentyEight.write('// @title Keep me\n\none: s("sine")')
+    const saved = await oneTwentyEight.save()
+    const second = await oneTwentyEight.create('// @title Second\n\ntwo: s("sine")')
+    const invalid = await oneTwentyEight.write('broken: note(')
+    const immediateError = oneTwentyEight.song().error
+    const fixed = await oneTwentyEight.write('// @title Fixed\n\ntwo: s("sine")')
+    const cleared = oneTwentyEight.song().error
+    const savedSecond = await oneTwentyEight.save()
+    const original = await oneTwentyEight.open(id)
     return {id, visible, edit, saved, second, invalid, immediateError, fixed, cleared, savedSecond, original}
   })
   assert.equal(first.visible, first.id)
@@ -365,12 +365,12 @@ try {
   assert.equal(first.original.slug, first.id)
   assert.equal(first.original.title, 'Keep me')
   const checkpoint = await page.evaluate(async () => {
-    const old = (await studio.history()).versions[0]
-    const named = await studio.checkpoint('Keep this take')
-    await studio.restore(old.id)
-    const prior = studio.song().title
-    await studio.restore(named.id)
-    return {prior, now:studio.song().title, versions:(await studio.history()).versions}
+    const old = (await oneTwentyEight.history()).versions[0]
+    const named = await oneTwentyEight.checkpoint('Keep this take')
+    await oneTwentyEight.restore(old.id)
+    const prior = oneTwentyEight.song().title
+    await oneTwentyEight.restore(named.id)
+    return {prior, now:oneTwentyEight.song().title, versions:(await oneTwentyEight.history()).versions}
   })
   assert.equal(checkpoint.prior, 'First')
   assert.equal(checkpoint.now, 'Keep me')
@@ -383,19 +383,19 @@ try {
   // A label arriving after evaluation cannot change the published mixer or
   // break the next song's replaceMix call.
   await page.evaluate(() => { window.note('c3').p('lateLabel') })
-  assert.deepEqual(await page.evaluate(() => Object.keys(studio.levels().tracks)), ['one'])
-  assert.equal((await page.evaluate(id => studio.open(id), first.second)).title, 'Fixed')
+  assert.deepEqual(await page.evaluate(() => Object.keys(oneTwentyEight.levels().tracks)), ['one'])
+  assert.equal((await page.evaluate(id => oneTwentyEight.open(id), first.second)).title, 'Fixed')
   const quick = await page.evaluate(async ({id, second}) => {
-    await studio.open(id)
-    await studio.write('// @title Switched fast\n\none: s("sine")')
-    await studio.open(second)
+    await oneTwentyEight.open(id)
+    await oneTwentyEight.write('// @title Switched fast\n\none: s("sine")')
+    await oneTwentyEight.open(second)
     await new Promise(r => setTimeout(r, 700))
-    return (await studio.open(id)).title
+    return (await oneTwentyEight.open(id)).title
   }, first)
   assert.equal(quick, 'Switched fast', 'An unsaved edit was lost when switching songs')
   console.log('Consecutive agent edits, instant switches, late labels and recovery passed')
   await page.getByRole('button', {name: 'More', exact: true}).click()
-  await page.getByRole('menuitem', {name: 'Studio tour'}).click()
+  await page.getByRole('menuitem', {name: 'Tour'}).click()
   await intro.getByRole('button', {name: /Take the tour/}).click()
   const nextTip = () => tour.getByRole('button', {name: 'Next'}).click()
   await nextTip()
@@ -416,7 +416,7 @@ try {
   const trackNotes = req => { if (req.url().endsWith('.notes.md')) noteRequests.push(req.url()) }
   page.on('request', trackNotes)
   await visit('/s/iron-bend#notes')
-  await page.waitForFunction(() => window.studio?.song().slug === 'iron-bend')
+  await page.waitForFunction(() => window.oneTwentyEight?.song().slug === 'iron-bend')
   // Let authors change the story and its section links freely.
   await notes.locator('article').waitFor()
   await page.waitForFunction(() => document.querySelector('.linerBody article')?.textContent)
@@ -427,9 +427,9 @@ try {
     const link = jumps.last()
     const bar = Number((await link.getAttribute('title')).split(' ').pop())
     await link.click()
-    await page.waitForFunction(bar => studio.song().position === bar - 1, bar)
+    await page.waitForFunction(bar => oneTwentyEight.song().position === bar - 1, bar)
   } else await notes.getByRole('button', {name: 'Done'}).click()
-  assert.equal(await page.evaluate(() => studio.song().playing), false)
+  assert.equal(await page.evaluate(() => oneTwentyEight.song().playing), false)
   assert.equal(new URL(page.url()).hash, '')
   await visit('/s/iron-bend')
   await page.locator('.trackRow').first().waitFor()
@@ -437,8 +437,8 @@ try {
   const composer = page.locator('.statusCredit')
   assert.equal(await composer.textContent(), 'Composed by GPT-6.3')
   assert.equal(await composer.locator('[title="OpenAI"] svg').count(), 1)
-  assert.match(await page.evaluate(() => studio.docs('song')), /^# Iron Bend\n/)
-  assert.equal(await page.evaluate(async () => JSON.parse(await studio.docs('covers')).default), 'score')
+  assert.match(await page.evaluate(() => oneTwentyEight.docs('song')), /^# Iron Bend\n/)
+  assert.equal(await page.evaluate(async () => JSON.parse(await oneTwentyEight.docs('covers')).default), 'score')
   const banner = page.locator('.banner.error')
   assert.deepEqual(await banner.allTextContents(), [])
   const click = name => page.locator('button[aria-label="' + name + '"]:visible').first().click()
@@ -466,9 +466,9 @@ try {
   await agentDialog.getByRole('button', {name: 'Preview'}).click()
   await agentDialog.getByRole('button', {name: 'Copy prompt + code'}).click()
   assert.equal(await fullPrompt.inputValue(), await page.evaluate(() => window.copiedLink))
-  assert.ok(await page.evaluate(() => window.copiedLink.endsWith(studio.song().code)))
+  assert.ok(await page.evaluate(() => window.copiedLink.endsWith(oneTwentyEight.song().code)))
   await agentMode.selectOption('browser')
-  assert.match(await fullPrompt.inputValue(), /window\.studio\.help/)
+  assert.match(await fullPrompt.inputValue(), /window\.oneTwentyEight\.help/)
   assert.doesNotMatch(await fullPrompt.inputValue(), /Current song code/)
   await page.mouse.click(footer.x + 3, footer.y + footer.height / 2)
   await agentDialog.waitFor({state: 'detached'})
@@ -487,9 +487,9 @@ try {
     return page.evaluate(() => window.copiedLink)
   }
   assert.equal(await copyLink(), url + '/s/iron-bend')
-  const originalCode = await page.evaluate(() => studio.song().code)
+  const originalCode = await page.evaluate(() => oneTwentyEight.song().code)
   const remix = originalCode + '\n// Browser-only variation'
-  await page.evaluate(text => studio.write(text), remix)
+  await page.evaluate(text => oneTwentyEight.write(text), remix)
   assert.equal((await decodeShare(await copyLink())).code, remix)
   const quickDownload = page.getByRole('button', {name: 'Download .js', exact: true})
   assert.equal(await quickDownload.locator('kbd').textContent(), 'Ctrl+D')
@@ -505,10 +505,10 @@ try {
   const songHeader = page.getByRole('textbox', {name: 'Song header'})
   await songHeader.focus()
   assert.equal(await readSource(() => songHeader.press('Control+d')), sourceFile)
-  assert.equal(await page.evaluate(() => studio.song().code), remix)
+  assert.equal(await page.evaluate(() => oneTwentyEight.song().code), remix)
   await click('Visual')
   console.log('Strudel file button and Ctrl+D export the current draft')
-  await page.evaluate(text => studio.write(text), originalCode)
+  await page.evaluate(text => oneTwentyEight.write(text), originalCode)
   console.log('Published song URL and editable snapshot link passed')
   // Open the real second window. WebGL compilation failures surface as stageError.
   const visuals = page.locator('.statusbar .keysButton + .keysButton', {hasText: 'Visuals'})
@@ -580,7 +580,7 @@ try {
   await click('Code')
   await page.locator('.preamble textarea').waitFor()
   await page.evaluate(() => {
-    studio.stop()
+    oneTwentyEight.stop()
     window.sawGenerator = false
     const header = document.querySelector('.preamble')
     const observer = new MutationObserver(() => {
@@ -593,7 +593,7 @@ try {
   })
   await stage.mouse.move(200, 150)
   await stage.locator('.showTransport .play[aria-label="Play"]').click()
-  await page.waitForFunction(() => studio.song().playing && window.sawGenerator)
+  await page.waitForFunction(() => oneTwentyEight.song().playing && window.sawGenerator)
   await stage.waitForFunction(() => window.playedCalls.some(s => s?.startsWith('put(')))
   await page.locator('.toolbar .play[aria-label="Pause"]').click()
   await stage.locator('.showTransport .play[aria-label="Play"]').waitFor({state: 'attached'})
@@ -601,7 +601,7 @@ try {
   await stage.locator('.showTransport .play[aria-label="Pause"]').waitFor({state: 'attached'})
   await stage.locator('.scenes [aria-label="Dunes"]').focus()
   await stage.keyboard.press('Space')
-  await page.waitForFunction(() => !studio.song().playing)
+  await page.waitForFunction(() => !oneTwentyEight.song().playing)
   // Spaces still belong to the editor until Escape releases focus.
   await page.locator('.preamble textarea').focus()
   assert.equal(await page.evaluate(() => document.activeElement.dispatchEvent(
@@ -612,29 +612,29 @@ try {
   // Holding Space must not retrigger playback or activate the last view button.
   await page.locator('.toolbar button[aria-label="Mix"]').focus()
   await page.keyboard.down('Space')
-  await page.waitForFunction(() => studio.song().playing)
+  await page.waitForFunction(() => oneTwentyEight.song().playing)
   await page.keyboard.down('Space')
   await page.keyboard.up('Space')
-  assert.equal(await page.evaluate(() => studio.song().playing), true)
+  assert.equal(await page.evaluate(() => oneTwentyEight.song().playing), true)
   assert.equal(await page.locator('.preamble textarea').isVisible(), true)
   await page.keyboard.press('Space')
-  await page.waitForFunction(() => !studio.song().playing)
+  await page.waitForFunction(() => !oneTwentyEight.song().playing)
   await click('Visual')
   await click('L')
   await page.locator('.trackRow input[type="range"]').first().focus()
   await page.keyboard.press('Space')
-  await page.waitForFunction(() => studio.song().playing)
+  await page.waitForFunction(() => oneTwentyEight.song().playing)
   await page.keyboard.press('Space')
-  await page.waitForFunction(() => !studio.song().playing)
+  await page.waitForFunction(() => !oneTwentyEight.song().playing)
   await click('M')
-  await page.evaluate(() => studio.stop())
+  await page.evaluate(() => oneTwentyEight.stop())
   console.log('Space playback, keyboard focus and repeat handling passed')
-  await page.evaluate(text => studio.write(text), remix)
+  await page.evaluate(text => oneTwentyEight.write(text), remix)
   await stage.waitForFunction(source => window.scoreUpdates.includes(source), remix)
   await liveCode.click()
   await codePass(false)
   assert.equal(await sceneHasCode(), false)
-  await page.evaluate(text => studio.write(text), originalCode)
+  await page.evaluate(text => oneTwentyEight.write(text), originalCode)
   for (const [key, name] of [['0', 'Eclipse'], ['-', 'Tide'], ['=', 'Prism']]) {
     await stage.keyboard.press(key)
     assert.equal(await scene.getAttribute('aria-label'), name)
@@ -654,13 +654,13 @@ try {
   await stage.keyboard.press('Escape')
   const cue = stage.getByRole('slider', {name: 'Song bar'})
   await cue.press('End')
-  await page.waitForFunction(() => studio.song().position === studio.song().bars - 1)
+  await page.waitForFunction(() => oneTwentyEight.song().position === oneTwentyEight.song().bars - 1)
   await stage.waitForFunction(() => {
     const bar = document.querySelector('.stageTimeline input')
     return bar.value === bar.max
   })
   await cue.press('Home')
-  await page.waitForFunction(() => studio.song().position === 0)
+  await page.waitForFunction(() => oneTwentyEight.song().position === 0)
   await stage.keyboard.press('8')
   await stage.locator('.scenes [aria-label="Iris"][aria-pressed="true"]').waitFor()
   await stage.close()
@@ -699,48 +699,48 @@ try {
   await page.setViewportSize({width: 1366, height: 850})
   await page.locator('.pluginRow').filter({hasText: 'Slipstream'}).waitFor()
   await page.locator('.nativeRow').filter({hasText: 'Fade out'}).waitFor()
-  assert.equal(await page.locator('.nativeRow').count(), await page.evaluate(() => studio.effects().length))
+  assert.equal(await page.locator('.nativeRow').count(), await page.evaluate(() => oneTwentyEight.effects().length))
   console.log('Plugin count', await page.locator('.pluginRow').count())
   await click('Plugins')
   // Keep both scroll directions testable even when the current demo fits in one screen.
-  await page.evaluate(() => studio.create('// @title Scroll test\n// @bars 160\nsetcpm(60)\nlead: note("c3").s("sine")'))
+  await page.evaluate(() => oneTwentyEight.create('// @title Scroll test\n// @bars 160\nsetcpm(60)\nlead: note("c3").s("sine")'))
   await page.waitForFunction(() => document.querySelector('.arrange')?.scrollWidth > innerWidth)
   await click('Play')
   await page.getByRole('button', {name: 'Pause', exact: true}).first().waitFor()
-  await page.evaluate(() => { studio.seek(2); studio.seek(6); studio.seek(3) })
-  await page.waitForFunction(() => studio.song().playing && studio.song().position >= 3)
+  await page.evaluate(() => { oneTwentyEight.seek(2); oneTwentyEight.seek(6); oneTwentyEight.seek(3) })
+  await page.waitForFunction(() => oneTwentyEight.song().playing && oneTwentyEight.song().position >= 3)
   // Scroll beyond the playhead in both directions. Wait for the audio clock
   // to advance so a frame that snaps back cannot go unnoticed.
   const timeline = page.locator('.arrange')
   const scrollDuringPlayback = async (end) => {
     const {left, bar} = await timeline.evaluate((el, end) => {
       el.scrollLeft = end ? el.scrollWidth : 0
-      return {left: el.scrollLeft, bar: studio.song().position}
+      return {left: el.scrollLeft, bar: oneTwentyEight.song().position}
     }, end)
     assert.ok(end ? left > 100 : left === 0)
-    await page.waitForFunction(bar => studio.song().playing && studio.song().position > bar + 0.1, bar)
+    await page.waitForFunction(bar => oneTwentyEight.song().playing && oneTwentyEight.song().position > bar + 0.1, bar)
     assert.equal(await timeline.evaluate(el => el.scrollLeft), left)
   }
   await scrollDuringPlayback(true)
-  await page.evaluate(() => studio.seek(studio.song().bars - 6))
-  await page.waitForFunction(() => studio.song().playing && studio.song().position >= studio.song().bars - 6)
+  await page.evaluate(() => oneTwentyEight.seek(oneTwentyEight.song().bars - 6))
+  await page.waitForFunction(() => oneTwentyEight.song().playing && oneTwentyEight.song().position >= oneTwentyEight.song().bars - 6)
   await scrollDuringPlayback(false)
-  await page.evaluate(() => { studio.seek(6); studio.stop() })
-  await page.waitForFunction(() => !studio.song().playing)
+  await page.evaluate(() => { oneTwentyEight.seek(6); oneTwentyEight.stop() })
+  await page.waitForFunction(() => !oneTwentyEight.song().playing)
   await page.waitForTimeout(2100)
-  assert.equal(await page.evaluate(() => studio.song().playing), false)
+  assert.equal(await page.evaluate(() => oneTwentyEight.song().playing), false)
   assert.deepEqual(await banner.allTextContents(), [])
   assert.deepEqual(requests.filter(p => p.startsWith('/api/') || p === '/library.json'), [])
-  await page.waitForFunction(() => window.studio?.sounds('floor').length)
+  await page.waitForFunction(() => window.oneTwentyEight?.sounds('floor').length)
   const library = JSON.parse(await readFile(resolve(root, 'library.json'), 'utf8'))
   for (const song of library) {
-    const loaded = await page.evaluate(id => studio.open(id), song.slug)
+    const loaded = await page.evaluate(id => oneTwentyEight.open(id), song.slug)
     assert.equal(loaded.slug, song.slug)
     assert.equal(loaded.title, song.title)
     // The starter template is intentionally empty. Check each public score against its catalog.
     assert.equal(loaded.tracks.length, song.facts.tracks.length, song.slug)
     await page.waitForFunction(() => !document.body.innerText.includes('Loading sounds…'))
-    const current = await page.evaluate(() => studio.song())
+    const current = await page.evaluate(() => oneTwentyEight.song())
     // Report catalog errors with the other browser errors after exercising the
     // remaining workflows. A broken demo must still fail the smoke run.
     if (current.error) {
@@ -754,12 +754,12 @@ try {
   await page.evaluate(() => {
     const tracks = Array.from({length: 12}, (_, i) =>
       (i ? 'part' + i : 'floor') + ': s("sine").gain(sweep([1,.264],[8,.325],[16,.29]))')
-    return studio.create(['// @title Automation', '// @bars 16', 'setcpm(30)',
+    return oneTwentyEight.create(['// @title Automation', '// @bars 16', 'setcpm(30)',
       'const sweep = (...points) => signal(t => points.filter(([bar]) => bar <= Number(t) + 1).at(-1)[1])',
       '', ...tracks].join('\n'))
   })
   const snapshot = () => page.evaluate(() => {
-    const {code, position, playing} = studio.song()
+    const {code, position, playing} = oneTwentyEight.song()
     return {code, position, playing}
   })
   const beforeInspection = await snapshot()
@@ -787,12 +787,12 @@ try {
   await click('Visual')
   // Edits made through the browser agent API refresh the same track in place.
   const part = '// @title Gain test\n// @bars 4\nsetcpm(30)\nkeys: note("c3 e3").s("sine")'
-  await page.evaluate(code => studio.create(code + '.gain("0.2 0.5")'), part)
+  await page.evaluate(code => oneTwentyEight.create(code + '.gain("0.2 0.5")'), part)
   await click('Volume automation')
   const lane = page.locator('[data-track="keys"] .volumeButton')
   await lane.click()
   assert.equal(await page.locator('.volumeRow b').innerText(), 'Event gain')
-  await page.evaluate(code => studio.write(code + '.gain(.3)'), part)
+  await page.evaluate(code => oneTwentyEight.write(code + '.gain(.3)'), part)
   await lane.waitFor({state: 'detached'})
   assert.equal(await page.locator('.volumePlot').count(), 0)
   await click('Volume automation')
@@ -801,7 +801,7 @@ try {
   const rackButton = page.getByRole('button', {name: /^Open plugin rack for Keys,/})
   const rack = page.getByRole('dialog', {name: 'Plugin rack for Keys'})
   const chain = part + '.lofi().tapeOff() // .sixty()'
-  await page.evaluate(code => studio.write(code), chain)
+  await page.evaluate(code => oneTwentyEight.write(code), chain)
   await rackButton.waitFor()
   assert.equal(await rackButton.innerText(), '2')
   assert.equal(await rackButton.getAttribute('aria-label'), 'Open plugin rack for Keys, Byte Me → Meltdown (off)')
@@ -854,7 +854,7 @@ try {
   await popup.getByRole('button', {name: 'Turn on Byte Me'}).click()
   await Promise.all([popup.waitForEvent('close'), popup.getByRole('button', {name:'Dock'}).click()])
   await click('Close Byte Me')
-  await page.evaluate(code => studio.write(code), part)
+  await page.evaluate(code => oneTwentyEight.write(code), part)
   await rackButton.waitFor({state: 'detached'})
   await click('Visual')
   console.log('Track plugin badges, bypass, removal and rack windows passed')
@@ -864,16 +864,16 @@ try {
     const tracks = Array.from({length: 24}, (_, i) =>
       'part' + i + ': note("c3 ~ g3 ~ eb3 ~ g3 ~").s("sine").gain(.004)')
     tracks[0] += '.orbit(23).room(.2).size(6)'
-    await studio.create(['// @title Dense arrangement', '// @bars 128', 'setcpm(32)', ...tracks].join('\n'))
-    await studio.play(32)
-    const before = studio.song().position
+    await oneTwentyEight.create(['// @title Dense arrangement', '// @bars 128', 'setcpm(32)', ...tracks].join('\n'))
+    await oneTwentyEight.play(32)
+    const before = oneTwentyEight.song().position
     await new Promise(resolve => setTimeout(resolve, 2300))
-    const {position, error, playing} = studio.song()
+    const {position, error, playing} = oneTwentyEight.song()
     const room = window.getSuperdoughAudioController().nodes[23].reverbNode.buffer
     const roomFrames = room?.length
     const stats = window.getAudioContext?.().playbackStats
-    studio.stop()
-    return {before, position, error, playing, roomFrames, count: Object.keys(studio.levels().tracks).length, underruns: stats?.underrunEvents}
+    oneTwentyEight.stop()
+    return {before, position, error, playing, roomFrames, count: Object.keys(oneTwentyEight.levels().tracks).length, underruns: stats?.underrunEvents}
   })
   assert.equal(stress.error, null)
   assert.equal(stress.count, 24)
@@ -881,14 +881,14 @@ try {
   assert.ok(stress.playing && stress.position > stress.before)
   console.log('Dense arrangement playback', stress)
   const example = '// @title Smoke\n// @bars 2\n// @bpm 120\n// @uses lofi@1\n\nsetcpm(120/4)\n\nbass: note("c2 g2").s("sine").lofi().gain(.1)'
-  assert.match(await page.evaluate(() => studio.docs()), /window.studio/)
-  const libraryDoc = await page.evaluate(() => studio.docs('skills'))
+  assert.match(await page.evaluate(() => oneTwentyEight.docs()), /window.oneTwentyEight/)
+  const libraryDoc = await page.evaluate(() => oneTwentyEight.docs('skills'))
   assert.match(libraryDoc, /strudel-producer/)
   const firstLight = await (await page.request.get(url + '/skills/first-light.js')).text()
   assert.ok(libraryDoc.includes(firstLight) && firstLight.includes('@uses room-takes'))
-  await page.evaluate(code => studio.create(code), firstLight)
+  await page.evaluate(code => oneTwentyEight.create(code), firstLight)
   const scoreStart = requests.length
-  const score = await page.evaluate(() => studio.analyze({tracks: ['kick', 'bass'], phraseBars: 4}))
+  const score = await page.evaluate(() => oneTwentyEight.analyze({tracks: ['kick', 'bass'], phraseBars: 4}))
   assert.equal(score.attacks, 44)
   assert.equal(score.collisions.count, 14)
   assert.equal(score.harmony.pitchedNotes, 16)
@@ -896,44 +896,44 @@ try {
   assert.equal(score.harmony.coverage.find(r => r.track === 'kick').pitched, 0)
   assert.equal(score.momentum.phrases.length, 2)
   assert.deepEqual(score.samples.unresolved, [])
-  assert.deepEqual(await page.evaluate(() => studio.collisions({from: 4, to: 4, tracks: ['kick', 'bass']})),
+  assert.deepEqual(await page.evaluate(() => oneTwentyEight.collisions({from: 4, to: 4, tracks: ['kick', 'bass']})),
     {withinMs: 25, count: 0, pairCount: 0, pairs: []})
-  assert.equal(await page.evaluate(async () => (await studio.harmony({tracks: ['bass']})).pitchedNotes), 16)
-  assert.equal(await page.evaluate(async () => (await studio.groove({tracks: ['kick']})).tracks[0].medianMs), 0)
-  assert.equal(await page.evaluate(async () => (await studio.momentum({phraseBars: 4})).phraseCount), 2)
-  const inspected = await page.evaluate(() => studio.samples.analyze({tracks: ['kick'], inspect: true}))
+  assert.equal(await page.evaluate(async () => (await oneTwentyEight.harmony({tracks: ['bass']})).pitchedNotes), 16)
+  assert.equal(await page.evaluate(async () => (await oneTwentyEight.groove({tracks: ['kick']})).tracks[0].medianMs), 0)
+  assert.equal(await page.evaluate(async () => (await oneTwentyEight.momentum({phraseBars: 4})).phraseCount), 2)
+  const inspected = await page.evaluate(() => oneTwentyEight.samples.analyze({tracks: ['kick'], inspect: true}))
   assert.ok(inspected.recordings[0].durationMs > 0)
-  assert.equal(await page.evaluate(() => studio.math.cycles(20,120)), .01)
-  assert.equal(await page.evaluate(() => studio.song().playing), false)
-  assert.equal(await page.evaluate(() => studio.song().code), firstLight)
+  assert.equal(await page.evaluate(() => oneTwentyEight.math.cycles(20,120)), .01)
+  assert.equal(await page.evaluate(() => oneTwentyEight.song().playing), false)
+  assert.equal(await page.evaluate(() => oneTwentyEight.song().code), firstLight)
   assert.equal(requests.slice(scoreStart).some(p => p === '/render'), false)
   console.log('Score analysis, phrase changes and source inspection passed without rendering')
-  const draftLevels = await page.evaluate(() => studio.listen())
+  const draftLevels = await page.evaluate(() => oneTwentyEight.listen())
   assert.equal(draftLevels.clipped, false)
   assert.equal(draftLevels.rmsDbPerBar.length, 8)
   assert.deepEqual(draftLevels.silentBars, [])
   assert.ok(draftLevels.rmsDbPerBar[4] > draftLevels.rmsDbPerBar[3] + 3, 'Missing kick return after bar 4')
   for (const skill of ['producer', 'listen', 'mix', 'mastering', 'reference', 'samples', 'arrangement']) {
-    const doc = await page.evaluate(name => studio.docs(name), skill)
+    const doc = await page.evaluate(name => oneTwentyEight.docs(name), skill)
     assert.ok(doc.includes('name: strudel-' + skill))
   }
-  assert.equal(await page.evaluate(() => studio.plugins().some(p => p.id === 'lofi')), true)
-  const sixty = await page.evaluate(async () => JSON.parse(await studio.docs('plugin:sixty')))
+  assert.equal(await page.evaluate(() => oneTwentyEight.plugins().some(p => p.id === 'lofi')), true)
+  const sixty = await page.evaluate(async () => JSON.parse(await oneTwentyEight.docs('plugin:sixty')))
   assert.equal(sixty.docsUrl, '/plugins/sixty#manual')
   assert.match(sixty.manual, /Choosing a chorus/)
   assert.ok(sixty.params.sixty.every(p => p.description))
   // A delayed cyclic note has a predecessor before bar one. The renderer
   // never plays it. Only the note at 250 ms overlaps the 800 ms custom note.
-  await page.evaluate(() => studio.write('// @bars 1\nsetcpm(120/4)\nlead: s("sine").withValue(v => ({...v, scoreMidi:60, scoreSeconds:.8}))\nbass: note("cs4").late(.125)'))
-  const customNotes = await page.evaluate(() => studio.harmony())
+  await page.evaluate(() => oneTwentyEight.write('// @bars 1\nsetcpm(120/4)\nlead: s("sine").withValue(v => ({...v, scoreMidi:60, scoreSeconds:.8}))\nbass: note("cs4").late(.125)'))
+  const customNotes = await page.evaluate(() => oneTwentyEight.harmony())
   assert.deepEqual(customNotes.overlaps.map(o => o.ms), [550])
   // Use the duration Strudel schedules, including short and extended gates.
   const gates = await page.evaluate(async () => {
     const code = '// @bars 2\n// @bpm 120\nsetcpm(120/4)\n'
     const report = async (text, bar = 1) => {
-      const result = await studio.write(code + text)
+      const result = await oneTwentyEight.write(code + text)
       if (!result.ok) throw Error(result.error)
-      return studio.analyze({from: bar, to: bar})
+      return oneTwentyEight.analyze({from: bar, to: bar})
     }
     const short = await report('a: note("c4").clip(.1)\nb: note("cs4").late(.2)')
     const dur = await report('a: note("c4").dur(.25)\nb: note("~ cs4")')
@@ -945,26 +945,26 @@ try {
   })
   assert.deepEqual(gates, [0, 0, 500, true, 1000, 1, 2, 3])
   // A protected output can conceal overload at the input to the master bus.
-  await page.evaluate(() => studio.write('// @bars 2\nsetcpm(120/4)\nmaster({ceiling:-12})\na: note("c4").s("sine").gain(8)'))
-  const limited = await page.evaluate(() => studio.listen())
+  await page.evaluate(() => oneTwentyEight.write('// @bars 2\nsetcpm(120/4)\nmaster({ceiling:-12})\na: note("c4").s("sine").gain(8)'))
+  const limited = await page.evaluate(() => oneTwentyEight.listen())
   assert.equal(limited.clipped, false)
   assert.ok(limited.peakDb < 0 && limited.preMaster.peakDb > 0)
   assert.deepEqual(limited.preMaster.clippedBars, [1, 2])
   console.log('Scheduled gates, marked drum strokes and raw overload checks passed')
-  const slug = await page.evaluate(code => studio.create(code), example)
-  assert.equal(await page.evaluate(() => studio.song().slug), slug)
-  const result = await page.evaluate(code => studio.write(code.replace('g2', 'b2')), example)
+  const slug = await page.evaluate(code => oneTwentyEight.create(code), example)
+  assert.equal(await page.evaluate(() => oneTwentyEight.song().slug), slug)
+  const result = await page.evaluate(code => oneTwentyEight.write(code.replace('g2', 'b2')), example)
   console.log('Agent edit', result)
   assert.equal(result.ok, true)
   assert.ok(result.tracks.includes('bass'))
-  const saved = await page.evaluate(() => studio.save())
+  const saved = await page.evaluate(() => oneTwentyEight.save())
   assert.equal(saved.ok, true)
-  const report = await page.evaluate(() => studio.listen())
+  const report = await page.evaluate(() => oneTwentyEight.listen())
   console.log('Offline listen', report)
   assert.equal(report.rmsDbPerBar.length, 2)
   assert.equal(report.silentBars.length, 0)
   assert.equal(report.clipped, false)
-  assert.equal((await decodeShare(await copyLink())).code, await page.evaluate(() => studio.song().code))
+  assert.equal((await decodeShare(await copyLink())).code, await page.evaluate(() => oneTwentyEight.song().code))
   // Compare the same performance, apply the draft, then export that song.
   await click('Mix')
   await page.locator('.strip.master .masterSpacer button').click()
@@ -978,7 +978,7 @@ try {
   await masterRack.getByRole('button', {name: 'Apply to song'}).click()
   await masterRack.waitFor({state: 'hidden'})
   await click('Visual')
-  assert.match(await page.evaluate(() => studio.song().code), /type: 'tape'/)
+  assert.match(await page.evaluate(() => oneTwentyEight.song().code), /type: 'tape'/)
   const download = page.waitForEvent('download')
   await click('Share')
   await page.getByText('Download WAV', {exact: true}).click()
@@ -1005,7 +1005,7 @@ try {
   await page.waitForFunction(() => document.querySelector('video[aria-label="Finished video"]')?.readyState >= 2)
   const [w, h, duration] = await preview.evaluate(v => [v.videoWidth, v.videoHeight, v.duration])
   assert.deepEqual([w, h], [1080, 1080])
-  assert.ok(Math.abs(duration - 240 / (await page.evaluate(() => studio.song().bpm))) < .1)
+  assert.ok(Math.abs(duration - 240 / (await page.evaluate(() => oneTwentyEight.song().bpm))) < .1)
   const movie = page.waitForEvent('download')
   await videoSheet.getByRole('button', {name: /^Download /}).click()
   const file = await movie
@@ -1018,16 +1018,16 @@ try {
   await videoSheet.getByRole('button', {name: 'Done'}).click()
 
   assert.equal(await page.evaluate(async () => {
-    const blob = await studio.audio()
+    const blob = await oneTwentyEight.audio()
     const ctx = new OfflineAudioContext(2, 1, 44100)
     const decoded = await ctx.decodeAudioData(await blob.arrayBuffer())
     return blob.type === 'audio/mpeg' && decoded.duration >= 4 && decoded.getChannelData(0).some(x => Math.abs(x) > .001)
   }), true)
   assert.equal(new URL(page.url()).pathname, '/my/' + slug.slice(3))
   await page.reload()
-  await page.waitForFunction(id => window.studio?.song().slug === id && studio.song().code.includes('b2'), slug)
+  await page.waitForFunction(id => window.oneTwentyEight?.song().slug === id && oneTwentyEight.song().code.includes('b2'), slug)
   await visit('/?song=' + slug)
-  await page.waitForFunction(id => window.studio?.song().slug === id, slug)
+  await page.waitForFunction(id => window.oneTwentyEight?.song().slug === id, slug)
   assert.equal(new URL(page.url()).pathname, '/my/' + slug.slice(3))
   // Supply a real browser-owned directory in place of the OS picker.
   await page.evaluate(async () => {
@@ -1047,20 +1047,20 @@ try {
   const connection = page.getByRole('dialog', {name: 'Connect folder'})
   assert.equal(await connection.getByRole('checkbox', {name: 'Create AGENTS.md'}).isChecked(), false)
   await connection.getByRole('button', {name: 'Connect folder'}).click()
-  await page.waitForFunction(() => studio.list().some(s => s.slug === 'fs:folder-test'))
+  await page.waitForFunction(() => oneTwentyEight.list().some(s => s.slug === 'fs:folder-test'))
   await click('Plugins')
   const folderPlugin = page.locator('.pluginsPanel .folderPlugins .pluginRow').filter({hasText: 'Quiet'})
   await folderPlugin.getByText('Needs approval').waitFor()
-  await page.evaluate(() => studio.ready())
-  assert.equal(await page.evaluate(() => studio.describe('quiet')), null)
+  await page.evaluate(() => oneTwentyEight.ready())
+  assert.equal(await page.evaluate(() => oneTwentyEight.describe('quiet')), null)
   assert.equal(await folderPlugin.getAttribute('draggable'), 'false')
   await page.getByRole('button', {name: 'Enable', exact: true}).click()
   await folderPlugin.getByText('.quiet(.12)', {exact: true}).waitFor()
-  assert.equal(await page.evaluate(() => studio.describe('quiet')?.uses), '// @uses quiet')
-  assert.equal(await page.evaluate(async () => JSON.parse(await studio.docs('plugin:quiet')).id), 'quiet')
+  assert.equal(await page.evaluate(() => oneTwentyEight.describe('quiet')?.uses), '// @uses quiet')
+  assert.equal(await page.evaluate(async () => JSON.parse(await oneTwentyEight.docs('plugin:quiet')).id), 'quiet')
   assert.equal(await folderPlugin.getAttribute('draggable'), 'true')
   await click('Close plugins')
-  await page.evaluate(() => studio.open('fs:folder-test'))
+  await page.evaluate(() => oneTwentyEight.open('fs:folder-test'))
   await mockClipboard()
   await click('Connect your agent')
   assert.equal(await agentMode.inputValue(), 'folder')
@@ -1103,7 +1103,7 @@ try {
   assert.equal(analysisRow.result.slug, 'fs:folder-test')
   assert.equal(analysisRow.result.attacks, 1)
   await page.getByRole('button', {name: 'Open plugin rack for Lead, Quiet'}).waitFor()
-  assert.deepEqual((await page.evaluate(() => studio.listen())).silentBars, [])
+  assert.deepEqual((await page.evaluate(() => oneTwentyEight.listen())).silentBars, [])
   await page.evaluate(async () => {
     const dir = await window.showDirectoryPicker()
     const f = await dir.getFileHandle('folder-test.js')
@@ -1112,31 +1112,31 @@ try {
     await stream.write(code.replace('Folder test', 'Live update'))
     await stream.close()
   })
-  await page.waitForFunction(() => studio.song().title === 'Live update')
-  const folderTake = await page.evaluate(async () => (await studio.history()).versions[0])
+  await page.waitForFunction(() => oneTwentyEight.song().title === 'Live update')
+  const folderTake = await page.evaluate(async () => (await oneTwentyEight.history()).versions[0])
   assert.equal(folderTake.name, 'Before external edit')
   // An agent edit arriving with a browser draft must preserve both versions.
   await page.evaluate(async () => {
-    const code = studio.song().code
-    await studio.write(code.replace('Live update','Browser draft'))
+    const code = oneTwentyEight.song().code
+    await oneTwentyEight.write(code.replace('Live update','Browser draft'))
     const dir = await window.showDirectoryPicker()
     const stream = await (await dir.getFileHandle('folder-test.js')).createWritable()
     await stream.write(code.replace('Live update','External take'))
     await stream.close()
-    if ((await studio.save()).ok) throw new Error('Stale save overwrote an external edit')
+    if ((await oneTwentyEight.save()).ok) throw new Error('Stale save overwrote an external edit')
   })
   await page.getByRole('button',{name:'Load disk version'}).click()
-  await page.waitForFunction(() => studio.song().title === 'External take')
+  await page.waitForFunction(() => oneTwentyEight.song().title === 'External take')
   const recovered = await page.evaluate(async () => {
-    const rows = (await studio.history()).versions
-    await studio.restore(rows.find(v=>v.kind==='discard').id)
+    const rows = (await oneTwentyEight.history()).versions
+    await oneTwentyEight.restore(rows.find(v=>v.kind==='discard').id)
     const dir = await window.showDirectoryPicker()
     const text = await (await (await dir.getFileHandle('folder-test.js')).getFile()).text()
     for (let i=0;i<4;i++) {
-      await studio.write(text.replace('Browser draft','Revision '+i))
-      await studio.save()
+      await oneTwentyEight.write(text.replace('Browser draft','Revision '+i))
+      await oneTwentyEight.save()
     }
-    return {text, versions:(await studio.history()).versions}
+    return {text, versions:(await oneTwentyEight.history()).versions}
   })
   assert.match(recovered.text,/Browser draft/)
   assert.equal(recovered.versions.filter(v=>v.kind==='save').length,1)
@@ -1151,7 +1151,7 @@ try {
     await stream.close()
   })
   await page.getByRole('button', {name: 'Block', exact: true}).click()
-  const blocked = await page.evaluate(() => studio.write(studio.song().code))
+  const blocked = await page.evaluate(() => oneTwentyEight.write(oneTwentyEight.song().code))
   assert.equal(blocked.ok, false)
   assert.match(blocked.error, /needs your OK/)
   console.log('WAV, folder reload and plugin reapproval passed')
@@ -1198,8 +1198,8 @@ try {
   await page.getByLabel('Search sounds').fill('upright')
   assert.equal(await page.locator('.welcome li').count(), 1)
   await page.locator('a[href="/sounds/room-takes"]').click()
-  await page.waitForFunction(() => !!window.studio)
-  assert.equal(await page.evaluate(() => !!studio.song().slug), false)
+  await page.waitForFunction(() => !!window.oneTwentyEight)
+  assert.equal(await page.evaluate(() => !!oneTwentyEight.song().slug), false)
   assert.deepEqual(requests.slice(startCatalog).filter(p => p.startsWith('/packs/')), [])
   await mockClipboard()
   const upright = '// @uses room-takes\nnote("c#4").s("upright").bank("room_takes")'
@@ -1246,7 +1246,7 @@ try {
       const setup = page.locator('.guideSetup')
       await setup.getByText('See the prompt').click()
       await setup.getByLabel('What should your AI make?').fill('Keep the piano')
-      for (const [name, hint] of [['Folder', 'Open a folder'], ['Chrome', 'studio.create'], ['Chat app', 'Paste code']]) {
+      for (const [name, hint] of [['Folder', 'Open a folder'], ['Chrome', 'oneTwentyEight.create'], ['Chat app', 'Paste code']]) {
         await setup.getByRole('radio', {name}).click()
         const text = await setup.locator('pre').innerText()
         assert.ok(text.includes('Keep the piano') && text.includes(hint) && text.includes('https://128.computer/SKILL.md'))
@@ -1266,12 +1266,12 @@ try {
       localStorage.setItem('128.dock', '"sounds"')
     })
     await tab.goto(url + path)
-    await tab.waitForFunction(() => !!window.studio)
+    await tab.waitForFunction(() => !!window.oneTwentyEight)
     return tab
   }
   // A library song needs its own editable file before an agent can work on it.
   const handoffPage = await projectPage('/s/iron-bend')
-  await handoffPage.waitForFunction(() => studio.song().slug === 'iron-bend')
+  await handoffPage.waitForFunction(() => oneTwentyEight.song().slug === 'iron-bend')
   await handoffPage.evaluate(() => {
     window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('My Beats', {create: true})
   })
@@ -1283,7 +1283,7 @@ try {
   await handoffPage.locator('.sidebar').getByText('My Beats', {exact: true}).first().waitFor()
   if (!await folderDialog.isVisible()) await connectAgent.click()
   await folderDialog.getByRole('button', {name: 'Save and open folder copy'}).click()
-  await handoffPage.waitForFunction(() => studio.song().slug?.startsWith('fs:') && studio.song().remix === 'iron-bend')
+  await handoffPage.waitForFunction(() => oneTwentyEight.song().slug?.startsWith('fs:') && oneTwentyEight.song().remix === 'iron-bend')
   await connectAgent.click()
   await folderDialog.getByRole('button', {name: 'Preview', exact: true}).click()
   const folderBrief = await folderDialog.getByLabel('Full prompt').inputValue()
@@ -1291,31 +1291,31 @@ try {
   assert.doesNotMatch(folderBrief, /Current song code/)
   await handoffPage.close()
   const sender = await projectPage('/s/iron-bend')
-  await sender.waitForFunction(() => studio.song().slug === 'iron-bend')
+  await sender.waitForFunction(() => oneTwentyEight.song().slug === 'iron-bend')
   // Remixes keep library credits after a rename, reload and return to source.
-  const template = await sender.evaluate(() => studio.song())
+  const template = await sender.evaluate(() => oneTwentyEight.song())
   await sender.getByRole('button', {name: 'Remix', exact: true}).click()
-  await sender.waitForFunction(() => studio.song().remix === 'iron-bend' && studio.song().slug?.startsWith('my-'))
+  await sender.waitForFunction(() => oneTwentyEight.song().remix === 'iron-bend' && oneTwentyEight.song().slug?.startsWith('my-'))
   const parent = sender.getByRole('link', {name: 'Remix of Iron Bend'})
   assert.equal(await parent.getAttribute('href'), '/s/iron-bend')
-  const copy = await sender.evaluate(() => studio.song())
+  const copy = await sender.evaluate(() => oneTwentyEight.song())
   assert.equal(copy.title, 'Iron Bend (Remix)')
   assert.ok(copy.code.includes(template.code.match(/^\/\/ @by .*$/m)[0]))
-  await sender.evaluate(() => studio.write(studio.song().code.replace('Iron Bend (Remix)', 'After dark')))
-  await sender.evaluate(() => studio.save())
+  await sender.evaluate(() => oneTwentyEight.write(oneTwentyEight.song().code.replace('Iron Bend (Remix)', 'After dark')))
+  await sender.evaluate(() => oneTwentyEight.save())
   await sender.reload()
-  await sender.waitForFunction(() => window.studio?.song().title === 'After dark' && !!studio.song().slug)
+  await sender.waitForFunction(() => window.oneTwentyEight?.song().title === 'After dark' && !!oneTwentyEight.song().slug)
   await parent.click()
-  await sender.waitForFunction(() => studio.song().slug === 'iron-bend')
-  assert.equal(await sender.evaluate(() => studio.song().code), template.code)
+  await sender.waitForFunction(() => oneTwentyEight.song().slug === 'iron-bend')
+  assert.equal(await sender.evaluate(() => oneTwentyEight.song().code), template.code)
   console.log('Remix attribution and original song passed')
-  await sender.evaluate(() => studio.create('// @title Portable\n// @bars 2\nsetcpm(30)\nhit: s("portablehit:0 portablehit:1").bank("mine")'))
+  await sender.evaluate(() => oneTwentyEight.create('// @title Portable\n// @bars 2\nsetcpm(30)\nhit: s("portablehit:0 portablehit:1").bank("mine")'))
   const takes = await Promise.all(['portablehit1', 'portablehit2', 'unrelated'].map(async (name, i) => ({
     name: name + '.wav', mimeType: 'audio/wav', buffer: await readFile(resolve(root, 'packs/room-takes/rtFoot' + i + '.wav')),
   })))
   await sender.locator('.soundsPanel input[type=file]').first().setInputFiles(takes)
-  await sender.waitForFunction(() => studio.sounds('portablehit').length > 0)
-  const original = await sender.evaluate(() => studio.listen())
+  await sender.waitForFunction(() => oneTwentyEight.sounds('portablehit').length > 0)
+  const original = await sender.evaluate(() => oneTwentyEight.listen())
   assert.deepEqual(original.silentBars, [])
   await sender.locator('button[aria-label="Share"]:visible').first().click()
   await sender.getByRole('menuitem', {name: /Export project/}).click()
@@ -1351,14 +1351,14 @@ try {
   await picker.setFiles({name: 'portable.zip', mimeType: 'application/zip', buffer: archive})
   const importing = receiver.getByRole('dialog', {name: 'Import project'})
   await importing.getByText('Review code').click()
-  assert.equal(await receiver.evaluate(() => studio.sounds('portablehit').length), 0)
+  assert.equal(await receiver.evaluate(() => oneTwentyEight.sounds('portablehit').length), 0)
   await importing.getByRole('button', {name: 'Import project'}).click()
-  const opened = () => receiver.waitForFunction(() => window.studio?.song().slug?.startsWith('my-') && studio.song().title === 'Portable')
+  const opened = () => receiver.waitForFunction(() => window.oneTwentyEight?.song().slug?.startsWith('my-') && oneTwentyEight.song().title === 'Portable')
   await opened()
   await receiver.reload()
   await opened()
   await receiver.locator('.soundsPanel').waitFor()
-  assert.deepEqual(await receiver.evaluate(() => studio.listen()), original)
+  assert.deepEqual(await receiver.evaluate(() => oneTwentyEight.listen()), original)
   await receiver.close()
   console.log('Private project ZIP round trip passed')
   // Two folders with the same filename must never share editor drafts.
@@ -1392,7 +1392,7 @@ try {
   await confirmFolder.click()
   const openRow = async (name, title) => {
     await folders.locator('.projectList').getByLabel('Open ' + name + ' song', {exact: true}).click()
-    await folders.waitForFunction(expected => studio.song().slug === 'fs:same' && studio.song().title === expected, title)
+    await folders.waitForFunction(expected => oneTwentyEight.song().slug === 'fs:same' && oneTwentyEight.song().title === expected, title)
   }
   const switchFolder = async name => {
     await tools.getByRole('button', {name: /^Switch folder/}).click()
@@ -1429,9 +1429,9 @@ try {
   await copyFolderPath(tools.locator('.folderPicker'))
   assert.equal(await folders.evaluate(() => window.copiedLink), projectPath)
   await openRow('Projects', 'Projects song')
-  const editDraft = await folders.evaluate(() => studio.write('// @title Unsaved take\nlead: note("c3").s("sine")'))
+  const editDraft = await folders.evaluate(() => oneTwentyEight.write('// @title Unsaved take\nlead: note("c3").s("sine")'))
   assert.equal(editDraft.ok, true, editDraft.error)
-  await folders.waitForFunction(() => studio.song().title === 'Unsaved take')
+  await folders.waitForFunction(() => oneTwentyEight.song().title === 'Unsaved take')
   await folders.goBack()
   await switchFolder('Add a folder…')
   assert.equal(await guideOption.isChecked(), false)

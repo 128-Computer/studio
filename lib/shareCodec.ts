@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The share-link encoding, with no browser globals beyond what Node 22 also
 // has (TextEncoder, CompressionStream, btoa), so the studio (lib/share.ts)
-// and window.studio build the same links.
+// and window.oneTwentyEight build the same links.
 //   <origin>/#t=<title>&s=<deflate-raw, base64url>   (r= is plain UTF-8)
 
 const b64url = (bytes: Uint8Array) => {

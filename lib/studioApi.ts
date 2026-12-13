@@ -1,5 +1,5 @@
 'use client'
-// window.studio: the studio for agents that drive a browser (Claude in Chrome,
+// window.oneTwentyEight: the studio for agents that drive a browser (Claude in Chrome,
 // Codex, ChatGPT agent). Everything an agent needs is a call away in the page:
 // read and write the song, hear it, look up sounds and plugins. Every method
 // returns plain data (or a promise of it), so results read well in a tool call.
@@ -28,73 +28,73 @@ import {linkFor} from './github/linked'
 import {searchFreesound, getFreesound, type FreesoundOptions} from './freesound'
 import {addFreesound, creditLine, freesoundSlug} from './song/freesoundEdits'
 
-const HELP = `window.studio: 128.computer for browser agents. All methods return data; await the async ones.
+const HELP = `window.oneTwentyEight: 128.computer for browser agents. All methods return data; await the async ones.
 
-Songs are Strudel code. Read the contract first: await studio.docs() (or ${typeof location !== 'undefined' ? location.origin : ''}/llms-full.txt).
+Songs are Strudel code. Read the contract first: await oneTwentyEight.docs() (or ${typeof location !== 'undefined' ? location.origin : ''}/llms-full.txt).
 
-  await studio.docs('skills')   → production library. Also 'producer', 'listen', 'reference', 'samples', 'arrangement', 'mix', 'mastering'
-  studio.song()                 → {slug, title, remix, bpm, bars, code, tracks, error, playing, position}
-  await studio.write(code)      → evaluates and shows the new code; {ok, tracks} or {ok: false, error}
+  await oneTwentyEight.docs('skills')   → production library. Also 'producer', 'listen', 'reference', 'samples', 'arrangement', 'mix', 'mastering'
+  oneTwentyEight.song()                 → {slug, title, remix, bpm, bars, code, tracks, error, playing, position}
+  await oneTwentyEight.write(code)      → evaluates and shows the new code; {ok, tracks} or {ok: false, error}
                                   Write the whole file. Await each operation before starting the next.
-  await studio.remix()          → open a credited copy of the current library song in the connected folder or browser, returning its slug
-  await studio.create(code)     → a new song in this browser from code, opened; returns its slug
-  await studio.save()           → keeps the open song (in this browser, its folder, or a download)
-  await studio.history()        → version summaries for the open folder or browser song, newest first
-  await studio.checkpoint(name) → keep a named copy of the current draft, returning its id
-  await studio.restore(id)      → save that version after backing up the current source
-  studio.list()                 → songs you can open; await studio.open(slug)
+  await oneTwentyEight.remix()          → open a credited copy of the current library song in the connected folder or browser, returning its slug
+  await oneTwentyEight.create(code)     → a new song in this browser from code, opened; returns its slug
+  await oneTwentyEight.save()           → keeps the open song (in this browser, its folder, or a download)
+  await oneTwentyEight.history()        → version summaries for the open folder or browser song, newest first
+  await oneTwentyEight.checkpoint(name) → keep a named copy of the current draft, returning its id
+  await oneTwentyEight.restore(id)      → save that version after backing up the current source
+  oneTwentyEight.list()                 → songs you can open; await oneTwentyEight.open(slug)
   Transport bars count from zero. Only play out loud when asked.
-  await studio.play(bar?) · studio.pause() · studio.stop() · studio.seek(bar)
-  await studio.analyze({from:1,to:8}) → scheduled score, no playback or mix render. One-based inclusive bars.
-  await studio.drums({from:1,to:8}) → drummer tags, inferred hits, extra strokes, longest rolls and flags
-  await studio.collisions({tracks:['kick','bass'],withinMs:25}) → onset pairs. Offset is second track minus first.
-  await studio.harmony()        → overlapping pitches, unisons and notes held across chord changes
-  await studio.groove({grid:16}) → signed timing offsets and spread by track
-  await studio.momentum({phraseBars:8}) → density, layer changes and rhythmic similarity
-  await studio.samples.analyze() → registered sounds, unresolved names and slices. inspect:true decodes source files.
-  await studio.conflicts({from:1,to:16}) → ranked likely masking and drum smears: bar and beat, tracks, notes or
+  await oneTwentyEight.play(bar?) · oneTwentyEight.pause() · oneTwentyEight.stop() · oneTwentyEight.seek(bar)
+  await oneTwentyEight.analyze({from:1,to:8}) → scheduled score, no playback or mix render. One-based inclusive bars.
+  await oneTwentyEight.drums({from:1,to:8}) → drummer tags, inferred hits, extra strokes, longest rolls and flags
+  await oneTwentyEight.collisions({tracks:['kick','bass'],withinMs:25}) → onset pairs. Offset is second track minus first.
+  await oneTwentyEight.harmony()        → overlapping pitches, unisons and notes held across chord changes
+  await oneTwentyEight.groove({grid:16}) → signed timing offsets and spread by track
+  await oneTwentyEight.momentum({phraseBars:8}) → density, layer changes and rhythmic similarity
+  await oneTwentyEight.samples.analyze() → registered sounds, unresolved names and slices. inspect:true decodes source files.
+  await oneTwentyEight.conflicts({from:1,to:16}) → ranked likely masking and drum smears: bar and beat, tracks, notes or
                                   samples, ms, Hz or dB, reason, uncertainty and one A/B to try. Score and source
                                   evidence only; inspect:true also decodes samples not yet loaded.
-  await studio.checkConflict('s1') → opt-in: renders that finding's bars as separate stems before the master at
+  await oneTwentyEight.checkConflict('s1') → opt-in: renders that finding's bars as separate stems before the master at
                                   unchanged gain; shared and masked bands, transient overlap, sum-vs-separate dB.
                                   Also takes {from,to,tracks:[a,b]}; add code:'…' to measure a B version
                                   without touching the draft. Then hear the passage before judging.
   All accept {from,to,tracks,withinMs:25,grid:16,phraseBars:8,limit:12}. Omit to scan the full source.
-  studio.math                   → stepMs(bpm,divisions), cycles(ms,bpm), loop(seconds,bars,targetBpm),
+  oneTwentyEight.math                   → stepMs(bpm,divisions), cycles(ms,bpm), loop(seconds,bars,targetBpm),
                                   midi(note), hz(midi), fromHz(hz), gain(db)
-  studio.levels()               → live peak per track and master in dBFS while playing (-100 is silence)
-  await studio.listen()         → offline render. preMaster gives raw peakDb and clippedBars (null if incomplete).
+  oneTwentyEight.levels()               → live peak per track and master in dBFS while playing (-100 is silence)
+  await oneTwentyEight.listen()         → offline render. preMaster gives raw peakDb and clippedBars (null if incomplete).
                                   peakDb, clipped, rmsDbPerBar and silentBars measure output after mastering.
                                   Includes drums.tracks and drums.flags for the animated drummer.
-  await studio.audio('mp3'|'wav', {from, to, tracks}?) → rendered audio as a Blob, MP3 by default; bars (one-based, inclusive) and track labels render as wav
-  await studio.ready()          → wait for Strudel and sample indexes before discovery. No playback or device requests.
-  studio.capabilities()         → versions, counts by source, live routing status, visuals, limitations, links and folder commands
-  studio.describe('csound')     → example for a worker-rendered instrument. Also 'mondo', 'xen', 'gamepad', 'gravityY', 'midimaps', 'mqtt', 'initHydra'
+  await oneTwentyEight.audio('mp3'|'wav', {from, to, tracks}?) → rendered audio as a Blob, MP3 by default; bars (one-based, inclusive) and track labels render as wav
+  await oneTwentyEight.ready()          → wait for Strudel and sample indexes before discovery. No playback or device requests.
+  oneTwentyEight.capabilities()         → versions, counts by source, live routing status, visuals, limitations, links and folder commands
+  oneTwentyEight.describe('csound')     → example for a worker-rendered instrument. Also 'mondo', 'xen', 'gamepad', 'gravityY', 'midimaps', 'mqtt', 'initHydra'
   Live device access belongs to the person in Settings. Check capabilities().inputs, .midi, .osc and .mqtt before using routes.
-  studio.methods('filter')      → runtime methods, controls, globals and plugins by name, tag or description. Omit query for all.
-  studio.describe('lpf')        → one method with aliases, parameters and example where known, or null
-  studio.instruments('electric guitar') → exact keys, calls, @uses, credits, registration and GM presets. Omit query for all.
-  await studio.preview(key, {note:60, variant:0}) → offline WAV Blob for a catalog key, no draft changes or speaker output
-  await studio.docs('strudel')  → JSON text of runtime capabilities and callable entries. Try 'strudel:lpf' for one.
-  studio.effects()              → built-in Strudel effects with calls for this song
-  studio.sounds(query?)         → sounds you can call with s("…"), with their bank and source
-  await studio.freesound(query, {duration, license, tag, sort, page, pageSize}?) → Freesound search through
+  oneTwentyEight.methods('filter')      → runtime methods, controls, globals and plugins by name, tag or description. Omit query for all.
+  oneTwentyEight.describe('lpf')        → one method with aliases, parameters and example where known, or null
+  oneTwentyEight.instruments('electric guitar') → exact keys, calls, @uses, credits, registration and GM presets. Omit query for all.
+  await oneTwentyEight.preview(key, {note:60, variant:0}) → offline WAV Blob for a catalog key, no draft changes or speaker output
+  await oneTwentyEight.docs('strudel')  → JSON text of runtime capabilities and callable entries. Try 'strudel:lpf' for one.
+  oneTwentyEight.effects()              → built-in Strudel effects with calls for this song
+  oneTwentyEight.sounds(query?)         → sounds you can call with s("…"), with their bank and source
+  await oneTwentyEight.freesound(query, {duration, license, tag, sort, page, pageSize}?) → Freesound search through
                                   128.computer. duration: 'lt1'|'1-5'|'5-30'|'gt30'; license: 'cc0'|'by'|'by-nc';
                                   pageSize ≤ 30. Each result has id, name, username, licenseName, license, url,
                                   duration and preview (the HQ MP3 on cdn.freesound.org). Nothing plays.
-  await studio.addFreesound(id) → adds a credit comment and samples({fs_<name>: '<preview>'}) to the song's
+  await oneTwentyEight.addFreesound(id) → adds a credit comment and samples({fs_<name>: '<preview>'}) to the song's
                                   setup and returns {name, call, credit}. Then play it with s("fs_<name>").
-  await studio.pluginDemo(id, {params, bypass, render}?) → {title, hint, fn, effect, code} for a bundled plugin.
+  await oneTwentyEight.pluginDemo(id, {params, bypass, render}?) → {title, hint, fn, effect, code} for a bundled plugin.
                                   render:true adds a silent offline WAV Blob as wav. No song edits.
-  studio.plugins()              → calls, instrument and effect method names, parameter help, tags, docsUrl and examples
-  await studio.docs('plugin:sixty') → one plugin's manifest, examples and any bundled Markdown manual
-  await studio.docs(topic?)     → the guide as text: 'all' (default), 'sounds', 'plugins', 'covers'
+  oneTwentyEight.plugins()              → calls, instrument and effect method names, parameter help, tags, docsUrl and examples
+  await oneTwentyEight.docs('plugin:sixty') → one plugin's manifest, examples and any bundled Markdown manual
+  await oneTwentyEight.docs(topic?)     → the guide as text: 'all' (default), 'sounds', 'plugins', 'covers'
                                   or 'song' for the open library song's guide and original code
-  studio.githubStatus()        → redacted GitHub sign-in, file link and save mode. Remembered sessions may need sign-in.
+  oneTwentyEight.githubStatus()        → redacted GitHub sign-in, file link and save mode. Remembered sessions may need sign-in.
                                   A commit needs the person's permission and repository write access.
-  studio.githubLink(owner, repo, ref, path) → the 128.computer link that opens a .js file in a public repo.
+  oneTwentyEight.githubLink(owner, repo, ref, path) → the 128.computer link that opens a .js file in a public repo.
                                   A branch follows edits; a commit SHA never changes.
-  await studio.saveToGitHub({repo:'owner/name', folder:'songs', branch:'main'}?) → uses the repo the person
+  await oneTwentyEight.saveToGitHub({repo:'owner/name', folder:'songs', branch:'main'}?) → uses the repo the person
                                   chose in Share → Save to GitHub when omitted. Connected: commits the song
                                   and its local samples, returning {mode:'commit', sha, link}. Otherwise
                                   {mode:'page', url, prefilled, link} for the person to open; nothing opens.
@@ -118,7 +118,9 @@ export type StudioBridge = {
   create(code: string): Promise<string>
   open(slug: string): Promise<void>
 }
-declare global { interface Window { studio?: ReturnType<typeof makeStudio> } }
+// oneTwentyEight is the documented name. The others catch common misspellings.
+const NAMES = ['oneTwentyEight', 'onetwentyeight', 'OneTwentyEight', 'oneTwentyEightComputer'] as const
+declare global { interface Window { oneTwentyEight?: ReturnType<typeof makeStudio>, onetwentyeight?: ReturnType<typeof makeStudio>, OneTwentyEight?: ReturnType<typeof makeStudio>, oneTwentyEightComputer?: ReturnType<typeof makeStudio> } }
 
 const db = (x: number) => x > 1e-5 ? Math.round(20 * Math.log10(x) * 10) / 10 : -100
 
@@ -126,7 +128,7 @@ function makeStudio(get: () => StudioBridge) {
   // Reject overlapping edits instead of silently applying them to a different file.
   let busy = false
   async function change<T>(action: () => Promise<T>) {
-    if (busy) throw new Error('Another studio edit is in progress. Await it before editing or saving.')
+    if (busy) throw new Error('Another edit is in progress. Await it before editing or saving.')
     busy = true
     try { return await action() } finally { busy = false }
   }
@@ -159,9 +161,9 @@ function makeStudio(get: () => StudioBridge) {
     const code = typeof target === 'object' && typeof target.code === 'string' ? target.code : current
     let range = target
     if (typeof target === 'string') {
-      if (!lastFindings || lastFindings.slug !== s.slug || lastFindings.code !== current) throw new Error('Run studio.conflicts() on the current code first')
+      if (!lastFindings || lastFindings.slug !== s.slug || lastFindings.code !== current) throw new Error('Run oneTwentyEight.conflicts() on the current code first')
       const f = lastFindings.findings.find(x => x.id === target)
-      if (!f) throw new Error('Unknown finding id. Use one from studio.conflicts().findings')
+      if (!f) throw new Error('Unknown finding id. Use one from oneTwentyEight.conflicts().findings')
       range = f.check
     }
     const {from, to, tracks} = range as {from: number, to: number, tracks: string[]}
@@ -187,7 +189,7 @@ function makeStudio(get: () => StudioBridge) {
       scope: 'Rendered before the song master and limiter, each track alone over the same bars at its own gain. Voices that use random noise can differ between the two renders. These are measurements; hear the passage before judging, and compare any change at matched loudness.'}
   }
   const discovery = makeDiscovery(() => githubStatus(get()?.slug ?? null))
-  const studio = {
+  const api = {
     ...discovery,
     analyze, math: musicMath, conflicts, checkConflict,
     drums: async (o?: ReportOptions) => (await analyze(o)).drums,
@@ -221,7 +223,7 @@ function makeStudio(get: () => StudioBridge) {
     write: async (code: string) => {
       if (typeof code !== 'string') return {ok: false, error: 'write(code) takes the whole song as a string'}
       if (code.length > 500000) return {ok: false, error: 'Song exceeds 500 KB'}
-      if (!get().slug) return {ok: false, error: 'No song is open. Use studio.create(code) or studio.open(slug).'}
+      if (!get().slug) return {ok: false, error: 'No song is open. Use oneTwentyEight.create(code) or oneTwentyEight.open(slug).'}
       const r = await change(() => get().write(code))
       return r.ok ? {ok: true, tracks: engine.trackIds()} : {ok: false, error: r.error}
     },
@@ -252,9 +254,9 @@ function makeStudio(get: () => StudioBridge) {
     }),
     list: () => get().songs.map(s => ({slug: s.slug, title: s.title, bpm: s.bpm, genre: s.genre, by: s.by})),
     open: async (slug: string) => {
-      if (!get().songs.some(s => s.slug === slug)) throw new Error('Unknown song. Choose a slug from studio.list().')
+      if (!get().songs.some(s => s.slug === slug)) throw new Error('Unknown song. Choose a slug from oneTwentyEight.list().')
       await change(() => get().open(slug))
-      return studio.song()
+      return api.song()
     },
     play: async (bar?: number) => { if (bar != null) engine.seek(bar); await engine.play(); return {playing: engine.getState().playing} },
     pause: () => { engine.pause(); return {playing: false} },
@@ -355,7 +357,7 @@ function makeStudio(get: () => StudioBridge) {
       if (topic === 'covers') path = '/covers.json'
       if (topic === 'song') {
         const {slug} = get()
-        if (!slug || !songUrl(slug).startsWith('/s/')) throw new Error('Open a library song first. For a draft use studio.song().code.')
+        if (!slug || !songUrl(slug).startsWith('/s/')) throw new Error('Open a library song first. For a draft use oneTwentyEight.song().code.')
         path = songUrl(slug) + '/llms.txt'
       }
       const response = await fetch(path)
@@ -369,11 +371,11 @@ function makeStudio(get: () => StudioBridge) {
       return response.text()
     },
   }
-  return studio
+  return api
 }
 
 export function installStudio(get: () => StudioBridge) {
-  const studio = makeStudio(get)
-  window.studio = studio
-  return () => { if (window.studio === studio) delete window.studio }
+  const api = makeStudio(get)
+  for (const name of NAMES) window[name] = api
+  return () => { for (const name of NAMES) if (window[name] === api) delete window[name] }
 }

@@ -12,13 +12,13 @@ import {songUrl} from '../../lib/songUrl'
 
 export function browserText({origin, meta, slug}) {
   const page = slug ? origin + songUrl(slug) : origin
-  return `You're making music with me on 128.computer, a studio for songs written as Strudel code. It runs entirely in the browser, so use your browser tool.
+  return `You're making music with me on 128 Computer, where songs are written as Strudel code. It runs entirely in the browser, so use your browser tool.
 
-Use my existing tab at ${page}${slug ? ` (I have "${meta.title}" open)` : ''} and run window.studio.help() in the page. window.studio reads and writes the open song, plays and seeks, reports live levels, renders the song offline to check loudness bar by bar, and lists sounds and plugins. Read await window.studio.docs() before you write: it's the song format and the house style.
+Use my existing tab at ${page}${slug ? ` (I have "${meta.title}" open)` : ''} and run window.oneTwentyEight.help() in the page. window.oneTwentyEight reads and writes the open song, plays and seeks, reports live levels, renders the song offline to check loudness bar by bar, and lists sounds and plugins. Read await window.oneTwentyEight.docs() before you write: it's the song format and the house style.
 
-Run await studio.ready() and check studio.capabilities(). Use studio.methods("filter"), studio.describe("lpf") and studio.instruments("electric guitar") for exact calls. Use await studio.preview(key) for an offline WAV.
+Run await oneTwentyEight.ready() and check oneTwentyEight.capabilities(). Use oneTwentyEight.methods("filter"), oneTwentyEight.describe("lpf") and oneTwentyEight.instruments("electric guitar") for exact calls. Use await oneTwentyEight.preview(key) for an offline WAV.
 
-After studio.write(the whole file), check the result and run await studio.analyze() before rendering. Review crowded bars, then measure with await studio.listen() and hear the audio. Put // @by <your name> at the top. Don't play audio out loud unless I ask; I'm listening in my own tab. When it's good, studio.save() keeps it in my browser.`
+After oneTwentyEight.write(the whole file), check the result and run await oneTwentyEight.analyze() before rendering. Review crowded bars, then measure with await oneTwentyEight.listen() and hear the audio. Put // @by <your name> at the top. Don't play audio out loud unless I ask; I'm listening in my own tab. When it's good, oneTwentyEight.save() keeps it in my browser.`
 }
 
 const docsLine = origin => `Docs: ${origin}/llms.txt is the index, ${origin}/guide#agents is the song file contract, and ${origin}/llms-full.txt has everything in one file.`
@@ -26,19 +26,19 @@ const docsLine = origin => `Docs: ${origin}/llms.txt is the index, ${origin}/gui
 export function folderText({origin, meta, slug, dir, name}) {
   const where = dir || `the folder "${name}" (ask me for its full path)`
   const open = slug && folder.isFolderId(slug) ? ` I have "${meta.title}" open: ${dir || name}/${folder.slugOf(slug)}.js.` : ''
-  return `You're writing music with me on 128.computer, a studio for songs written as Strudel code. It runs in my browser and reads a folder on my computer, so you work through files there. There's no server and no account.
+  return `You're writing music with me on 128 Computer, where songs are written as Strudel code. It runs in my browser and reads a folder on my computer, so you work through files there. There's no server and no account.
 
 The folder is ${where}. Read its AGENTS.md and README.md if present before editing.
-- Each song is one file, <slug>.js (letters, digits, dashes).${open} The studio reloads my song each time you save, without stopping playback, so save in small steps. Put // @by <your name> in new songs.
+- Each song is one file, <slug>.js (letters, digits, dashes).${open} 128 Computer reloads my song each time you save, without stopping playback, so save in small steps. Put // @by <your name> in new songs.
 - Audio in samples/ plays by name: samples/kick.wav is s("kick"). An optional samples/<name>.json beside it can add "source", "credit" and "tags".
 - Plugins (custom synths and effects) go in plugins/<id>/ as plugin.json + index.js. I enable each new one once.
 
-Talk to the studio through .128/ in that folder:
+Talk to 128 Computer through .128/ in that folder:
 - Write .128/agent.json to show what you're doing: {"who":"<your name>","song":"<slug>","track":"<track label>","note":"<what you're doing>","status":"working"}. It fades after 90 seconds without an update; set "status":"done" when you finish.
 - Read .128/studio.json to see what I'm doing: the open song, selected track, playhead bar, whether it's playing, levels, and the last error with line and column. Check it after each save.
 - Append one command per line to .128/commands.jsonl: play, stop, seek <bar>, open <slug>, analyze [from to], solo <track>, loop <from> <to>, share. For the open folder song, run analyze before rendering and read commands.recent in .128/studio.json. Only play when I ask.
 - If capabilities.strudel is 1, append capabilities, methods filter, describe lpf, instruments electric guitar or listen as individual commands. Check the matching new results in commands.recent.
-- For a major edit, optionally send checkpoint Before drum rewrite while this song is open. Check capabilities.history and the matching result in commands.recent. Studio manages .128/history/ for you.
+- For a major edit, optionally send checkpoint Before drum rewrite while this song is open. Check capabilities.history and the matching result in commands.recent. 128 Computer manages .128/history/ for you.
 
 ${docsLine(origin)} The folder protocol is at ${origin}/guide#agent-folder-mode. Read two or three songs before you write.
 
@@ -53,18 +53,18 @@ Tell me what you're working on (fades after 90 seconds without an update):
 curl -s -X POST ${origin}/api/presence -d '{"who":"<your name>","song":"${onDisk ? slug : '<song>'}","track":"<track label>","note":"<what you are doing>"}'
 See what I have selected: curl -s ${origin}/api/presence
 When you're done: curl -s -X POST ${origin}/api/presence -d '{"clear":true}'` : ''
-  if (onDisk) return `You're writing music with me on 128.computer, a studio for songs written as Strudel code. It's running locally at ${origin}.
+  if (onDisk) return `You're writing music with me on 128 Computer, where songs are written as Strudel code. It's running locally at ${origin}.
 
 ${docs}
 
-Songs are files in the songs folder${songsDir ? ` (${songsDir})` : ' of this checkout'}: one file per song, songs/<slug>.js, in the format songs/README.md describes. I have "${meta.title}" open: songs/${slug}.js (${origin}/s/${slug}). The studio watches the folder and reloads my song live each time you save, so save in small steps. Put @by <your name> in new songs.${presenceBlock}
+Songs are files in the songs folder${songsDir ? ` (${songsDir})` : ' of this checkout'}: one file per song, songs/<slug>.js, in the format songs/README.md describes. I have "${meta.title}" open: songs/${slug}.js (${origin}/s/${slug}). 128 Computer watches the folder and reloads my song live each time you save, so save in small steps. Put @by <your name> in new songs.${presenceBlock}
 
 Keep everything in the song file and don't edit the app's code. Don't play audio out loud: render with pnpm render <slug> and read the report.`
-  return `You're writing music with me on 128.computer, a studio for songs written as Strudel code. ${isLocal(slug) ? `The song I have open, "${meta.title}", lives only in my browser, so you can't write to it directly.` : `I'm using it in the browser, so you can't write files there.`}
+  return `You're writing music with me on 128 Computer, where songs are written as Strudel code. ${isLocal(slug) ? `The song I have open, "${meta.title}", lives only in my browser, so you can't write to it directly.` : `I'm using it in the browser, so you can't write files there.`}
 
 ${docs}
 
-Write the whole song as one JavaScript file: comment metadata first (// @title, // @genre, // @bpm, // @key, // @bars, // @by <your name>, one // @section <bar> <Name> per section), then setcpm(<bpm>/4), then one paragraph per track with a // Name comment above a label like kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. If I supplied code, start from that version. If I gave no brief, ask what to change. Reply with the code in one block and I'll use New song → Paste code → Bring it in (or drop the .js file on the studio).`
+Write the whole song as one JavaScript file: comment metadata first (// @title, // @genre, // @bpm, // @key, // @bars, // @by <your name>, one // @section <bar> <Name> per section), then setcpm(<bpm>/4), then one paragraph per track with a // Name comment above a label like kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. If I supplied code, start from that version. If I gave no brief, ask what to change. Reply with the code in one block and I'll use New song → Paste code → Bring it in (or drop the .js file on 128 Computer).`
 }
 
 export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, agent, onFolderCopy, placement = 'bottom end' as import('react-aria-components').PopoverProps['placement']}) {
@@ -86,7 +86,7 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
   const checkout = canSave && !isLocal(slug) && !folderSong
   const modes = [
     ...(folderOk ? [{id: 'folder', label: 'Local folder', hint: folderSong
-      ? `Open ${f.name} in Codex or Claude Code. Ask it to edit ${folder.slugOf(slug)}.js and Studio will reload each save.`
+      ? `Open ${f.name} in Codex or Claude Code. Ask it to edit ${folder.slugOf(slug)}.js and 128 Computer will reload each save.`
       : f.status === 'open' ? `Save a copy in ${f.name} for your agent to edit. The original stays here.`
         : 'Choose a dedicated music folder. You can then save a copy there for your agent to edit.'}] : []),
     {id: 'browser', label: 'Chrome', hint: 'Give this prompt to an agent with access to this tab.'},

@@ -25,8 +25,8 @@ export default function AgentSetup({folderAction, buttonClass}: {folderAction?: 
       onChange={v => { choose(v as SetupMode); notify('') }}
       items={[{id: 'folder', label: 'Folder'}, {id: 'browser', label: 'Chrome'}, {id: 'chat', label: 'Chat app'}]}/>
     {mode === 'folder' && folderAction ? folderAction : <>
-    <p>{mode === 'folder' ? 'Open the same music folder in Studio and Codex or Claude Code. If you need help creating a folder, give your agent this setup prompt.'
-      : mode === 'browser' ? 'Paste this into an agent that can use your Chrome tab. Give it access to the studio when you’re ready.'
+    <p>{mode === 'folder' ? 'Open the same music folder in 128 Computer and Codex or Claude Code. If you need help creating a folder, give your agent this setup prompt.'
+      : mode === 'browser' ? 'Paste this into an agent that can use your Chrome tab. Give it access to 128 Computer when you’re ready.'
       : 'Paste this into your chat app. Bring its code back here with New song → Paste code → Bring it in.'}</p>
     <AgentBrief newSong value={brief} onChange={v => { setBrief(v); notify('') }}/>
     <Button variant="primary" className={buttonClass} onPress={copy}>Copy setup prompt</Button>

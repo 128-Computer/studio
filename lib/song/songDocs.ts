@@ -37,7 +37,7 @@ export function songLlms(slug: string, code: string, hasLinerNotes = false) {
   if (m.facts.uses.length) lines.push('', '## Plugins', '', `This song loads ${m.facts.uses.map(u => `\`${u}\``).join(', ')} (\`// @uses\`). Their manifests are at ${SITE_URL}/plugins.json.`)
   lines.push('', '## Working on this song', '',
     `- To remix it, fetch the source, keep the header format, change \`@title\`, and add yourself to \`@by\` (for example \`// @by ${m.by ? m.by + ', ' : ''}<your name> (remix)\`).`,
-    `- In a connected folder, save it as \`<new-slug>.js\`. With a browser tool, open ${SITE_URL}/s/${slug} and call \`window.studio.help()\`, then \`studio.create(code)\` for your version.`,
+    `- In a connected folder, save it as \`<new-slug>.js\`. With a browser tool, open ${SITE_URL}/s/${slug} and call \`window.oneTwentyEight.help()\`, then \`oneTwentyEight.create(code)\` for your version.`,
     '- Change one track at a time and keep the bar count and sections in step with `@bars` and `@section`.',
     '', '## Code', '', '```js', code.trimEnd(), '```', '')
   return lines.join('\n')

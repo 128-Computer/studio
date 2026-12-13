@@ -46,7 +46,7 @@ export default async function About() {
         <div>
           <p>When you press play, your browser runs a little program written in <a href="https://strudel.cc">Strudel</a>, a live-coding language for music. Change one number and you can hear the difference on the next beat.</p>
           {ironBend && <p>Open <a href="/s/iron-bend">Iron Bend</a> and switch to Code. Find the kick drum line <code>kick: lane('kick',1.103).hpf(26)</code> and drag <code>1.103</code> to the left. Listen for the point where the wheels start to sound louder than the drum.</p>}
-          <p>Explore the <a href="/sounds">sounds</a> and <a href="/plugins">plugins</a>, or follow the <a href="/guide">studio guide</a> to make your first remix.</p>
+          <p>Explore the <a href="/sounds">sounds</a> and <a href="/plugins">plugins</a>, or follow the <a href="/guide">guide</a> to make your first remix.</p>
         </div>
       </section>
 
@@ -62,8 +62,8 @@ export default async function About() {
       <section className={styles.row} id="source">
         <h2>Open source</h2>
         <div>
-          <p>Browse the <a href={SOURCE_URL || 'https://github.com/128-Computer/studio'}>studio code</a> and <a href="https://github.com/128-Computer/library">sound library</a> on GitHub. You can <a href="/guide#contribute">contribute a plugin or sound pack</a> or share a song with the <a href="/community">community</a>.</p>
-          {process.env.NEXT_PUBLIC_BUNDLED_SOURCE === '1' && <p>Download the <a href="/source/128-computer.tar.gz" download>studio source archive</a> and <a href="/source/room-takes.tar.gz" download>Room Takes samples</a>.</p>}
+          <p>Browse the <a href={SOURCE_URL || 'https://github.com/128-Computer/studio'}>128 Computer code</a> and <a href="https://github.com/128-Computer/library">sound library</a> on GitHub. You can <a href="/guide#contribute">contribute a plugin or sound pack</a> or share a song with the <a href="/community">community</a>.</p>
+          {process.env.NEXT_PUBLIC_BUNDLED_SOURCE === '1' && <p>Download the <a href="/source/128-computer.tar.gz" download>source archive</a> and <a href="/source/room-takes.tar.gz" download>Room Takes samples</a>.</p>}
         </div>
       </section>
 

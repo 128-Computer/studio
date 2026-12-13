@@ -158,7 +158,7 @@ export function RackUnits({t, theme, onPopOut = undefined}) {
           </button>}
           <PluginHelp plugin={u.plugin}/>
           <PopOut spec={{track:t.id, unit:u.key, theme}} name={label(u)} track={t.name} onOpen={onPopOut}/>
-          <button type="button" className={css.barButton} onClick={open} aria-label={`Open ${label(u)} on ${t.name} in a window`} title="Float inside Studio">
+          <button type="button" className={css.barButton} onClick={open} aria-label={`Open ${label(u)} on ${t.name} in a window`} title="Float inside 128 Computer">
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 1.5h7v7h-7zM1.5 4v6.5H8M4 3.5h6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </button>
           <button type="button" className={css.barButton} onClick={remove} aria-label={`Remove ${label(u)} from ${t.name}`} title="Remove">
@@ -239,7 +239,7 @@ function Win({w, plugin, narrow, title, sub, children, onUndo, onRemove, onToggl
     <header className={css.titlebar} onPointerDown={drag}>
       <i/><strong>{title}</strong><span>{sub}</span><span className={css.grow}/>
       {plugin && <PluginHelp plugin={plugin}/>}
-      {popup ? <button type="button" className={css.winButton + ' ' + css.returnButton} title="Return to Studio" onClick={() => dockWindow(w.key)}>Dock</button>
+      {popup ? <button type="button" className={css.winButton + ' ' + css.returnButton} title="Return to 128 Computer" onClick={() => dockWindow(w.key)}>Dock</button>
         : plugin && <PopOut spec={w} name={title} track={sub} floating/>}
       <button type="button" className={css.winButton} onClick={onUndo} disabled={!canUndo()} aria-label="Undo plugin edit" title="Undo (⌘Z)">
         <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><path d="M4.5 2 1.5 5l3 3M2 5h6a3.5 3.5 0 0 1 0 7H5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>

@@ -6,9 +6,9 @@ For file agents, unzip into a dedicated folder and point the agent to SKILL.md. 
 
 Tools are optional. Listening clips use Python 3, ffmpeg and ffprobe. Phrase analysis adds NumPy and SciPy. The score checker uses Node and executes the song. Only run it on trusted local code. Review scripts before use. A model needs audio input to hear any of these files.
 
-For an eight-bar test, open **New song → Choose file…** and select [First light](first-light.js). Check that the kick drops out for bar 4 and returns with the hat on bar 5. The studio loads the Room Takes pack for this example.
+For an eight-bar test, open **New song → Choose file…** and select [First light](first-light.js). Check that the kick drops out for bar 4 and returns with the hat on bar 5. 128 Computer loads the Room Takes pack for this example.
 
-With access to the tab, run `await studio.ready()` once. Check `studio.capabilities()`, find calls with `studio.methods("filter")`, read `studio.describe("lpf")` and search `studio.instruments("electric guitar")`. Use the returned call and any `uses` header. `await studio.preview(key)` returns a WAV without playing aloud or changing the song. With folder access, check `capabilities.strudel` in `.128/studio.json`, append `capabilities`, `describe lpf`, `instruments electric guitar` or `listen` as individual lines to `.128/commands.jsonl`, and read the matching new `commands.recent` results. Without a connection, consult the [Strudel reference](https://128.computer/strudel-reference.json) and [sound calls](https://128.computer/sounds.txt).
+With access to the tab, run `await oneTwentyEight.ready()` once. Check `oneTwentyEight.capabilities()`, find calls with `oneTwentyEight.methods("filter")`, read `oneTwentyEight.describe("lpf")` and search `oneTwentyEight.instruments("electric guitar")`. Use the returned call and any `uses` header. `await oneTwentyEight.preview(key)` returns a WAV without playing aloud or changing the song. With folder access, check `capabilities.strudel` in `.128/studio.json`, append `capabilities`, `describe lpf`, `instruments electric guitar` or `listen` as individual lines to `.128/commands.jsonl`, and read the matching new `commands.recent` results. Without a connection, consult the [Strudel reference](https://128.computer/strudel-reference.json) and [sound calls](https://128.computer/sounds.txt).
 
 ## One edit in [Iron Bend](https://128.computer/s/iron-bend)
 
@@ -44,11 +44,11 @@ Open the [tour](https://128.computer/?tour=1) in desktop Chrome or Edge and choo
 
 ![Folder setup for writing a song in a shared local music folder](../guide/setup.png)
 
-Choose **Open a folder** and select a dedicated music folder. **Create AGENTS.md** is optional. Preview the instructions before you connect. Studio keeps any existing file.
+Choose **Open a folder** and select a dedicated music folder. **Create AGENTS.md** is optional. Preview the instructions before you connect. 128 Computer keeps any existing file.
 
 ![Connect Music Projects dialog with Create AGENTS.md unchecked](../guide/folder.png)
 
-Name your song and choose **Create empty song**. Open the same folder in Codex or Claude Code. Ask it to edit the new file by name. Studio reloads the song on save.
+Name your song and choose **Create empty song**. Open the same folder in Codex or Claude Code. Ask it to edit the new file by name. 128 Computer reloads the song on save.
 
 For a chat app, open the sparkle button in the song toolbar and choose **Chat app**. Ask for one change, such as “Drop the kick for bars 7 and 8. Bring it back on bar 9.” **Copy prompt + code** includes the current song. Review it before sharing.
 
@@ -60,11 +60,11 @@ To try the reply, choose **New song → Paste code**. Paste only the JavaScript,
 
 ## Check GitHub without publishing
 
-In the studio tab, call `studio.githubStatus()`. A connected account can save a commit with permission. A remembered login may need to reconnect. The file agent equivalent is `capabilities.github` in the connected folder’s `.128/studio.json`. Check the snapshot time. Neither check proves write access.
+In the 128 Computer tab, call `oneTwentyEight.githubStatus()`. A connected account can save a commit with permission. A remembered login may need to reconnect. The file agent equivalent is `capabilities.github` in the connected folder’s `.128/studio.json`. Check the snapshot time. Neither check proves write access.
 
 Two optional tools are included. Review them first.
 
-- **MCP** — configure a local stdio server with command `python3` and two arguments, the absolute path to [github-status.py](github-status.py) and the absolute path to the connected music folder. Call `github_status` with no arguments. It reads the last studio snapshot only.
+- **MCP** — configure a local stdio server with command `python3` and two arguments, the absolute path to [github-status.py](github-status.py) and the absolute path to the connected music folder. Call `github_status` with no arguments. It reads the last 128 Computer snapshot only.
 - **Chrome** — in Manage Extensions, turn on Developer mode and choose Load unpacked. Select the extracted `skills/github-extension` folder. Open the extension on a 128.computer song tab for a read-only connection summary.
 
 Neither tool signs you in or sends your files anywhere. Only publish when the person asks you to.

@@ -77,7 +77,7 @@ const folderNote = f => `
 
 The folder ${f.path ? `is ${f.path}` : `is called "${f.name}" (ask me for its full path)`}. Read AGENTS.md and README.md there if present. Its .128/ directory is how we talk: write .128/agent.json ({"who":"<your name>","song":"<slug>","track":"<track label>","note":"<what you're doing>","status":"working"}) to show what you're doing, and read .128/studio.json after each save to see whether the song ran (error has line and column).`
 
-const filePrompt = (file, origin) => `Write a song for 128.computer, a studio for songs written as Strudel code. The song is the file ${file}. It's open in the studio now, and every time you save it I hear the change.
+const filePrompt = (file, origin) => `Write a song for 128 Computer, where songs are written as Strudel code. The song is the file ${file}. It's open in 128 Computer now, and every time you save it I hear the change.
 
 First read ${origin}/llms.txt and the song format it links to, and look at one or two songs in the same folder. Then write the song into that file: comment metadata (// @title, // @genre, // @bpm, // @key, // @bars, // @section <bar> <Name>), setcpm(<bpm>/4), then one labelled track per instrument with a // Name comment above it. Build it up in steps and save after each one so I can listen along.`
 
@@ -96,7 +96,7 @@ export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, 
       <div className="emptySongDrop">
         <Sticker name="drop" size={96} tilt={-8} live/>
         <h2>Write with your agent</h2>
-        <p>Open <b>{folder?.name ?? 'this checkout'}</b> in Codex or Claude Code. Ask it to edit <code>{folder ? file.slice(file.lastIndexOf('/') + 1) : `songs/${slug}.js`}</code>. Studio reloads each save.</p>
+        <p>Open <b>{folder?.name ?? 'this checkout'}</b> in Codex or Claude Code. Ask it to edit <code>{folder ? file.slice(file.lastIndexOf('/') + 1) : `songs/${slug}.js`}</code>. 128 Computer reloads each save.</p>
         <AgentBrief newSong value={brief} onChange={changeBrief}/>
         <div className="emptySongActions">
           <Button variant="primary" onPress={() => navigator.clipboard.writeText(prompt).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) })}><Icon name="code" size={14}/>{copied ? 'Copied' : 'Copy prompt'}</Button>

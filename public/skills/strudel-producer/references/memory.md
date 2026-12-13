@@ -1,6 +1,6 @@
 # Optional project memory
 
-When the user wants their agent to remember preferences, use plain Markdown in their chosen music folder. Read existing notes first. Append only confirmed observations and keep conflicting instructions scoped to their song. Never store secrets, private recordings or inferred personal details. The studio does not load these notes for an agent. In chat, offer a short reusable summary instead.
+When the user wants their agent to remember preferences, use plain Markdown in their chosen music folder. Read existing notes first. Append only confirmed observations and keep conflicting instructions scoped to their song. Never store secrets, private recordings or inferred personal details. 128 Computer does not load these notes for an agent. In chat, offer a short reusable summary instead.
 
 - `.128/preferences.md` — What to keep across songs, when it applies, an example and any exceptions.
 - `.128/references.md` — Recording and version, time range heard, technique, evidence and a new idea to try.

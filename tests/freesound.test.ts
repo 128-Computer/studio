@@ -100,7 +100,7 @@ test('the handler refuses, explains and caches', async () => {
   assert.deepEqual([r.status, r.body.error], [403, 'origin'])
   r = await read(await handle(req('/api/freesound/search?query=a', {}), env, fetcher({})))
   assert.deepEqual([r.status, r.body.error, r.cache], [403, 'origin', 'no-store'])
-  assert.ok(r.body.message.includes('window.studio.freesound(query)'))
+  assert.ok(r.body.message.includes('window.oneTwentyEight.freesound(query)'))
   assert.ok(r.body.message.includes('/sounds.json'))
   assert.equal(calls.length, 0)
   r = await read(await handle(req('/api/freesound/search?query=a'), {}, fetcher({})))

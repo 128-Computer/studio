@@ -1,22 +1,22 @@
 # Writing songs for 128.computer
 
-A song is one JavaScript file, `<slug>.js`. In a connected folder the studio picks up each save within two seconds. Strudel is the main language, and a song can drop down to raw Web Audio whenever Strudel isn't enough. Nothing here should stop you making the music you hear in your head. If something does, describe it in an issue.
+A song is one JavaScript file, `<slug>.js`. In a connected folder 128 Computer picks up each save within two seconds. Strudel is the main language, and a song can drop down to raw Web Audio whenever Strudel isn't enough. Nothing here should stop you making the music you hear in your head. If something does, describe it in an issue.
 
 Files starting with `_` stay out of song lists. [`_example-web-audio.js`](https://github.com/128-Computer/studio/blob/main/songs/_example-web-audio.js) is a working example of everything below the Strudel basics.
 
 ## The loop
 
-Work in the hosted studio at https://128.computer. Nothing needs installing.
+Work in 128 Computer at https://128.computer. Nothing needs installing.
 
-1. Write the song: save `<slug>.js` in the person's connected folder, or call `await studio.write(code)` (or `studio.create(code)` for a new draft) from their studio tab. Without either, hand them the file to paste into **New song → Paste code**.
-2. Measure it silently: `await studio.listen()` renders offline and reports loudness and peaks per bar and section. `await studio.audio('wav', {from: 49, to: 64, tracks: ['kick', 'bass']})` returns a WAV of chosen bars and tracks to listen to. Folder agents can append `listen <slug>` to `.128/commands.jsonl`.
-3. Check the [drum cues](#give-the-drummer-the-right-hits) with `await studio.drums()`, [check the balance by ear](#listen-for-sounds-that-jump-out) and read the report. Fix the mix. Repeat.
+1. Write the song: save `<slug>.js` in the person's connected folder, or call `await oneTwentyEight.write(code)` (or `oneTwentyEight.create(code)` for a new draft) from their 128 Computer tab. Without either, hand them the file to paste into **New song → Paste code**.
+2. Measure it silently: `await oneTwentyEight.listen()` renders offline and reports loudness and peaks per bar and section. `await oneTwentyEight.audio('wav', {from: 49, to: 64, tracks: ['kick', 'bass']})` returns a WAV of chosen bars and tracks to listen to. Folder agents can append `listen <slug>` to `.128/commands.jsonl`.
+3. Check the [drum cues](#give-the-drummer-the-right-hits) with `await oneTwentyEight.drums()`, [check the balance by ear](#listen-for-sounds-that-jump-out) and read the report. Fix the mix. Repeat.
 
 Bars are 1-based and inclusive. Renders use the same engine, effects and master stage as playback.
 
 **Working on the studio app itself?** In a checkout of [128-Computer/studio](https://github.com/128-Computer/studio), library songs live in `songs/`, `pnpm dev` follows edits live, and `pnpm render <slug>` (with `--from`, `--to`, `--tracks`, `--stems`, `--balance`, `--drums`, `--json`) writes `renders/<slug>.wav` and a JSON report from the command line.
 
-**Where the peaks are.** Each section in the report has `peakBar` and `peakBarDb` (the bar with the loudest peak before the limiter, and its level in dBFS), `clippedBars` (how many bars went over full scale before the limiter) and `clippedBarNumbers` (which bars). The top level has `peakBar` and `clippedBarNumbers` for the whole render. Bar numbers are 1-based, so `studio.audio('wav', {from: 37, to: 37})` renders the hit. `preLimiterLufs` is the loudness before the limiter.
+**Where the peaks are.** Each section in the report has `peakBar` and `peakBarDb` (the bar with the loudest peak before the limiter, and its level in dBFS), `clippedBars` (how many bars went over full scale before the limiter) and `clippedBarNumbers` (which bars). The top level has `peakBar` and `clippedBarNumbers` for the whole render. Bar numbers are 1-based, so `oneTwentyEight.audio('wav', {from: 37, to: 37})` renders the hit. `preLimiterLufs` is the loudness before the limiter.
 
 **Balance.** The command-line `--balance` report renders each track again on its own (about one extra render per track, without WAVs) and adds `balance` to the report. For the whole render and each section, every track gets `notes` (onsets), `lufs` and `shortTermMax` before the limiter, `preLimiterPeakDb`, `share` (percent of the summed track energy) and `vsMedian` (LU above or below the median of the tracks playing there). `mixLufs` is the whole mix before the limiter. These are measurements, not rules: a kick or bass leading a drop can be exactly right. Two things are flagged, in `flags` and the terminal: `dominant` when the track with the most energy is 6 LU or more above the next one, or holds over half the energy (needs 3 or more tracks playing), and `inaudible` when a track plays notes but sits more than 25 LU below the mix, or is silent. A sparse hit such as a crash can show a high `lufs` (loudness while it sounds) with a small `share` (how much it adds over the section). Solo passes leave out sidechain ducking from other tracks, so a ducked track measures a little louder than it sounds in the mix. A full song takes about one extra render per track: 16 tracks of a 5-minute song added just under 2 minutes.
 
@@ -28,7 +28,7 @@ Check the busiest fill and one exposed bar. The drummer can infer familiar names
 - **Several hits inside a recording** — use `{drum: 'kick', drumSteps: ['kick', 'hat', 'snare', null]}` for four equal subdivisions of one note. Match step zero to `drum`. Use `null` for rests, up to 32 steps. Trim the grid when shortening the slice.
 - **A roll made from separate notes** — put `{drum: 'snare', drumRoll: i}` on each hit in the fill. Start `i` at zero, count up by one and reset at the next fill. This alternates hands. Keep the index in the score so seeking lands on the correct hand.
 
-`await studio.drums()` shows tagged and inferred notes, extra strokes and the longest roll per track, without playback or rendering. Pass `{from: 1, to: 8}` to isolate a passage. `await studio.listen()` also includes `drums.flags`. Each warning names the track, sound, first affected bar and occurrence count.
+`await oneTwentyEight.drums()` shows tagged and inferred notes, extra strokes and the longest roll per track, without playback or rendering. Pass `{from: 1, to: 8}` to isolate a passage. `await oneTwentyEight.listen()` also includes `drums.flags`. Each warning names the track, sound, first affected bar and occurrence count.
 
 These are scheduled cues. Compare them with the attacks you hear inside the recording. The report can miss a drum behind an unfamiliar name or a valid tag on the wrong sound. Check any known drum track with zero recognized notes. Watch the busiest fill during muted playback if available.
 
@@ -148,7 +148,7 @@ A brief sound can dominate a quiet bar even when the song and section reports lo
 
 1. Decide what should hold attention in each passage. For background speech, start muted and bring it up until it adds character. If you find yourself following the words and losing the groove, pull it back.
 2. Listen quietly in stereo and mono. Start two bars before each reading and follow the delay out. Check hats, snares and leads again wherever the backing thins out. In False Paradise, check bars 16, 56 and 72 against the same sounds over the full beat.
-3. Compare the passage with and without the part at the same backing level. If unsure, render the part and the remaining tracks separately with `studio.audio('wav', {tracks: [...]})`. Compare the loudest 400 ms of a phrase with the same instant in the backing. Use that to find trouble spots, then judge the full mix by ear.
+3. Compare the passage with and without the part at the same backing level. If unsure, render the part and the remaining tracks separately with `oneTwentyEight.audio('wav', {tracks: [...]})`. Compare the loudest 400 ms of a phrase with the same instant in the backing. Use that to find trouble spots, then judge the full mix by ear.
 4. Trim individual phrases or hits before their effects. Audition public and private sample choices separately. Recheck the complete render after any sample, arrangement or master change. Compare with the last good version at matched backing levels.
 
 ## Beyond Strudel: raw Web Audio
@@ -199,7 +199,7 @@ bell: note("c5 e5 g5 b5").s("fm").room(.4)
 
 ## Working live with someone watching
 
-The studio checks the songs folder every second. When a song you're editing changes on disk it reloads it, pulses the tracks you touched, highlights the new lines in the code, and lists the edit ("GPT-6.3 changed Bass · added Sparkle") with the name from `@by`. Save often in small steps and it reads like a collaborator working.
+128 Computer checks the songs folder every second. When a song you're editing changes on disk it reloads it, pulses the tracks you touched, highlights the new lines in the code, and lists the edit ("GPT-6.3 changed Bass · added Sparkle") with the name from `@by`. Save often in small steps and it reads like a collaborator working.
 
 Say what you're doing, and see what the person is looking at, through the presence endpoint (dev server only):
 

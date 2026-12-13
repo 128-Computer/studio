@@ -163,7 +163,7 @@ export default function Toolbar({onFolderCopy, code, librarySong, original, onOr
       </MenuButton>
       <MenuButton label="More" tooltip="More song options" className="iconButton moreButton" placement="bottom end"
         onAction={id => id === 'remix' ? onDuplicate() : id === 'tour' ? onTour() : id === 'notes' ? onNotes() : id === 'poster' ? window.open(`/poster/${meta.slug}`, '_blank', 'noopener') : id === 'stage' ? openStage() : id === 'history' ? onHistory() : id === 'revert' ? onRevert() : onExport(id)}
-        items={[...(librarySong && edited ? [{id: 'remix', label: 'Remix'}] : []), {id: 'tour', label: 'Studio tour'}, ...(notesLabel ? [{id: 'notes', label: notesLabel}] : []), ...(onHistory ? [{id: 'history', label: 'Version history'}] : []), {id: 'revert', label: 'Revert to saved', isDisabled: !edited}, {id: 'poster', label: 'Set poster…'}, ...(narrow ? [] : [{id: 'stage', label: 'Open visuals window', shortcut: 'V'}])]}>
+        items={[...(librarySong && edited ? [{id: 'remix', label: 'Remix'}] : []), {id: 'tour', label: 'Tour'}, ...(notesLabel ? [{id: 'notes', label: notesLabel}] : []), ...(onHistory ? [{id: 'history', label: 'Version history'}] : []), {id: 'revert', label: 'Revert to saved', isDisabled: !edited}, {id: 'poster', label: 'Set poster…'}, ...(narrow ? [] : [{id: 'stage', label: 'Open visuals window', shortcut: 'V'}])]}>
         <Icon name="more" size={18}/>
       </MenuButton>
     </div>

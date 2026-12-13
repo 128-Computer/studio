@@ -4,7 +4,7 @@
 // it works on the static site. Every <slug>.js in the folder is a song,
 // samples/ holds audio, and .128/ is how an agent and the studio talk:
 //   .128/agent.json      written by the agent: who, song, track, note, status
-//   .128/studio.json     written here when something changes: what the person sees
+//   .128/oneTwentyEight.json     written here when something changes: what the person sees
 //   .128/commands.jsonl  appended by the agent, run here once each
 //   .128/history/        one JSON file per song, maintained by Studio
 //   .128/trash/          deleted songs and plugins, so they can be restored
@@ -89,7 +89,7 @@ const remember = async () => {
 
 export const supported = () => typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function' && !isGuest()
 
-// Called once by the studio. Restores the last folder if the browser still
+// Called once by the oneTwentyEight. Restores the last folder if the browser still
 // allows it; otherwise offers "Reconnect" (a click is needed to ask again).
 export async function start() {
   if (H.started || typeof window === 'undefined') return
@@ -252,7 +252,7 @@ async function connect(handle) {
   try {
     const meta = await dir('.128', true)
     if (H.offset == null) {
-      const prev = await readJson(meta, 'studio.json')
+      const prev = await readJson(meta, 'oneTwentyEight.json')
       H.offset = prev?.commands?.offset ?? (await size(meta, 'commands.jsonl'))
     }
     await scan(true)
@@ -267,14 +267,14 @@ async function connect(handle) {
 // ─── One studio per folder ───────────────────────────────────
 
 // Every open tab follows the folder, but only the one used last writes
-// studio.json and runs commands, so two tabs never both obey "play".
+// oneTwentyEight.json and runs commands, so two tabs never both obey "play".
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('128-folder') : null
 H.tab ??= Math.random().toString(36).slice(2)
 H.leader ??= false
 async function lead() {
   if (!H.dir || document.visibilityState !== 'visible') return
   if (!H.leader) {
-    const prev = await dir('.128', false).then(m => m && readJson(m, 'studio.json')).catch(() => null)
+    const prev = await dir('.128', false).then(m => m && readJson(m, 'oneTwentyEight.json')).catch(() => null)
     H.offset = Math.max(H.offset ?? 0, prev?.commands?.offset ?? 0)
     H.lastStudio = ''
   }
@@ -584,7 +584,7 @@ export function parseCommand(line) {
   return {cmd: cmd.toLowerCase(), args}
 }
 
-// Runs a command against the studio. ctx: {open(id), tracks, songs}.
+// Runs a command against the oneTwentyEight. ctx: {open(id), tracks, songs}.
 export async function runCommand({cmd, args, song = undefined, offset = 0, limit = 12}, ctx) {
   const n = i => { const v = Number(args[i]); if (!Number.isFinite(v) || v < 1) throw new Error(`${cmd} needs a bar number (from 1)`); return v }
   const track = () => {
@@ -593,55 +593,55 @@ export async function runCommand({cmd, args, song = undefined, offset = 0, limit
     if (!q || !t) throw new Error(`no track "${args[0] ?? ''}" (tracks: ${ctx.tracks.map(t => t.id).join(', ')})`)
     return t
   }
-  if (lookupCommands.includes(cmd)) return lookup(window.studio, cmd, args.join(' '), offset, limit)
+  if (lookupCommands.includes(cmd)) return lookup(window.oneTwentyEight, cmd, args.join(' '), offset, limit)
   switch (cmd) {
     case 'listen': case 'checkpoint': case 'history': case 'restore': {
-      const studio = window.studio
-      const slug = studio?.song().slug
+      const oneTwentyEight = window.oneTwentyEight
+      const slug = oneTwentyEight?.song().slug
       if (!isFolderId(slug) || !H.files.has(slugOf(slug)) || (song && slugOf(String(song)) !== slugOf(slug))) {
         throw new Error('Open the intended song in this folder first')
       }
-      if (cmd === 'history') return studio.history()
-      if (studio.song().code !== H.files.get(slugOf(slug)).text) {
-        throw new Error('Studio has a different draft. Wait for the reload or resolve unsaved edits first.')
+      if (cmd === 'history') return oneTwentyEight.history()
+      if (oneTwentyEight.song().code !== H.files.get(slugOf(slug)).text) {
+        throw new Error('128 Computer has a different draft. Wait for the reload or resolve unsaved edits first.')
       }
       if (cmd === 'listen') {
-        const directory = H.dir, code = studio.song().code
-        const {peakDb, clipped, preMaster, silentBars, rmsDbPerBar} = await studio.listen()
-        if (directory !== H.dir || studio.song().slug !== slug || studio.song().code !== code || H.files.get(slugOf(slug))?.text !== code)
+        const directory = H.dir, code = oneTwentyEight.song().code
+        const {peakDb, clipped, preMaster, silentBars, rmsDbPerBar} = await oneTwentyEight.listen()
+        if (directory !== H.dir || oneTwentyEight.song().slug !== slug || oneTwentyEight.song().code !== code || H.files.get(slugOf(slug))?.text !== code)
           throw new Error('The connected song changed')
         return {slug, peakDb, clipped, preMaster, silentBars, rmsDbPerBar}
       }
       if (cmd === 'restore') {
-        const result = await studio.restore(args[0])
+        const result = await oneTwentyEight.restore(args[0])
         if (!result.ok) throw new Error(result.error)
         return result
       }
-      return studio.checkpoint(args.join(' '))
+      return oneTwentyEight.checkpoint(args.join(' '))
     }
     case 'analyze': {
-      const studio = window.studio
-      const slug = studio?.song().slug
+      const oneTwentyEight = window.oneTwentyEight
+      const slug = oneTwentyEight?.song().slug
       if (!isFolderId(slug) || !S.songs.some(s => s.slug === slug)) throw new Error('Open a song in this connected folder first')
       const directory = H.dir
-      const report = await studio.analyze({from: args.length ? n(0) : 1, to: args.length > 1 ? n(1) : undefined,
+      const report = await oneTwentyEight.analyze({from: args.length ? n(0) : 1, to: args.length > 1 ? n(1) : undefined,
         tracks: args.length > 2 ? args.slice(2) : undefined, limit: 4})
       if (directory !== H.dir || report.slug !== slug) throw new Error('The connected song changed')
       return report
     }
     case 'conflicts': case 'check': {
-      const studio = window.studio
-      const slug = studio?.song().slug
+      const oneTwentyEight = window.oneTwentyEight
+      const slug = oneTwentyEight?.song().slug
       if (!isFolderId(slug) || !S.songs.some(s => s.slug === slug)) throw new Error('Open a song in this connected folder first')
       const directory = H.dir
       const report = cmd === 'conflicts'
-        ? await studio.conflicts({from: args.length ? n(0) : 1, to: args.length > 1 ? n(1) : undefined, inspect: args.includes('inspect')})
-        : await studio.checkConflict(args.length >= 4 ? {from: n(0), to: n(1), tracks: args.slice(2, 4)} : args[0])
-      if (directory !== H.dir || studio.song().slug !== slug) throw new Error('The connected song changed')
+        ? await oneTwentyEight.conflicts({from: args.length ? n(0) : 1, to: args.length > 1 ? n(1) : undefined, inspect: args.includes('inspect')})
+        : await oneTwentyEight.checkConflict(args.length >= 4 ? {from: n(0), to: n(1), tracks: args.slice(2, 4)} : args[0])
+      if (directory !== H.dir || oneTwentyEight.song().slug !== slug) throw new Error('The connected song changed')
       return report
     }
     case 'play':
-      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) throw new Error('the browser only plays after the person clicks in the studio once')
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) throw new Error('the browser only plays after the person clicks in 128 Computer once')
       await Promise.race([engine.play(), new Promise(r => setTimeout(r, 2000))])
       return engine.getState().playing ? 'playing' : 'the browser is waiting for a click before it can play'
     case 'pause': engine.pause(); return 'paused'
@@ -677,7 +677,7 @@ export async function runCommand({cmd, args, song = undefined, offset = 0, limit
   }
 }
 
-// ─── Studio state: .128/studio.json ──────────────────────────
+// ─── Studio state: .128/oneTwentyEight.json ──────────────────────────
 
 // The studio passes what it knows (song, title, track, view, error); the
 // playhead and levels are read here.
@@ -739,7 +739,7 @@ async function writeStudio() {
   if (json === H.lastStudio) return
   H.lastStudio = json
   const meta = await dir('.128', true)
-  await writeText(meta, 'studio.json', JSON.stringify({...s, at: Date.now()}, null, 2) + '\n')
+  await writeText(meta, 'oneTwentyEight.json', JSON.stringify({...s, at: Date.now()}, null, 2) + '\n')
 }
 
 // ─── Samples: samples/ ───────────────────────────────────────

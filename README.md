@@ -2,11 +2,11 @@
 
 **A free music studio where every song is code, and you bring your own AI.**
 
-[**Open the studio →**](https://128.computer) · [Guide](https://128.computer/guide) · [Community](https://128.computer/community) · [Skills for agents](https://github.com/128-Computer/skills)
+[**Open 128 Computer →**](https://128.computer) · [Guide](https://128.computer/guide) · [Community](https://128.computer/community) · [Skills for agents](https://github.com/128-Computer/skills)
 
-![Tension Wire open in the 128.computer studio: 23 tracks laid out by section, with the library in the sidebar](docs/screenshot.jpg)
+![Tension Wire open in 128 Computer: 23 tracks laid out by section, with the library in the sidebar](docs/screenshot.jpg)
 
-Songs on 128.computer are [Strudel](https://strudel.cc) programs: one JavaScript file per song, with a labelled pattern for each track. The studio plays that file and shows it as an arrangement, a mixer and an editor. Change the code, by hand or with your agent, and the song updates while you listen.
+Songs on 128.computer are [Strudel](https://strudel.cc) programs: one JavaScript file per song, with a labelled pattern for each track. 128 Computer plays that file and shows it as an arrangement, a mixer and an editor. Change the code, by hand or with your agent, and the song updates while you listen.
 
 ## Always free
 
@@ -14,10 +14,10 @@ Songs on 128.computer are [Strudel](https://strudel.cc) programs: one JavaScript
 
 ## What you can do
 
-- **Write music with your agent.** Connect a folder and your coding agent (Claude Code, Codex, Cursor or another) edits the song files while the studio reloads them live. Agents with browser access can drive the studio directly through `window.studio`: render bars in silence, measure levels, find sounds, export audio.
+- **Write music with your agent.** Connect a folder and your coding agent (Claude Code, Codex, Cursor or another) edits the song files while 128 Computer reloads them live. Agents with browser access can drive 128 Computer directly through `window.oneTwentyEight`: render bars in silence, measure levels, find sounds, export audio.
 - **See and shape the song.** Arrange by section, solo and mute tracks, drag numbers and notes in the code, add plugins with real faces, and hear the master stage the way it will export.
 - **Use real sounds.** Sound packs, Freesound search and your own samples, all called from code with `s("name")`.
-- **Share safely.** Share a song as a link, an embed or a WAV or MP3. Songs from other people open in a separate guest studio at play.128.computer, away from your songs, folders and GitHub.
+- **Share safely.** Share a song as a link, an embed or a WAV or MP3. Songs from other people open in a separate guest window at play.128.computer, away from your songs, folders and GitHub.
 - **Save to GitHub.** Sign in with GitHub to keep songs in your own repository, which stays yours.
 
 ## A song
@@ -39,7 +39,7 @@ bass: note("<c2 c2 eb2 g1>").s("sawtooth").lpf(400)
 
 ## For agents
 
-Start with [the agent guide](lib/agent-guide.md). In a studio tab, `window.studio.help()` lists everything an agent can call. The site publishes `/llms.txt`, a guide for every song at `/s/<slug>/llms.txt`, and exact calls for every sound and plugin in `/sounds.json` and `/plugins.json`. The [skills](https://github.com/128-Computer/skills) add songwriting, mixing, mastering and listening workflows:
+Start with [the agent guide](lib/agent-guide.md). In a 128 Computer tab, `window.oneTwentyEight.help()` lists everything an agent can call. The site publishes `/llms.txt`, a guide for every song at `/s/<slug>/llms.txt`, and exact calls for every sound and plugin in `/sounds.json` and `/plugins.json`. The [skills](https://github.com/128-Computer/skills) add songwriting, mixing, mastering and listening workflows:
 
 ```sh
 npx skills add 128-Computer/skills
@@ -52,7 +52,7 @@ Songs and plugins run JavaScript in the page. Read code before you run it, and c
 | Repository | What's in it |
 |---|---|
 | [studio](https://github.com/128-Computer/studio) | This app |
-| [library](https://github.com/128-Computer/library) | The studio's own songs, sound packs and plugins. Pack audio is served from it. |
+| [library](https://github.com/128-Computer/library) | 128 Computer’s own songs, sound packs and plugins. Pack audio is served from it. |
 | [skills](https://github.com/128-Computer/skills) | Agent skills for making music here |
 | [community](https://github.com/128-Computer/community) | Songs picked for the community page, and how to suggest one |
 
@@ -69,10 +69,10 @@ pnpm install --frozen-lockfile --prefer-offline
 pnpm dev      # http://127.0.0.1:3128
 pnpm check    # types, tests and catalog
 pnpm gate     # also builds and verifies the static export
-pnpm smoke    # clicks through the studio in muted Chrome (advisory)
+pnpm smoke    # clicks through 128 Computer in muted Chrome (advisory)
 ```
 
-While `pnpm dev` runs, the studio picks up new and changed files in `songs/` within a second. `pnpm render <slug>` renders a song to WAV with a loudness report, through the same engine and master stage as the browser.
+While `pnpm dev` runs, 128 Computer picks up new and changed files in `songs/` within a second. `pnpm render <slug>` renders a song to WAV with a loudness report, through the same engine and master stage as the browser.
 
 The live site is a static export (`pnpm build` writes `out/`). Files ending in `.dev.ts` are routes only in development: they save songs to disk and serve local sound packs.
 
@@ -80,14 +80,14 @@ The live site is a static export (`pnpm build` writes `out/`). Files ending in `
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, the sitemap and llms.txt. Defaults to `https://128.computer`. |
 | `NEXT_PUBLIC_SOURCE_URL` | Link to this repository, shown on the About page. |
-| `NEXT_PUBLIC_DONATE_URL` | Tip link shown in the studio and on About. Unset hides it. |
+| `NEXT_PUBLIC_DONATE_URL` | Tip link shown in 128 Computer and on About. Unset hides it. |
 | `NEXT_PUBLIC_PACK_CDN` | Where pack audio is served from. Releases use the library's GitHub Pages; unset serves `/packs/`. |
 
 ```
-app/          routes: the studio (/, /s/<slug>), guide, about, embeds, llms.txt
+app/          routes: 128 Computer (/, /s/<slug>), guide, about, embeds, llms.txt
 components/   React views and shared React Aria primitives in ui/
 lib/          engine (Strudel and superdough), master stage, render, song parsing, storage
-songs/        the studio's own songs
+songs/        128 Computer’s own songs
 packs/        sound packs
 plugins/      plugins with manifests and faces
 scripts/      rendering, catalog checks, packaging and browser tests

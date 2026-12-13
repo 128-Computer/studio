@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// One entry point for the Share sheet and window.studio: commit directly when
+// One entry point for the Share sheet and window.oneTwentyEight: commit directly when
 // one-click GitHub is connected, otherwise plan GitHub's own prefilled page.
 import type {PrivateSound} from '../storage/project.ts'
 import {planSave, songSlug, songPath, type RepoTarget, type SavePlan} from './links.ts'

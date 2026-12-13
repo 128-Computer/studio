@@ -1,12 +1,12 @@
 # Add a plugin or a sound pack
 
-Use a plugin to change a pattern or synthesize sound. Use a pack to group recorded audio. Browse the public directories at [Sounds](https://128.computer/sounds) and [Plugins](https://128.computer/plugins). Share a pack at `/sounds/<id>` or a plugin at `/plugins/<id>`. For machine-readable entries, start with `/sounds.json` and `/plugins.json` to see what already exists. A browser agent can call `studio.sounds('kick')` and `studio.plugins()`.
+Use a plugin to change a pattern or synthesize sound. Use a pack to group recorded audio. Browse the public directories at [Sounds](https://128.computer/sounds) and [Plugins](https://128.computer/plugins). Share a pack at `/sounds/<id>` or a plugin at `/plugins/<id>`. For machine-readable entries, start with `/sounds.json` and `/plugins.json` to see what already exists. A browser agent can call `oneTwentyEight.sounds('kick')` and `oneTwentyEight.plugins()`.
 
 Both directories use the published IDs in `catalog.json`. The plugin page gets controls and examples from its manifest. To include a static preview, save a WebP screenshot of the rack face at `public/plugin-faces/<id>.webp`, then run `pnpm images` to write its right-sized copies. Update both when the face changes. Sound previews use the pack’s own sample map and load only when played.
 
 ## Strudel instruments, devices and visuals
 
-For an agent, start with `await studio.ready()`. Use `studio.methods("filter")`, `studio.describe("lpf")` and `studio.instruments("electric guitar")` for available calls. `await studio.preview(key)` renders a WAV without changing the draft. Check `studio.capabilities()` for loaded banks, approved folder plugins and live device status. The static reference at `/strudel-reference.json` comes from installed package docs. Folder agents can append `capabilities` to `.128/commands.jsonl` and read `commands.recent` in `.128/studio.json`.
+For an agent, start with `await oneTwentyEight.ready()`. Use `oneTwentyEight.methods("filter")`, `oneTwentyEight.describe("lpf")` and `oneTwentyEight.instruments("electric guitar")` for available calls. `await oneTwentyEight.preview(key)` renders a WAV without changing the draft. Check `oneTwentyEight.capabilities()` for loaded banks, approved folder plugins and live device status. The static reference at `/strudel-reference.json` comes from installed package docs. Folder agents can append `capabilities` to `.128/commands.jsonl` and read `commands.recent` in `.128/studio.json`.
 
 In Sounds, choose General MIDI or VCSL and select an instrument for credits, its exact call and a preview. Choose a General MIDI preset before using Add track or copying the code. The selected preset travels with the call. Samples need a network connection on first use. The same player handles preview, playback and audio in WAV, MP3 and video exports.
 
@@ -15,9 +15,9 @@ guitar: note("d2 f2 [a2 c3] d3").s("gm_electric_guitar_clean").n(0).pianoroll()
 harp: note("d4 a4").s("harp").bank("vcsl")._spiral()
 ```
 
-Use Code for the main drawing. Authored inline widgets appear by default unless previously hidden. Press W to toggle them. Place the caret inside a call to see a hint and press F1 or select the hint for examples and parameters. Open Visuals with V and select Strudel to project the drawing. For Hydra, put `await initHydra()` followed by `osc(10, .2, .5).rotate(.5).out()` in the song header. This loads the local WebGL synth on demand. Use `H(sine)` for pattern modulation. The studio controls the canvas and clock. Pass `detectAudio:true` to read the master spectrum as `a.fft` without microphone access. With `feedStrudel:1`, `src(s0)` reads the native drawings. Video exports use the visual selected in the export sheet.
+Use Code for the main drawing. Authored inline widgets appear by default unless previously hidden. Press W to toggle them. Place the caret inside a call to see a hint and press F1 or select the hint for examples and parameters. Open Visuals with V and select Strudel to project the drawing. For Hydra, put `await initHydra()` followed by `osc(10, .2, .5).rotate(.5).out()` in the song header. This loads the local WebGL synth on demand. Use `H(sine)` for pattern modulation. 128 Computer controls the canvas and clock. Pass `detectAudio:true` to read the master spectrum as `a.fft` without microphone access. With `feedStrudel:1`, `src(s0)` reads the native drawings. Video exports use the visual selected in the export sheet.
 
-In your own studio, open Settings → Devices. Click Enable MIDI and choose input and output ports. These routes last for this tab. Only select devices you want the running song to access. Input and external routes are live only. Rendered audio uses zero for incoming CC and skips MIDI and OSC output tracks.
+In 128 Computer, open Settings → Devices. Click Enable MIDI and choose input and output ports. These routes last for this tab. Only select devices you want the running song to access. Input and external routes are live only. Rendered audio uses zero for incoming CC and skips MIDI and OSC output tracks.
 
 ```javascript
 const cc = await midin()
@@ -30,7 +30,7 @@ The keyboard duration is in cycles. CC values run from 0 to 1. Output supports n
 
 Gamepads and motion are opt-in. Use `gamepad(0).x1` for a centered 0–1 control, `tglA` for a toggle, or `gravityY` for device tilt. `enableMotion()` reports the current setting. MQTT uses one WebSocket broker and publish topic selected in Settings. Use `.mqtt()` for that route. The broker URL, credentials and client ID belong in Settings. Only secure WebSockets or loopback sockets are accepted. Pause or stop clears scheduled messages.
 
-Uzu, mridangam and wavetable samples are fetched on demand. Select Uzu explicitly with `s("bd rim oh").bank("uzu")`. Existing bare sample names retain their original registrations. Drum aliases include `TR909` and `TR707`. Use `studio.instruments("wavetable")` for the active tables.
+Uzu, mridangam and wavetable samples are fetched on demand. Select Uzu explicitly with `s("bd rim oh").bank("uzu")`. Existing bare sample names retain their original registrations. Drum aliases include `TR909` and `TR707`. Use `oneTwentyEight.instruments("wavetable")` for the active tables.
 
 ## Optional Strudel languages
 
@@ -41,7 +41,7 @@ hats: mondo`s hh*8`
 bell: i("0 2 4").xen("19edo").s("sine")
 ```
 
-For Csound, read `studio.describe("csound").example` or run `describe csound` in the command panel. Load an inline orchestra with the `loadCsound` template or call `await loadOrc(url)` with a trusted orchestra. Csound 7 runs in a worker fetched from jsDelivr with a pinned SHA-384 digest. Each note is rendered to stereo PCM before entering the mixer, including in offline renders. There is no direct route to speakers. Use self-contained notes up to 60 seconds. Csound instruments that require continuous global state, persistent buses, real-time inputs or external files are outside this integration. Cache misses can introduce latency on first playback.
+For Csound, read `oneTwentyEight.describe("csound").example` or run `describe csound` in the command panel. Load an inline orchestra with the `loadCsound` template or call `await loadOrc(url)` with a trusted orchestra. Csound 7 runs in a worker fetched from jsDelivr with a pinned SHA-384 digest. Each note is rendered to stereo PCM before entering the mixer, including in offline renders. There is no direct route to speakers. Use self-contained notes up to 60 seconds. Csound instruments that require continuous global state, persistent buses, real-time inputs or external files are outside this integration. Cache misses can introduce latency on first playback.
 
 ## A gain control in two files
 
@@ -74,7 +74,7 @@ export default function setup({chain}) {
 }
 ```
 
-Use it in a song. The @uses line belongs above the first statement. `@1` selects a compatible major version. The studio reports a mismatch before running setup.
+Use it in a song. The @uses line belongs above the first statement. `@1` selects a compatible major version. 128 Computer reports a mismatch before running setup.
 
 ```js
 // @title Quiet test
@@ -87,13 +87,13 @@ setcpm(120/4)
 lead: note("a3 c4").s("sine").quiet(.1)
 ```
 
-The Studio Plugins sidebar lists folder plugins under the connected folder’s name. Review the code and enable the plugin when prompted. Use **Review** to reopen the prompt. Once enabled, drag an effect onto a track or add it to the selected track. A bundled plugin takes precedence over a folder copy with the same ID. Changing either file requires approval again. In the studio tab, call `await studio.listen()` and check both bars for audio. In a checkout, add a reviewed plugin to `catalog.json` before building. Run `pnpm check:catalog` to diagnose invalid ids, missing files and parameter bounds.
+The Plugins sidebar lists folder plugins under the connected folder’s name. Review the code and enable the plugin when prompted. Use **Review** to reopen the prompt. Once enabled, drag an effect onto a track or add it to the selected track. A bundled plugin takes precedence over a folder copy with the same ID. Changing either file requires approval again. In the 128 Computer tab, call `await oneTwentyEight.listen()` and check both bars for audio. In a checkout, add a reviewed plugin to `catalog.json` before building. Run `pnpm check:catalog` to diagnose invalid ids, missing files and parameter bounds.
 
 The setup API also exposes `sound` for instruments, `worklet` for DSP, `effect` for per-voice processing and `register` for Pattern functions. See [LoFi](../plugins/lofi/index.js) for a chain and [Fold Synth](../plugins/fold-synth/index.js) for an instrument. A bundled plugin can supply `face.jsx` and `art/`. The typed manifest lives in `lib/contracts.ts` and the loader in `lib/extensions/plugins.ts`.
 
 ### Plugin windows
 
-In the rack, the diagonal arrow opens a resizable browser window. The overlapping rectangles float the panel inside Studio. You can also detach a floating panel from its title bar. **Dock** brings it back. Allow pop-ups for this site if the browser blocks them. Keep the studio open to run the audio engine. Switching songs closes its plugin windows.
+In the rack, the diagonal arrow opens a resizable browser window. The overlapping rectangles float the panel inside Studio. You can also detach a floating panel from its title bar. **Dock** brings it back. Allow pop-ups for this site if the browser blocks them. Keep 128 Computer open to run the audio engine. Switching songs closes its plugin windows.
 
 Use the face's `frame` subscription for animation. It follows the window that displays the face. For custom DOM work, use the element's `ownerDocument` and its `defaultView`.
 
@@ -115,15 +115,15 @@ The first event supplies `processorOptions` with `params`, the absolute start fr
 
 ## Help and examples
 
-All documentation fields are optional. Add them to `plugin.json` so the same text reaches the studio, the plugin page and agents.
+All documentation fields are optional. Add them to `plugin.json` so the same text reaches 128 Computer, the plugin page and agents.
 
 - `description` tells a musician what the plugin does. Add a short `description` to each parameter for the control tooltip and reference table.
 - `tags` is a list of search terms, such as `["chorus", "stereo"]`.
 - `docs` accepts an HTTPS URL or a site path such as `/guide#effects`. A published plugin can also use `"docs": "./README.md"` to include a Markdown manual on its page. Keep the file beside `plugin.json`. Use a regular, nonempty file with a simple name ending in `.md`. See [Sixty](../plugins/sixty/README.md). The build includes the manual in the public source archive. Use a web link for a connected folder.
 - `homepage` links to the project from its page. It accepts an HTTPS URL or a site path.
-- `examples` is a list of objects with a `title`, runnable `code` and an optional `description`. Include the `@uses` line. Each example gets its own **Try in studio** and **Copy** actions. The original `example` string still works. It appears first as **Quick start** unless the same code already has a title.
+- `examples` is a list of objects with a `title`, runnable `code` and an optional `description`. Include the `@uses` line. Each example gets its own **Try in 128 Computer** and **Copy** actions. The original `example` string still works. It appears first as **Quick start** unless the same code already has a title.
 
-The **?** link in the plugin browser, rack and floating window opens the manual. For published plugins without `docs`, it opens `/plugins/<id>`. Both `studio.plugins()` and `/plugins.json` provide the resolved `docsUrl` and the combined list of examples. Read one entry with `JSON.parse(await studio.docs('plugin:sixty'))`. A bundled manual appears in `manual` as Markdown. External manuals stay links.
+The **?** link in the plugin browser, rack and floating window opens the manual. For published plugins without `docs`, it opens `/plugins/<id>`. Both `oneTwentyEight.plugins()` and `/plugins.json` provide the resolved `docsUrl` and the combined list of examples. Read one entry with `JSON.parse(await oneTwentyEight.docs('plugin:sixty'))`. A bundled manual appears in `manual` as Markdown. External manuals stay links.
 
 ## Animate a cover with the sticker engine
 

@@ -31,56 +31,56 @@ try {
     }
   })
   await page.goto(site)
-  await page.waitForFunction(() => window.studio)
+  await page.waitForFunction(() => window.oneTwentyEight)
   await page.getByRole('button', {name: 'Skip', exact: true}).click()
-  const status = await page.evaluate(() => studio.ready())
+  const status = await page.evaluate(() => oneTwentyEight.ready())
   assert.ok(status.ready && status.manifestLoaded && !status.guest && !status.midi.enabled && !status.osc.connected)
-  assert.deepEqual(status.github, await page.evaluate(() => studio.githubStatus()))
+  assert.deepEqual(status.github, await page.evaluate(() => oneTwentyEight.githubStatus()))
   assert.equal(status.github.connected, false)
   assert.deepEqual(Object.keys(status.github).sort(), ['connected', 'enabled', 'hasTarget', 'linked', 'saveMode', 'session'])
   assert.equal(status.instruments.gm, 125)
   assert.ok(status.instruments.vcsl > 0 && status.instruments.pack > 0)
   console.log(status.methods, 'runtime entries', status.instruments)
   const checks = await page.evaluate(async () => {
-    const a = studio.capabilities()
-    const reference = JSON.parse(await studio.docs('strudel'))
-    const guitar = studio.instruments('electric guitar').find(r => r.key === 'gm_electric_guitar_clean')
+    const a = oneTwentyEight.capabilities()
+    const reference = JSON.parse(await oneTwentyEight.docs('strudel'))
+    const guitar = oneTwentyEight.instruments('electric guitar').find(r => r.key === 'gm_electric_guitar_clean')
     const names = [...a.visuals.methods, ...a.visuals.inline, ...a.midi.calls, ...a.inputs.calls, ...a.inputs.motionSignals, ...a.mqtt.calls, ...a.notation.calls, ...a.csound.calls, 'initHydra', 'H', 'osc', 'slider',
       'arrange', 'jux', 'setcpm', 'setcps', 'master', 'pack', 'packBase', 'samples', 'sound', 'worklet', 'cutoff', 's', 'note']
     return {
-      missing: names.filter(name => !studio.describe(name)),
-      help: studio.help().includes('studio.instruments') && studio.methods('filter').some(m => m.name === 'lpf'),
-      docs: JSON.parse(await studio.docs('strudel:lpf')).name === studio.describe('.lpf()').name &&
-        reference.methods.length === a.methods && !studio.describe('constructor') && studio.describe('sysex').routed && !a.midi.sysex && !a.inputs.motion && !a.inputs.gamepad && !a.mqtt.connected,
-      plugins: studio.methods().some(e => e.kind === 'plugin' && e.uses && e.example) &&
-        studio.plugins().some(p => p.id === 'fold-synth' && p.instruments.includes('foldvoice') && p.effects.includes('fold')) &&
-        studio.describe('fretboard').role === 'instrument' && studio.describe('backline').role === 'effect',
+      missing: names.filter(name => !oneTwentyEight.describe(name)),
+      help: oneTwentyEight.help().includes('oneTwentyEight.instruments') && oneTwentyEight.methods('filter').some(m => m.name === 'lpf'),
+      docs: JSON.parse(await oneTwentyEight.docs('strudel:lpf')).name === oneTwentyEight.describe('.lpf()').name &&
+        reference.methods.length === a.methods && !oneTwentyEight.describe('constructor') && oneTwentyEight.describe('sysex').routed && !a.midi.sysex && !a.inputs.motion && !a.inputs.gamepad && !a.mqtt.connected,
+      plugins: oneTwentyEight.methods().some(e => e.kind === 'plugin' && e.uses && e.example) &&
+        oneTwentyEight.plugins().some(p => p.id === 'fold-synth' && p.instruments.includes('foldvoice') && p.effects.includes('fold')) &&
+        oneTwentyEight.describe('fretboard').role === 'instrument' && oneTwentyEight.describe('backline').role === 'effect',
       preset: guitar.registered && guitar.presets.length > 1 && guitar.license && guitar.credit && guitar.call.includes(guitar.key),
-      sounds: (await studio.docs('sounds')).startsWith('# 128.computer sounds\n'),
-      skills: (await studio.docs('samples')).includes('studio.preview') && (await studio.docs()).includes('studio.ready()'),
+      sounds: (await oneTwentyEight.docs('sounds')).startsWith('# 128.computer sounds\n'),
+      skills: (await oneTwentyEight.docs('samples')).includes('oneTwentyEight.preview') && (await oneTwentyEight.docs()).includes('oneTwentyEight.ready()'),
     }
   })
   assert.deepEqual(checks, {missing: [], help: true, docs: true, plugins: true, preset: true, sounds: true, skills: true})
   const demo = await page.evaluate(async () => {
-    const before = studio.song().code
-    const examples = JSON.parse(await studio.docs('plugins'))
-    const wet = await studio.pluginDemo('glacier', {render: true})
-    const dry = await studio.pluginDemo('glacier', {bypass: true, render: true})
-    return examples.every(p => p.demo?.code && studio.plugins().some(m => m.id === p.id && m.demo?.code === p.demo.code))
-      && await window.peak(wet.wav) > .001 && await window.peak(dry.wav) > .001 && before === studio.song().code
+    const before = oneTwentyEight.song().code
+    const examples = JSON.parse(await oneTwentyEight.docs('plugins'))
+    const wet = await oneTwentyEight.pluginDemo('glacier', {render: true})
+    const dry = await oneTwentyEight.pluginDemo('glacier', {bypass: true, render: true})
+    return examples.every(p => p.demo?.code && oneTwentyEight.plugins().some(m => m.id === p.id && m.demo?.code === p.demo.code))
+      && await window.peak(wet.wav) > .001 && await window.peak(dry.wav) > .001 && before === oneTwentyEight.song().code
   })
   assert.ok(demo, 'plugin examples and isolated processed sample renders')
-  await assert.rejects(page.evaluate(() => studio.preview('not_a_real_key')), /exact key/)
-  await assert.rejects(page.evaluate(() => studio.preview('gm_piano', {note: 999})), /MIDI note/)
+  await assert.rejects(page.evaluate(() => oneTwentyEight.preview('not_a_real_key')), /exact key/)
+  await assert.rejects(page.evaluate(() => oneTwentyEight.preview('gm_piano', {note: 999})), /MIDI note/)
   // The exported edition must resolve without consulting a local recording session.
   const localRequests = []
   page.on('request', req => { if (req.url().includes('/packs/birdstrike-local/')) localRequests.push(req.url()) })
   const bird = await page.evaluate(async () => {
-    await studio.open('birdstrike')
-    const pack = studio.instruments('birdstrike-196')
+    await oneTwentyEight.open('birdstrike')
+    const pack = oneTwentyEight.instruments('birdstrike-196')
     const bars = []
-    for (const from of [9, 45]) bars.push(await window.peak(await studio.audio('wav', {from, to: from + 1})))
-    return {count: pack.length, bars, error: studio.song().error, missing: (await studio.samples.analyze()).unresolved}
+    for (const from of [9, 45]) bars.push(await window.peak(await oneTwentyEight.audio('wav', {from, to: from + 1})))
+    return {count: pack.length, bars, error: oneTwentyEight.song().error, missing: (await oneTwentyEight.samples.analyze()).unresolved}
   })
   console.log('Birdstrike public pack', bird)
   assert.equal(bird.count, 15)
@@ -91,16 +91,16 @@ try {
   // An agent should be able to use the supplied example verbatim.
   for (const name of ['mondo','mondi','tune','xen','gamepad','gravityY','mqtt','midimaps','sysex',...(online ? ['csound','csoundm'] : [])]) {
     const test = await page.evaluate(async name => {
-      const example = studio.describe(name)?.example
+      const example = oneTwentyEight.describe(name)?.example
       if (!example) throw Error('Missing example for ' + name)
       if (!window.agentDraft) {
-        await studio.create('// @title Reference checks\nlead: s("sine")')
+        await oneTwentyEight.create('// @title Reference checks\nlead: s("sine")')
         window.agentDraft = true
       }
-      const result = await studio.write('// @title Reference checks\n// @bars 1\n' + example)
+      const result = await oneTwentyEight.write('// @title Reference checks\n// @bars 1\n' + example)
       if (!result.ok) throw Error(name + ' ' + result.error)
-      const events = (await studio.analyze()).events
-      const peak = ['csound','csoundm'].includes(name) ? await window.peak(await studio.audio('wav')) : null
+      const events = (await oneTwentyEight.analyze()).events
+      const peak = ['csound','csoundm'].includes(name) ? await window.peak(await oneTwentyEight.audio('wav')) : null
       return {events, peak}
     }, name)
     if (name !== 'gamepad') assert.ok(test.events > 0, name)
@@ -115,9 +115,9 @@ try {
   }, instrument)
   await page.locator('.sidebar').getByText('Open a folder…').first().click()
   await page.getByRole('dialog', {name: 'Connect folder'}).getByRole('button', {name: 'Connect folder'}).click()
-  await page.waitForFunction(() => studio.list().some(s => s.slug === 'fs:fixture'))
-  await page.evaluate(() => studio.open('fs:fixture'))
-  await page.waitForFunction(() => studio.song().slug === 'fs:fixture')
+  await page.waitForFunction(() => oneTwentyEight.list().some(s => s.slug === 'fs:fixture'))
+  await page.evaluate(() => oneTwentyEight.open('fs:fixture'))
+  await page.waitForFunction(() => oneTwentyEight.song().slug === 'fs:fixture')
   await page.locator('button[aria-label="Code"]:visible').first().click()
   const editor = page.locator('.codeCard:not(.preamble) textarea').first()
   await editor.focus()
@@ -140,26 +140,26 @@ try {
   await input.fill('instruments electric guitar')
   await input.press('Enter')
   await page.locator('.consoleLog').getByText(/gm_electric_guitar_clean/).first().waitFor()
-  const before = await page.evaluate(() => studio.song().code)
+  const before = await page.evaluate(() => oneTwentyEight.song().code)
   assert.ok(before.includes(instrument))
   const synths = await page.evaluate(async () => {
     const {synths} = await fetch('/sounds.json').then(r => r.json())
-    const keys = new Set(studio.instruments().map(row => row.key))
+    const keys = new Set(oneTwentyEight.instruments().map(row => row.key))
     return [...synths.sounds.map(s => s.name), 'studio_bank_pulse'].filter(key => !keys.has(key))
   })
   assert.deepEqual(synths, [], 'Every advertised synth and the banked pulse vocal must be discoverable')
   for (const key of [instrument, 'pulse', 'studio_bank_pulse', 'foldsaw', 'room_takes_foot', 'vcsl_harp', ...(online ? ['gm_electric_guitar_muted','oh','uzu_rim','tr909_bd','mridangam_ka','wt_digital'] : [])]) {
-    const peak = await page.evaluate(async k => window.peak(await studio.preview(k, {note: 50})), key)
+    const peak = await page.evaluate(async k => window.peak(await oneTwentyEight.preview(k, {note: 50})), key)
     console.log('preview', key, peak)
     assert.ok(peak > .001, key)
   }
   for (const format of ['wav', 'mp3']) {
-    const peak = await page.evaluate(async f => window.peak(await studio.audio(f)), format)
+    const peak = await page.evaluate(async f => window.peak(await oneTwentyEight.audio(f)), format)
     console.log(format, peak)
     assert.ok(peak > .001)
   }
-  assert.equal(await page.evaluate(() => studio.song().code), before)
-  assert.deepEqual(await page.evaluate(async () => (await studio.samples.analyze()).unresolved), [])
+  assert.equal(await page.evaluate(() => oneTwentyEight.song().code), before)
+  assert.deepEqual(await page.evaluate(async () => (await oneTwentyEight.samples.analyze()).unresolved), [])
   const lines = ['capabilities', 'methods filter', 'describe lpf', 'instruments electric guitar', 'docs strudel', 'docs strudel:midin',
     '{"cmd":"instruments","query":"gm","offset":2,"limit":3}', 'describe unknownEntry', '{"cmd":"listen","song":"other"}', 'listen']
   const log = await page.evaluate(async lines => {
@@ -189,17 +189,17 @@ try {
   assert.equal(results[5].name, 'midin')
   assert.equal(results[6].next, 5)
   assert.ok(results[9].slug === 'fs:fixture' && results[9].peakDb > -60 && results[9].rmsDbPerBar[0] > -60)
-  assert.equal(await page.evaluate(() => studio.song().playing), false)
+  assert.equal(await page.evaluate(() => oneTwentyEight.song().playing), false)
   // Test opt-in routing examples without a physical port or speaker playback.
   const rendered = await page.evaluate(async () => {
-    const header = studio.describe('initHydra').example
-    const calls = ['midin', 'midikeys', 'midi', 'osc'].map(name => studio.describe(name).example)
+    const header = oneTwentyEight.describe('initHydra').example
+    const calls = ['midin', 'midikeys', 'midi', 'osc'].map(name => oneTwentyEight.describe(name).example)
     const code = ['// @bars 1', 'setcpm(60)', header, calls[0], calls[1].replace('lead:', 'keysIn:'),
       'notesOut: ' + calls[2], 'bridge: ' + calls[3]].join('\n')
-    const write = await studio.write(code)
+    const write = await oneTwentyEight.write(code)
     if (!write.ok) throw Error(write.error)
-    const level = await studio.listen()
-    return {peak: level.peakDb, midi: studio.capabilities().midi.enabled, osc: studio.capabilities().osc.connected}
+    const level = await oneTwentyEight.listen()
+    return {peak: level.peakDb, midi: oneTwentyEight.capabilities().midi.enabled, osc: oneTwentyEight.capabilities().osc.connected}
   })
   assert.ok(rendered.peak > -60 && !rendered.midi && !rendered.osc)
   await page.locator('button[aria-label="Sounds"]:visible').first().click()
@@ -216,8 +216,8 @@ try {
     await info.getByRole('button', {name: 'Preview'}).click()
     assert.ok((await response).ok())
     await info.getByRole('button', {name: 'Add track'}).click()
-    await page.waitForFunction(() => studio.song().code.includes('.s("gm_electric_guitar_clean").n(2)'))
-    const peak = await page.evaluate(async () => window.peak(await studio.audio('wav', {from: 1, to: 1, tracks: ['gm_electric_guitar_clean']})))
+    await page.waitForFunction(() => oneTwentyEight.song().code.includes('.s("gm_electric_guitar_clean").n(2)'))
+    const peak = await page.evaluate(async () => window.peak(await oneTwentyEight.audio('wav', {from: 1, to: 1, tracks: ['gm_electric_guitar_clean']})))
     console.log('Isolated GM preset track', peak)
     assert.ok(peak > .001)
   }
@@ -235,16 +235,16 @@ try {
     await write('plugin.json', JSON.stringify({id: 'quiet', name: 'Quiet', version: '1.0.0', license: 'GPL-3.0-or-later',
       provides: {functions: ['quiet']}, params: {quiet: [{name: 'gain', default: .12}]}}))
   })
-  await page.waitForFunction(() => studio.capabilities().folderPlugins.some(p => p.id === 'quiet' && p.state === 'pending'))
-  assert.equal(await page.evaluate(() => studio.describe('quiet')), null)
+  await page.waitForFunction(() => oneTwentyEight.capabilities().folderPlugins.some(p => p.id === 'quiet' && p.state === 'pending'))
+  assert.equal(await page.evaluate(() => oneTwentyEight.describe('quiet')), null)
   await page.getByRole('button', {name: 'Enable', exact: true}).click()
-  await page.waitForFunction(() => studio.describe('quiet')?.uses === '// @uses quiet')
-  assert.equal(await page.evaluate(async () => JSON.parse(await studio.docs('plugin:quiet')).id), 'quiet')
+  await page.waitForFunction(() => oneTwentyEight.describe('quiet')?.uses === '// @uses quiet')
+  assert.equal(await page.evaluate(async () => JSON.parse(await oneTwentyEight.docs('plugin:quiet')).id), 'quiet')
   const quiet = await page.evaluate(async () => {
-    const {uses, example} = studio.describe('quiet')
-    const result = await studio.write([uses, '// @bars 1', 'tone: note("a3").s("sine")' + example].join('\n'))
+    const {uses, example} = oneTwentyEight.describe('quiet')
+    const result = await oneTwentyEight.write([uses, '// @bars 1', 'tone: note("a3").s("sine")' + example].join('\n'))
     if (!result.ok) throw Error(result.error)
-    return (await studio.listen()).peakDb
+    return (await oneTwentyEight.listen()).peakDb
   })
   assert.ok(quiet > -60 && quiet < -5)
   assert.deepEqual(errors, [])

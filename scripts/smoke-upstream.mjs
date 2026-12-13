@@ -77,22 +77,22 @@ try {
     if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = deny
   })
   await p.goto(url)
-  await p.waitForFunction(() => window.studio)
+  await p.waitForFunction(() => window.oneTwentyEight)
   await p.evaluate(async () => {
-    await studio.ready()
-    await studio.create('// @title Compatibility\nlead: note("a3")')
+    await oneTwentyEight.ready()
+    await oneTwentyEight.create('// @title Compatibility\nlead: note("a3")')
   })
-  await p.waitForFunction(() => studio.song().title === 'Compatibility')
+  await p.waitForFunction(() => oneTwentyEight.song().title === 'Compatibility')
   let passed = 0
   for (const {slug, tunes} of pages) {
     for (const [i, code] of tunes.entries()) {
       const label = slug + '/' + i
       try {
         const result = await p.evaluate(async ({code, slug, i}) => {
-          const r = await studio.write('// @title Compatibility\n// @bars 2\n' + code)
+          const r = await oneTwentyEight.write('// @title Compatibility\n// @bars 2\n' + code)
           if (!r.ok) throw Error(r.error)
           const g = window[Symbol.for('128.studio.runtime')]
-          const report = r.tracks.length ? await studio.analyze({from:1,to:2}) : null
+          const report = r.tracks.length ? await oneTwentyEight.analyze({from:1,to:2}) : null
           const events = report?.events ?? 0
           const missing = report?.samples?.unresolved ?? []
           if (missing.length) throw Error('Unresolved sounds ' + missing.join(', '))
@@ -105,7 +105,7 @@ try {
           }
           if (slug === 'csound' || ['synths/1','mondo-notation/6','learn/xen/6','learn/tonal/3',
               'workshop/first-sounds/3','learn/lfo/5','effects/7','hydra/1'].includes(slug + '/' + i)) {
-            const wav = await studio.audio('wav', {from:1, to:1})
+            const wav = await oneTwentyEight.audio('wav', {from:1, to:1})
             const pcm = await new OfflineAudioContext(2,1,44100).decodeAudioData(await wav.arrayBuffer())
             const peak = pcm.getChannelData(0).reduce((m,v)=>Math.max(m,Math.abs(v)),0)
             if (!(peak > .001)) throw Error('Silent render')

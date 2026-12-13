@@ -47,7 +47,7 @@ try {
     window.DeviceMotionEvent.requestPermission = async () => { window.accessLog.push('motion'); return 'granted' }
   })
   await p.goto(url)
-  await p.waitForFunction(() => window.studio)
+  await p.waitForFunction(() => window.oneTwentyEight)
   const code = [
     '// @title Routes','// @bars 4','setcpm(60)','enableMotion()',
     'const gp = gamepad(0)','const cc = await midin()', 'const kb = await midikeys()',
@@ -62,9 +62,9 @@ try {
     'blocked: s("sd*4").mqtt(undefined,undefined,\'/other\')',
     'bridge: note("a3*4").osc()',
   ].join('\n')
-  await p.evaluate(async code => { await studio.ready(); await studio.create(code) },code)
-  await p.waitForFunction(() => studio.song().title === 'Routes')
-  assert.equal(await p.evaluate(() => studio.song().error), null)
+  await p.evaluate(async code => { await oneTwentyEight.ready(); await oneTwentyEight.create(code) },code)
+  await p.waitForFunction(() => oneTwentyEight.song().title === 'Routes')
+  assert.equal(await p.evaluate(() => oneTwentyEight.song().error), null)
   assert.deepEqual(await p.evaluate(() => [accessLog,!!window.readPads]), [[],false])
   assert.equal(connections,0)
   const click = name => p.getByRole('button',{name,exact:true}).first().click()
@@ -86,15 +86,15 @@ try {
   await click('Connect OSC')
   await p.getByText('Set up MQTT',{exact:true}).click()
   await click('Connect MQTT')
-  await p.waitForFunction(() => studio.capabilities().mqtt.connected)
+  await p.waitForFunction(() => oneTwentyEight.capabilities().mqtt.connected)
   await click('Done')
   await p.evaluate(async () => {
     window.dispatchEvent(Object.assign(new Event('devicemotion'),{accelerationIncludingGravity:{y:9.81}}))
     window.fakePort.onmidimessage({data:[176,1,90]})
-    await studio.play()
+    await oneTwentyEight.play()
   })
   await p.waitForTimeout(520)
-  await p.evaluate(() => studio.stop())
+  await p.evaluate(() => oneTwentyEight.stop())
   const packets = await p.evaluate(() => window.sent)
   for (const data of [[226,0,96],[210,64],[178,99,1],[178,98,8],[178,6,67],[176,10,95],[176,9,90],[176,42,127],[248]]) {
     assert.ok(packets.some(row => String(row) === String(data)), 'Missing ' + data + ' from ' + JSON.stringify(packets.slice(0,24)))
@@ -106,17 +106,17 @@ try {
   await settings()
   await p.getByText('System exclusive',{exact:true}).click()
   await click('Enable SysEx')
-  await p.waitForFunction(() => studio.capabilities().midi.sysex)
-  assert.equal(await p.evaluate(() => studio.capabilities().midi.output),false)
+  await p.waitForFunction(() => oneTwentyEight.capabilities().midi.sysex)
+  assert.equal(await p.evaluate(() => oneTwentyEight.capabilities().midi.output),false)
   await ports()
   await click('Done')
-  await p.evaluate(() => studio.play())
+  await p.evaluate(() => oneTwentyEight.play())
   await p.waitForTimeout(360)
-  await p.evaluate(() => studio.stop())
+  await p.evaluate(() => oneTwentyEight.stop())
   const sysex = await p.evaluate(() => window.sent.filter(m=>m[0]===240))
   assert.deepEqual(sysex[0],[240,125,1,2,247])
   const before = [osc.length,publishes.length,await p.evaluate(() => window.sent.length)]
-  const peak = await p.evaluate(async () => (await studio.listen({from:1,to:1})).peakDb)
+  const peak = await p.evaluate(async () => (await oneTwentyEight.listen({from:1,to:1})).peakDb)
   assert.ok(peak > -70)
   assert.deepEqual([osc.length,publishes.length,await p.evaluate(() => window.sent.length)],before)
   assert.deepEqual(await p.evaluate(() => window.accessLog),['midi','motion','sysex'])

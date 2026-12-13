@@ -77,7 +77,7 @@ export default function ListeningRoom({song, children}: {song: LibrarySong, chil
   }
 
   return <section className={styles.feature} aria-labelledby="record">
-    <a href={'/s/' + song.slug} aria-label={'Open ' + song.title + ' in the studio'} className={styles.art}>
+    <a href={'/s/' + song.slug} aria-label={'Open ' + song.title + ' in 128 Computer'} className={styles.art}>
       {playing ? <Suspense fallback={still}><LiveCover song={song} playing size="large" res="card"/></Suspense> : still}
     </a>
     <div className={styles.track}>
@@ -104,7 +104,7 @@ export default function ListeningRoom({song, children}: {song: LibrarySong, chil
       {children}
       <div className={styles.links}>
         <button type="button" disabled={busy} onClick={() => play(ending)}>Play from bar {ending + 1}</button>
-        <a href={'/s/' + song.slug}>Open in studio ↗</a>
+        <a href={'/s/' + song.slug}>Open in 128 Computer ↗</a>
         {song.hasLinerNotes && <a href={'/s/' + song.slug + '#notes'}>Liner notes</a>}
       </div>
     </div>

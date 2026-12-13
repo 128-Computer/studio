@@ -27,7 +27,7 @@ export function brokerURL(address: string) {
   return url.href
 }
 export async function connectBroker(address: string, topic: string, user = '', password = '', clientId = '') {
-  if (isGuest() || window.__renderReady) throw Error('Open your own studio to connect MQTT.')
+  if (isGuest() || window.__renderReady) throw Error('Open 128.computer directly to connect MQTT.')
   const host = brokerURL(address)
   if (!topic || /[#+\0]/.test(topic)) throw Error('Enter one MQTT topic without wildcards.')
   disconnectBroker()

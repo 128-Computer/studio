@@ -31,8 +31,8 @@ try {
   })
   const button = name => p.getByRole('button', {name, exact: true}).first()
   await p.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000})
-  await p.waitForFunction(() => !!window.studio)
-  const status = await p.evaluate(() => studio.githubStatus())
+  await p.waitForFunction(() => !!window.oneTwentyEight)
+  const status = await p.evaluate(() => oneTwentyEight.githubStatus())
   if (!status.enabled) {
     console.log('GitHub App disabled for this build. Skipping signed-in checks.')
   } else {
@@ -60,7 +60,7 @@ try {
     await p.getByLabel('listener/library').uncheck()
     await button('Apply').click()
     await button('beat').waitFor({state:'hidden'})
-    assert.ok(await p.evaluate(() => studio.capabilities().github.connected))
+    assert.ok(await p.evaluate(() => oneTwentyEight.capabilities().github.connected))
     console.log('Verified opt-out, layout, selection, listing and persistence')
   }
 } finally { await browser.close(); server.close() }

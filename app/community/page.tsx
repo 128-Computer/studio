@@ -5,7 +5,7 @@ import {pageMeta} from '../../lib/site'
 
 export const metadata = pageMeta({
   title: 'Community',
-  description: 'Songs made in 128.computer by people and their agents, picked by the maintainers. Open one in the studio, or suggest a song.',
+  description: 'Songs made in 128.computer by people and their agents, picked by the maintainers. Open one in 128 Computer, or suggest a song.',
   path: '/community',
 })
 
@@ -34,10 +34,10 @@ export default async function Community() {
         <li>Maintainers pick every song. Nothing is listed automatically.</li>
         <li>Anyone, or their agent, can suggest a song with the <a href={SUGGEST_URL}>suggestion form</a> or open a pull request on <a href={REPO_URL}>128-Computer/community</a>.</li>
         <li>A picked song is pinned to a commit. Later changes in its repository don't reach this page until a maintainer picks them again.</li>
-        <li>Songs are code. The studio shows the code and the checks before anything plays.</li>
+        <li>Songs are code. 128 Computer shows the code and the checks before anything plays.</li>
       </ul>
       <h2 id="link">Share without a pick</h2>
-      <p>Any song in a public GitHub repository or gist opens in the studio from a link: <code>128.computer/gh/&lt;owner&gt;/&lt;repo&gt;/&lt;branch&gt;/&lt;path&gt;.js</code> or <code>128.computer/gist/&lt;id&gt;</code>.</p>
+      <p>Any song in a public GitHub repository or gist opens in 128 Computer from a link: <code>128.computer/gh/&lt;owner&gt;/&lt;repo&gt;/&lt;branch&gt;/&lt;path&gt;.js</code> or <code>128.computer/gist/&lt;id&gt;</code>.</p>
     </article>
   </main>
 }

@@ -181,7 +181,7 @@ test('submitting forks, branches, commits and opens a pull request', async () =>
   const pr = calls.at(-1).body
   assert.equal(pr.base, 'main')
   assert.match(pr.head, /^me:song\/night-bus-\w+$/)
-  assert.match(pr.body, /Open it in the studio:\*\* https:\/\/128\.computer\/gh\/me\/community\/song\/night-bus-\w+\/songs\/night-bus\/song\.js/)
+  assert.match(pr.body, /Open it in 128 Computer:\*\* https:\/\/128\.computer\/gh\/me\/community\/song\/night-bus-\w+\/songs\/night-bus\/song\.js/)
   assert.deepEqual(calls.find(c => c.path.endsWith('/git/trees')).body.tree.map(t => t.path), files.map(f => f.path))
 })
 

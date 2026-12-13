@@ -7,7 +7,7 @@ try {
     const [{result}] = await chrome.scripting.executeScript({
       target: {tabId: tab.id}, world: 'MAIN',
       func: () => {
-        const s = window.studio?.githubStatus?.()
+        const s = window.oneTwentyEight?.githubStatus?.()
         if (!s) return null
         return [s.connected === true, s.session === 'remembered', s.linked === true, s.hasTarget === true]
       },

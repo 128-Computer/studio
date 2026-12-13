@@ -83,12 +83,12 @@ export default function HistorySheet({slug, code, onCopy, onClose}: {
     try { await action() } catch (e) { fail(e.message) } finally { setBusy(false) }
   }
   const checkpoint = () => perform(async () => {
-    await window.studio.checkpoint(name)
+    await window.oneTwentyEight.checkpoint(name)
     setName('')
     select('')
   })
   const restore = () => perform(async () => {
-    const result = await window.studio.restore(row.id)
+    const result = await window.oneTwentyEight.restore(row.id)
     if (!result.ok) throw new Error(result.error)
     onClose()
     toast('Version restored')

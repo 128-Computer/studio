@@ -5,7 +5,7 @@ description: Finish a 128.computer song using master bus EQ, compression, satura
 
 # Master a song in 128.computer
 
-Check `(await studio.ready()).audio` before comparing renders. External MIDI and OSC devices are live only. Confirm the source is present in the exported audio. In folder mode the `listen` command reports preMaster and output levels for the active saved song.
+Check `(await oneTwentyEight.ready()).audio` before comparing renders. External MIDI and OSC devices are live only. Confirm the source is present in the exported audio. In folder mode the `listen` command reports preMaster and output levels for the active saved song.
 
 Ask what should survive the pass. If the brief is “make it better”, pick one audible test such as keeping the snare attack when the bass hits. Keep the original code and render.
 
@@ -33,7 +33,7 @@ The array runs in order. Use each type once. Set `bypass: true` to keep a settin
 - **glue** links the stereo channels. Start with 1–2 dB of gain reduction on the loudest hits. Lower the threshold until it engages. Slow the attack if the break goes blunt. Set release by listening to the groove. A sixteenth lasts 15000 / BPM milliseconds. Check that the next kick still lands.
 - **tape** uses `drive` and `mix` from 0 to 1. Check cymbal fizz and bass definition. Bypass it if the only improvement is level.
 - **stereo** uses `width` from 0 (mono) through 1 (unchanged) to 2. `monoBelow` rolls off the sides in Hz. Set it to 0 for no rolloff. Check the hook at width 0, then restore the intended width.
-- The output stage follows the rack. `gain` is linear, `drive` controls soft clipping, `ceiling` is in dBTP and output `release` is in seconds. Glue times are in milliseconds. `limiter: false` keeps gain and the rack. `master(false)` removes the song chain. Studio safety stays active.
+- The output stage follows the rack. `gain` is linear, `drive` controls soft clipping, `ceiling` is in dBTP and output `release` is in seconds. Glue times are in milliseconds. `limiter: false` keeps gain and the rack. `master(false)` removes the song chain. 128 Computer's output safety stays active.
 
 ## Decide at equal loudness
 

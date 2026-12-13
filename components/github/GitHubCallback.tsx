@@ -15,6 +15,6 @@ export default function GitHubCallback() {
     return () => { done = true }
   }, [])
   return error
-    ? <><h1>GitHub isn&apos;t connected</h1><p role="alert">{error}</p><p><a href="/">Back to the studio</a></p></>
+    ? <><h1>GitHub isn&apos;t connected</h1><p role="alert">{error}</p><p><a href="/">Back to 128 Computer</a></p></>
     : <p role="status">Connecting GitHub…</p>
 }

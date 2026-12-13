@@ -28,7 +28,7 @@ const matches = (port: MIDIPort, target, list) => !!port && (target == null || t
   target === port.id || list[target] === port)
 
 export async function enableMidi(sysex = false) {
-  if (isGuest()) throw Error('Open your own studio to connect devices.')
+  if (isGuest()) throw Error('Open 128.computer directly to connect devices.')
   const next = await navigator.requestMIDIAccess({sysex})
   if (access) disableMidi()
   access = next

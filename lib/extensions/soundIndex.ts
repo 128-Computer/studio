@@ -166,7 +166,7 @@ export async function soundIndex({sources = []} = {}) {
     packs,
     plugins,
     ...(sources.length ? {sources} : {}),
-    yours: 'Sounds people drop into the studio stay in their browser: s("<pack>_<sound>") or s("<sound>").bank("<pack>"). In a local checkout, GET /api/sounds lists them while the studio is open.',
+    yours: 'Sounds people drop into 128 Computer stay in their browser: s("<pack>_<sound>") or s("<sound>").bank("<pack>"). In a local checkout, GET /api/sounds lists them while 128 Computer is open.',
   }
 }
 
@@ -176,7 +176,7 @@ export async function soundsTxt() {
   lines.push(`- Synths (${idx.synths.license}): ${idx.synths.sounds.map(s => s.name).join(', ')}`)
   for (const b of idx.builtins) lines.push(`- ${b.name} (${b.license}): ${b.sounds}`)
   lines.push('', '## Remote instruments', '',
-    'Run `await studio.ready()` and search `studio.instruments("vcsl")` for registered VCSL calls. Index ' + VCSL_INDEX,
+    'Run `await oneTwentyEight.ready()` and search `oneTwentyEight.instruments("vcsl")` for registered VCSL calls. Index ' + VCSL_INDEX,
     '', 'General MIDI downloads a preset on first use. Select a zero-based preset with `.n(0)`. Check its terms before publishing.', '')
   for (const row of idx.builtins.find(b => b.id === 'gm').instruments)
     lines.push(`- \`${row.call}\` (${row.presets.length} presets)`)

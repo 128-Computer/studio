@@ -133,7 +133,7 @@ export default function Stage() {
       liveCode.score.receive(strikes)
     }
     window.addEventListener('message', score)
-    const blocked = () => { playTimer = undefined; setNotice('Press Play in the studio to enable audio') }
+    const blocked = () => { playTimer = undefined; setNotice('Press Play in 128 Computer to enable audio') }
     command.current = (type, bar) => {
       const t = s.state()
       if (!studioId || !t.connected) return
@@ -273,7 +273,7 @@ export default function Stage() {
           </button> : <span className="stageLogo">128</span>}
           <div className="now">
             <b>{connected ? song || 'Untitled' : 'Visuals'}</b>
-            <span title={notice || 'Controls the song in the studio'}>{notice || (connected ? [playing ? 'Playing' : 'Paused', bpm + ' BPM', section].filter(Boolean).join(' · ') : 'Waiting for a song in the studio')}</span>
+            <span title={notice || 'Controls the song in 128 Computer'}>{notice || (connected ? [playing ? 'Playing' : 'Paused', bpm + ' BPM', section].filter(Boolean).join(' · ') : 'Waiting for a song in 128 Computer')}</span>
           </div>
           {connected && bars > 0 && <div className="stageTimeline">
             <input aria-label="Song bar" type="range" min={1} max={bars} step={1} value={position}

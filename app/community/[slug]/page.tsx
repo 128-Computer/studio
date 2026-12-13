@@ -26,7 +26,7 @@ export async function generateMetadata({params}: Props) {
   if (!found) return {...pageMeta({title: 'Community song', path: '/community'}), robots: {index: false}}
   const {song} = found
   const line = facts(song)
-  const description = song.description || `${song.title}${song.by ? ' by ' + song.by : ''}${line ? ', ' + line : ''}. A community song written in Strudel code. Open it in the studio on 128.computer.`
+  const description = song.description || `${song.title}${song.by ? ' by ' + song.by : ''}${line ? ', ' + line : ''}. A community song written in Strudel code. Open it in 128 Computer on 128.computer.`
   const base = pageMeta({title: song.title, description, path: '/community/' + song.slug, type: 'music.song'})
   const cover = coverUrl(song)
   if (!cover) return base

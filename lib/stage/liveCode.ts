@@ -94,7 +94,7 @@ export class LiveCode {
 
   private phrase(f: AudioFrame | null, width: number) {
     if (!f || !this.score.source.parts.length) {
-      const text = !window.opener ? 'Open Visuals from the studio with V' : !f ? 'Connecting to the studio…' : 'Open a song to see its code'
+      const text = !window.opener ? 'Open Visuals from 128 Computer with V' : !f ? 'Connecting to 128 Computer…' : 'Open a song to see its code'
       return {text, ranges: []}
     }
     // Hold the sounding call during pause, including while resizing.

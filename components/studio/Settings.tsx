@@ -55,7 +55,7 @@ export default function Settings({onClose, mine = []}) {
               items={[{id: 'auto', label: 'Auto'}, {id: 'light', label: 'Light'}, {id: 'dark', label: 'Dark'}]}/>
           </div>
           <Toggle label="Inline controls" hint="Show sliders and scopes in Code (W)" value={widgets} onChange={setShowWidgets}/>
-          <Toggle label="Reduce motion" hint="Limit animation in the studio" value={s.reduceMotion} onChange={v => setSetting('reduceMotion', v)}/>
+          <Toggle label="Reduce motion" hint="Limit animation in 128 Computer" value={s.reduceMotion} onChange={v => setSetting('reduceMotion', v)}/>
         </section>
       </>}
       {page === 'devices' && <Devices/>}

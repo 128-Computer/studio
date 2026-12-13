@@ -106,7 +106,7 @@ export function makeDiscovery(githubStatus: () => ReturnType<typeof import('./gi
   }
   function check() {
     refresh()
-    if (!catalog) throw Error('Run await studio.ready() before searching the studio.')
+    if (!catalog) throw Error('Run await oneTwentyEight.ready() before searching the studio.')
   }
   function methods(query = '') {
     check()
@@ -124,11 +124,11 @@ export function makeDiscovery(githubStatus: () => ReturnType<typeof import('./gi
   async function preview(key: string, {note = 60, variant = 0} = {}) {
     await ready()
     const row = instrumentRows().find(r => r.key === key)
-    if (!row || !/^[a-z0-9_-]+$/i.test(key)) throw Error('Use an exact key from studio.instruments().')
+    if (!row || !/^[a-z0-9_-]+$/i.test(key)) throw Error('Use an exact key from oneTwentyEight.instruments().')
     if (!Number.isInteger(note) || note < 0 || note > 127 || !Number.isSafeInteger(variant) || variant < 0 ||
       (row.variants && variant >= row.variants)) throw Error('Choose MIDI note 0–127 and a valid zero-based variant.')
     if (G.songSounds?.includes(key) && !G.baseSounds?.[key] && !row.uses && !['folder', 'yours'].includes(row.group))
-      throw Error('This sound is defined in the song. Use studio.audio("wav", {tracks: [...]}) to render its track.')
+      throw Error('This sound is defined in the song. Use oneTwentyEight.audio("wav", {tracks: [...]}) to render its track.')
     const pattern = (row.pitched ? 'note(' + note + ').' : '') + 's("' + key + '").n(' + variant + ')'
     return renderWav([row.uses, '// @bars 1', 'setcpm(60)', 'preview: ' + pattern].filter(Boolean).join('\n'), {to: 1, tail: .5})
   }

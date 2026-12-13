@@ -46,7 +46,7 @@ export function prBody({title, by, studioLink, samples = 0}: {title: string, by:
 
 - **Title:** ${line(title)}
 - **Made by:** ${line(by)}
-- **Open it in the studio:** ${studioLink}
+- **Open it in 128 Computer:** ${studioLink}
 
 ## What's in the folder
 
@@ -65,8 +65,8 @@ export function prBody({title, by, studioLink, samples = 0}: {title: string, by:
 <summary>Reviewer checklist</summary>
 
 - [ ] The **Check songs** run passed. Read every "Read closely" line it printed.
-- [ ] Read all of \`song.js\`. It only makes sound: no page, storage, network or studio access, however it is spelled.
-- [ ] Opened it in the studio from the pull request link and listened to the whole song.
+- [ ] Read all of \`song.js\`. It only makes sound: no page, storage, network or 128 Computer access, however it is spelled.
+- [ ] Opened it in 128 Computer from the pull request link and listened to the whole song.
 - [ ] Samples sound like what the song says they are.
 - [ ] Notes and cover are fine to show on the community page.
 

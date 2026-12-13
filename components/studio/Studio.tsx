@@ -902,7 +902,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   const [revision, setRevision] = useState(0)
   const pending = useRef<{resolve(): void, reject(error: Error): void} | null>(null)
   const committed = () => new Promise<void>((resolve, reject) => {
-    if (!bridge.current) return reject(new Error('Studio closed'))
+    if (!bridge.current) return reject(new Error('128 Computer closed'))
     pending.current = {resolve, reject}
     setRevision(n => n + 1)
   })
@@ -974,7 +974,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     return () => {
       uninstall()
       bridge.current = null
-      pending.current?.reject(new Error('Studio closed'))
+      pending.current?.reject(new Error('128 Computer closed'))
       pending.current = null
     }
   }, [])

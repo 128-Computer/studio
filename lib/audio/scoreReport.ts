@@ -95,7 +95,7 @@ export async function scoreReport(code: string, input: ReportOptions, checkDraft
   const pitchless = [...new Set(voices.filter(v => v.midi == null && !v.drum && v.kind !== 'vox').map(v => v.track))]
   const conflicts = {findings, sources: {...hits.summary, ...(custom.size ? {customVoices: [...custom], customNote: 'These sounds are functions that schedule their own audio. Their pitch, level and inner hits are invisible here; checkConflict renders them.'} : {})},
     unknown: pitchless.length ? {tracks: pitchless, note: 'Pitch unknown for these tracks (samples without note, or custom voices without scoreMidi). Low-register and close-interval checks skip them.'} : null,
-    scope: 'score: written notes, lengths after clip/legato/dur/scoreSeconds, and gain×velocity×postgain. source: transients measured in the sample files, mapped through begin, end, speed, pitch and reversal. Neither includes mixer faders, effects or envelopes. Confirm a finding with studio.checkConflict(id), then hear it.'}
+    scope: 'score: written notes, lengths after clip/legato/dur/scoreSeconds, and gain×velocity×postgain. source: transients measured in the sample files, mapped through begin, end, speed, pitch and reversal. Neither includes mixer faders, effects or envelopes. Confirm a finding with oneTwentyEight.checkConflict(id), then hear it.'}
   return {...report, declaredBpm: meta.bpm, drums: drums.result(), samples: inventory, conflicts, scope: 'Scheduled events in source. Mixer overrides, envelopes, effects and unmarked sample hits are excluded.'}
 }
 
