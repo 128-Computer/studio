@@ -1,0 +1,299 @@
+This part is for agents: coding agents that read and write files (Codex, Claude Code, Cursor) and agents that drive the person's browser (Claude in Chrome). It's the contract between your song files and the studio. People are welcome to read it too. The same text is at {{SITE}}/llms-full.txt, followed by the complete song-writing guide.
+
+### Start here {#agent-start}
+
+If your browser tool can call JavaScript, start with `window.studio.help()`. Use `studio.list()`, `await studio.open(slug)` and `studio.song()` to read the current file before you edit. Use `await studio.remix()` to copy the open library song into the connected folder or this browser before editing. Keep `// @remix <original-slug>`, `@from` and the original credits. Use `await studio.create(code)` for a new browser song. `await studio.write(code)` replaces the whole draft and returns tracks or an error. Check `await studio.listen()` for peak, RMS per bar and silent bars without playing aloud. Then use `await studio.save()` if the person wants to keep the change. The browser transport uses zero-based positions. File commands count from one. Use `studio.effects()`, `studio.sounds('kick')`, `studio.plugins()` and `await studio.docs()` to discover the available sounds and syntax. Only play aloud when asked.
+
+- **Index:** {{SITE}}/llms.txt lists these docs, every song in the library and the public sound packs.
+- **Full guide:** {{SITE}}/llms-full.txt is everything in one plain-text file: this contract plus the song-writing guide, with render tooling, mixing targets and raw Web Audio.
+- **Examples:** every library song is readable as plain text at `{{SITE}}/songs/<slug>.js`, and explained at `{{SITE}}/s/<slug>/llms.txt` (credits, sections, tracks, sounds, effects and how to remix it). Read two or three before you write one.
+- **Strudel itself:** https://strudel.cc/learn covers the language.
+
+### Producing a song {#agent-production}
+
+Follow the person's brief, style and references. For a small fix keep the rest intact. If installed, use `$strudel-producer`. For web access read {{SITE}}/SKILL.md or call `await studio.docs('skills')`. Follow the relevant skill links, or request `producer`, `listen`, `reference`, `samples`, `arrangement` or `mix` with `studio.docs`. The [download]({{SITE}}/128-skills.zip) includes optional scripts and a picture guide. If links are unavailable, follow these steps.
+
+1. **Hear the reference.** Find the specific recording. Mark what carries the pulse and when the hook changes. Measure one relationship that will affect the writing. In 4/4, elapsed seconds × BPM / 240 gives the bar count. Write original material.
+2. **Find the sound.** Listen beyond the start of recordings. Compare different takes over the same backing at similar level.
+3. **Build momentum.** Give each part a role. Leave room at the start, keep a reliable clock under the performed timing and carry one phrase through each transition. Try changing the answer, harmony or register on the second return.
+4. **Check the mix.** Hear the exposed and busiest passages. Solo suspect pairs and mute one. Check drum hits embedded in slices, sustained notes over chord changes and voices that jump forward when the backing thins. Fix parts before adding compression. Leave headroom and compare revisions at matched playback level.
+5. **Listen by ear.** Send real audio to your model's native audio input: 30–60 second chunks by default, short clips for detail, and sample candidates batched into one audition clip. Write what you hear before you change anything. Hear the whole export before you hand it off. `studio.listen()` gives measurements for specific mix questions, not a listening impression. Say what you didn't hear.
+
+### Check the score before rendering {#agent-analysis}
+
+After the open song runs successfully, use the scheduled events to choose bars worth hearing. This is read-only. It does not start playback or render a mix. In the Studio terminal, type `analyze` or `analyze 1 8 kick bass` with the actual track IDs. In a browser agent session use:
+
+```js
+const report = await studio.analyze({from: 1, to: 8, phraseBars: 4})
+const pairs = await studio.collisions({tracks: ['kick', 'bass'], withinMs: 25})
+const sources = await studio.samples.analyze({tracks: ['kick'], inspect: true})
+```
+
+- Score ranges are **one-based and inclusive**. Defaults cover the entire evaluated song, with disabled labels excluded and temporary mixer moves ignored. If edits are pending, run the intended code first. A changing song invalidates the result. Generative patterns can vary between calls. Use one report for a consistent comparison.
+- `collisions` counts cross-track attacks within 25 ms. A chord is one attack on a track. Marked `drumSteps` inside a break count as attacks for timing and density. Unmarked hits inside recordings require listening. The signed offset is the second listed track minus the first. Intentional doubling is common. `harmony` flags simultaneous semitones, minor ninths, low major sevenths, cross-track unisons of at least 50 ms and notes held across changes of three or more simultaneous pitch classes on a track. Check `harmony.available` and per-track `coverage` first. Unpitched events still count for timing. Some instruments hide notes in their audio callbacks. Pass `scoreMidi` (absolute MIDI pitch) and optional `scoreSeconds` (intended duration) on a scheduled event to reveal those details, for example `.withValue(v => ({...v, scoreMidi:60, scoreSeconds:.4}))`. These hints only affect analysis. The check uses scheduled duration including `clip`, `legato` and `dur`. Notes held into the range count under `carriedNotes`. Check actual releases by ear.
+- `groove` reports median signed offset and median absolute deviation in ms from the nearest grid line (default 16 divisions per bar). Positive means late. `momentum` compares occupied track/grid positions with the previous phrase using intersection over union. The default is eight bars. A short final phrase compares against the same portion of the previous phrase. Density counts attacks, so a held pad can have no attacks in a bar. Transitions show section boundaries and changes of three or more layers.
+- Call `await studio.harmony()`, `await studio.groove({grid:12})` or `await studio.momentum({phraseBars:4})` separately if helpful. Set `limit` (default 12, max 100) for example lists. Narrow long songs by bars or tracks. `drums` checks scheduled drum tags. Compare with the rendered pass if the pattern varies.
+- `samples` reports sound registration, variant numbers and slice counts. Registration alone cannot guarantee a playable file. Opt into `inspect:true` to load and decode up to eight source recordings. Attack times in ms, sample peak and approximate strongest frequency at the loudest window refer to the first 12 seconds of each raw recording. Effects, varispeed and cuts can move those hits in the mix.
+- `studio.math.stepMs(120,16)` returns 125. `studio.math.cycles(20,120)` returns 0.01. `studio.math.loop(4,2,120)` returns source BPM, speed and semitone change for fitting two bars of a four-second sample. Use `midi('a4')`, `hz(69)`, `fromHz(440)` and `gain(-6)` on the same object for pitch and level conversions.
+
+Treat findings as listening cues. Check masking, phase, loudness and dynamics on actual audio. Use native audio input for the musical decision.
+
+### Find mud and drums that step on each other {#agent-conflicts}
+
+Run this before rendering. In the terminal type `conflicts` or `conflicts 17 32`. In a browser session:
+
+```js
+const c = await studio.conflicts({from: 17, to: 32})
+const check = await studio.checkConflict(c.findings[0].id)
+```
+
+- Each finding gives the bar and beat, tracks, notes or samples, timing in ms, Hz or score levels, the reason, what is uncertain and one A/B to try. Repeats are grouped. `strong`, `moderate` and `weak` describe how much evidence there is, not quality.
+- `evidence: 'score'` comes from the written notes: lengths after `clip`, `legato`, `dur` and `scoreSeconds`, the low-interval limits for each interval, held semitones, notes held into another part's chord change, and `gain`, `velocity` and `postgain`. Unisons, octaves and chords struck together count as doubling. A note whose fundamental is under a `hpf` is left out. Different sources at a large score gap rank weak because their own loudness is unknown.
+- `evidence: 'source'` measures hits inside breaks and drum one-shots, including unmarked ones, and maps them through `begin`, `end`, `speed`, pitch and reversal. Hits already declared with `drumSteps` are not counted twice. Programmed drums are compared at their measured onset. Offsets under 5 ms count as doubling, steady flams are left alone, and offsets that always fall on the same side rank weak as a lay-back. By default only decoded samples are measured. Pass `inspect: true` to decode the rest. `sources.customVoices` lists sounds that schedule their own audio, which only a render can see.
+- `checkConflict` is opt-in. It renders one to four bars of the two tracks as separate stems from the same code before the master, at the song's own gains. It reports `levelsDb`, `sharedBands` and `maskedBands` in third octaves, `transientOverlaps` within 25 ms and `sumVsSeparateDb`, where negative means cancellation. Pass `{from, to, tracks: [a, b], code}` to measure a B version without touching the draft.
+- Try one change at a time. Compare A and B at matched loudness and decide by ear.
+
+### Where a song goes {#agent-where}
+
+- **In a folder on the person's computer** (folder mode, the default where it works): in Chrome, Edge or Arc, the person clicks **Open a folder** and picks one, say `~/Music/128`. Every `<slug>.js` in it is a song, and you write those files directly. The studio is still the hosted site; nothing is uploaded. Ask your person for the folder's path. The file protocol is below.
+- **Through the person's browser:** if you control their Chrome, open the site and call `window.studio.help()` in the page. You can read and write the open song, create songs (they're kept in that browser), render and measure them, and list sounds, effects and plugins. Use JavaScript calls, not clicks.
+- **On the hosted site without a folder** (Safari, Firefox, phones) you can't write to the library. Write the song and give the code to your person. They choose **New song → Paste code → Bring it in** or drop the `.js` file on the studio, and it's kept in their browser at `/my/<name>`.
+- **In a local checkout** (`pnpm dev`, port 3128), a song is one file: `songs/<slug>.js`, where the slug is lowercase letters, digits and dashes. Files starting with `_` are hidden from the library. The song opens at `http://127.0.0.1:3128/s/<slug>`.
+
+### Share a song through GitHub {#agent-share}
+
+Nothing is uploaded to 128.computer. Only share or publish when your person asks.
+
+- **By default, a link:** Share → Copy link puts the whole song in the URL. Nothing is stored anywhere. Use GitHub when the song has its own samples or needs a permanent home.
+- **Save to GitHub:** in the studio, Share → Save to GitHub opens GitHub's own page with the song filled in for the person's repository; they press Commit. From the page, `await studio.saveToGitHub()` returns that URL (or commits directly when they've connected GitHub) and `studio.githubLink(owner, repo, ref, path)` builds the link. With `gh` or `git` you can push to their repository yourself.
+- **Saving the same song again:** when GitHub is connected, `await studio.saveToGitHub()` links the song to its file, so later calls update that file. If someone changed the file on GitHub since, nothing is written and you get `{mode: 'conflict', reason}`; ask the person, then call `studio.saveToGitHub({overwrite: true})` to replace it.
+- **A link to one song:** push `song.js` to a public repository or gist, then share `https://128.computer/gh/<owner>/<repo>/<branch>/<path>.js` or `https://128.computer/gist/<id>`. `studioPathFor()` in the studio turns any github.com or raw link into this form. The person who opens it sees the code and the checks before anything runs. Use a commit SHA as `<branch>` for a link that never changes.
+- **Audio for a shared song:** commit it beside the song and load it from GitHub: `samples({hit: 'hit.wav'}, 'https://raw.githubusercontent.com/<owner>/<repo>/<branch>/samples/')`. GitHub serves it to the browser directly. Keep each file small (under 8 MB); for a link that must not change, use a commit SHA instead of the branch.
+- **The community page:** [128.computer/community](/community) lists songs from the public `128-Computer/community` repository. Fork it, add `songs/<slug>/song.js` (with `// @title` and `// @by`, plus optional `notes.md`, `cover.webp` and `samples/`), and open a pull request with `gh pr create`. The checks run on every push and say exactly what they refuse; a maintainer reviews and listens before merging. Run `node scripts/check.mjs . --all` in the fork first. Songs there can only make sound: no `fetch`, `import`, storage, `document`, `window.studio`, `eval` or encoded strings, and audio only from the song's own folder, 128.computer packs or the standard Strudel sets.
+
+
+
+In a studio checkout, add optional Markdown in `songs/<slug>.notes.md` beside a library song. The local editor also saves here through **More → Add liner notes**. Use paragraphs, headings, lists, bold text and links. Link a passage with `[Brake lights, bar 13](#bar-13)` using one-based bar numbers. Preserve other writers’ changes. Credit the actual recordings separately from musical references.
+
+The song card shows a book icon. Share `/s/<slug>#notes` or read the raw file at `/songs/<slug>.notes.md`. Only songs in the public catalog carry their notes into a release. Keep private drafts elsewhere.
+
+### A folder on your computer {#agent-folder}
+
+In folder mode the folder is the whole interface between you and the studio. There's no server, API or account: you read and write files, and the studio, open in the person's browser, watches them.
+
+```
+~/Music/128/
+  AGENTS.md               local instructions, created on connection if missing
+  night-bus.js            a song (letters, digits, dashes, underscores)
+  samples/rim.wav         audio: plays as s("rim")
+  samples/rim.json        its licence and credit (see Sample metadata)
+  plugins/<id>/           plugin.json + index.js (see Sample metadata and plugins)
+  .128/agent.json         you write: what you're doing
+  .128/studio.json        the studio writes: what the person is doing
+  .128/commands.jsonl     you append: commands for the studio
+  .128/history/           Studio-managed song versions, one JSON file per song
+  .128/trash/             deleted songs and plugins, by convention
+```
+
+Read the folder’s `AGENTS.md` and `README.md` if present. Studio supplies a short starting guide when a folder has no `AGENTS.md`. Reconnecting preserves local edits to that file.
+
+**Songs.** Write `<slug>.js` to create or change a song. The studio checks the folder several times a second, and when the open song changes it plays the new version without stopping, with the same edit toasts and cursor as a local checkout. Write a whole file at once (write a temp file in `.128/` and rename it, if you can). To delete, move the file into `.128/trash/` rather than removing it, so it can be restored. If you rename the open song's file, the studio follows it.
+
+**`.128/agent.json`**, written by you. Drives the agent cursor and the "connected" dot, the same as the presence endpoint. It fades 90 seconds after your last write; `"status": "done"` clears it.
+
+```json
+{"who": "Claude", "song": "night-bus", "track": "bass", "note": "tightening the low end", "status": "working"}
+```
+
+**`.128/studio.json`**, written by the studio about once a second, only when something changed. Read it after each save: `error` tells you whether your code broke and where.
+
+```json
+{"song": "night-bus", "source": "folder", "title": "Night Bus", "track": "bass", "view": "visual",
+ "playing": true, "bar": 33, "bars": 96, "loop": {"from": 17, "to": 32},
+ "error": {"message": "Unexpected token (14:2)", "line": 14, "column": 3},
+ "levels": {"peakDb": -0.4, "peakBar": 41, "clippedBars": [41, 42], "measured": "before the limiter, since the song last loaded"},
+ "plugins": [{"id": "crunch", "state": "pending"}],
+ "commands": {"offset": 52, "recent": [{"line": "seek 17", "ok": true, "result": "bar 17"}]}, "at": 1797050976296}
+```
+
+`error` is null when the song runs. `line` and `column` are present when the error has a location. `levels` appears once the song has played; clipped bars went over full scale before the limiter, the same measure as `pnpm render`. `plugins` gives each folder plugin's state: allowed, pending (waiting for the person) or blocked.
+
+**`.128/commands.jsonl`**, appended by you, one command per line, as text or JSON:
+
+```
+seek 17
+loop 17 32
+{"cmd": "solo", "track": "bass"}
+```
+
+For the currently open folder song, append `analyze` or `analyze 1 8 kick bass` with a newline. `conflicts 1 16`, `conflicts 1 16 inspect`, `check s1` and `check 9 10 bass piano` work the same way. Read the matching entry under `commands.recent` in `.128/studio.json`. Check its time, `ok` and `result.slug`. Folder reports include up to four examples per group. They do not decode samples.
+
+**Version history.** Keep editing the song file normally. While connected, Studio keeps the earlier code from edits it sees, including changes to unopened files. Browser songs keep versions in IndexedDB. Repeated saves from the same source form one group until a minute of inactivity. A change between a folder editor and Studio starts another group. Studio retains 30 automatic versions and all named checkpoints. It does not duplicate recordings, plugins or mixer settings. Share links and project ZIPs omit history.
+
+Use **More → Version history** to name the current version, preview up to eight bars from a chosen bar, inspect code, save a separate copy or restore a version. A restore keeps the displaced source. The preview uses available sounds and plugins. Keep a separate backup if those files will change or Studio is disconnected.
+
+When `capabilities.history` is 1 in `.128/studio.json`, the open folder song accepts `checkpoint Before drum rewrite`, `history` and `restore <id>`. For a specific song, send `{"cmd":"checkpoint","song":"night-bus","name":"Before drum rewrite"}`. Match the line and a fresh timestamp in `commands.recent`, then check `ok` and `result.slug` before proceeding. A checkpoint returns an ID. History returns summaries in `result.versions`, newest first. Resolve conflicting edits in Studio before issuing commands. Only restore on request. Never edit history files directly.
+
+For an open browser or folder song, the same operations are `await studio.checkpoint('Before drum rewrite')`, `await studio.history()` and `await studio.restore(id)`. Check the returned song and any evaluation error. Continue following an existing Git workflow independently.
+
+Commands: `play`, `pause`, `stop`, `seek <bar>`, `open <slug>`, `solo <track>` (`solo off`), `mute <track>`, `unmute <track>`, `loop <from> <to>` (`loop off`), `share` (copies the song's share link in the studio). Bars count from 1. The studio runs each new line once, in the tab the person used last, and records how far it has read (`commands.offset`) and each result in `studio.json`. Lines written while no studio is open are skipped. Browsers only start audio after the person has clicked in the page once, so `play` can report that it's waiting. Only send `play` when the person asks.
+
+**Browser audio.** Use `studio.levels()` during playback. For the current source, `await studio.listen()` reports both sides of mastering. Inspect `preMaster.peakDb` and `preMaster.clippedBars` for raw peaks over full scale. If `preMaster` is null, the raw readings were incomplete. The top-level `peakDb`, `clipped` and bar levels describe the protected output. A clean output can hide a hot mix. For an offline audio Blob, call `await studio.audio('mp3')` or `await studio.audio('wav')`.
+
+### File format {#agent-format}
+
+A song is one JavaScript file of Strudel code. The top is comment metadata, then setup, then one paragraph per track.
+
+```js
+// @title Night Bus
+// @description A last-train garage roller: shuffled drums, a rubbery bass and a vocal chop that answers itself.
+// @genre UK Garage
+// @bpm 132
+// @key F minor
+// @bars 96
+// @by Claude (production), Sam (arrangement)
+// @section 1 Intro
+// @section 17 Drop
+// @source Room Takes pack
+// @cover orbit lilac {rings: 6}
+// @uses glacier
+// @from https://128.computer/s/night-bus
+
+setcpm(132/4)          // one cycle = one bar
+
+// Kick
+const kick_ = {A: s("bd ~ ~ bd ~ ~ bd ~"), B: s("bd*4")}
+kick: arrange([16, kick_.A], [8, silence], [72, kick_.B]).bank("RolandTR909")
+
+// Bass
+bass: note("<f1 f1 ab1 c2>").s("sawtooth").lpf(600).orbit(2)
+```
+
+- **Metadata.** `@title`, `@genre`, `@bpm`, `@key`, `@bars`, `@by` and `@source` (credits) are read by the library, the timeline, posters and the edit feed. Use one `@section <bar> <Name>` per section, with bars counted from 1. Metadata must come before the first line of code. Strudel ignores all of it (they're comments), so the file still runs on strudel.cc.
+- **More metadata.** `@description` is one or two sentences about the song, used in search results and link previews. `@by` takes several people with roles: `Name (role), Name (role)`. AI models are recognised by name and credited as AI. `@cover <style> [colours] {params}` picks the song's cover (styles and colours: {{SITE}}/covers.json). `@uses <plugin>` loads a plugin (manifests: {{SITE}}/plugins.json). `@from` is added when code leaves the site and points back to the song. Keep it when you remix, and add your own `@by` credit.
+- **Drums on the stage.** The drummer infers familiar names like `bd`, `sd` and `hh`. For custom sounds and chopped breaks tag each attack with `.withValue(v => ({...v, drum: 'snare'}))` or set `drum` in the note value. Choose `kick`, `snare`, `clap`, `rim`, `hat`, `open`, `ride`, `crash` or `perc`.
+- **Inside a sample**, use `{drum: 'kick', drumSteps: ['kick', 'hat', 'snare', null]}` for four equal subdivisions of one note. Match the first step to `drum`. Use `null` for rests and at most 32 steps. For a roll of separate notes add `drumRoll: i` to each note, counting from zero again for each fill.
+- **Check the busiest fill.** Use `await studio.drums({from: 1, to: 8})` for a quick score check with one-based inclusive bars. Omit the argument for the full score. The offline pass also returns `(await studio.listen()).drums`. Compare the track counts and longest roll with the score. Investigate `flags` and any known drum track with zero recognized notes. The report checks scheduled events. Listen for extra strokes inside recordings and verify the hands during muted playback when available.
+- **Pitch in the timeline.** Clips place notes by `note`, `n` or `freq`. A custom sound that keeps pitch in its own table should also put a MIDI number in the hap as `pitch` (for example `.withValue(v => ({...v, pitch: 62}))`), or every note draws on one line.
+- **Tempo.** Always `setcpm(BPM/4)`, so one cycle is one bar. Bars, sections, looping and the timeline all depend on it.
+- **Tracks.** Each track is its own paragraph (blank lines around it) that starts with a label at column 0: `kick: ...`. The `// Comment` line directly above becomes the track's display name. Labels must be unique. Prefix with `_` (`_kick:`) to mute a track in the code.
+- **Strings.** Strudel reads double-quoted and backtick strings as mini-notation. Use `'single quotes'` for plain strings.
+- **Setup.** Everything above the first track runs first: `setcpm`, `await samples(...)`, `await pack(...)`, `master(...)`, helper functions. Top-level `await` works.
+
+### Sections and arrangement {#agent-arrange}
+
+- Use `arrange([bars, pattern], ...)`, with `silence` for gaps, and make the bar counts add up to `@bars`.
+- Name a track's variations `<label>_.A`, `<label>_.B` (for example `const kick_ = {A: ..., B: ...}`). The arrangement view then draws lettered blocks where the track changes pattern.
+- Keep `@section` lines in step with the arrangement. People jump between sections with ⇧← ⇧→, loop them with L, and the visuals change scene on them.
+
+### Levels, fades and effects: native first {#agent-native}
+
+Reach for Strudel's own functions before a plugin. Songs stay portable to strudel.cc, and the studio's dock offers the same calls under "Built into Strudel".
+
+- **Level:** `.gain()` sets a track's level. Use `.velocity()` for anything that moves over time, because it multiplies the gain instead of replacing it.
+- **Fades that happen once:** `signal()` reads song time in bars. `.velocity(signal(t => Math.min(1, t / 8)))` fades in over the first 8 bars, and `.velocity(signal(t => Math.max(0, Math.min(1, (64 - t) / 8))))` fades out over the last 8 bars of a 64-bar song. Cyclic shapes like `saw.slow(8)` repeat every 8 bars.
+- **Movement:** `.lpf(sine.range(300, 5000).slow(8))`, `.pan(sine.slow(4))`, `.tremolosync(4).tremolodepth(.5)`.
+- **Tone:** `lpf`/`lpq`, `hpf`/`hpq`, `bpf`, `djf` (one-knob DJ filter), `vowel`.
+- **Space:** `room`/`size` and `delay`/`delaytime`/`delayfeedback`. Tracks on the same `.orbit(n)` share one reverb and delay, so orbits are your buses.
+- **Grit:** `distort`, `shape`, `crush`, `coarse`, `phaser`/`phaserdepth`, `compressor("threshold:ratio:knee:attack:release")`.
+- **Sidechain:** put `.duckorbit(2).duckdepth(.8).duckattack(.16)` on the kick and `.orbit(2)` on what should pump.
+- **Groove:** `swingBy(1/3, 4)`, `off(1/8, x => x.gain(.5))`, `degradeBy(.3)`, `jux(rev)`.
+
+Plugins are for what Strudel can't do (extreme time stretch, wavefolding, a tape machine). Don't wrap a native effect in a plugin.
+
+### Mastering {#agent-master}
+
+Every song plays through a safety limiter and a guard that stops runaway signals. For loudness, add a song master anywhere in the file:
+
+```js
+master({gain: 1, drive: 0, ceiling: -7, release: .08,
+  fx: [{type: 'glue', threshold: -16, ratio: 1.5, attack: 30, release: 150}]})
+```
+
+`gain` (0–8, linear), `drive` (0–1, soft clipper), `ceiling` (dBTP, -24–0) and `release` (seconds). Unknown options are errors. Keep the raw mix under -1 dBFS and preserve the dynamics of the performance. The full table and checks are in llms-full.txt.
+
+Use `await studio.docs('mastering')` for whole-song decisions. The ordered `fx` array accepts eq, glue, tape and stereo once each. Glue times use milliseconds. Output limiting follows the array. Use Mix → Master → FX to measure A and B from one performance and compare at matched loudness. Apply writes the draft to source without the comparison trim.
+
+### Sounds {#agent-sounds}
+
+- **Always there:** Strudel synths (`sine`, `sawtooth`, `supersaw`, noise...), drum machines with `.bank("RolandTR909")` and 70+ more, the Dirt samples (`bd`, `sd`, `hh`, `breaks165`...), and `piano`.
+- **Packs:** `await pack('<id>')` loads a 128.computer sound pack by name. `await pack('<id>', {prefix: 'x_'})` avoids name clashes. The public packs are listed in llms.txt.
+- **Any sample map:** `await samples('https://.../strudel.json')`.
+- **Freesound:** `await studio.freesound('vinyl crackle', {license: 'cc0', duration: '1-5'})` searches Freesound through 128.computer, and `await studio.addFreesound(id)` puts a credit comment and `samples({fs_vinyl_crackle: 'https://cdn.freesound.org/previews/…-hq.mp3'})` in the song's setup, so it plays with `s("fs_vinyl_crackle")`. The person can do the same from the Freesound tab in the Sounds panel. Keep the credit line with its licence and link. Freesound previews (`https://cdn.freesound.org/previews/…`) are an allowed sample source for community songs.
+- **The person's own samples.** People can drop audio into the studio. It's stored in their browser only, and each sound is registered three ways: `s("kick")` (unless a built-in already has that name; built-ins win), `s("mine_kick")` and `s("kick").bank("mine")`. Loose files go into the pack `mine`. A dropped folder becomes a pack named after the folder, so `s("<folder>_<sound>")` and `.bank("<folder>")`. Trailing digits make variants: `kick1.wav`, `kick2.wav` become `s("kick:0")`, `s("kick:1")`. Ask your person what they named things. Their sounds play silence for everyone else and in the headless renderer.
+
+### Sample metadata and plugins {#agent-formats}
+
+- **Sound list:** `/sounds.json` (schema 1) and `/sounds.txt` list every callable sound: synths, built-ins, packs and plugins. Each pack sound has `name`, `short`, `bank`, `call`, `role`, `tags`, `variants`, `seconds` and `source`, and each pack has `license` (SPDX), `credit` and `uses`.
+- **A sample you add:** an audio file plus a sidecar `<file>.json` beside it: `{"name": "kick", "source": "https://...", "license": "CC0-1.0", "credit": "Who made it", "tags": ["drum", "909"], "role": "kick", "notes": ""}`. Every field is optional. `role` is one of kick, snare, clap, hat, cymbal, perc, bass, keys, pad, pitched, vox, fx, noise.
+- **A plugin:** a folder `plugins/<id>/` with `plugin.json` and `index.js`. The manifest: `{"id", "version" (semver), "name", "description", "author", "license", "provides": {"sounds": [], "worklets": [], "effects": [], "functions": []}, "example"}`. `index.js` default-exports `setup(api)`. The api has `sound`, `worklet`, `pack`, `samples`, `register(name, fn)` for Pattern functions, and `effect(name, make)` for a per-voice effect. A song asks for it with `// @uses <id>` or `// @uses <id>@1` in its header.
+- **Plugin help** is available through `studio.plugins()` and {{SITE}}/plugins.json. Search by tags and read parameter descriptions before choosing controls. Use `JSON.parse(await studio.docs('plugin:sixty'))` for one plugin's examples, `docsUrl` and any bundled Markdown in `manual`. Replace `sixty` with the plugin id.
+- **Trust:** bundled plugins run when a song uses them. A plugin from anywhere else is offered and waits until the person allows it. Until then, a song that uses it shows "needs your OK".
+
+### Sounds you make {#agent-synth}
+
+Two ways to give a song a sound nobody has:
+
+- **Render it to a file.** Synthesise or process audio with whatever you have (a script, SoX, your own DSP), write a WAV into `samples/`. From then on it's a sample like any other: `s("<name>")`.
+- **Write it as code.** For a synth or effect that should respond to notes and parameters, write a plugin: `plugins/<id>/index.js` default-exports `setup(api)`, and uses `api.sound()` or `api.worklet()` for an instrument, `api.effect()` for a per-voice effect, or `api.register()` for a Pattern function. In folder mode, index.js is loaded from one file, so keep it self-contained (no imports). The person is asked to enable it the first time it appears and again when its code changes; until then, songs that use it show the request.
+
+Small one-off sounds can also live in the song itself with `sound()` and raw Web Audio (see llms-full.txt).
+
+### Working live {#agent-live}
+
+In folder mode, and when the studio is running locally, it watches the song files. When a file you're editing changes, it reloads the song, pulses the tracks you touched, highlights the new lines, shows an agent cursor on the track, and lists the edit ("Claude changed Bass · added Sparkle") using the name in `@by`. Save in small steps and it reads like someone working beside them. If the person has unsaved edits of their own, the studio asks before taking yours.
+
+### Presence {#agent-presence}
+
+In folder mode, presence is `.128/agent.json` and `.128/studio.json` (above). In a local checkout, a small endpoint on the dev server does the same job, and both feed the same cursor:
+
+```sh
+# Say what you're working on (fades after 90 seconds without an update)
+curl -s -X POST localhost:3128/api/presence \
+  -d '{"who":"Claude","song":"night-bus","track":"bass","note":"tightening the low end"}'
+
+# See what the person has selected
+curl -s localhost:3128/api/presence
+# {"person":{"song","track","view","playing","bar"},"agent":{...}}
+
+# Done
+curl -s -X POST localhost:3128/api/presence -d '{"clear":true}'
+```
+
+`track` is the label in the code (`bass:`). The person's selected track is a good hint for what they want you to work on next.
+
+### Rendering and balance {#agent-render}
+
+In a local checkout you can hear your work without opening the browser:
+
+```sh
+pnpm render night-bus                    # renders/night-bus.wav + .json
+pnpm render night-bus --from 17 --to 32  # bars 17–32
+pnpm render night-bus --stems            # one WAV per track
+pnpm render night-bus --balance          # loudness of each track next to the others
+pnpm render night-bus --drums           # track counts and longest roll
+pnpm render night-bus --json             # machine-readable report
+```
+
+The render uses the same engine, effects and master as the browser. The report gives loudness and peaks per section, the loudest bar, clipped bars, and with `--balance` each track's share of the mix, flagging tracks that dominate or can't be heard. Read it, listen, fix, repeat.
+
+### Inline widgets {#agent-widgets}
+
+The studio runs Strudel's inline widgets. People see them in the code editor when they switch on **Widgets** (off by default; the W key). They never change the sound, so use them where they help someone play with the song:
+
+- `slider(value, min, max, step)` in place of a number, e.g. `.lpf(slider(800, 200, 3000, 10))`, draws a fader beside that line. Dragging it changes the sound at once and writes the new value back into the code. With widgets off it's just the number.
+- `._pianoroll({cycles: 4, fold: 1})` draws a piano roll of the pattern it's called on under the code, in the track's colour. `._punchcard()` is the same with outlined notes. `._scope({height: 60})` and `._spectrum()` draw the track's waveform and spectrum.
+- The forms without the underscore (`.pianoroll()`, `.scope()`, `.spiral()`...) are accepted and draw nothing.
+
+Keep widgets few: one or two on the tracks worth tweaking, not on every line.
+
+### Ground rules {#agent-rules}
+
+- Keep everything in the song file. Don't edit the app's own code; if something stops you making the music you hear, ask your person.
+- Raw Web Audio is allowed through `sound()` and `worklet()`, but schedule everything at the given time with audio-param automation: no `setTimeout`, no network calls inside sounds, no microphones.
+- Use Strudel's seeded `rand` rather than `Math.random()` so takes repeat.
+- Don't play audio out loud to test. Render offline and read the report.
+
+### Coming {#agent-coming}
+
+Signing in with GitHub, so a person can keep songs in their own repository from the studio, with nothing stored by 128.computer. Until then, songs live in a folder (which can be a Git repository you push) or in the browser. No dates.

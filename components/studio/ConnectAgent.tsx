@@ -1,0 +1,159 @@
+'use client'
+import {useEffect, useRef, useState} from 'react'
+import {DialogTrigger, Dialog, Button as RACButton} from 'react-aria-components'
+import {toast} from 'sonner'
+import Icon from '../Icon'
+import {productionPrompt} from '../../lib/productionPrompt'
+import HelpLink from '../docs/HelpLink'
+import {Popover, Button, Tooltip} from '../ui'
+import {isLocal} from '../../lib/storage/localSongs'
+import * as folder from '../../lib/storage/folder'
+import {useNarrow} from '../../lib/useNarrow'
+import {songUrl} from '../../lib/songUrl'
+
+export function browserText({origin, meta, slug}) {
+  const page = slug ? origin + songUrl(slug) : origin
+  return `You're making music with me on 128.computer, a studio for songs written as Strudel code. It runs entirely in the browser, so use your browser tool.
+
+Use my existing tab at ${page}${slug ? ` (I have "${meta.title}" open)` : ''} and run window.studio.help() in the page. window.studio reads and writes the open song, plays and seeks, reports live levels, renders the song offline to check loudness bar by bar, and lists sounds and plugins. Read await window.studio.docs() before you write: it's the song format and the house style.
+
+After studio.write(the whole file), check the result and run await studio.analyze() before rendering. Review crowded bars, then measure with await studio.listen() and hear the audio. Put // @by <your name> at the top. Don't play audio out loud unless I ask; I'm listening in my own tab. When it's good, studio.save() keeps it in my browser.`
+}
+
+const docsLine = origin => `Docs: ${origin}/llms.txt is the index, ${origin}/guide#agents is the song file contract, and ${origin}/llms-full.txt has everything in one file.`
+
+export function folderText({origin, meta, slug, dir, name}) {
+  const where = dir || `the folder "${name}" (ask me for its full path)`
+  const open = slug && folder.isFolderId(slug) ? ` I have "${meta.title}" open: ${dir || name}/${folder.slugOf(slug)}.js.` : ''
+  return `You're writing music with me on 128.computer, a studio for songs written as Strudel code. It runs in my browser and reads a folder on my computer, so you work through files there. There's no server and no account.
+
+The folder is ${where}. Read its AGENTS.md and README.md if present before editing.
+- Each song is one file, <slug>.js (letters, digits, dashes).${open} The studio reloads my song each time you save, without stopping playback, so save in small steps. Put // @by <your name> in new songs.
+- Audio in samples/ plays by name: samples/kick.wav is s("kick"). An optional samples/<name>.json beside it can add "source", "credit" and "tags".
+- Plugins (custom synths and effects) go in plugins/<id>/ as plugin.json + index.js. I enable each new one once.
+
+Talk to the studio through .128/ in that folder:
+- Write .128/agent.json to show what you're doing: {"who":"<your name>","song":"<slug>","track":"<track label>","note":"<what you're doing>","status":"working"}. It fades after 90 seconds without an update; set "status":"done" when you finish.
+- Read .128/studio.json to see what I'm doing: the open song, selected track, playhead bar, whether it's playing, levels, and the last error with line and column. Check it after each save.
+- Append one command per line to .128/commands.jsonl: play, stop, seek <bar>, open <slug>, analyze [from to], solo <track>, loop <from> <to>, share. For the open folder song, run analyze before rendering and read commands.recent in .128/studio.json. Only play when I ask.
+- For a major edit, optionally send checkpoint Before drum rewrite while this song is open. Check capabilities.history and the matching result in commands.recent. Studio manages .128/history/ for you.
+
+${docsLine(origin)} The folder protocol is at ${origin}/guide#agent-folder. Read two or three songs before you write.
+
+Keep everything in the folder and don't play audio out loud yourself; I'm listening here.`
+}
+
+export function setupText({origin, meta, slug, onDisk, presence, songsDir}) {
+  const docs = docsLine(origin) + ` Read two or three songs from ${origin}/songs/<slug>.js before you write.`
+  const presenceBlock = presence ? `
+
+Tell me what you're working on (fades after 90 seconds without an update):
+curl -s -X POST ${origin}/api/presence -d '{"who":"<your name>","song":"${onDisk ? slug : '<song>'}","track":"<track label>","note":"<what you are doing>"}'
+See what I have selected: curl -s ${origin}/api/presence
+When you're done: curl -s -X POST ${origin}/api/presence -d '{"clear":true}'` : ''
+  if (onDisk) return `You're writing music with me on 128.computer, a studio for songs written as Strudel code. It's running locally at ${origin}.
+
+${docs}
+
+Songs are files in the songs folder${songsDir ? ` (${songsDir})` : ' of this checkout'}: one file per song, songs/<slug>.js, in the format songs/README.md describes. I have "${meta.title}" open: songs/${slug}.js (${origin}/s/${slug}). The studio watches the folder and reloads my song live each time you save, so save in small steps. Put @by <your name> in new songs.${presenceBlock}
+
+Keep everything in the song file and don't edit the app's code. Don't play audio out loud: render with pnpm render <slug> and read the report.`
+  return `You're writing music with me on 128.computer, a studio for songs written as Strudel code. ${isLocal(slug) ? `The song I have open, "${meta.title}", lives only in my browser, so you can't write to it directly.` : `I'm using it in the browser, so you can't write files there.`}
+
+${docs}
+
+Write the whole song as one JavaScript file: comment metadata first (// @title, // @genre, // @bpm, // @key, // @bars, // @by <your name>, one // @section <bar> <Name> per section), then setcpm(<bpm>/4), then one paragraph per track with a // Name comment above a label like kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. If I supplied code, start from that version. If I gave no brief, ask what to change. Reply with the code in one block and I'll use New song → Paste code → Bring it in (or drop the .js file on the studio).`
+}
+
+export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, agent, placement = 'bottom end' as import('react-aria-components').PopoverProps['placement']}) {
+  const [brief, setBrief] = useState('')
+  const [songsDir, setSongsDir] = useState(null)
+  const [origin, setOrigin] = useState('')
+  const [mode, setMode] = useState<string | null>(null)
+  const [preview, setPreview] = useState(false)
+  const previewField = useRef<HTMLTextAreaElement>(null)
+  const f = folder.useFolder()
+  const narrow = useNarrow()
+  useEffect(() => { setOrigin(location.origin) }, [])
+  useEffect(() => {
+    if (!open || !canSave || songsDir) return
+    fetch('/api/songs', {method: 'HEAD'}).then(r => setSongsDir(r.headers.get('x-songs-dir'))).catch(() => {})
+  }, [open, canSave, songsDir])
+  const folderSong = folder.isFolderId(slug)
+  const folderOk = f.supported && !narrow
+  const checkout = canSave && !isLocal(slug) && !folderSong
+  const modes = [
+    {id: 'paste', label: 'Chat app', hint: 'Paste into chat, then bring the code back here.'},
+    ...(folderOk ? [{id: 'folder', label: 'Local folder', hint: f.status === 'open'
+      ? 'Paste into Codex or Claude Code for live edits.'
+      : 'Paste into Codex or Claude Code for help setting up a folder.'}] : []),
+    {id: 'browser', label: 'Chrome', hint: 'Paste into an agent with access to this tab.'},
+    ...(checkout ? [{id: 'checkout', label: 'This checkout', hint: 'Paste into the agent working in this checkout.'}] : []),
+  ]
+  const preferred = checkout ? 'checkout' : folderOk && (folderSong || f.status === 'open') ? 'folder' : 'paste'
+  const current = modes.find(m => m.id === mode) ?? modes.find(m => m.id === preferred)!
+  const inFolder = current.id === 'folder'
+  const includeCode = !!code && (current.id === 'paste' || (inFolder && !folderSong))
+  const prompt = () => {
+    const setup = inFolder
+      ? f.status === 'open'
+        ? folderText({origin, meta, slug, dir: f.path.trim(), name: f.name})
+        : `Help me connect a dedicated music folder to 128.computer in Chrome or Edge. Wait for me to grant access. Read ${origin}/guide#agent-folder before writing files. Keep the project private.`
+      : current.id === 'browser' ? browserText({origin, meta, slug})
+        : setupText({origin, meta, slug, onDisk: current.id === 'checkout', presence: canSave, songsDir})
+    const task = inFolder && includeCode ? setup + '\nSave the revision as a new .js song in the folder. Preserve existing files.' : setup
+    return productionPrompt(task, brief) + (includeCode ? `\n\nCurrent song code\n${code}` : '')
+  }
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(prompt())
+      toast.success('Copied. Paste it into your AI.')
+    } catch {
+      setPreview(true)
+      requestAnimationFrame(() => {
+        previewField.current?.focus()
+        previewField.current?.select()
+      })
+      toast.error('Clipboard unavailable. Copy the selected text.')
+    }
+  }
+  const live = agent && Date.now() - agent.at < 90000
+  const openFolder = () => (f.status === 'prompt' ? folder.reconnect() : folder.pick()).catch(e => toast.error("Couldn't open that folder", {description: String(e?.message ?? e)}))
+
+  return <DialogTrigger isOpen={open} onOpenChange={value => { setOpen(value); setPreview(false) }}>
+    <Tooltip content={live ? `${agent.who || 'An agent'} is connected` : 'Connect your agent'} placement={placement}>
+      <RACButton className={'iconButton connectButton' + (live ? ' live' : '')} aria-label="Connect your agent">
+        <Icon name="sparkle" size={18}/>
+        {live && <i className="connectDot" aria-hidden="true"/>}
+      </RACButton>
+    </Tooltip>
+    <Popover placement={placement} className="connectPopover">
+      <Dialog className="connectDialog" aria-label="Connect your agent">
+        <header>
+          <h2>Ask your AI <HelpLink to="agent" label="Connect your agent"/></h2>
+          <select aria-label="Where your agent runs" value={current.id} onChange={e => setMode(e.target.value)}>
+            {modes.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
+          </select>
+        </header>
+        {live && <div className="connectStatus" role="status"><i aria-hidden="true"/>
+          <span><b>{agent.who || 'An agent'}</b> is connected{agent.note ? <> · {agent.note}</> : null}</span></div>}
+        <textarea className="connectRequest" aria-label="What should your AI make or change?" rows={2} value={brief}
+          onChange={e => setBrief(e.target.value)} placeholder="Keep the drums. Give the piano more space."/>
+        <p>{current.hint}</p>
+        {inFolder && (f.status === 'open'
+          ? <details className="connectPath">
+            <summary>{f.path.trim() || f.name}</summary>
+            <input aria-label="Folder path" value={f.path} onChange={e => folder.setPath(e.target.value)}
+              placeholder={`~/Music/${f.name}`} spellCheck={false}/>
+          </details>
+          : <Button onPress={openFolder}><Icon name="folder" size={14}/>{f.status === 'prompt' ? `Reconnect ${f.name}` : 'Choose a folder…'}</Button>)}
+        <footer>
+          <Button variant="quiet" aria-expanded={preview} onPress={() => setPreview(!preview)}>
+            {preview ? 'Hide prompt' : 'Preview'}</Button>
+          <Button variant="primary" onPress={copy}><Icon name="copy" size={14}/>{includeCode ? 'Copy prompt + code' : 'Copy prompt'}</Button>
+        </footer>
+        {preview && <textarea ref={previewField} className="connectBlock" aria-label="Full prompt" readOnly spellCheck={false} value={prompt()}/>}
+      </Dialog>
+    </Popover>
+  </DialogTrigger>
+}

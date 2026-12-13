@@ -1,0 +1,66 @@
+{
+  "id": "tape",
+  "version": "1.0.0",
+  "name": "Meltdown",
+  "description": "A tape machine left in a hot car: .tape({drive, wow, age}) saturates, wobbles the pitch and dulls the top end.",
+  "tags": [
+    "tape",
+    "saturation",
+    "wow",
+    "flutter"
+  ],
+  "examples": [
+    {
+      "title": "A drifting tone",
+      "description": "Use a sustained note to hear the pitch drift without much distortion.",
+      "code": "// @uses tape\nkeys: note(\"<c4 g3>\").s(\"triangle\").tape({drive: .05, wow: .6, age: .4}).gain(.4)"
+    }
+  ],
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "provides": {
+    "sounds": [],
+    "worklets": [
+      "tape-wow-128"
+    ],
+    "effects": [
+      "tapewow"
+    ],
+    "functions": [
+      "tape"
+    ]
+  },
+  "params": {
+    "tape": [
+      {
+        "name": "drive",
+        "label": "Drive",
+        "description": "Drive the signal harder into saturation.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.35
+      },
+      {
+        "name": "wow",
+        "label": "Wow",
+        "description": "Increase the pitch wobble and flutter.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.2
+      },
+      {
+        "name": "age",
+        "label": "Age",
+        "description": "Soften the highs, thin the bass and add pitch drift.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.25
+      }
+    ]
+  },
+  "ui": "face.jsx",
+  "example": "// @uses tape\nkeys: note(\"<c3 eb3 g3 bb3>\").s(\"sawtooth\").tape({drive: .5, wow: .3, age: .4})"
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "128 · Reference"
+  short_description: "Translate recordings into measured musical decisions"
+  default_prompt: "Use $strudel-reference to study the exact recording before writing."

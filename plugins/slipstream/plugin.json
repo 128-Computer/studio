@@ -1,0 +1,90 @@
+{
+  "id": "slipstream",
+  "version": "1.1.0",
+  "name": "Slipstream",
+  "description": "Five drifting saws with stereo spread, a resonant filter envelope and a soft drive stage. Use slipstream on any note pattern. Moving colour opens the filter. Raise hold for sustained chords.",
+  "tags": [
+    "synth",
+    "detune",
+    "sawtooth"
+  ],
+  "examples": [
+    {
+      "title": "Slow chords",
+      "description": "Let the five voices drift apart and swell into each chord.",
+      "code": "// @uses slipstream\npad: note(\"<[c3,e3,g3] [a2,c3,e3]>\").slipstream({rise: .7, spread: .8, hold: .75}).gain(.2)"
+    }
+  ],
+  "author": "GPT-6.3",
+  "license": "GPL-3.0-or-later",
+  "provides": {
+    "sounds": [
+      "slipsaw"
+    ],
+    "functions": [
+      "slipstream"
+    ],
+    "effects": [],
+    "worklets": []
+  },
+  "params": {
+    "slipstream": [
+      {
+        "name": "colour",
+        "label": "Colour",
+        "description": "Open the filter for a brighter note.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.56
+      },
+      {
+        "name": "spread",
+        "label": "Spread",
+        "description": "Detune and pan the outer voices around a steady centre.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.56
+      },
+      {
+        "name": "bite",
+        "label": "Resonance",
+        "description": "Emphasise frequencies near the filter cutoff.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.36
+      },
+      {
+        "name": "rise",
+        "label": "Swell",
+        "description": "Slow the attack of the note and filter sweep.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.05
+      },
+      {
+        "name": "hold",
+        "label": "Sustain",
+        "description": "Keep the note louder and the filter more open after the attack.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.34
+      },
+      {
+        "name": "grit",
+        "label": "Drive",
+        "description": "Push the filtered sound into soft distortion.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.18
+      }
+    ]
+  },
+  "ui": "face.jsx",
+  "example": "// @uses slipstream\nlead: note(\"f#3 c#4 a3 ~\").slipstream({colour: .62, spread: .56, hold: .4}).gain(.3)"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "glacier",
+  "version": "1.0.0",
+  "name": "Glacier",
+  "description": "Extreme time stretch in the Paulstretch style: a sample smeared out to many times its length with every phase scrambled, so a one-second hit becomes a slow, frozen wash. .glacier({stretch, window}) on any sample.",
+  "tags": [
+    "time stretch",
+    "samples",
+    "texture"
+  ],
+  "examples": [
+    {
+      "title": "Stretch a chord",
+      "description": "Listen as a single sampled chord from Afterhours stretches into a four-bar wash.",
+      "code": "// @uses glacier afterhours\nchord: s(\"ahChord\").slow(4).glacier({stretch: 6, window: .18}).gain(.4)"
+    }
+  ],
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "provides": {
+    "sounds": ["glacier"],
+    "worklets": [],
+    "effects": [],
+    "functions": ["glacier"]
+  },
+  "params": {
+    "glacier": [
+      {"name": "stretch", "label": "Stretch", "description": "Multiply the sample length. Leave enough time between triggers to hear the tail.", "min": 1, "max": 50, "step": 0.5, "default": 8},
+      {"name": "window", "label": "Window", "description": "Choose how many seconds to analyse at once. Longer windows blur sharp attacks.", "min": 0.05, "max": 1, "step": 0.01, "default": 0.25}
+    ]
+  },
+  "ui": "face.jsx",
+  "example": "// @uses glacier\nice: s(\"<jvbass>\").slow(4).glacier({stretch: 12, window: .3}).clip(4).room(.6)"
+}

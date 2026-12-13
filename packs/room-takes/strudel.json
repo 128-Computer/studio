@@ -1,0 +1,90 @@
+{
+  "_base": "/packs/room-takes/",
+  "rtStep": [
+    "rtStep0.wav",
+    "rtStep1.wav"
+  ],
+  "rtBack": [
+    "rtBack0.wav",
+    "rtBack1.wav",
+    "rtBack2.wav"
+  ],
+  "rtWire": [
+    "rtWire0.wav",
+    "rtWire1.wav",
+    "rtWire2.wav"
+  ],
+  "rtStick": [
+    "rtStick0.wav",
+    "rtStick1.wav",
+    "rtStick2.wav"
+  ],
+  "rtSweep": [
+    "rtSweep0.wav",
+    "rtSweep1.wav"
+  ],
+  "rtFoot": [
+    "rtFoot0.wav",
+    "rtFoot1.wav",
+    "rtFoot2.wav",
+    "rtFoot3.wav"
+  ],
+  "rtAir": [
+    "rtAir0.wav",
+    "rtAir1.wav"
+  ],
+  "rtShake": [
+    "rtShake0.wav",
+    "rtShake1.wav",
+    "rtShake2.wav"
+  ],
+  "rtRide": [
+    "rtRide0.wav",
+    "rtRide1.wav"
+  ],
+  "rtLow": [
+    "rtLow0.wav",
+    "rtLow1.wav",
+    "rtLow2.wav"
+  ],
+  "rtHigh": [
+    "rtHigh0.wav",
+    "rtHigh1.wav",
+    "rtHigh2.wav",
+    "rtHigh3.wav"
+  ],
+  "rtHarp": {
+    "A4": "rtHarpA4.wav",
+    "C5": "rtHarpC5.wav",
+    "D4": "rtHarpD4.wav",
+    "E5": "rtHarpE5.wav",
+    "F4": "rtHarpF4.wav"
+  },
+  "rtUpright": {
+    "A3": "rtUprightA3.wav",
+    "A4": "rtUprightA4.wav",
+    "A5": "rtUprightA5.wav",
+    "C#3": "rtUprightCs3.wav",
+    "C#4": "rtUprightCs4.wav",
+    "C#5": "rtUprightCs5.wav",
+    "D#3": "rtUprightDs3.wav",
+    "D#4": "rtUprightDs4.wav",
+    "D#5": "rtUprightDs5.wav",
+    "F3": "rtUprightF3.wav",
+    "F4": "rtUprightF4.wav",
+    "F5": "rtUprightF5.wav",
+    "G3": "rtUprightG3.wav",
+    "G4": "rtUprightG4.wav",
+    "G5": "rtUprightG5.wav"
+  },
+  "rtWood": {
+    "C5": "rtWoodC5.wav",
+    "F4": "rtWoodF4.wav",
+    "G5": "rtWoodG5.wav"
+  },
+  "rtBow": {
+    "A5": "rtBowA5.wav",
+    "D5": "rtBowD5.wav",
+    "G4": "rtBowG4.wav"
+  }
+}

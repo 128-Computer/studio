@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import 'server-only'
+import {packManifests} from '../extensions/soundIndex'
+import {readFile} from 'node:fs/promises'
+import path from 'node:path'
+import {listSongs} from './library'
+import {SITE_URL, SITE_DESCRIPTION} from '../site'
+
+
+const root = process.cwd()
+
+export async function agentGuide() {
+  const text = await readFile(path.join(root, 'lib/agent-guide.md'), 'utf8')
+  return text.replaceAll('{{SITE}}', SITE_URL)
+}
+
+const publicPacks = () => packManifests({includePrivate: false})
+
+const plain = md => md.replace(/\s*\{#[\w-]+\}$/gm, '')
+const songLine = s => {
+  const facts = [s.genre, s.bpm && `${s.bpm} BPM`, s.key, s.bars && `${s.bars} bars`, s.by && `by ${s.by}`].filter(Boolean).join(', ')
+  return `- [${s.title}](${SITE_URL}/s/${s.slug}/llms.txt): ${facts}. Source ${SITE_URL}/songs/${s.slug}.js, play it at ${SITE_URL}/s/${s.slug}`
+}
+
+export async function llmsTxt() {
+  const [songs, packs] = await Promise.all([listSongs(), publicPacks()])
+  return `# 128.computer
+
+> ${SITE_DESCRIPTION} Songs are single JavaScript files of Strudel (strudel.cc) code with comment metadata and labelled tracks; agents write them, people play, mix and edit them in the studio.
+
+Bring your own agent: any agent that can use a browser or write a file can write a song. Local first, with no account and no server:
+
+- **Browser (any agent with a browser tool):** window.studio in the page: open the site with a browser tool and call \`window.studio.help()\`. It reads and writes the open song (\`song()\`, \`write(code)\`, \`create(code)\`, \`save()\`), plays and seeks, reports live levels per track (\`levels()\`), renders the song offline and returns loudness per bar (\`listen()\`), and lists sounds and plugins (\`sounds()\`, \`plugins()\`). Nothing to install.
+- **Folder mode (Chrome, Edge, Arc):** the person opens a folder on their computer in the studio. Every \`<slug>.js\` in it is a song you write directly; the studio plays each save live. \`samples/\` holds audio with a \`<name>.json\` sidecar (\`license\` required, SPDX or "own work"), \`plugins/<id>/\` holds plugins. In \`.128/\`: write \`agent.json\` ({who, song, track, note, status}) to show what you're doing, read \`studio.json\` for the open song, playhead, levels and the last error with line and column, and append commands (play, stop, seek <bar>, open <slug>, solo <track>, loop <from> <to>, share) to \`commands.jsonl\`. Details: ${SITE_URL}/guide#agent-folder
+- **Without a folder** (Safari, Firefox, phones): give the code to the person to paste into "Bring your song".
+- **In a local checkout** (\`pnpm dev\`): write \`songs/<slug>.js\` and the studio follows your edits live.
+
+Optional accounts (cloud save, uploaded samples, community publishing) come later, behind an API that mirrors window.studio.
+
+## Docs
+
+- [How to use 128.computer](${SITE_URL}/guide): the guide for people, with keyboard shortcuts
+- [For agents](${SITE_URL}/guide#agents): the song file contract, sounds, live editing and presence
+- [Production skills](${SITE_URL}/SKILL.md) · [Download all seven](${SITE_URL}/128-skills.zip)
+- [Set up an AI producer](${SITE_URL}/producer.txt) for folder, browser and chat sessions
+- [Producing a song](${SITE_URL}/guide#agent-production): reference study, sample selection, arrangement and native audio review
+- [Folder protocol](${SITE_URL}/guide#agent-folder): songs, samples, plugins and the .128/ files for agent.json, studio.json and commands.jsonl
+- [Sample metadata and plugins](${SITE_URL}/guide#agent-formats): the sidecar and plugin manifest formats
+- [Full agent guide](${SITE_URL}/llms-full.txt): everything for agents in one plain-text file, including the complete song-writing guide, mastering and render tooling
+- [About](${SITE_URL}/about): what 128.computer is
+
+## Songs
+
+Every library song as plain-text source. Read a few before writing one.
+
+${songs.map(songLine).join('\n')}
+
+## Sound packs
+
+Load with \`// @uses <id>\` in the header (or \`await pack('<id>')\`), then call \`s("<sound>").bank("<bank>")\`, where the bank is the id with dashes as underscores. sounds.txt lists every call.
+
+${packs.map(p => `- \`${p.id}\` (${p.name}): ${p.description}${p.license ? ` License: ${p.license}` : ''}`).join('\n')}
+
+## Sounds, plugins and covers
+
+- [Audition public sound packs](${SITE_URL}/sounds) and [browse plugin examples](${SITE_URL}/plugins) in the browser.
+- [Every sound](${SITE_URL}/sounds.txt): each sound's exact call, role (kick, snare, pad...), length, source and licence
+- [sounds.json](${SITE_URL}/sounds.json): the same, machine-readable
+- [plugins.json](${SITE_URL}/plugins.json): trusted plugins (instruments, worklets, effects). Use one with \`// @uses <id>\` in the song header
+- [covers.json](${SITE_URL}/covers.json) lists cover styles, parameters and colour pairs for the song header.
+
+## Optional
+
+- [Strudel documentation](https://strudel.cc/learn): the language itself
+- [Stickers](${SITE_URL}/stickers): the 128.computer sticker pack as SVGs
+- [Sitemap](${SITE_URL}/sitemap.xml)
+`
+}
+
+export async function llmsFullTxt() {
+  const [guide, readme, songs] = await Promise.all([
+    agentGuide(),
+    readFile(path.join(root, 'songs/README.md'), 'utf8'),
+    listSongs(),
+  ])
+  let fence = false
+  const nested = readme.split('\n').map(line => {
+    if (line.startsWith('```')) fence = !fence
+    return !fence && /^#{1,5} /.test(line) ? '#' + line : line
+  }).join('\n')
+  return `# 128.computer: the full agent guide
+
+> ${SITE_DESCRIPTION}
+
+Index: ${SITE_URL}/llms.txt · Guide for people: ${SITE_URL}/guide
+
+## Using 128.computer as an agent
+
+${plain(guide).trim()}
+
+${nested.trim()}
+
+## Songs in the library
+
+${songs.map(songLine).join('\n')}
+`
+}
+
+export const textResponse = body => new Response(body, {headers: {'content-type': 'text/plain; charset=utf-8'}})

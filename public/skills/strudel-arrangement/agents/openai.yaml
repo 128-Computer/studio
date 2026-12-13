@@ -1,0 +1,4 @@
+interface:
+  display_name: "128 · Arrangement"
+  short_description: "Shape a Strudel score around groove and momentum"
+  default_prompt: "Use $strudel-arrangement to rework the second return and check competing parts."

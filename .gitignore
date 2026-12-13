@@ -1,0 +1,31 @@
+node_modules/
+.DS_Store
+.env*
+*.log
+
+/.next/
+/.next-*/
+/out/
+/renders/
+
+*.mp3
+*.wav
+# Existing public sample maps use these reviewed recordings.
+!/packs/afterhours/ah*.wav
+!/packs/room-takes/rt*.wav
+
+/.worktrees/
+/.impeccable/
+/.vscode/
+/.idea/
+
+# Scratch alignment checks for plugin art
+plugins/*/art/_*
+
+next-env.d.ts
+*.tsbuildinfo
+/packs-private/
+/.release/
+.dev.vars*
+/.pnpm-store/
+/.functions-dev.sqlite*

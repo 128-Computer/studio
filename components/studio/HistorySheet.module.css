@@ -1,0 +1,24 @@
+.line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.line input { font: inherit; color: var(--label); background: var(--fill); border: 1px solid var(--sep); border-radius: 7px; padding: 6px 8px; min-width: 0; flex: 1; }
+.line input[type=number] { width: 62px; margin-left: 4px; }
+.range { margin-right: auto; color: var(--label-2); }
+.list { display: flex; flex-direction: column; margin: 14px 0; max-height: min(34dvh, 290px); overflow-y: auto; border: 1px solid var(--sep); border-radius: 9px; }
+.list button { cursor: pointer; display: flex; align-items: center; gap: 12px; justify-content: space-between; text-align: left; padding: 10px 12px; font: inherit; background: none; color: var(--label); border: none; }
+.list button + button { border-top: 1px solid var(--sep); }
+.list button:hover { background: var(--fill); }
+.list button[aria-pressed=true] { background: var(--accent); color: white; }
+.list button:focus-visible { outline: 2px solid var(--label); outline-offset: -2px; }
+.list strong, .list span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.list strong { font-weight: 550; }
+.list time, .list span { font-size: 11px; opacity: .8; font-variant-numeric: tabular-nums; }
+.list time { flex-shrink: 0; }
+.sheet details { margin-top: 12px; }
+.sheet summary { cursor: pointer; color: var(--accent-text); }
+.sheet pre { max-height: 160px; overflow: auto; font-size: 11px; background: var(--fill); border-radius: 6px; padding: 8px; }
+.sheet p.error { color: var(--red); margin-top: 12px; overflow-wrap: anywhere; }
+.sheet footer { flex-wrap: wrap; }
+.sheet footer > :first-child { margin-right: auto; }
+@media (max-width: 540px) {
+  .list button { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .list strong, .list span { max-width: 100%; }
+}

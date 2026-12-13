@@ -1,0 +1,62 @@
+{
+  "id": "lofi",
+  "version": "1.0.0",
+  "name": "Byte Me",
+  "description": "A lo-fi box: .lofi({bits, rate, squash}) crushes the bit depth, holds samples to drop the rate, and squeezes the band like a cheap speaker.",
+  "tags": [
+    "bitcrusher",
+    "sample rate",
+    "filter"
+  ],
+  "examples": [
+    {
+      "title": "Small speaker",
+      "description": "Keep the original rate and bit depth to hear just the filter.",
+      "code": "// @uses lofi\nlead: note(\"c4 g4 eb4 d4\").s(\"sawtooth\").lofi({bits: 16, rate: 1, squash: .8}).gain(.3)"
+    }
+  ],
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "provides": {
+    "sounds": [],
+    "worklets": [],
+    "effects": [],
+    "functions": [
+      "lofi"
+    ]
+  },
+  "params": {
+    "lofi": [
+      {
+        "name": "bits",
+        "label": "Bits",
+        "description": "Lower the bit depth for a grainier sound. At 16 the bit crusher is off.",
+        "min": 1,
+        "max": 16,
+        "step": 1,
+        "default": 6
+      },
+      {
+        "name": "rate",
+        "label": "Rate",
+        "description": "Hold each sample for more frames to reduce the effective sample rate.",
+        "min": 1,
+        "max": 32,
+        "step": 1,
+        "default": 4,
+        "format": "÷{}"
+      },
+      {
+        "name": "squash",
+        "label": "Squash",
+        "description": "Narrow the frequency range toward the sound of a small speaker.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.2
+      }
+    ]
+  },
+  "example": "// @uses lofi\ndrums: s(\"bd sd [~ bd] sd\").bank(\"RolandTR808\").lofi({bits: 4, rate: 6, squash: .3})",
+  "ui": "face.jsx"
+}

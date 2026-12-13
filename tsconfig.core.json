@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strictNullChecks": true,
+    "noImplicitAny": true,
+    "useUnknownInCatchVariables": true,
+    "tsBuildInfoFile": "./.next/cache/core.tsbuildinfo"
+  },
+  "include": ["lib/extensions/pluginParams.ts", "lib/extensions/manifest.ts", "lib/song/*.ts", "lib/server/sameOrigin.ts", "lib/server/packFiles.ts", "lib/shareCodec.ts", "lib/audio/frame.ts", "lib/audio/liveRooms.ts", "lib/extensions/pluginEdits.ts", "lib/extensions/packs.ts", "components/arrange/analyzeTrack.ts"]
+}

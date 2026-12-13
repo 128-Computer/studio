@@ -1,0 +1,4 @@
+interface:
+  display_name: "128 · Mastering"
+  short_description: "Audition master effects at matched loudness"
+  default_prompt: "Use $strudel-mastering to compare a gentle master chain against the current song at matched loudness."

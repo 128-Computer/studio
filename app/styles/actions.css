@@ -1,0 +1,129 @@
+.welcome > .welcomeGrid:last-child, .welcome > .welcomeGrid:has(+ .nowPlaying) { margin-bottom: 0; }
+
+/* ─── Song actions in the toolbar: connect, share, export, more ─── */
+.toolGroup { display: inline-flex; align-items: center; gap: 2px; }
+.connectButton { position: relative; }
+/* Keep the agent and More controls reachable with the library open. */
+.toolbar { container: studio-bar / inline-size; }
+@container studio-bar (max-width: 1360px) {
+  .toolbar .segmented button { padding-inline: 8px; }
+  .toolbar .lcd > div { padding-inline: 8px; }
+}
+@container studio-bar (max-width: 1250px) {
+  .toolbar .scope { display: none; }
+}
+@container studio-bar (max-width: 1130px) {
+  .toolbar .toolbarDrummer, .toolbar .lcd .section { display: none; }
+  .toolbar .segmented button span { display: none; }
+}
+@container studio-bar (max-width: 870px) {
+  .toolbar .lcd > div:nth-child(2) { display: none; }
+  .toolbar .grow { display: none; }
+  .toolbar .titleBlock { flex: 1; }
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  .toolbar { gap: 5px; padding-inline: 6px; }
+  .toolbar .saveSlot { width: 76px; }
+  .toolbar .saveSlot .button { padding-inline: 5px; }
+}
+@media (min-width: 761px) {
+  @container studio-bar (max-width: 730px) {
+    .toolbar .glass .iconButton { width: 27px; }
+    .toolbar .lcd > div { padding-inline: 3px; }
+    .toolbar .segmented button { padding-inline: 5px; }
+  }
+  @container studio-bar (max-width: 635px) {
+    .toolbar .lcd > div:first-child { display: none; }
+    .toolbar .toolGroup .iconButton { width: 26px; }
+    .toolbar .saveSlot { width: 30px; }
+    .toolbar .saveSlot span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+}
+@media (min-width: 761px) and (max-width: 890px) {
+  .toolbar { gap: 3px; }
+}
+@media (max-width: 560px) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: 34px 46px minmax(0, 1fr) 70px 78px;
+    grid-template-rows: 38px 40px;
+    grid-template-areas: "library title title song song" "play play playhead panels save";
+    gap: 0 4px; height: 84px; padding: 2px 6px 4px;
+  }
+  .toolbar > .iconButton { grid-area: library; }
+  .toolbar .titleBlock { grid-area: title; }
+  .toolbar .toolGroup[aria-label="Song"] { grid-area: song; justify-self: end; }
+  .toolbar .glass { grid-area: play; }
+  .toolbar .lcd { grid-area: playhead; justify-self: start; }
+  .toolbar .dockToggles { grid-area: panels; }
+  .toolbar .saveSlot { grid-area: save; width: 100%; }
+  .toolbar .saveSlot .button { padding-inline: 5px; height: 34px; }
+  .toolbar .iconButton { height: 34px; width: 34px; }
+  .toolbar .glass .play { width: 42px; }
+  .toolbar .lcd > div { padding: 0 5px; }
+}
+.connectModes.segmented { flex-wrap: wrap; }
+.connectModes.segmented button span { display: inline; white-space: nowrap; }
+@media (max-width: 420px) {
+  .connectModes.segmented button { padding-inline: 8px; }
+  .connectBrief { --brief-size: 16px; }
+}
+body:has([data-studio-tour]) .stickerBoard { visibility: hidden; }
+
+.connectDot { position: absolute; top: 3px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); border: 1.5px solid var(--window); box-sizing: border-box; }
+.popover.connectPopover { width: min(368px, calc(100vw - 24px)); max-width: none; padding: 12px 14px 14px; }
+.connectDialog { outline: none; display: flex; flex-direction: column; gap: 10px; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+.connectDialog header, .connectDialog footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.connectDialog h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 650; }
+.connectDialog select { height: 28px; padding: 0 5px; border: none; border-radius: 6px; background: var(--fill); color: var(--label); font: 500 12px var(--font); cursor: pointer; }
+.connectDialog select:hover { background: var(--fill-2); }
+.connectRequest { resize: vertical; min-height: 58px; max-height: 30vh; padding: 9px 10px; border: 1px solid var(--sep-strong); border-radius: 7px; background: var(--fill); color: var(--label); font: 13px/1.45 var(--font); }
+.connectRequest::placeholder, .connectDialog p, .connectPath summary { color: color-mix(in srgb, var(--label) 78%, transparent); }
+.connectDialog p, .connectPath summary { margin: 0; font-size: 12px; line-height: 1.45; }
+.connectDialog .connectBlock { height: min(30vh, 230px); border: 0; resize: vertical; }
+.connectDialog :is(textarea, select, .connectPath input):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.connectPath summary { cursor: pointer; }
+.connectPath input { margin-top: 6px; width: 100%; height: 30px; border-radius: 7px; border: 1px solid var(--sep-strong); padding: 0 9px; font: 12px var(--mono); color: var(--label); background: var(--fill); }
+.connectDialog footer .quiet { margin-left: -8px; color: var(--label); }
+@media (max-width: 760px) {
+  .connectRequest { font-size: 16px; }
+  .connectDialog select, .connectDialog .button { min-height: 38px; }
+}
+.connectStatus { display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--label-2); }
+.connectStatus i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--green); translate: 0 -1px; }
+.connectStatus b { color: var(--label); }
+.connectBrief { display: grid; gap: 6px; font-size: 12px; font-weight: 550; }
+.connectBrief input { min-width: 0; width: 100%; padding: 8px; background: var(--fill); border: 1px solid var(--sep-strong); border-radius: 7px; font: var(--brief-size, 13px) var(--font); color: var(--label); }
+.connectBlock { margin: 0; max-height: 230px; overflow: auto; padding: 10px 12px; border-radius: 8px; background: var(--code-bg); font: 11px/1.5 var(--mono); color: var(--label); white-space: pre-wrap; overflow-wrap: anywhere; outline: none; scrollbar-width: thin; }
+.menuItem { display: flex; align-items: center; gap: 20px; }
+.menuKey { margin-left: auto; font: 500 11px var(--font); color: var(--label-3); }
+.menuItem[data-focused] .menuKey { color: inherit; opacity: .75; }
+
+/* Code view with the terminal panel underneath */
+.codeWrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.codeWrap > .codeView { min-height: 0; }
+.codeWrap > .console { flex: none; }
+.terminalBar { flex: none; width: 100%; height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 14px; border: 0; border-top: 1px solid var(--sep); background: color-mix(in srgb, var(--window) 60%, var(--content)); font: 600 11px var(--font); color: var(--label-2); }
+.terminalBar[data-hovered] { color: var(--label); }
+.terminalBar .grow { flex: 1; }
+.terminalBar kbd { font: 500 10.5px var(--font); color: var(--label-3); }
+.consoleHead svg { flex: none; }
+.consoleHead .iconButton { width: 24px; height: 22px; }
+@media (hover: none) { .terminalBar kbd { display: none; } }
+@media (max-width: 760px) { .terminalBar { height: 36px; } .codeWrap > .console { height: 190px; } }
+
+/* A shared link, checked before it plays (components/ShareSong.jsx) */
+.sheet.sharedSheet { width: min(620px, 94vw); }
+.sheet .sharedLead { margin: 2px 0 12px; color: var(--label-2); overflow-wrap: anywhere; }
+.sheet p.sharedOk { margin: 0 0 10px; font-size: 12.5px; color: var(--label-2); }
+.sharedWarnings { margin: 0 0 12px; padding: 10px 12px; border-radius: 9px; background: color-mix(in srgb, var(--orange) 13%, transparent); font-size: 12.5px; color: var(--label); }
+.sharedWarnings p { display: flex; align-items: center; gap: 7px; margin: 0; }
+.sharedWarnings svg { flex: none; color: var(--orange); }
+.sharedWarnings ul { margin: 6px 0 0; padding-left: 21px; }
+.sharedWarnings li { margin: 2px 0; }
+.sharedWarnings .sharedFolderNote { display: block; margin-top: 8px; color: var(--label-2); }
+.sharedCodeToggle { display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 2px 0; margin: 0 0 8px; background: none; font: inherit; font-size: 12px; color: var(--label-2); cursor: pointer; }
+.sharedCodeToggle:hover { color: var(--label); }
+.sharedCodeToggle svg { transition: rotate .15s; }
+.sharedCodeToggle[aria-expanded="true"] svg { rotate: 90deg; }
+.sharedCode { margin: 0; max-height: 260px; overflow: auto; padding: 10px 12px; border-radius: 9px; background: var(--code-bg); font: 11px/1.5 var(--mono); color: var(--label); white-space: pre; outline: none; scrollbar-width: thin; }

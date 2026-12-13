@@ -1,0 +1,54 @@
+.mixer { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; scrollbar-width: thin; scrollbar-color: var(--fill-3) transparent; }
+.strips { display: flex; gap: 6px; padding: 16px 16px 8px; flex: 1; min-height: 420px; }
+.strip {
+  width: 74px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 10px 6px 10px; border-radius: 12px;
+  background: var(--fill); box-shadow: inset 0 0 0 .5px var(--sep);
+}
+.strip.selected { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 6%, var(--fill)); }
+.strip.muted .faderWell, .strip.muted .stripName, .strip.muted .knob { opacity: .45; }
+.strip.master { margin-left: 10px; color: var(--label-2); background: var(--fill-2); }
+/* Match three 43px knobs and the two gaps between them. */
+.masterSpacer { flex: 0 0 145px; display: flex; align-items: center; }
+.masterSpacer .button { min-width: 48px; }
+.masterName { padding: 0; background: none; border: none; color: var(--label); cursor: pointer; }
+.masterName:hover { text-decoration: underline; }
+.strip.master { position: sticky; right: 0; z-index: 1; background: var(--sidebar); }
+.stripTop { height: 26px; display: grid; place-items: center; }
+.knob { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.knob svg { cursor: ns-resize; touch-action: none; }
+.knob .track { fill: none; stroke: var(--fill-3); stroke-width: 2.5; stroke-linecap: round; }
+.knob .value { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linecap: round; }
+.knob .needle { stroke: var(--label); stroke-width: 1.6; stroke-linecap: round; }
+.knob.fromCode .value { stroke: color-mix(in srgb, var(--c) 50%, var(--fill-3)); }
+.knob small { font-size: 10px; line-height: 14px; color: var(--label-3); font-weight: 600; letter-spacing: .2px; }
+.stripButtons { display: flex; gap: 4px; }
+.faderWell { flex: 1; min-height: 140px; display: flex; gap: 6px; align-items: stretch; justify-content: center; padding: 4px 0; }
+.fader { position: relative; width: 26px; cursor: ns-resize; touch-action: none; border-radius: 6px; outline: none; }
+.fader:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
+.faderTrack { position: absolute; left: 11px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: var(--fill-3); overflow: hidden; }
+.faderTrack i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--c, var(--label-2)); }
+.faderUnity { position: absolute; left: 3px; right: 3px; height: 1px; background: var(--label-3); }
+.faderCap { position: absolute; left: 1px; width: 24px; height: 14px; border-radius: 4px; background: linear-gradient(#fdfdfd, #dcdce0); box-shadow: 0 0 0 .5px #00000066, 0 1px 3px #00000055; }
+.faderCap::after { content: ""; position: absolute; left: 4px; right: 4px; top: 6.5px; height: 1px; background: #0000004d; }
+.strip.master .faderTrack i { background: var(--label-2); }
+.stripMeter { --zero: 9.09%; width: 9px; position: relative; flex: none; }
+.stripMeter::before { content: ""; position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(to right, var(--fill-2) 4px, transparent 4px 5px, var(--fill-2) 5px); }
+.stripMeter::after { content: ""; position: absolute; left: -2px; right: -2px; top: var(--zero); height: 1px; background: var(--label-3); }
+.stripMeter i { position: absolute; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: linear-gradient(to top, var(--green) 0 63.6%, var(--yellow) 63.6% 81.8%, var(--orange) 81.8% 90.9%, var(--red) 90.9%); }
+.stripMeter .m0 { left: 0; clip-path: inset(calc(100% - var(--m0, 0%)) 0 0 0); }
+.stripMeter .m1 { right: 0; clip-path: inset(calc(100% - var(--m1, 0%)) 0 0 0); }
+.stripMeter b { position: absolute; width: 4px; height: 2px; background: var(--label); bottom: var(--h0, -9999px); left: 0; }
+.stripMeter b.h1 { left: auto; right: 0; bottom: var(--h1, -9999px); }
+.stripMeter[data-clip="1"]::before { background: linear-gradient(var(--red) 0 4px, transparent 4px), linear-gradient(to right, var(--fill-2) 4px, transparent 4px 5px, var(--fill-2) 5px); }
+.peakBox { all: unset; cursor: pointer; font-size: 10px; font-variant-numeric: tabular-nums; color: var(--label-2); min-width: 40px; text-align: center; padding: 2px 4px; border-radius: 4px; background: var(--fill-2); }
+.peakBox[data-clip="1"] { background: var(--red); color: white; }
+.limitLed { height: 18px; display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; color: var(--label-3); }
+.limitLed i { width: 6px; height: 6px; border-radius: 50%; background: var(--fill-3); }
+.strip[data-limit="1"] .limitLed { color: var(--orange); }
+.strip[data-limit="1"] .limitLed i { background: var(--orange); }
+.dbValue { font-size: 11px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.stripLabel { display: flex; align-items: center; justify-content: center; gap: 2px; width: calc(100% + 6px); height: 22px; flex: none; }
+.strip > .stripName { height: 22px; line-height: 22px; flex: none; }
+.stripName { font-size: 11px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mixNote { margin: 0; padding: 4px 20px 14px; font-size: 11px; color: var(--label-3); }

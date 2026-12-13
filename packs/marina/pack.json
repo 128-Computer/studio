@@ -1,0 +1,14 @@
+{
+  "name": "Marina",
+  "description": "Barcelona park, sung melody, winding key, tines and a percussion kit made from the two recordings.",
+  "private": false,
+  "license": "Both field recordings are CC0-1.0. Additional synthesized sounds and edits for 128.computer.",
+  "credit": "SoundWithGoza, Gerard singing under a bridge, Freesound 853098. Gerard sings the traditional Catalan El cant dels ocells. Garuda1982, Field recording Brahms lullaby music box, Freesound 416384. Public high-quality MP3 versions. See SOURCES.md for edits.",
+  "source": "https://freesound.org/people/SoundWithGoza/sounds/853098/",
+  "sources": [
+    "https://freesound.org/people/SoundWithGoza/sounds/853098/",
+    "https://freesound.org/people/Garuda1982/sounds/416384/",
+    "https://creativecommons.org/publicdomain/zero/1.0/",
+    "https://musicatradicional.imf.csic.es/ca/piece/36484"
+  ]
+}

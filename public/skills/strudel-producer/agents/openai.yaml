@@ -1,0 +1,4 @@
+interface:
+  display_name: "128 · Producer"
+  short_description: "Lead a complete 128.computer music session"
+  default_prompt: "Use $strudel-producer to produce a finished original track from my references."

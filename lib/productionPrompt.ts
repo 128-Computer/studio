@@ -1,0 +1,26 @@
+// This travels with the song even when an agent has no access to the guide.
+export function productionPrompt(setup: string, brief = '') {
+  const request = brief.trim()
+  return [
+    request && `My brief\n${request}`,
+    setup,
+    `Follow my brief and preserve what works. Use $strudel-producer if installed. With web access read https://128.computer/SKILL.md and open the relevant skills it links. For plain text try https://128.computer/producer.txt. If unavailable, use the guidance here. Listen to the exact reference and audition samples in context. Keep a steady pulse, give each layer a job, carry an idea across transitions and change its second return. Check competing attacks, exposed parts and the busiest section. Tag custom drum cuts with drum, strokes inside a sample with drumSteps and separate roll hits with drumRoll starting at zero. Check the drummer on the fastest fill. Preserve dynamics. Compare revisions at matched levels. Use native audio input to hear the reference, candidates and complete render. This is required for GPT-6.3. If audio is unavailable, say what remains unheard. Meters alone cannot confirm how it sounds.`,
+  ].filter(Boolean).join('\n\n')
+}
+
+export type SetupMode = 'folder' | 'browser' | 'chat'
+
+export function setupPrompt(mode: SetupMode, brief: string) {
+  const site = 'https://128.computer'
+  const task = {
+    folder: 'Help me choose a dedicated music folder and create it if needed. Prepare samples/, plugins/ and .128/ inside it. Guide me to Open a folder on the website in Chrome or Edge and let me grant access. Once connected, write a new song as a .js at the folder root, then check .128/studio.json after saving. With the folder song open, append analyze followed by a newline to .128/commands.jsonl and inspect commands.recent in .128/studio.json before rendering. Preserve every existing file. Only with my consent, keep musical preferences, reference notes and feedback in .128/preferences.md, .128/references.md and .128/feedback.md.',
+    browser: 'Use the studio tab I authorize. If the browser tool permits page JavaScript, inspect window.studio.help(), await studio.docs() and await studio.docs("skills"). Create a separate draft with studio.create(code). Check studio.song().error and await studio.analyze() before rendering. Review the flagged bars, then use await studio.listen() for levels and drums.flags. Use await studio.audio("wav") for a recording if the tool can transfer audio. If you cannot control the tab, return the file for me to paste instead.',
+    chat: 'Return a single JavaScript code block I can paste into New song → Paste code → Bring it in. Include // @title, // @genre, // @bpm, // @key, // @bars and // @section 1 Intro. Use setcpm(bpm/4) with the numeric tempo. Give each instrument its own label, as in kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. Do not claim to have accessed my browser.',
+  }[mode]
+  return productionPrompt([
+    `Help me get started on ${site} and make my first Strudel song. Work with the hosted site. No local server or repository is needed.`,
+    `Read ${site}/llms-full.txt if you have web access. Check the available samples at ${site}/sounds.txt.`,
+    task,
+    'If I have not described the music yet, ask for a reference and what I like about it. Keep my work private. Do not publish, play aloud or install software without asking.',
+  ].join('\n\n'), brief)
+}

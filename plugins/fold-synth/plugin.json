@@ -1,0 +1,49 @@
+{
+  "id": "fold-synth",
+  "version": "1.0.0",
+  "name": "Fold synth",
+  "description": "A wavefolder: the foldsaw instrument, and .fold(amount) to fold any sound.",
+  "tags": [
+    "wavefolding",
+    "distortion",
+    "synth"
+  ],
+  "examples": [
+    {
+      "title": "From pure to buzzy",
+      "description": "Start with a sine wave and compare the alternating fold depths.",
+      "code": "// @uses fold-synth\ntone: note(\"c3*4\").s(\"sine\").fold(\"<.06 .45>\").gain(.35)"
+    }
+  ],
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "provides": {
+    "sounds": [
+      "foldsaw"
+    ],
+    "worklets": [
+      "fold-128"
+    ],
+    "effects": [
+      "fold"
+    ],
+    "functions": [
+      "fold"
+    ]
+  },
+  "example": "// @uses fold-synth\nlead: note(\"<a2 c3 e3 g3>*4\").s(\"foldsaw\").fold(\"<.2 .6>\")",
+  "params": {
+    "fold": [
+      {
+        "name": "amount",
+        "label": "Fold",
+        "description": "Fold the waveform further to add bright, buzzy harmonics.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.4
+      }
+    ]
+  },
+  "ui": "face.jsx"
+}

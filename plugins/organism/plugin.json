@@ -1,0 +1,134 @@
+{
+  "id": "organism",
+  "name": "Organism",
+  "version": "1.0.0",
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "description": "Blend four wavetables with overlapping stereo grains. Two linked oscillators move the timbre as you hold a note.",
+  "docs": "./README.md",
+  "tags": [
+    "granular",
+    "wavetable",
+    "ambient",
+    "morph"
+  ],
+  "provides": {
+    "functions": [
+      "organism"
+    ],
+    "sounds": [
+      "organismvoice"
+    ],
+    "worklets": [
+      "organism-128"
+    ]
+  },
+  "params": {
+    "organism": [
+      {
+        "name": "grain",
+        "label": "Grain",
+        "description": "Set the level of the overlapping grains.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.7
+      },
+      {
+        "name": "wave",
+        "label": "Wave",
+        "description": "Set the continuous wavetable level.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.65
+      },
+      {
+        "name": "evolve",
+        "label": "Evolve",
+        "description": "Speed up the two linked modulation cycles.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.38
+      },
+      {
+        "name": "x",
+        "label": "Morph X",
+        "description": "Blend the left and right wave shapes.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.38
+      },
+      {
+        "name": "y",
+        "label": "Morph Y",
+        "description": "Blend the upper and lower shapes and scan the recording.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.54
+      },
+      {
+        "name": "e0",
+        "label": "Envelope 1",
+        "description": "Envelope at 0% of the note.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.35
+      },
+      {
+        "name": "e1",
+        "label": "Envelope 2",
+        "description": "Envelope at 25% of the note.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1
+      },
+      {
+        "name": "e2",
+        "label": "Envelope 3",
+        "description": "Envelope at 50% of the note.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.55
+      },
+      {
+        "name": "e3",
+        "label": "Envelope 4",
+        "description": "Envelope at 75% of the note.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.92
+      },
+      {
+        "name": "e4",
+        "label": "Envelope 5",
+        "description": "Envelope at 100% of the note.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.36
+      }
+    ]
+  },
+  "ui": "face.jsx",
+  "example": "// @uses organism\npad: note(\"<[c3,g3,bb3] [eb3,g3,d4]>\").slow(2).organism({evolve: .3}).gain(.44)",
+  "examples": [
+    {
+      "title": "Slow cells",
+      "description": "Hold a chord to hear the two modulation speeds drift apart.",
+      "code": "// @uses organism\npad: note(\"<[c3,g3,bb3] [eb3,g3,d4]>\").slow(2).organism({evolve: .3}).gain(.44)"
+    },
+    {
+      "title": "Granular speech",
+      "description": "Scan the recording without the steady oscillator.",
+      "code": "// @uses organism afterhours\nmist: note(\"<c4 g3>\").s(\"ahDreams\").slow(2).organism({wave: 0, grain: 1, evolve: .65}).gain(.8)"
+    }
+  ]
+}

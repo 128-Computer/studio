@@ -1,0 +1,14 @@
+{
+  "name": "For Always",
+  "private": false,
+  "description": "Dialogue, a page turning, pitched syllables, a granular choir, a piano performance and seven synthesized percussion hits.",
+  "license": "The LibriVox recording is public domain in the US. Piano recording released under CC0 1.0. Original percussion and sound design for 128.computer.",
+  "credit": "Marlo Dianne reading Margery Williams, The Velveteen Rabbit, for LibriVox (2006). Excerpts from 3:52–6:01 and 24:57–25:08, cut, filtered, compressed and retuned. Glow and Up use overlapping grains of the word long. Felipe Sarro (2009) plays Siloti’s Prelude in B minor, after J. S. Bach’s Prelude in E minor, BWV 855a. Sarro uses 0:00.21–0:25.06, trimmed, faded and normalized.",
+  "source": "https://archive.org/download/velveteen_rabbit_librivox/the_velveteen_rabbit_williams.mp3",
+  "sources": [
+    "https://archive.org/download/velveteen_rabbit_librivox/the_velveteen_rabbit_williams.mp3",
+    "https://librivox.org/the-velveteen-rabbit-by-margery-williams/",
+    "https://commons.wikimedia.org/wiki/File:Bach-Siloti,_Prelude_in_B_minor_(J._S._Bach,_arranged_Siloti),_arrangement_of_Prelude_in_E_minor_BWV_855a.ogg",
+    "https://creativecommons.org/publicdomain/zero/1.0/"
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "128 · Listen"
+  short_description: "Hear songs, samples and renders by ear"
+  default_prompt: "Use $strudel-listen to hear the full export and compare the two returns."

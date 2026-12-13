@@ -1,0 +1,159 @@
+{
+  "id": "overtime",
+  "name": "Overtime",
+  "version": "1.0.0",
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "description": "Record a rolling loop, bend its playback speed and redraw the rhythm with time and volume curves.",
+  "docs": "./README.md",
+  "tags": [
+    "beat repeat",
+    "reverse",
+    "scratch",
+    "stutter"
+  ],
+  "provides": {
+    "functions": [
+      "overtime"
+    ],
+    "sounds": [],
+    "worklets": [
+      "overtime-128"
+    ]
+  },
+  "params": {
+    "overtime": [
+      {
+        "name": "mode",
+        "label": "Playback",
+        "description": "Loop, half speed, reverse, hold or custom curve, numbered 0 to 4.",
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "default": 1
+      },
+      {
+        "name": "length",
+        "label": "Window",
+        "description": "Turn the wheel from 1/32 of a cycle up to eight cycles. Each step doubles the window.",
+        "min": 0,
+        "max": 8,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "name": "mix",
+        "label": "Mix",
+        "description": "Blend the time effect into the dry track.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.78
+      },
+      {
+        "name": "t0",
+        "label": "Read position 1",
+        "description": "Read position at 0% of the window.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1
+      },
+      {
+        "name": "t1",
+        "label": "Read position 2",
+        "description": "Read position at 25% of the window.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.12
+      },
+      {
+        "name": "t2",
+        "label": "Read position 3",
+        "description": "Read position at 50% of the window.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.9
+      },
+      {
+        "name": "t3",
+        "label": "Read position 4",
+        "description": "Read position at 75% of the window.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.76
+      },
+      {
+        "name": "t4",
+        "label": "Read position 5",
+        "description": "Read position at 100% of the window.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0
+      },
+      {
+        "name": "v0",
+        "label": "Volume 1",
+        "description": "Volume at 0% of the window.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1
+      },
+      {
+        "name": "v1",
+        "label": "Volume 2",
+        "description": "Volume at 25% of the window.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1
+      },
+      {
+        "name": "v2",
+        "label": "Volume 3",
+        "description": "Volume at 50% of the window.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1
+      },
+      {
+        "name": "v3",
+        "label": "Volume 4",
+        "description": "Volume at 75% of the window.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1
+      },
+      {
+        "name": "v4",
+        "label": "Volume 5",
+        "description": "Volume at 100% of the window.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1
+      }
+    ]
+  },
+  "ui": "face.jsx",
+  "example": "// @uses overtime\nbass: note(\"c2 g2 bb2 eb3 d3 g2 c3 f2\").s(\"sawtooth\").lpf(800).overtime({length: 4, mode: 1, mix: .8}).gain(.32)",
+  "examples": [
+    {
+      "title": "Half speed",
+      "description": "Hear the bass bend down at the start of each half cycle.",
+      "code": "// @uses overtime\nbass: note(\"c2 g2 bb2 eb3 d3 g2 c3 f2\").s(\"sawtooth\").lpf(800).overtime({length: 4, mode: 1, mix: .8}).gain(.32)"
+    },
+    {
+      "title": "Scratch the keys",
+      "description": "Read the last quarter cycle in both directions.",
+      "code": "// @uses overtime\nkeys: note(\"c4 eb4 g4 bb4\").s(\"triangle\").overtime({mode: 4, length: 3, mix: .92, v2: .2}).gain(.5)"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+.soundsSheet { width: min(560px, 94vw); }
+.soundsHeading { margin: 18px 0 8px; font-size: 13px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+.soundsHeading small { font-weight: 400; color: var(--label-3); font-size: 12px; }
+.yourSounds .soundsHeading { margin-top: 10px; }
+.dropZone { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 16px 14px; border: 1.5px dashed var(--sep-strong); border-radius: 11px; color: var(--label-2); transition: background .12s, border-color .12s; }
+.dropZone svg { color: var(--label-3); }
+.dropZone b { color: var(--label); }
+.dropZone small { font-size: 11.5px; max-width: 40ch; }
+.dropZone.over { border-color: var(--accent); background: var(--accent-tint); }
+.dropActions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+.importStatus { margin-top: 8px; padding: 7px 10px; border-radius: 8px; background: var(--fill); font-size: 12px; color: var(--label-2); }
+.importStatus.ok { color: var(--label); }
+.importStatus.err { color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
+.userPack { margin-top: 10px; border-radius: 9px; background: var(--fill); padding: 6px 6px 4px 10px; }
+.userPackHead { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.userPackHead > small { color: var(--label-2); }
+.userPackHead .grow { flex: 1; }
+.userPack ul { list-style: none; margin: 2px 0 0; padding: 0; }
+.userSound { display: flex; align-items: center; gap: 4px; padding: 3px 0; border-top: .5px solid var(--sep); }
+.userSoundName { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.userSoundName small { color: var(--label-2); font-size: 11px; padding-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.snippet { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 6px; border-radius: 6px; color: var(--label); max-width: 100%; }
+.snippet code { font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.snippet span { color: var(--label-3); font-size: 11px; display: inline-flex; }
+.snippet:hover { background: var(--fill-2); }
+.snippet:hover span { color: var(--accent-text); }
+.renameField { display: inline-flex; flex-direction: column; }
+.renameField input { font: inherit; font-family: var(--mono); font-size: 12px; padding: 3px 6px; border-radius: 6px; border: 0; background: var(--control); box-shadow: var(--control-edge); color: var(--label); width: 16ch; }
+.renameField .err { color: var(--red); font-size: 11px; }
+.confirmDelete { color: var(--red); height: 24px; }
+.yourSoundsFoot { display: block; margin-top: 8px; color: var(--label-3); font-size: 11px; }
+html.audioDropping body::after { content: "Drop to add to Your sounds"; position: fixed; inset: 10px; z-index: 100; display: grid; place-items: center; border: 2px dashed var(--accent); border-radius: 16px; background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent-text); font-weight: 600; font-size: 15px; pointer-events: none; }
+@media (max-width: 760px) {
+  .soundsSheet { width: 100%; }
+  .dropFolder { display: none; } /* phones: the file picker is the way in */
+  .userSound .iconButton, .userPackHead .iconButton { width: 34px; height: 34px; }
+  .userPackHead .snippet { display: none; }
+}
+@media (hover: none) and (pointer: coarse) { .dropZone b { display: none; } } /* touch: no dragging files in */

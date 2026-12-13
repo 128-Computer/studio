@@ -1,0 +1,141 @@
+/* ─── UI primitives (components/ui, React Aria Components) ─────────────
+   The primitives carry the classes above (.button, .iconButton, .segmented,
+   .toggle, .sheet…). React Aria reports state as data attributes, which,
+   unlike :hover and :active, never stick after a tap on touch screens. */
+.button[data-pressed]:not([data-disabled]) { filter: brightness(.94); }
+.button.quiet[data-hovered] { background: var(--fill); color: var(--label); filter: none; }
+.iconButton[data-hovered]:not([data-disabled]) { background: var(--fill); color: var(--label); }
+.iconButton[data-pressed]:not([data-disabled]) { background: var(--fill-2); }
+.iconButton[data-selected] { color: var(--accent); }
+.iconButton[data-disabled] { opacity: .35; }
+.glass .iconButton[data-selected] { background: var(--accent-tint); color: var(--accent); }
+a.iconButton, a.button { text-decoration: none; }
+.segmented button[data-hovered]:not([data-selected]) { background: var(--fill); }
+.segmented button[data-selected] { background: var(--selected-segment); box-shadow: 0 .5px 1.5px #0000002e, 0 0 0 .5px #0000000d; }
+.segmented button[data-selected]:hover { background: var(--selected-segment); }
+.toggle[data-hovered]:not([data-selected]) { background: var(--fill-3); }
+.toggle.solo[data-selected] { background: var(--yellow); color: #3d2e00; }
+.toggle.mute[data-selected] { background: var(--accent); color: #fff; }
+.tabBar button[data-selected] { color: var(--accent); }
+.sideRow[data-hovered]:not([aria-current="true"]) { background: var(--fill); }
+.sideRow[data-pressed]:not([aria-current="true"]) { background: var(--fill-2); }
+/* Touch screens: no hover state left behind after a tap. */
+@media (hover: none) {
+  .iconButton:hover:not([data-hovered]), .sideRow:hover:not([data-hovered]):not([aria-current="true"]), .segmented button:hover:not([data-selected]) { background: none; }
+}
+
+/* Tooltip (components/ui/Tooltip.jsx). React Aria positions it inline. */
+.tooltip.uiTooltip { position: absolute; top: auto; left: auto; }
+.tooltip.uiTooltip[data-exiting] { display: none; }
+
+/* Pull-down button, popover and menu (components/ui/Menu.jsx) */
+button.pullDown { border: 0; font-family: inherit; }
+.pullDown[data-hovered] { color: var(--label); }
+.pullDown[data-pressed], .pullDown[aria-expanded="true"] { background: var(--fill-2); color: var(--label); }
+.popover {
+  min-width: 180px; max-width: min(320px, calc(100vw - 16px)); padding: 5px; border-radius: 9px; outline: none; overflow: auto;
+  background: color-mix(in srgb, var(--elevated) 94%, transparent);
+  backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--shadow-pop), 0 0 0 .5px var(--sep-strong);
+}
+.popover[data-entering] { animation: fade .12s ease-out; }
+.menu { outline: none; display: flex; flex-direction: column; }
+.menuItem { padding: 4px 10px; border-radius: 5px; font-size: 13px; color: var(--label); outline: none; cursor: default; white-space: nowrap; }
+.menuItem[data-focused] { background: var(--accent); color: var(--on-accent); }
+.menuItem[data-disabled] { color: var(--label-3); }
+@media (max-width: 760px) { .menuItem { padding: 9px 12px; font-size: 15px; } }
+
+/* Context menu (components/ui/ContextMenu.jsx): the menu look, flat, with a
+   hairline edge instead of a shadow. */
+.popover.contextMenu { box-shadow: none; border: .5px solid var(--sep-strong); min-width: 200px; }
+.contextMenu .menuItem { display: flex; align-items: center; gap: 8px; }
+.contextMenu .menuItem.checkable { padding-left: 6px; }
+.menuCheck { width: 12px; flex: none; font-size: 11px; text-align: center; }
+.menuLabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.menuShortcut { font: 12px var(--font); color: var(--label-3); background: none; padding: 0; }
+.menuItem[data-focused] .menuShortcut { color: inherit; opacity: .75; }
+.menuItem.danger { color: var(--red); }
+.menuItem.danger[data-focused] { background: var(--red); color: #fff; }
+.menuSeparator { height: 1px; margin: 4px 8px; background: var(--sep-strong); border: 0; }
+[data-contextmenu] { -webkit-touch-callout: none; }
+
+/* Inline text edits (components/ui/InlineEdit.jsx) */
+.inlineEdit {
+  font: inherit; color: var(--label); letter-spacing: inherit; min-width: 3ch; max-width: 100%;
+  margin: -1px -4px; padding: 0 3px; border: 1px solid var(--accent); border-radius: 4px;
+  background: var(--content, var(--elevated)); outline: none; user-select: text;
+}
+.titleBlock p.editing { display: block; }
+.sectionChip.editing { overflow: visible; z-index: 2; background: var(--content); }
+.sectionChip.editing .inlineEdit { margin: 0; height: 18px; font-size: 11px; }
+.songRow.renaming, .songCardText.renaming { display: flex; }
+.songCardText.renaming .inlineEdit { font-weight: 600; }
+
+/* Sheet (components/ui/Sheet.jsx): RAC Modal is .sheet, Dialog fills it. */
+.sheetBackdrop { z-index: 70; }
+.sheetDialog { outline: none; }
+/* Phones: every sheet is a full-width bottom sheet, whatever width its own
+   class asks for on a wide screen (.newSongSheet, .stickerTray…). */
+@media (max-width: 760px) { .sheetBackdrop > .sheet { width: 100%; max-width: none; } }
+.sToast { flex-wrap: wrap; }
+/* The unstyled Sonner loader is absolutely positioned inside the icon slot. */
+.sToast [data-icon] { position: relative; display: grid; place-items: center; flex: none; width: 16px; height: 16px; }
+.sToast [data-icon] svg { width: 16px; height: 16px; }
+.sToast .sonner-loading-bar { background: var(--accent); }
+.sToast .sTitle, .sToast .sDesc { overflow-wrap: anywhere; }
+.sExport .sTitle { color: var(--label); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sExport .sDesc { color: var(--label-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sProgress[data-type="loading"] .sonner-loading-wrapper { display: none; }
+.sProgress[data-type="loading"] [data-icon] {
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--render-progress), var(--fill-3) 0);
+  mask: radial-gradient(closest-side, transparent 65%, #000 72%);
+}
+.sError { border-color: color-mix(in srgb, var(--red) 55%, var(--sep-strong)); }
+.sError [data-icon] { color: var(--red); }
+.sWarning { border-color: color-mix(in srgb, var(--orange) 55%, var(--sep-strong)); }
+.sWarning [data-icon] { color: var(--orange); }
+.sSuccess [data-icon] { color: var(--green); }
+.sToast [data-content] { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sCancel { background: none; }
+
+.helpLink { display: inline-grid; place-items: center; width: 15px; height: 15px; flex: none; border-radius: 50%; font: 700 10px/1 var(--font); color: var(--label-2); background: var(--fill-2); text-decoration: none; vertical-align: 1px; }
+.helpLink:hover { color: var(--window); background: var(--label-2); }
+.helpLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Keep search fields at the same height even in scrolling flex columns. */
+.search {
+  display: flex; flex: none; align-items: center; gap: 8px; min-width: 0;
+  height: 28px; padding: 0 8px; border-radius: 8px;
+  background: var(--search-fill); color: var(--label-2);
+}
+.search:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.search input {
+  flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0;
+  appearance: none; background: none; outline: none; color: var(--label);
+  font: 13px/1.3 var(--font);
+}
+.search input::placeholder { color: var(--label-2); opacity: 1; }
+.search input::-webkit-search-decoration { appearance: none; }
+@media (max-width: 760px) {
+  .search { height: 36px; }
+  .search input { font-size: 16px; }
+}
+
+/* Images hold their box until loaded: a flat skeleton, then a short fade. */
+.imgBox { position: relative; display: block; overflow: hidden; }
+.imgBox:not([data-state=loaded]), [data-skeleton] { background: var(--fill-2); }
+.imgBox > img, .imgBox > picture, .imgBox > picture > img { display: block; width: 100%; height: 100%; }
+.imgBox > img, .imgBox > picture > img { transition: opacity .24s ease-out; }
+.imgBox[data-state=loading] > img, .imgBox[data-state=loading] > picture > img { opacity: 0; }
+.imgBox[data-state=error] > img, .imgBox[data-state=error] > picture > img { visibility: hidden; }
+.imgBox[data-state=loading]::after, [data-skeleton]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, var(--fill) 50%, transparent 70%) 0 0 / 250% 100% no-repeat;
+  animation: imgShimmer 1.6s ease-in-out infinite;
+}
+@keyframes imgShimmer { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .imgBox[data-state=loading]::after, [data-skeleton]::after { animation: none; background: none; }
+  .imgBox > img, .imgBox > picture > img { transition: none; }
+}

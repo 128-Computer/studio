@@ -1,0 +1,37 @@
+{
+  "id": "sixty",
+  "version": "1.0.0",
+  "name": "Sixty",
+  "description": "The early-80s polysynth chorus: two bucket-brigade delays swept by a triangle LFO, one side inverted. Press I, II, or both for the fast shimmer. .sixty({i, ii, mix, hiss})",
+  "docs": "./README.md",
+  "tags": [
+    "chorus",
+    "stereo",
+    "modulation"
+  ],
+  "examples": [
+    {
+      "title": "Slow stereo keys",
+      "description": "Listen for the chord widening as the two delays sweep in opposite directions.",
+      "code": "// @uses sixty\nkeys: note(\"<[c3,e3,b3] [f2,a3,c4]>\").s(\"sawtooth\").lpf(1200).sixty({i: 1, ii: 0, mix: .35, hiss: 0}).gain(.25)"
+    }
+  ],
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "provides": {
+    "sounds": [],
+    "worklets": ["sixty-128"],
+    "effects": ["sixtychorus"],
+    "functions": ["sixty"]
+  },
+  "params": {
+    "sixty": [
+      {"name": "i", "label": "Chorus I", "description": "Select the slow sweep. Enable both buttons for a fast shimmer.", "min": 0, "max": 1, "step": 1, "default": 1},
+      {"name": "ii", "label": "Chorus II", "description": "Select the quicker sweep. Turn both buttons off to bypass the chorus.", "min": 0, "max": 1, "step": 1, "default": 0},
+      {"name": "mix", "label": "Mix", "description": "Bring the delayed voices forward while keeping the original sound present.", "min": 0, "max": 1, "step": 0.01, "default": 0.5},
+      {"name": "hiss", "label": "Hiss", "description": "Add soft noise to the delays. It fades as the note dies away.", "min": 0, "max": 1, "step": 0.01, "default": 0.15}
+    ]
+  },
+  "ui": "face.jsx",
+  "example": "// @uses sixty\npad: note(\"<[c3,eb3,g3] [ab2,c3,eb3]>\").s(\"sawtooth\").lpf(1400).sixty({i: 1, ii: 1})"
+}

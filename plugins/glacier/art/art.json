@@ -1,0 +1,53 @@
+{
+  "scale": 2,
+  "layers": {
+    "panel": {
+      "src": "panel.webp",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 210
+    },
+    "knob-stretch-body": {
+      "src": "knob-stretch-body.webp",
+      "x": 408,
+      "y": 104,
+      "w": 78,
+      "h": 78
+    },
+    "knob-stretch-pointer": {
+      "src": "knob-stretch-pointer.webp",
+      "x": 408,
+      "y": 104,
+      "w": 78,
+      "h": 78
+    },
+    "knob-window-body": {
+      "src": "knob-window-body.webp",
+      "x": 506,
+      "y": 112,
+      "w": 62,
+      "h": 62
+    },
+    "knob-window-pointer": {
+      "src": "knob-window-pointer.webp",
+      "x": 506,
+      "y": 112,
+      "w": 62,
+      "h": 62
+    }
+  },
+  "legends": [],
+  "spectrum": {
+    "x": 18,
+    "y": 40,
+    "w": 370,
+    "h": 152
+  },
+  "display": {
+    "x": 404,
+    "y": 40,
+    "w": 178,
+    "h": 58
+  }
+}

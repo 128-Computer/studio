@@ -1,0 +1,68 @@
+.stickerSheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; margin: 18px 0 8px; }
+.stickerCell { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 10px 12px; border-radius: 12px; background: var(--fill); }
+.stickerCell span { font-size: 12px; color: var(--label-2); }
+.stickerCell .button { height: 24px; font-size: 12px; }
+.stickerPlayAlong { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 0; }
+.stickerPlayAlong .button { min-width: 96px; justify-content: center; }
+.stickerPlayNote { font-size: 12px; color: var(--label-2); }
+.stickerSteps { display: inline-flex; gap: 3px; }
+.stickerSteps i { width: 9px; height: 9px; border: 1.5px solid var(--label); transition: background .06s; }
+.stickerSteps i.lit { background: var(--label); transition: none; }
+
+/* Sticker board (components/StickerBoard.jsx) */
+.window { position: relative; }
+.stickerBoard { position: absolute; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.placedSticker { position: absolute; pointer-events: auto; touch-action: none; cursor: grab; outline: none; border-radius: 12px; }
+.placedSticker.dragging { cursor: grabbing; z-index: 2; }
+.placedSticker.dragging .sticker { filter: drop-shadow(0 2px 3px #00000040) drop-shadow(0 14px 22px #00000040); scale: 1.06; }
+.placedSticker .sticker { transition: scale .18s cubic-bezier(.3, 1.4, .5, 1); }
+.placedSticker:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.placedSticker:hover, .placedSticker:focus-visible { z-index: 1; }
+.stickerRemove {
+  position: absolute; top: 0; right: 0; width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; z-index: 1;
+  display: grid; place-items: center; font: 600 14px/1 var(--font); color: #fff; background: #0c0c0dcc;
+  box-shadow: 0 0 0 1.5px #fff; opacity: 0; scale: .7; transition: opacity .12s, scale .15s;
+}
+.placedSticker:hover .stickerRemove, .placedSticker:focus-visible .stickerRemove { opacity: 1; scale: 1; }
+.placedSticker.dragging .stickerRemove { opacity: 0; }
+.stickerRemove::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+@media (hover: none) { .stickerRemove { opacity: 1; scale: 1; } }
+.stickerBin {
+  position: absolute; left: 50%; bottom: 24px; translate: -50% 0; padding: 12px 18px; border-radius: 12px;
+  font-size: 12px; font-weight: 500; color: var(--label); background: var(--elevated); box-shadow: var(--shadow-pop), 0 0 0 1px var(--sep-strong);
+  transition: background .12s, color .12s, scale .15s; pointer-events: none; animation: fade .15s;
+}
+.stickerBin.over { background: var(--red, #ff453a); color: #fff; scale: 1.06; }
+.stickerTray {
+  position: fixed; z-index: 60; width: 392px; max-height: min(560px, calc(100vh - 24px)); overflow: auto; overscroll-behavior: contain;
+  padding: 12px 12px 10px; border-radius: 14px; background: var(--elevated); box-shadow: var(--shadow-pop), 0 0 0 .5px var(--sep-strong);
+  animation: rise .18s cubic-bezier(.3, .7, .2, 1);
+}
+.stickerTray header { display: flex; align-items: center; justify-content: space-between; }
+.stickerTray h2 { margin: 0; font-size: 14px; }
+.stickerTray p { margin: 2px 0 10px; font-size: 12px; color: var(--label-2); }
+.stickerTrayClose { width: 24px; height: 24px; border: 0; border-radius: 50%; padding: 0; display: grid; place-items: center; font: 500 17px/1 var(--font); color: var(--label-2); background: var(--fill); }
+.stickerTrayClose:hover { color: var(--label); background: var(--fill-2); }
+.stickerTrayGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 10px; }
+.stickerTrayGrid button {
+  border: 0; background: var(--fill); border-radius: 10px; padding: 8px 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: var(--label-2); font-size: 10.5px; line-height: 1.2; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.stickerTrayGrid button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stickerTrayGrid button:hover { background: var(--fill-2); color: var(--label); }
+.stickerTrayGrid button.lifted { opacity: .35; }
+.stickerTrayGrid button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.stickerTrayFoot { display: flex; gap: 6px; align-items: center; }
+.stickerTrayFoot a.button { text-decoration: none; }
+.stickerTray.drawer {
+  left: 0; right: 0; bottom: 0; width: auto; max-height: 52vh; border-radius: 16px 16px 0 0;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); animation-name: rise;
+}
+.stickerTray.drawer .stickerTrayGrid { grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.stickerTray.drawer .stickerTrayGrid button { padding: 5px 0 4px; }
+.stickerTray.drawer .stickerTrayGrid button span { display: none; }
+.stickerGhost { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; }
+.stickerGhost .sticker { filter: drop-shadow(0 3px 4px #00000040) drop-shadow(0 16px 24px #00000047); scale: 1.08; }
+
+.sideFooter { gap: 2px; }
+.sideFooter .sideFooterIcon { width: 26px; height: 24px; padding: 0; display: grid; place-items: center; border-radius: 6px; }

@@ -1,0 +1,66 @@
+/* ─── First paint (lib/prepaint.js, Studio, VisualView) ─────
+   The server can't see this browser's saved view, sidebar or track height,
+   so an inline script in <head> copies them onto <html> as data attributes.
+   Until React takes over (.window.prePaint, .arrange:not(.ready)) these rules
+   draw the page from those attributes, so the first paint is the final one. */
+.arrange { container: arrange / inline-size; }
+.arrangeCanvas {
+  --header-w: 236px; --row-h: 48px; --zoom: var(--arrange-zoom, 1);
+  --bar: calc(max(12px, (100cqw - var(--header-w) - 24px) / var(--bars)) * var(--zoom));
+  width: calc(var(--header-w) + var(--bar) * var(--bars) + 24px);
+}
+.timelineHead { width: calc(var(--bar) * var(--bars)); }
+@media (max-width: 760px) {
+  .arrangeCanvas { --header-w: 132px; --bar: calc(max(9px, (100cqw - var(--header-w) - 24px) / var(--bars)) * var(--zoom)); }
+}
+html[data-track-size="S"] .arrangeCanvas { --row-h: 34px; }
+html[data-track-size="L"] .arrangeCanvas { --row-h: 72px; }
+html[data-track-size="S"] .arrange:not(.ready) .segmented.small button[aria-label="M"],
+html[data-track-size="L"] .arrange:not(.ready) .segmented.small button[aria-label="M"] { background: none; box-shadow: none; }
+html[data-track-size="S"] .arrange:not(.ready) .segmented.small button[aria-label="S"],
+html[data-track-size="L"] .arrange:not(.ready) .segmented.small button[aria-label="L"] { background: var(--selected-segment); box-shadow: 0 .5px 1.5px #0000002e, 0 0 0 .5px #0000000d; }
+
+/* A region whose notes aren't known yet: a flat, quiet block. */
+.region.skeleton, .region.skeleton:hover { background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: none; filter: none; }
+[data-theme="dark"] .region.skeleton { background: color-mix(in srgb, var(--c) 18%, transparent); }
+
+/* Views: before hydration every view is in the page and the saved one shows. */
+.viewPane { display: contents; }
+.window.prePaint .viewPane:not([data-pane="visual"]) { display: none; }
+html[data-view="mix"] .window.prePaint .viewPane[data-pane="mix"],
+html[data-view="code"] .window.prePaint .viewPane[data-pane="code"] { display: contents; }
+html[data-view="mix"] .window.prePaint .viewPane[data-pane="visual"],
+html[data-view="code"] .window.prePaint .viewPane[data-pane="visual"] { display: none; }
+html[data-view="mix"] .window.prePaint .segmented[aria-label="View"] button[aria-label="Visual"],
+html[data-view="code"] .window.prePaint .segmented[aria-label="View"] button[aria-label="Visual"] { background: none; box-shadow: none; }
+html[data-view="mix"] .window.prePaint .segmented[aria-label="View"] button[aria-label="Mix"],
+html[data-view="code"] .window.prePaint .segmented[aria-label="View"] button[aria-label="Code"] { background: var(--selected-segment); box-shadow: 0 .5px 1.5px #0000002e, 0 0 0 .5px #0000000d; }
+html[data-view="mix"] .window.prePaint .tabBar button[aria-label="Visual"],
+html[data-view="code"] .window.prePaint .tabBar button[aria-label="Visual"] { color: var(--label-3); }
+html[data-view="mix"] .window.prePaint .tabBar button[aria-label="Mix"],
+html[data-view="code"] .window.prePaint .tabBar button[aria-label="Code"] { color: var(--accent); }
+
+/* Sidebar: closed when saved closed, and always on a phone. */
+html[data-sidebar="0"] .window.prePaint { grid-template-columns: 0 minmax(0, 1fr); }
+html[data-sidebar="0"] .window.prePaint .sidebar { opacity: 0; transform: translateX(-12px); pointer-events: none; }
+html[data-sidebar="0"] .window.prePaint .drawerScrim { display: none; }
+@media (max-width: 760px) {
+  html[data-sidebar="0"] .window.prePaint { grid-template-columns: minmax(0, 1fr); }
+  html[data-sidebar="0"] .window.prePaint .sidebar { opacity: 1; transform: translateX(-105%); }
+  /* Toolbar.jsx drops Export on a phone once it knows; CSS knows at first paint. */
+  .toolbar .exportButton { display: none; }
+}
+.newSongBlank { display: flex; gap: 8px; margin: 14px 0 4px; }
+.newSongBlank .button { height: 32px; justify-content: center; }
+.newSongBlank input { flex: 1; min-width: 0; height: 32px; border-radius: 7px; border: 0; padding: 0 10px; font: 13px var(--font); color: var(--label); background: var(--fill); box-shadow: inset 0 0 0 1px var(--sep-strong); outline: none; }
+@media (max-width: 420px) {
+  .newSongBlank { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .newSongBlank input, .newSongBlank .button { height: 38px; }
+  .newSongBlank input { font-size: 16px; }
+}
+.newSongBlank input:focus { box-shadow: inset 0 0 0 2px var(--accent); }
+.newSongOr { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; color: var(--label-3); font-size: 11.5px; }
+.newSongOr::before, .newSongOr::after { content: ""; flex: 1; height: 1px; background: var(--sep); }
+.newSongDrop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 18px 16px; border: 1.5px dashed var(--sep-strong); border-radius: 10px; color: var(--label-2); }
+html.songDropping .newSongDrop { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent-text); }
+.window > section[aria-label*="otification"] { position: absolute; inset: auto 0 0 auto; width: 0; height: 0; }

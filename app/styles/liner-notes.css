@@ -1,0 +1,48 @@
+/* Public liner notes share the library cover and the studio sheet. */
+/* Keep the credit anchored and the notes button in the tab order. */
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  .songCard:not(:hover, :focus-within) .songCardNotes { opacity: 0; pointer-events: none; }
+}
+.statusbar .linerButton { gap: 5px; color: var(--label); }
+.sheet.linerSheet { width: min(590px, 92vw); padding: 0; overflow: hidden; }
+.linerBody { display: flex; flex-direction: column; max-height: 80dvh; padding: 0 26px; }
+.linerBody header { display: flex; gap: 16px; align-items: center; padding: 20px 0 16px; border-bottom: 1px solid var(--sep); }
+.linerBody header > div { min-width: 0; flex: 1; }
+.linerBody header .iconButton { align-self: flex-start; margin: -5px -8px 0 0; }
+.linerBody .coverLarge { flex: none; width: 64px; border-radius: 5px; }
+.linerBody .coverLarge:not(.coverDrawn) { padding: 5px; font-size: 4px; }
+.linerBody .coverTop span:first-child { font-size: 4px; }
+.linerBody .coverTitle { font-size: 10px; }
+.linerBody .coverSteps { display: none; }
+.linerBody .linerLabel { font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--label-2); }
+.linerBody header h2 { margin: 4px 0; font-size: 25px; line-height: 1.12; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.linerBody header div > span, .linerBody small { font-size: 12px; color: var(--label-2); line-height: 1.5; }
+.linerBody article { overflow-y: auto; padding: 18px 6px 18px 0; font-size: 15px; line-height: 1.56; overflow-wrap: anywhere; scrollbar-width: thin; overscroll-behavior: contain; }
+.linerBody article p { color: var(--label); margin: 0 0 14px; }
+.linerBody article p:first-child { font: 20px/1.34 Georgia, serif; }
+.linerBody article :is(h1,h2,h3,h4) { font-size: 17px; letter-spacing: -.02em; margin: 22px 0 7px; }
+.linerBody article > :first-child { margin-top: 0; }
+.linerBody article > :last-child { margin-bottom: 0; }
+.linerBody article ul { padding-left: 20px; margin: 6px 0 14px; }
+.linerBody article li { margin: 5px 0; }
+.linerBody article pre { white-space: pre-wrap; }
+.linerBody article a, .linerBody .barLink { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.linerBody .barLink { font: inherit; padding: 0; border: 0; background: none; cursor: pointer; text-decoration-style: dashed; }
+.linerBody footer { flex: none; align-items: center; margin-top: 0; padding: 14px 0 16px; border-top: 1px solid var(--sep); }
+.linerBody footer .grow { flex: 1; }
+.linerTools { display: flex; align-items: center; gap: 6px; padding: 12px 0; }
+.linerTools select { margin-left: auto; max-width: 48%; font: inherit; font-size: 12px; }
+.linerBody textarea { width: 100%; min-height: 100px; height: 35vh; resize: none; padding: 12px; font: 13px/1.55 var(--mono); background: var(--fill); color: var(--label); border-radius: 9px; border: 1px solid var(--sep); }
+.linerBody small { margin: 10px 0; }
+.linerBody p[role] { margin: 14px 0; }
+.linerBody [role=alert] { color: var(--red); }
+@media (max-width: 760px) {
+  .linerBody { padding: 0 16px env(safe-area-inset-bottom); max-height: 86dvh; }
+  .linerBody textarea { font-size: 16px; }
+  .linerBody footer { gap: 4px; }
+}
+.mobileNotes { display: none; }
+@media (max-width: 760px) {
+  .tabBarNav:has(.mobileNotes) { display: grid; grid-template-columns: 3fr 1fr; }
+  .mobileNotes { display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center; font-size: 10px; padding: 4px 0 calc(4px + env(safe-area-inset-bottom)); color: var(--label-2); background: var(--window); border: 0; box-shadow: 0 -.5px 0 var(--sep-strong); }
+}

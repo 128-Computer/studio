@@ -1,0 +1,5 @@
+.sticker { display: block; flex: none; overflow: visible; filter: drop-shadow(0 1px 1.5px #00000040) drop-shadow(0 4px 8px #0000001f); }
+.welcome { position: relative; }
+.welcomeEmpty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 40px 0; color: var(--label-2); }
+.toolbarDrummer { width: 40px; height: 40px; margin: -6px 0 -6px 2px; opacity: 0; scale: .6; transition: opacity .25s, scale .35s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+.toolbarDrummer.on { opacity: 1; scale: 1; }

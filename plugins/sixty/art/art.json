@@ -1,0 +1,89 @@
+{
+  "scale": 2,
+  "layers": {
+    "panel": {
+      "src": "panel.webp",
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 200
+    },
+    "switch-i-off": {
+      "src": "switch-i-off.webp",
+      "x": 67,
+      "y": 92,
+      "w": 72,
+      "h": 70
+    },
+    "switch-i-on": {
+      "src": "switch-i-on.webp",
+      "x": 67,
+      "y": 92,
+      "w": 72,
+      "h": 70
+    },
+    "switch-ii-off": {
+      "src": "switch-ii-off.webp",
+      "x": 139,
+      "y": 92,
+      "w": 72,
+      "h": 70
+    },
+    "switch-ii-on": {
+      "src": "switch-ii-on.webp",
+      "x": 139,
+      "y": 92,
+      "w": 72,
+      "h": 70
+    },
+    "fader-mix-cap": {
+      "src": "fader-mix-cap.webp",
+      "x": 480,
+      "y": 109,
+      "w": 22,
+      "h": 30
+    },
+    "fader-hiss-cap": {
+      "src": "fader-hiss-cap.webp",
+      "x": 546,
+      "y": 130.7,
+      "w": 22,
+      "h": 30
+    }
+  },
+  "faders": {
+    "mix": {
+      "x": 469,
+      "y": 78,
+      "w": 44,
+      "h": 92,
+      "default": 0.5,
+      "capYAtMin": 140,
+      "capYAtMax": 78,
+      "capInsetTop": 6,
+      "markerOffsetY": 18
+    },
+    "hiss": {
+      "x": 535,
+      "y": 78,
+      "w": 44,
+      "h": 92,
+      "default": 0.15,
+      "capYAtMin": 140,
+      "capYAtMax": 78,
+      "capInsetTop": 6,
+      "markerOffsetY": 18
+    }
+  },
+  "legends": [
+    {
+      "text": "LFO",
+      "x": 291,
+      "y": 171,
+      "fontSize": 8,
+      "fontWeight": 800,
+      "letterSpacing": "0.14em",
+      "fill": "#efede6"
+    }
+  ]
+}

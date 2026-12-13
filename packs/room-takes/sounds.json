@@ -1,0 +1,401 @@
+[
+  {
+    "sound": "rtStep",
+    "file": "rtStep0.wav",
+    "seconds": 0.31,
+    "source": "gogodze-seventies-wav.zip / Gogodze Seventies - Audizer Free Drum Kit/Kicks/Gogodze Seventies - Kick (medium).wav + synthesized falling sine",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtStep",
+    "file": "rtStep1.wav",
+    "seconds": 0.31,
+    "source": "virtuosity-jazz-wav.zip / Virtuosity Jazz - Audizer Free Drum Kit/Kicks/Virtuosity Jazz - Kick Snares Off (medium).wav + synthesized falling sine",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtBack",
+    "file": "rtBack0.wav",
+    "seconds": 0.42,
+    "source": "gogodze-seventies-wav.zip / Gogodze Seventies - Audizer Free Drum Kit/Snares/Gogodze Seventies - Snare (medium).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtBack",
+    "file": "rtBack1.wav",
+    "seconds": 0.42,
+    "source": "virtuosity-jazz-wav.zip / Virtuosity Jazz - Audizer Free Drum Kit/Snares/Virtuosity Jazz - Snare Off-Center (medium).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtBack",
+    "file": "rtBack2.wav",
+    "seconds": 0.42,
+    "source": "swirly-brushes-wav.zip / Swirly Brushes - Audizer Free Drum Kit/Snares/Swirly Brushes - Snare Dig (medium).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtWire",
+    "file": "rtWire0.wav",
+    "seconds": 0.65,
+    "source": "swirly-brushes-wav.zip / Swirly Brushes - Audizer Free Drum Kit/Snares/Swirly Brushes - Snare (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtWire",
+    "file": "rtWire1.wav",
+    "seconds": 0.65,
+    "source": "swirly-brushes-wav.zip / Swirly Brushes - Audizer Free Drum Kit/Snares/Swirly Brushes - Snare Edge (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtWire",
+    "file": "rtWire2.wav",
+    "seconds": 0.65,
+    "source": "virtuosity-jazz-wav.zip / Virtuosity Jazz - Audizer Free Drum Kit/Snares/Virtuosity Jazz - Snare Buzz (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtStick",
+    "file": "rtStick0.wav",
+    "seconds": 0.26,
+    "source": "gogodze-seventies-wav.zip / Gogodze Seventies - Audizer Free Drum Kit/Snares/Gogodze Seventies - Side Stick (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtStick",
+    "file": "rtStick1.wav",
+    "seconds": 0.26,
+    "source": "gogodze-seventies-wav.zip / Gogodze Seventies - Audizer Free Drum Kit/Snares/Gogodze Seventies - Side Stick (medium).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtStick",
+    "file": "rtStick2.wav",
+    "seconds": 0.26,
+    "source": "virtuosity-jazz-wav.zip / Virtuosity Jazz - Audizer Free Drum Kit/Snares/Virtuosity Jazz - Cross Stick (medium).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtSweep",
+    "file": "rtSweep0.wav",
+    "seconds": 2.45,
+    "source": "swirly-brushes-wav.zip / Swirly Brushes - Audizer Free Drum Kit/Snares/Swirly Brushes - Stir.wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtSweep",
+    "file": "rtSweep1.wav",
+    "seconds": 2.45,
+    "source": "swirly-brushes-wav.zip / Swirly Brushes - Audizer Free Drum Kit/Snares/Swirly Brushes - Flutter.wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtFoot",
+    "file": "rtFoot0.wav",
+    "seconds": 0.175,
+    "source": "gogodze-seventies-wav.zip / Gogodze Seventies - Audizer Free Drum Kit/Hats/Gogodze Seventies - Tight Hat (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtFoot",
+    "file": "rtFoot1.wav",
+    "seconds": 0.175,
+    "source": "swirly-brushes-wav.zip / Swirly Brushes - Audizer Free Drum Kit/Hats/Swirly Brushes - Pedal Hat (medium).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtFoot",
+    "file": "rtFoot2.wav",
+    "seconds": 0.175,
+    "source": "gogodze-seventies-wav.zip / Gogodze Seventies - Audizer Free Drum Kit/Hats/Gogodze Seventies - Pedal Hat (medium).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtFoot",
+    "file": "rtFoot3.wav",
+    "seconds": 0.175,
+    "source": "virtuosity-jazz-wav.zip / Virtuosity Jazz - Audizer Free Drum Kit/Hats/Virtuosity Jazz - Closed Hat (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtAir",
+    "file": "rtAir0.wav",
+    "seconds": 0.32,
+    "source": "gogodze-seventies-wav.zip / Gogodze Seventies - Audizer Free Drum Kit/Hats/Gogodze Seventies - Half Hat (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtAir",
+    "file": "rtAir1.wav",
+    "seconds": 0.32,
+    "source": "swirly-brushes-wav.zip / Swirly Brushes - Audizer Free Drum Kit/Hats/Swirly Brushes - Half Hat (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtShake",
+    "file": "rtShake0.wav",
+    "seconds": 0.27,
+    "source": "virtuosity-percussion-wav.zip / Virtuosity Percussion - Audizer Free Drum Kit/Percussion/Virtuosity Percussion - Shaker Down.wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtShake",
+    "file": "rtShake1.wav",
+    "seconds": 0.27,
+    "source": "virtuosity-percussion-wav.zip / Virtuosity Percussion - Audizer Free Drum Kit/Percussion/Virtuosity Percussion - Shaker Up.wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtShake",
+    "file": "rtShake2.wav",
+    "seconds": 0.27,
+    "source": "virtuosity-percussion-wav.zip / Virtuosity Percussion - Audizer Free Drum Kit/Percussion/Virtuosity Percussion - Cabasa (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtRide",
+    "file": "rtRide0.wav",
+    "seconds": 1.48,
+    "source": "virtuosity-jazz-wav.zip / Virtuosity Jazz - Audizer Free Drum Kit/Cymbals/Virtuosity Jazz - Flat Ride (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtRide",
+    "file": "rtRide1.wav",
+    "seconds": 1.48,
+    "source": "swirly-brushes-wav.zip / Swirly Brushes - Audizer Free Drum Kit/Cymbals/Swirly Brushes - Ride (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtLow",
+    "file": "rtLow0.wav",
+    "seconds": 0.57,
+    "source": "virtuosity-percussion-wav.zip / Virtuosity Percussion - Audizer Free Drum Kit/Percussion/Virtuosity Percussion - Low Conga (medium).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtLow",
+    "file": "rtLow1.wav",
+    "seconds": 0.57,
+    "source": "virtuosity-percussion-wav.zip / Virtuosity Percussion - Audizer Free Drum Kit/Percussion/Virtuosity Percussion - Low Conga (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtLow",
+    "file": "rtLow2.wav",
+    "seconds": 0.57,
+    "source": "swirly-brushes-wav.zip / Swirly Brushes - Audizer Free Drum Kit/Percussion/Swirly Brushes - Low Bongo (medium).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtHigh",
+    "file": "rtHigh0.wav",
+    "seconds": 0.46,
+    "source": "virtuosity-percussion-wav.zip / Virtuosity Percussion - Audizer Free Drum Kit/Percussion/Virtuosity Percussion - Open Hi Conga (medium).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtHigh",
+    "file": "rtHigh1.wav",
+    "seconds": 0.46,
+    "source": "virtuosity-percussion-wav.zip / Virtuosity Percussion - Audizer Free Drum Kit/Percussion/Virtuosity Percussion - Mute Hi Conga (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtHigh",
+    "file": "rtHigh2.wav",
+    "seconds": 0.46,
+    "source": "swirly-brushes-wav.zip / Swirly Brushes - Audizer Free Drum Kit/Percussion/Swirly Brushes - Hi Bongo (soft).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtHigh",
+    "file": "rtHigh3.wav",
+    "seconds": 0.46,
+    "source": "swirly-brushes-wav.zip / Swirly Brushes - Audizer Free Drum Kit/Percussion/Swirly Brushes - Darbouka (medium).wav",
+    "group": "Drums"
+  },
+  {
+    "sound": "rtHarp",
+    "file": "rtHarpA4.wav",
+    "seconds": 2.4,
+    "source": "VCSL / Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_mf1.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtHarp",
+    "file": "rtHarpC5.wav",
+    "seconds": 2.4,
+    "source": "VCSL / Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_mf1.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtHarp",
+    "file": "rtHarpD4.wav",
+    "seconds": 2.4,
+    "source": "VCSL / Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_mf1.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtHarp",
+    "file": "rtHarpE5.wav",
+    "seconds": 2.4,
+    "source": "VCSL / Chordophones/Composite Chordophones/Concert Harp/KSHarp_E5_mf1.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtHarp",
+    "file": "rtHarpF4.wav",
+    "seconds": 2.4,
+    "source": "VCSL / Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_mf1.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightA3.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_A2.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightA4.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_A3.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightA5.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_A4.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightCs3.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_C#2.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightCs4.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_C#3.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightCs5.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_C#4.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightDs3.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_D#2.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightDs4.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_D#3.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightDs5.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_D#4.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightF3.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_F2.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightF4.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_F3.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightF5.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_F4.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightG3.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_G2.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightG4.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_G3.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtUpright",
+    "file": "rtUprightG5.wav",
+    "seconds": 2.75,
+    "source": "VCSL / Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_G4.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtWood",
+    "file": "rtWoodC5.wav",
+    "seconds": 1.21,
+    "source": "VCSL / Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C4_soft_01.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtWood",
+    "file": "rtWoodF4.wav",
+    "seconds": 1.21,
+    "source": "VCSL / Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F3_soft_01.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtWood",
+    "file": "rtWoodG5.wav",
+    "seconds": 1.21,
+    "source": "VCSL / Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G4_soft_01.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtBow",
+    "file": "rtBowA5.wav",
+    "seconds": 4.1,
+    "source": "VCSL / Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_A4_rr1_Main.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtBow",
+    "file": "rtBowD5.wav",
+    "seconds": 4.1,
+    "source": "VCSL / Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_D4_rr1_Main.wav",
+    "group": "Pitched"
+  },
+  {
+    "sound": "rtBow",
+    "file": "rtBowG4.wav",
+    "seconds": 4.1,
+    "source": "VCSL / Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_G3_rr1_Main.wav",
+    "group": "Pitched"
+  }
+]

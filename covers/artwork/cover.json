@@ -1,0 +1,9 @@
+{
+  "id": "artwork",
+  "name": "Original artwork",
+  "description": "Individual covers made with ImageGen. Select by song slug or keep the original artwork on a remix with the art parameter.",
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "params": [],
+  "example": "// @cover artwork ultra {art: 'vesper'}"
+}

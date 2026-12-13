@@ -1,0 +1,36 @@
+.trigger { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; height: 28px; padding: 0 8px 0 4px; border: 0; border-radius: 7px; background: none; color: var(--label); font: 500 12px var(--font); cursor: default; outline: none; }
+.trigger:hover, .trigger[data-pressed], .trigger[aria-expanded=true] { background: var(--fill); }
+.trigger[data-focus-visible] { box-shadow: 0 0 0 2px var(--accent); }
+.trigger span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; background: var(--fill); box-shadow: 0 0 0 1px var(--sep-strong); overflow: hidden; }
+.avatar img { width: 100%; height: 100%; display: block; }
+.sheet.sheet { width: min(440px, 94vw); }
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; font-weight: 550; }
+.check input { margin-top: 3px; accent-color: var(--accent); }
+.note { color: var(--label-2); font-size: 12.5px; }
+.footer { display: flex; gap: 6px; align-items: center; justify-content: flex-end; margin-top: 16px; }
+.sheet [role=alert] { color: var(--red); }
+
+.wide.wide { max-width: 980px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 28px; }
+.tile { padding: 12px 14px; border-radius: var(--radius); background: var(--fill); }
+.tile b { display: block; font: 700 28px/1.1 var(--font); font-variant-numeric: tabular-nums; color: var(--label); }
+.tile span { font-size: 12px; color: var(--label-2); }
+.chart { margin: 8px 0 4px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.bar { fill: var(--accent); }
+.hit { fill: transparent; }
+.hit:hover + .bar, .bar:hover { fill: var(--accent-text); }
+.axis { stroke: var(--sep-strong); stroke-width: 1; }
+.tick { fill: var(--label-2); font: 10px var(--mono); }
+.chartHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.chartHead select { font: inherit; font-size: 12px; color: var(--label); background: var(--fill); border: 0; border-radius: 6px; padding: 4px 8px; }
+.tableWrap { overflow-x: auto; margin: 8px 0 12px; }
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table th { text-align: left; font-weight: 600; color: var(--label-2); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--sep-strong); white-space: nowrap; }
+.table td { padding: 6px 8px; border-bottom: 1px solid var(--sep); vertical-align: middle; white-space: nowrap; }
+.table td.num, .table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.table .avatar { display: block; }
+.details { margin: 4px 0 12px; font-size: 13px; }
+.details summary { color: var(--label-2); cursor: default; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }

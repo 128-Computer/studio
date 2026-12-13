@@ -1,0 +1,80 @@
+{
+  "id": "bigroom",
+  "version": "1.0.0",
+  "name": "Big Room",
+  "description": "A reverb tank and a tempo-synced echo in one call: .bigroom({space, size, echo, time, feedback}). Space and echo are wet amounts; time is in cycles (.125 is an eighth of a bar).",
+  "tags": [
+    "reverb",
+    "delay",
+    "echo"
+  ],
+  "examples": [
+    {
+      "title": "Dotted echoes",
+      "description": "Leave a gap after each note so you can hear the repeats between beats.",
+      "code": "// @uses bigroom\nbell: note(\"c5 ~ ~ g4 ~ ~ ~ ~\").s(\"triangle\").bigroom({space: 0, echo: .5, time: .1875, feedback: .45})"
+    }
+  ],
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "provides": {
+    "sounds": [],
+    "worklets": [],
+    "effects": [],
+    "functions": [
+      "bigroom"
+    ]
+  },
+  "params": {
+    "bigroom": [
+      {
+        "name": "space",
+        "label": "Space",
+        "description": "Send more sound into the reverb.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.35
+      },
+      {
+        "name": "size",
+        "label": "Size",
+        "description": "Lengthen the reverb tail.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.5
+      },
+      {
+        "name": "echo",
+        "label": "Echo",
+        "description": "Send more sound into the delay.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.3
+      },
+      {
+        "name": "time",
+        "label": "Time",
+        "description": "Set the spacing between echoes in cycles.",
+        "min": 0.0625,
+        "max": 0.5,
+        "step": 0.0625,
+        "default": 0.1875,
+        "unit": "bar"
+      },
+      {
+        "name": "feedback",
+        "label": "Feedback",
+        "description": "Feed each echo back into the delay. Set to zero to disable echoes.",
+        "min": 0,
+        "max": 0.9,
+        "step": 0.01,
+        "default": 0.45
+      }
+    ]
+  },
+  "example": "// @uses bigroom\nlead: note(\"c5 ~ g4 ~\").s(\"triangle\").bigroom({space: .5, size: .8, echo: .4, time: .1875, feedback: .55})",
+  "ui": "face.jsx"
+}

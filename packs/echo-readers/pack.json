@@ -1,0 +1,12 @@
+{
+  "name": "Echo Readers",
+  "private": false,
+  "license": "LibriVox public domain recordings in the US.",
+  "description": "Three voices from Christina Rossetti’s Echo. Short calls, breaths and complete lines.",
+  "credit": "Kristin Hughes, David Barnes and JemmaBlythe reading Echo by Christina Rossetti for LibriVox. Excerpted and levelled for 128.computer. Source offsets in sounds.json.",
+  "sources": [
+    "https://archive.org/download/echo_0904_librivox/echo_rossetti_klh.mp3",
+    "https://archive.org/download/echo_0904_librivox/echo_rossetti_drb.mp3",
+    "https://archive.org/download/echo_0904_librivox/echo_rossetti_jb.mp3"
+  ]
+}

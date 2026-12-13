@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The GitHub token exchange behind /api/github. Stateless: it swaps a code or
+// the refresh token for a short-lived user token and keeps the refresh token
+// only in an encrypted HttpOnly cookie on the person's own browser. It never
+// logs tokens and stores nothing.
+//
+// Env: GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GITHUB_COOKIE_KEY (32 random
+// bytes, base64), GITHUB_ALLOWED_ORIGINS (comma-separated, default
+// https://128.computer).
+
+export type Env = Record<string, string | undefined>
+type Fetch = typeof fetch
+
+export const COOKIE = 'gh_refresh'
+const COOKIE_PATH = '/api/github'
+const AAD = new TextEncoder().encode('128.computer github refresh v1')
+const TOKEN_URL = 'https://github.com/login/oauth/access_token'
+const CALLBACK = '/github/callback'
+
+const b64 = {
+  encode: (bytes: Uint8Array) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') },
+  decode: (text: string) => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)),
+}
+
+export async function cookieKey(secret: string | undefined) {
+  let raw: Uint8Array
+  try { raw = b64.decode(String(secret ?? '').trim().replace(/=+$/, '')) } catch { raw = new Uint8Array() }
+  if (raw.length !== 32) throw new Error('GITHUB_COOKIE_KEY must be 32 bytes, base64')
+  return crypto.subtle.importKey('raw', raw as BufferSource, 'AES-GCM', false, ['encrypt', 'decrypt'])
+}
+
+export async function seal(key: CryptoKey, token: string, expiresAt: number) {
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const data = new TextEncoder().encode(JSON.stringify({t: token, e: expiresAt}))
+  const box = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: AAD}, key, data))
+  const out = new Uint8Array(iv.length + box.length)
+  out.set(iv)
+  out.set(box, iv.length)
+  return b64.encode(out)
+}
+
+export async function open(key: CryptoKey, sealed: string | null | undefined, now = Date.now()) {
+  if (!sealed || sealed.length > 4096 || !/^[\w-]+$/.test(sealed)) return null
+  try {
+    const bytes = b64.decode(sealed)
+    if (bytes.length < 29) return null
+    const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytes.slice(0, 12), additionalData: AAD}, key, bytes.slice(12))
+    const {t, e} = JSON.parse(new TextDecoder().decode(plain))
+    return typeof t === 'string' && typeof e === 'number' && e > now ? t : null
+  } catch { return null }
+}
+
+export function readCookie(header: string | null, name = COOKIE) {
+  for (const part of (header ?? '').split(';')) {
+    const at = part.indexOf('=')
+    if (at > 0 && part.slice(0, at).trim() === name) return part.slice(at + 1).trim()
+  }
+  return null
+}
+
+export const setCookie = (value: string, maxAge: number) =>
+  `${COOKIE}=${value}; Path=${COOKIE_PATH}; Max-Age=${Math.max(0, Math.floor(maxAge))}; HttpOnly; Secure; SameSite=Strict`
+
+export const allowedOrigins = (env: Env) => (env.GITHUB_ALLOWED_ORIGINS || 'https://128.computer').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean)
+
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), {status,
+  headers: {'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers}})
+
+// What GitHub answers with. Only the fields we use, checked.
+export function readGrant(body: any) {
+  if (!body || typeof body !== 'object' || typeof body.access_token !== 'string' || !/^[\w.-]{20,255}$/.test(body.access_token)) return null
+  const refresh = typeof body.refresh_token === 'string' && /^[\w.-]{20,255}$/.test(body.refresh_token) ? body.refresh_token : null
+  const num = (v: unknown, d: number) => Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d
+  return {access: body.access_token as string, expiresIn: num(body.expires_in, 28800), refresh, refreshIn: num(body.refresh_token_expires_in, 15897600)}
+}
+
+async function exchange(fetcher: Fetch, params: Record<string, string>) {
+  const res = await fetcher(TOKEN_URL, {method: 'POST', redirect: 'error',
+    headers: {accept: 'application/json', 'content-type': 'application/json', 'user-agent': '128.computer'}, body: JSON.stringify(params)})
+  if (!res.ok) return null
+  const text = await res.text()
+  if (text.length > 10_000) return null
+  try { return readGrant(JSON.parse(text)) } catch { return null }
+}
+
+export async function handle(request: Request, env: Env, fetcher: Fetch = fetch): Promise<Response> {
+  const action = new URL(request.url).pathname.replace(/\/+$/, '').split('/').pop()
+  if (request.method !== 'POST') return json({error: 'method'}, 405, {allow: 'POST'})
+  const origin = request.headers.get('origin')
+  if (!origin || !allowedOrigins(env).includes(origin)) return json({error: 'origin'}, 403)
+  if (!/^application\/json\b/.test(request.headers.get('content-type') ?? '')) return json({error: 'content-type'}, 415)
+  if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) return json({error: 'not configured'}, 503)
+  let key: CryptoKey
+  try { key = await cookieKey(env.GITHUB_COOKIE_KEY) } catch { return json({error: 'not configured'}, 503) }
+  const clear = setCookie('', 0)
+  const client = {client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET}
+
+  if (action === 'logout') return json({ok: true}, 200, {'set-cookie': clear})
+
+  let grant: ReturnType<typeof readGrant>
+  if (action === 'token') {
+    const body = await request.text()
+    if (body.length > 2000) return json({error: 'body'}, 413)
+    let input: any
+    try { input = JSON.parse(body) } catch { return json({error: 'body'}, 400) }
+    const {code, verifier, redirect_uri} = input ?? {}
+    if (typeof code !== 'string' || !/^[\w-]{1,100}$/.test(code)) return json({error: 'code'}, 400)
+    if (typeof verifier !== 'string' || !/^[\w.~-]{43,128}$/.test(verifier)) return json({error: 'verifier'}, 400)
+    if (redirect_uri !== origin + CALLBACK) return json({error: 'redirect_uri'}, 400)
+    grant = await exchange(fetcher, {...client, code, code_verifier: verifier, redirect_uri})
+  } else if (action === 'refresh') {
+    const refresh = await open(key, readCookie(request.headers.get('cookie')))
+    if (!refresh) return json({error: 'signed out'}, 401, {'set-cookie': clear})
+    grant = await exchange(fetcher, {...client, grant_type: 'refresh_token', refresh_token: refresh})
+  } else return json({error: 'not found'}, 404)
+
+  if (!grant) return json({error: 'github refused'}, 401, {'set-cookie': clear})
+  const cookie = grant.refresh ? setCookie(await seal(key, grant.refresh, Date.now() + grant.refreshIn * 1000), grant.refreshIn) : clear
+  return json({access_token: grant.access, expires_in: grant.expiresIn}, 200, {'set-cookie': cookie})
+}

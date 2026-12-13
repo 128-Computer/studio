@@ -1,0 +1,177 @@
+[
+  {
+    "sound": "ahFloor",
+    "file": "ahFloor.wav",
+    "seconds": 0.48,
+    "source": "Synthesized membrane with a falling pitch and filtered noise",
+    "group": "Drums"
+  },
+  {
+    "sound": "ahFelt",
+    "file": "ahFelt.wav",
+    "seconds": 0.48,
+    "source": "Synthesized membrane with a falling pitch and filtered noise",
+    "group": "Drums"
+  },
+  {
+    "sound": "ahPalm",
+    "file": "ahPalm.wav",
+    "seconds": 0.39,
+    "source": "Modelled hand drum and short room",
+    "group": "Drums"
+  },
+  {
+    "sound": "ahRim",
+    "file": "ahRim.wav",
+    "seconds": 0.39,
+    "source": "Modelled hand drum and short room",
+    "group": "Drums"
+  },
+  {
+    "sound": "ahSkin",
+    "file": "ahSkin.wav",
+    "seconds": 0.39,
+    "source": "Modelled hand drum and short room",
+    "group": "Drums"
+  },
+  {
+    "sound": "ahLow",
+    "file": "ahLow.wav",
+    "seconds": 0.39,
+    "source": "Modelled hand drum and short room",
+    "group": "Drums"
+  },
+  {
+    "sound": "ahSnap",
+    "file": "ahSnap.wav",
+    "seconds": 0.63,
+    "source": "Layered shell and wire noise",
+    "group": "Drums"
+  },
+  {
+    "sound": "ahSlap",
+    "file": "ahSlap.wav",
+    "seconds": 0.63,
+    "source": "Five uneven claps and diffuse room",
+    "group": "Drums"
+  },
+  {
+    "sound": "ahSilk",
+    "file": "ahSilk.wav",
+    "seconds": 0.47,
+    "source": "Filtered noise with six inharmonic partials",
+    "group": "Drums"
+  },
+  {
+    "sound": "ahSand",
+    "file": "ahSand.wav",
+    "seconds": 0.47,
+    "source": "Filtered noise with six inharmonic partials",
+    "group": "Drums"
+  },
+  {
+    "sound": "ahOpen",
+    "file": "ahOpen.wav",
+    "seconds": 0.47,
+    "source": "Filtered noise with six inharmonic partials",
+    "group": "Drums"
+  },
+  {
+    "sound": "ahBrush",
+    "file": "ahBrush.wav",
+    "seconds": 0.47,
+    "source": "Filtered noise with six inharmonic partials",
+    "group": "Drums"
+  },
+  {
+    "sound": "ahGlass",
+    "file": "ahGlass.wav",
+    "seconds": 5.35,
+    "source": "Stereo slow strings with independent pitch drift, 293.665 Hz",
+    "group": "Notes"
+  },
+  {
+    "sound": "ahAsh",
+    "file": "ahAsh.wav",
+    "seconds": 5.35,
+    "source": "Stereo slow strings with independent pitch drift, 174.614 Hz",
+    "group": "Notes"
+  },
+  {
+    "sound": "ahChord",
+    "file": "ahChord.wav",
+    "seconds": 2.65,
+    "source": "Fm9 dub chord through a simulated tape stage",
+    "group": "Notes"
+  },
+  {
+    "sound": "ahLift",
+    "file": "ahLift.wav",
+    "seconds": 3.692,
+    "source": "Two-bar reverse swell made from noise and bowed fifths",
+    "group": "Space"
+  },
+  {
+    "sound": "ahTide",
+    "file": "ahTide.wav",
+    "seconds": 3.871,
+    "source": "Two-bar reverse swell made from noise and bowed fifths",
+    "group": "Space"
+  },
+  {
+    "sound": "ahWaking",
+    "file": "ahWaking.wav",
+    "seconds": 3.162,
+    "source": "Kristin Hughes reading Echo for LibriVox, public domain. Retuned, saturated and diffused.",
+    "group": "Voice"
+  },
+  {
+    "sound": "ahParadise",
+    "file": "ahParadise.wav",
+    "seconds": 1.618,
+    "source": "Kristin Hughes reading Echo for LibriVox, public domain. Retuned, saturated and diffused.",
+    "group": "Voice"
+  },
+  {
+    "sound": "ahSweet",
+    "file": "ahSweet.wav",
+    "seconds": 1.726,
+    "source": "Kristin Hughes reading Echo for LibriVox, public domain. Retuned, saturated and diffused.",
+    "group": "Voice"
+  },
+  {
+    "sound": "ahBitter",
+    "file": "ahBitter.wav",
+    "seconds": 1.905,
+    "source": "Kristin Hughes reading Echo for LibriVox, public domain. Retuned, saturated and diffused.",
+    "group": "Voice"
+  },
+  {
+    "sound": "ahAgo",
+    "file": "ahAgo.wav",
+    "seconds": 2.522,
+    "source": "Kristin Hughes reading Echo for LibriVox, public domain. Retuned, saturated and diffused.",
+    "group": "Voice"
+  },
+  {
+    "sound": "ahBreath",
+    "file": "ahBreath.wav",
+    "seconds": 2.197,
+    "source": "Kristin Hughes reading Echo for LibriVox, public domain. Retuned, saturated and diffused.",
+    "group": "Voice"
+  },
+  {
+    "sound": "ahDreams",
+    "file": "ahDreams.wav",
+    "seconds": 2.735,
+    "source": "Kristin Hughes reading Echo for LibriVox, public domain. Retuned, saturated and diffused.",
+    "group": "Voice"
+  },
+  {
+    "sound": "ahCloud",
+    "file": "ahCloud.wav",
+    "seconds": 6.0,
+    "source": "Granular resynthesis of the public-domain reading through seven tuned resonators",
+    "group": "Space"
+  }
+]

@@ -1,0 +1,136 @@
+{
+  "id": "crosswire",
+  "name": "Crosswire",
+  "version": "1.0.0",
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "description": "Transfer the dynamics of one sound to another through 24 frequency bands, then blend between the originals.",
+  "docs": "./README.md",
+  "tags": [
+    "vocoder",
+    "spectral morph",
+    "sidechain"
+  ],
+  "provides": {
+    "functions": [
+      "crosswire",
+      "wire"
+    ],
+    "sounds": [],
+    "worklets": [
+      "crosswire-128"
+    ]
+  },
+  "params": {
+    "crosswire": [
+      {
+        "name": "morph",
+        "label": "Morph",
+        "description": "Left is A, centre is the vocoder, right is B.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.5
+      },
+      {
+        "name": "gainA",
+        "label": "Gain A",
+        "description": "Scale the source envelopes.",
+        "min": 0,
+        "max": 2,
+        "step": 0.01,
+        "default": 1
+      },
+      {
+        "name": "gainB",
+        "label": "Gain B",
+        "description": "Scale the carrier.",
+        "min": 0,
+        "max": 2,
+        "step": 0.01,
+        "default": 1
+      },
+      {
+        "name": "tilt",
+        "label": "Tilt",
+        "description": "Emphasise low or high bands.",
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "default": 0
+      },
+      {
+        "name": "focus",
+        "label": "Focus",
+        "description": "Shorten the envelope release for sharper consonants.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.63
+      },
+      {
+        "name": "formant",
+        "label": "Formant",
+        "description": "Shift the envelope across frequency bands.",
+        "min": -12,
+        "max": 12,
+        "step": 1,
+        "default": 0,
+        "unit": "st"
+      },
+      {
+        "name": "bus",
+        "label": "Carrier bus",
+        "description": "Zero selects the internal saw. Match 1–8 to a wire send.",
+        "min": 0,
+        "max": 8,
+        "step": 1,
+        "default": 0
+      },
+      {
+        "name": "pitch",
+        "label": "Carrier pitch",
+        "description": "Tune the internal saw.",
+        "min": 45,
+        "max": 440,
+        "step": 1,
+        "default": 110,
+        "unit": "Hz"
+      }
+    ],
+    "wire": [
+      {
+        "name": "bus",
+        "label": "Bus",
+        "description": "Send this track to the matching Crosswire input.",
+        "min": 1,
+        "max": 8,
+        "step": 1,
+        "default": 1
+      },
+      {
+        "name": "thru",
+        "label": "Thru",
+        "description": "Also hear this track in the main mix.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0
+      }
+    ]
+  },
+  "ui": "face.jsx",
+  "example": "// @uses crosswire afterhours\nvoice: s(\"ahDreams\").slow(2).crosswire({pitch: 98, focus: .8}).gain(.65)",
+  "examples": [
+    {
+      "title": "Speaking bass",
+      "description": "Trace a spoken phrase with the built-in carrier.",
+      "code": "// @uses crosswire afterhours\nvoice: s(\"ahDreams\").slow(2).crosswire({pitch: 98, focus: .8}).gain(.65)"
+    },
+    {
+      "title": "Two tracks",
+      "description": "A chord supplies the tone. The percussion opens its bands.",
+      "code": "// @uses crosswire afterhours\ncarrier: note(\"[c3,eb3,g3]\").s(\"sawtooth\").gain(.28).wire(1)\nbeat: s(\"ahFloor ahSnap ahSkin ahSnap\").crosswire({bus: 1, morph: .48}).gain(.7)"
+    }
+  ]
+}

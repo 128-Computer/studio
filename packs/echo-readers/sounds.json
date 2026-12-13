@@ -1,0 +1,146 @@
+[
+  {
+    "sound": "rrHNight",
+    "group": "voice",
+    "file": "rrHNight.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_klh.mp3",
+    "seconds": 2.67,
+    "from": 8.8,
+    "reader": "Kristin Hughes"
+  },
+  {
+    "sound": "rrHDreams",
+    "group": "voice",
+    "file": "rrHDreams.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_klh.mp3",
+    "seconds": 1.93,
+    "from": 59.46,
+    "reader": "Kristin Hughes"
+  },
+  {
+    "sound": "rrHPulse",
+    "group": "voice",
+    "file": "rrHPulse.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_klh.mp3",
+    "seconds": 1.5,
+    "from": 62.8,
+    "reader": "Kristin Hughes"
+  },
+  {
+    "sound": "rrHBreath",
+    "group": "voice",
+    "file": "rrHBreath.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_klh.mp3",
+    "seconds": 1.45,
+    "from": 64.65,
+    "reader": "Kristin Hughes"
+  },
+  {
+    "sound": "rrHSpeak",
+    "group": "voice",
+    "file": "rrHSpeak.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_klh.mp3",
+    "seconds": 1.22,
+    "from": 66.61,
+    "reader": "Kristin Hughes"
+  },
+  {
+    "sound": "rrBParadise",
+    "group": "voice",
+    "file": "rrBParadise.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_drb.mp3",
+    "from": 41.698,
+    "to": 42.961,
+    "transpose": 0,
+    "seconds": 1.26299,
+    "reader": "David Barnes"
+  },
+  {
+    "sound": "rrBWaking",
+    "group": "voice",
+    "file": "rrBWaking.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_drb.mp3",
+    "from": 39.68,
+    "to": 42.961,
+    "transpose": 0,
+    "seconds": 3.281,
+    "reader": "David Barnes"
+  },
+  {
+    "sound": "rrBAgo",
+    "group": "voice",
+    "file": "rrBAgo.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_drb.mp3",
+    "from": 80.984,
+    "to": 83.05,
+    "transpose": 0,
+    "seconds": 2.06601,
+    "reader": "David Barnes"
+  },
+  {
+    "sound": "rrBSweet",
+    "group": "voice",
+    "file": "rrBSweet.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_drb.mp3",
+    "from": 35.86,
+    "to": 37.226,
+    "transpose": 0,
+    "seconds": 1.36603,
+    "reader": "David Barnes"
+  },
+  {
+    "sound": "rrBBitter",
+    "group": "voice",
+    "file": "rrBBitter.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_drb.mp3",
+    "from": 37.392,
+    "to": 39.228,
+    "transpose": 0,
+    "seconds": 1.83603,
+    "reader": "David Barnes"
+  },
+  {
+    "sound": "rrJSweet",
+    "group": "voice",
+    "file": "rrJSweet.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_jb.mp3",
+    "from": 34.795,
+    "to": 35.667,
+    "transpose": 0,
+    "seconds": 0.87197,
+    "reader": "JemmaBlythe"
+  },
+  {
+    "sound": "rrJBitter",
+    "group": "voice",
+    "file": "rrJBitter.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_jb.mp3",
+    "from": 36.317,
+    "to": 37.437,
+    "transpose": 0,
+    "seconds": 1.12,
+    "reader": "JemmaBlythe"
+  },
+  {
+    "sound": "rrJWaking",
+    "group": "voice",
+    "file": "rrJWaking.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_jb.mp3",
+    "from": 38.435,
+    "to": 42.56,
+    "transpose": 0,
+    "seconds": 4.12499,
+    "reader": "JemmaBlythe"
+  },
+  {
+    "sound": "rrJAgo",
+    "group": "voice",
+    "file": "rrJAgo.flac",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_jb.mp3",
+    "from": 90.58,
+    "to": 93.03,
+    "transpose": 0,
+    "seconds": 2.45,
+    "reader": "JemmaBlythe"
+  }
+]

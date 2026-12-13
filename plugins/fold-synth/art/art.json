@@ -1,0 +1,49 @@
+{
+  "scale": 2,
+  "layers": {
+    "panel": {
+      "src": "panel.webp",
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 200
+    },
+    "knob-amount-body": {
+      "src": "knob-amount-body.webp",
+      "x": 496,
+      "y": 66,
+      "w": 100,
+      "h": 100
+    },
+    "knob-amount-pointer": {
+      "src": "knob-amount-pointer.webp",
+      "x": 496,
+      "y": 66,
+      "w": 100,
+      "h": 100
+    }
+  },
+  "legends": [
+    {
+      "text": "001 Init Fold",
+      "x": 432,
+      "y": 19,
+      "fontSize": 10.5,
+      "fill": "#a6e04a",
+      "fontFamily": "monospace"
+    }
+  ],
+  "scope": {
+    "x": 150,
+    "y": 52,
+    "w": 300,
+    "h": 120
+  },
+  "arc": {
+    "cx": 546,
+    "cy": 116,
+    "r": 46,
+    "from": -135,
+    "to": 135
+  }
+}

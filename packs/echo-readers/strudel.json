@@ -1,0 +1,45 @@
+{
+  "_base": "/packs/echo-readers/",
+  "rrHNight": [
+    "rrHNight.flac"
+  ],
+  "rrHDreams": [
+    "rrHDreams.flac"
+  ],
+  "rrHPulse": [
+    "rrHPulse.flac"
+  ],
+  "rrHBreath": [
+    "rrHBreath.flac"
+  ],
+  "rrHSpeak": [
+    "rrHSpeak.flac"
+  ],
+  "rrBParadise": [
+    "rrBParadise.flac"
+  ],
+  "rrBWaking": [
+    "rrBWaking.flac"
+  ],
+  "rrBAgo": [
+    "rrBAgo.flac"
+  ],
+  "rrBSweet": [
+    "rrBSweet.flac"
+  ],
+  "rrBBitter": [
+    "rrBBitter.flac"
+  ],
+  "rrJSweet": [
+    "rrJSweet.flac"
+  ],
+  "rrJBitter": [
+    "rrJBitter.flac"
+  ],
+  "rrJWaking": [
+    "rrJWaking.flac"
+  ],
+  "rrJAgo": [
+    "rrJAgo.flac"
+  ]
+}

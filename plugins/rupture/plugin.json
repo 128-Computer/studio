@@ -1,0 +1,147 @@
+{
+  "id": "rupture",
+  "name": "Rupture",
+  "version": "1.1.0",
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "description": "Chop a break into 2–32 slices by attack or on a grid. Drag cuts, flip individual hits and copy the groove into Strudel.",
+  "docs": "./README.md",
+  "tags": [
+    "sampler",
+    "transient detection",
+    "chop",
+    "breakbeat",
+    "breakcore",
+    "slicing"
+  ],
+  "provides": {
+    "functions": [
+      "rupture"
+    ],
+    "sounds": [
+      "rupturevoice"
+    ],
+    "worklets": []
+  },
+  "params": {
+    "rupture": [
+      {
+        "name": "slice",
+        "label": "Slice",
+        "description": "Choose a slice. Numbers above the current count play the last slice.",
+        "min": 1,
+        "max": 32,
+        "step": 1,
+        "default": 1
+      },
+      {
+        "name": "cut",
+        "label": "Cut",
+        "description": "Stop at the end of the triggering note.",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "default": 1
+      },
+      {
+        "name": "play",
+        "label": "Play through",
+        "description": "Continue through the following regions at the original spacing.",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "default": 0
+      },
+      {
+        "name": "pitch",
+        "label": "Pitch",
+        "description": "Transpose the slice by changing playback speed.",
+        "min": -24,
+        "max": 24,
+        "step": 1,
+        "default": 0,
+        "unit": "st"
+      },
+      {
+        "name": "reverse",
+        "label": "Reverse",
+        "description": "Read the selected audio backwards.",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "default": 0
+      },
+      {
+        "name": "fade",
+        "label": "Fade",
+        "description": "Fade out a greater fraction of the slice.",
+        "min": 0,
+        "max": 0.7,
+        "step": 0.01,
+        "default": 0.1
+      },
+      {
+        "name": "tone",
+        "label": "Tone",
+        "description": "Low-pass the selected slice.",
+        "min": 150,
+        "max": 18000,
+        "step": 50,
+        "default": 18000,
+        "unit": "Hz"
+      },
+      {
+        "name": "count",
+        "label": "Slices",
+        "description": "Divide the recording into this many regions.",
+        "min": 2,
+        "max": 32,
+        "step": 1,
+        "default": 8
+      },
+      {
+        "name": "grid",
+        "label": "Grid",
+        "description": "Set to 1 for equal divisions or 0 to find attacks.",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "default": 0
+      },
+      {
+        "name": "marks",
+        "label": "Cut positions",
+        "description": "An ordered array of interior cuts as fractions of the whole file. Zero restores automatic cuts.",
+        "min": 0,
+        "max": 1,
+        "step": 1e-08,
+        "default": 0,
+        "list": true
+      }
+    ]
+  },
+  "ui": "face.jsx",
+  "example": "// @uses rupture afterhours\nkeys: s(\"ahDreams*4\").rupture({slice: 4}).gain(.55)",
+  "examples": [
+    {
+      "title": "Play the pads",
+      "description": "Choose any pad or turn the wheel to change the next hit.",
+      "code": "// @uses rupture afterhours\nkeys: s(\"ahDreams*4\").rupture({slice: 4}).gain(.55)"
+    },
+    {
+      "title": "Flip a drum break",
+      "description": "Resequence a fill from Iron Bend. Reverse the last hit and pitch down the reply.",
+      "code": "// @uses rupture@1 iron-bend\nbeat: s(\"ibTurn*16\").rupture({count: 16, grid: 1, slice: \"1 2 4 3 7 8 9 8 1 5 4 5 12 14 16 7\", pitch: \"0 0 0 -3\", reverse: \"0 0 0 [0 0 0 1]\", fade: .16}).gain(.65)"
+    },
+    {
+      "title": "Chop a voice",
+      "description": "Trigger a new region on each sixteenth.",
+      "code": "// @uses rupture afterhours\nchops: s(\"ahDreams*16\").rupture({slice: \"1 3 2 6 1 4 7 8\", pitch: \"0 7 0 -5\"}).gain(.7)"
+    },
+    {
+      "title": "Backwards chord",
+      "description": "Slow down the alternating reversed tails.",
+      "code": "// @uses rupture afterhours\nreel: s(\"ahChord*4\").rupture({slice: \"1 4 3 6\", reverse: \"0 1\", pitch: -5, fade: .4}).gain(.58)"
+    }
+  ]
+}

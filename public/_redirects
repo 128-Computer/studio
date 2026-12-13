@@ -1,0 +1,6 @@
+/my/* / 200
+/folder/* / 200
+/local/* / 200
+/gh/* / 200
+/gist/* / 200
+/community/* /community/_fallback.html 200

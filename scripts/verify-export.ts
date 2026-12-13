@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import {createHash} from 'node:crypto'
+import assert from 'node:assert/strict'
+import {readdir, readFile} from 'node:fs/promises'
+import {join, relative} from 'node:path'
+import catalog from '../catalog.json' with {type: 'json'}
+import {publicSamples} from '../lib/server/packFiles.ts'
+
+const out = process.env.NEXT_DIST_DIR || 'out'
+const read = (path: string) => readFile(join(out, path), 'utf8')
+const json = async (path: string) => JSON.parse(await read(path))
+const exact = (actual: string[], expected: string[]) => assert.deepEqual([...actual].sort(), [...expected].sort())
+const entries = await readdir(out, {recursive: true, withFileTypes: true})
+const files = new Set<string>()
+for (const entry of entries) {
+  const path = relative(out, join(entry.parentPath, entry.name)).replaceAll('\\', '/')
+  assert.ok(!entry.isSymbolicLink(), 'Link in export: ' + path)
+  assert.ok(!/^api(\/|$)/.test(path), 'Development route: ' + path)
+  if (entry.isFile()) {
+    files.add(path)
+    if (/\.(js|html|txt|css|json|md)$/.test(path)) {
+      const content = await read(path)
+      assert.ok(!content.includes(process.cwd()) && !/file:\/\/\/(?:Users|home|private|[a-z]:|var|tmp|opt|root|build)\//i.test(content),
+        'Local build path in ' + path)
+    }
+  }
+}
+for (const asset of ['stage-scenes.webp', 'studio-tour.mp4', 'studio-tour.jpg', 'producer.txt']) {
+  assert.ok(files.has(asset), 'Missing public asset ' + asset)
+}
+assert.ok((await read('producer.txt')).includes('native audio'))
+assert.equal(await read('AGENTS.md'), await readFile('public/AGENTS.md', 'utf8'))
+const skills = await json('skills/manifest.json')
+assert.equal(await read('producer.txt'), await read('SKILL.md'))
+for (const [path, digest] of Object.entries(skills.sha256)) {
+  assert.ok(files.has(path), 'Missing production resource ' + path)
+  assert.equal(createHash('sha256').update(await readFile(join(out, path))).digest('hex'), digest,
+    'Stale library asset ' + path + '. Run python3 scripts/package-skills.py before building.')
+}
+for (const name of ['producer', 'listen', 'reference', 'samples', 'arrangement', 'mix', 'mastering']) {
+  const path = 'skills/strudel-' + name + '/SKILL.md'
+  assert.ok(skills.sha256[path] && (await read('SKILL.md')).includes(path))
+  assert.ok((await read(path)).includes('name: strudel-' + name))
+}
+const songFiles = new Set(await readdir('songs'))
+const withNotes = catalog.songs.filter(s => songFiles.has(s + '.notes.md'))
+exact(await readdir(join(out, 'songs')), [...catalog.songs.map(s => s + '.js'), ...withNotes.map(s => s + '.notes.md')])
+exact((await json('library.json')).filter(s => s.hasLinerNotes).map(s => s.slug), withNotes)
+for (const slug of withNotes) {
+  const file = 'songs/' + slug + '.notes.md'
+  assert.equal(await read(file), await readFile(file, 'utf8'))
+}
+exact((await json('library.json')).map(s => s.slug), catalog.songs)
+exact((await json('plugins.json')).map(p => p.id), catalog.plugins)
+exact((await json('sounds.json')).packs.map(p => p.id), catalog.packs)
+const sitemap = await read('sitemap.xml')
+for (const [section, ids] of [['plugins', catalog.plugins], ['sounds', catalog.packs]] as const) {
+  const index = await read(section + '.html')
+  assert.ok(sitemap.includes('/' + section + '</loc>'))
+  exact([...files].filter(file => file.startsWith(section + '/') && file.endsWith('.html')), ids.map(id => section + '/' + id + '.html'))
+  for (const id of ids) {
+    const route = '/' + section + '/' + id
+    assert.ok(index.includes('href="' + route + '"'), 'Missing catalog link ' + route)
+    assert.ok(sitemap.includes(route + '</loc>'), 'Missing sitemap entry ' + route)
+    assert.ok((await read(route.slice(1) + '.html')).includes('rel="canonical"'), 'Missing canonical ' + route)
+  }
+}
+exact(await readdir(join(out, 'packs')), catalog.packs)
+exact(await readdir(join(out, 'oembed')), catalog.songs.map(s => s + '.json'))
+exact([...files].filter(p => /^embed\/[^/]+\.html$/.test(p)), catalog.songs.map(s => 'embed/' + s + '.html'))
+const allowed = new Set<string>()
+for (const id of catalog.packs) {
+  const prefix = 'packs/' + id + '/'
+  const manifest = await json(prefix + 'manifest.json')
+  assert.equal(manifest.private, false)
+  const samples = await publicSamples(id)
+  const paths = [...files].filter(p => p.startsWith(prefix)).map(p => p.slice(prefix.length))
+  exact(paths, ['manifest.json', 'strudel.json', ...samples])
+  for (const name of samples) {
+    allowed.add(prefix + name)
+    if (['room-takes', 'afterhours'].includes(id)) {
+      allowed.add(id + '/' + name)
+      assert.ok(files.has(id + '/' + name), 'Missing legacy asset ' + name)
+    }
+  }
+}
+for (const path of files) if (/\.(wav|mp3|flac|ogg|webm|aiff?|m4a)$/i.test(path)) assert.ok(allowed.has(path), 'Unexpected media ' + path)
+assert.equal(await read('_headers'), await readFile('public/_headers', 'utf8'))
+assert.equal(await read('_redirects'), await readFile('public/_redirects', 'utf8'))
+assert.equal(await read('provider-icons-license.txt'), await readFile('public/provider-icons-license.txt', 'utf8'))
+const covers = await json('covers.json')
+exact(covers.styles.map(s => s.id), (await readdir('covers', {withFileTypes: true})).filter(e => e.isDirectory() && /^[a-z0-9-]+$/.test(e.name)).map(e => e.name))
+assert.ok(covers.styles.some(s => s.id === covers.default))
+exact([...files].filter(f => /^s\/[^/]+\/llms\.txt$/.test(f)), catalog.songs.map(s => 's/' + s + '/llms.txt'))
+exact(await readdir(join(out, 'og')), catalog.songs.map(slug => slug + '.png'))
+const previews = new Set<string>()
+const index = await read('llms.txt')
+for (const slug of catalog.songs) {
+  const path = 's/' + slug + '/llms.txt'
+  assert.ok(index.includes('/' + path))
+  if (withNotes.includes(slug)) assert.ok((await read(path)).includes('/songs/' + slug + '.notes.md'))
+  const html = await read('s/' + slug + '.html')
+  assert.ok(html.includes('/' + path))
+  const data = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)
+  assert.ok(data, slug)
+  const composition = JSON.parse(data[1])
+  assert.equal(composition['@type'], 'MusicComposition')
+  const image = new URL('/og/' + slug + '.png', composition.url)
+  assert.equal(composition.image, image.href)
+  for (const route of ['s', 'poster', 'embed']) {
+    const page = route === 's' ? html : await read(route + '/' + slug + '.html')
+    for (const tag of ['property="og:image"', 'name="twitter:image"']) {
+      const urls = page.split('<meta ' + tag + ' content="').slice(1).map(s => s.split('"')[0])
+      assert.deepEqual(urls, [image.href], route + '/' + slug + ' ' + tag)
+    }
+  }
+  const png = await readFile(join(out, image.pathname))
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630])
+  assert.ok(png.length < 5_000_000)
+  const digest = createHash('sha256').update(png).digest('hex')
+  assert.ok(!previews.has(digest), 'Duplicate song preview for ' + slug)
+  previews.add(digest)
+  assert.match(composition.duration, /^PT\d+M\d+S$/)
+  assert.ok(Array.isArray(composition.composer))
+  assert.ok(composition.isAccessibleForFree)
+  assert.ok(composition.keywords.includes('Strudel'))
+  assert.ok((await read(path)).includes((await read('songs/' + slug + '.js')).trimEnd()))
+  assert.ok(index.includes('/songs/' + slug + '.js'))
+  assert.ok((await read('s/' + slug + '.html')).includes('/oembed/' + slug + '.json'))
+  const embed = await json('oembed/' + slug + '.json')
+  assert.equal(embed.type, 'rich')
+  assert.equal(embed.thumbnail_url, image.href)
+  assert.deepEqual([embed.thumbnail_width, embed.thumbnail_height], [1200, 630])
+  assert.ok(embed.html.includes('/embed/' + slug + '"'))
+  assert.equal(await read('songs/' + slug + '.js'), await readFile('songs/' + slug + '.js', 'utf8'))
+}
+assert.ok((await read('llms-full.txt')).includes('window.studio.help()'))
+console.log('Verified static routes, agent docs, song sources, packs and artwork indexes')

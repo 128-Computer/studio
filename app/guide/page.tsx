@@ -1,0 +1,214 @@
+import {existsSync} from 'node:fs'
+import AgentSetup from '../../components/studio/AgentSetup'
+import Markdown from '../../components/docs/Markdown'
+import GuideShortcuts from '../../components/docs/GuideShortcuts'
+import {agentGuide} from '../../lib/server/agentDocs'
+import {listSongs} from '../../lib/server/library'
+import {SITE_URL, pageMeta} from '../../lib/site'
+import Img from '../../components/ui/Img'
+import './guide.css'
+
+export const metadata = pageMeta({
+  title: 'Guide',
+  description: 'How to use 128.computer: play songs written in Strudel code, mix and edit them, bring your own, add your own sounds, and write with an agent. With a technical section for agents.',
+  path: '/guide',
+})
+
+const STEPS = '1000100010001000'
+
+const TOC = [
+  ['start', 'Start in a minute'], ['studio', 'The studio'], ['edit', 'Edit'], ['effects', 'Effects and plugins'],
+  ['sounds', 'Find a sound'], ['agent', 'Set up your agent'], ['skills', 'Agent skills'], ['bring', 'Bring your song'], ['share', 'Share and export'],
+  ['visuals', 'Visuals and posters'], ['stickers', 'Stickers'], ['keys', 'Keyboard shortcuts'], ['phones', 'Phones'], ['agents', 'For agents'],
+]
+
+const shots = {
+  visual: [1575, 918, 'Vesper in Visual with the playhead at bar 33 above the blue kick track'],
+  code: [1248, 426, 'Foot of the stairs expanded to show its Level control and kick code'],
+  mastering: [744, 586, 'Master FX comparing the original and compressed mix at equal loudness'],
+  mix: [1040, 747, 'The yellow solo button on the blue channel in Mix'],
+  sounds: [783, 846, 'Sounds search results for kick with the step recording from Room Takes'],
+  plugins: [783, 846, 'The Big Room plugin ready to add to Foot of the stairs'],
+  agent: [768, 536, 'Ask your AI with a request to delay the hi-hats and the Copy prompt + code button'],
+} as const
+
+const SHOT_SIZES: Record<string, string> = {sounds: '400px', plugins: '400px', agent: '490px', mix: '490px'}
+
+// The PNG stays the enlarge link and fallback; browsers load the WebP copies from `pnpm images`.
+function shotSources(name: string, width: number) {
+  const set = [[name + '.800w.webp', 800], [name + '.webp', width]].filter(([file]) => existsSync('public/guide/' + file))
+  if (!set.length) return undefined
+  return [{type: 'image/webp', srcSet: set.map(([file, w]) => `/guide/${file} ${w}w`).join(', '),
+    sizes: SHOT_SIZES[name] ?? '(max-width: 680px) calc(100vw - 48px), 632px'}]
+}
+
+function Shot({name, children}: {name: keyof typeof shots, children: React.ReactNode}) {
+  const [width, height, alt] = shots[name]
+  const src = '/guide/' + name + '.png'
+  return <figure className={'guideShot shot-' + name}>
+    <a href={src} target="_blank" rel="noopener" aria-label={'Enlarge screenshot of ' + alt}>
+      <Img src={src} sources={shotSources(name, width)} width={width} height={height} alt={alt} priority={name === 'visual'}/>
+    </a>
+    <figcaption>{children}</figcaption>
+  </figure>
+}
+
+export default async function Guide() {
+  const [songs, forAgents] = await Promise.all([listSongs(), agentGuide()])
+  const jsonLd = {
+    '@context': 'https://schema.org', '@type': 'WebApplication', name: '128.computer', url: SITE_URL,
+    applicationCategory: 'MultimediaApplication', operatingSystem: 'Any (web browser)',
+    description: 'A free workspace for electronic music written as Strudel code, by you and your agents.',
+    offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'},
+  }
+  return <main className="about guide">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd).replace(/</g, '\\u003c')}}/>
+    <header className="aboutBand">
+      <nav className="aboutNav"><a href="/" className="aboutBack">← Songs</a><a href="/about" className="aboutBack">About</a></nav>
+      <h1>HOW TO USE<br/>128.COMPUTER</h1>
+      <div className="aboutBandRow">
+        <span>THE GUIDE</span>
+        <span className="coverSteps">{[...STEPS].map((s, i) => <i key={i} className={s === '1' ? 'on' : ''}/>)}</span>
+        <span>{songs.length} SONGS</span>
+      </div>
+    </header>
+
+    <article className="aboutBody">
+      <p className="lede">Every song here is code. Try a small change by hand, open the track to see how it works, then give your AI a musical direction.</p>
+      <div className="guideActions">
+        <a className="button primary" href="#agent">Set up my agent</a>
+        <a className="button" href="/?tour=1">Take the tour</a>
+        <a href="/studio-tour.mp4">Watch the guide · 0:38</a>
+      </div>
+      <Shot name="visual">The screenshots show an earlier project, Vesper. Follow the same controls in Iron Bend. Tap any screenshot to enlarge it.</Shot>
+
+      <nav className="guideToc" aria-label="On this page">
+        <ol>{TOC.map(([id, label]) => <li key={id}><a href={'#' + id}>{label}</a></li>)}</ol>
+      </nav>
+
+      <h2 id="start">Start in a minute</h2>
+      <ol>
+        <li><a href="/s/iron-bend" target="_blank" rel="noopener"><b>Open Iron Bend</b></a> in a new tab. Start at a comfortable volume and press Play.</li>
+        <li>In <b>Visual</b>, click <b>Underneath</b> at bar 7. Press <kbd>L</kbd> to loop the section.</li>
+        <li>Mute <b>Double skin</b>, then bring it back. Listen for what keeps time while the kick is gone.</li>
+      </ol>
+      <p>For the story behind a song, open <b>Liner notes</b> from the book icon or tap <b>Notes</b> on a phone. Section links jump straight to the music.</p>
+
+      <h2 id="studio">The studio</h2>
+      <p>The toolbar has play, stop and loop, then the position: bar, time, section and tempo. Drag any of those up or down to move through the song or change the tempo, and double-click to reset. A thin line under the code shows how far through the song you are, and you can drag it too.</p>
+      <ul>
+        <li><b>Visual</b> (<kbd>⌘1</kbd>) is the arrangement. Each track is a row with its waveform. Section names run along the top: click one to jump there. Open a row to edit that track's code in place.</li>
+        <li><b>Volume automation</b> (<kbd>A</kbd> in Visual) shows programmed gain. A yellow line follows the song’s volume points. Dots show sampled event gains when there’s no explicit curve. Hover for bar and dB, or click a track’s yellow icon to expand its lane. Focus the expanded graph and use the arrow keys to inspect points. The graph is read-only. Mixer faders apply a separate adjustment.</li>
+        <li><b>Mix</b> (<kbd>⌘2</kbd>) is a mixer: a fader, pan, reverb and delay for every track, plus mute and solo.</li>
+        <li><b>Code</b> (<kbd>⌘3</kbd>) is the whole song. <kbd>⌘4</kbd> opens a terminal under it: type <code>help</code> for commands like <code>seek 65</code> or <code>solo kick</code>.</li>
+      </ul>
+      <p><kbd>←</kbd> <kbd>→</kbd> move one bar, <kbd>⇧←</kbd> <kbd>⇧→</kbd> jump between sections, and <kbd>L</kbd> loops the section you're in.</p>
+
+      <p>To check the score before playback, open the terminal with <kbd>⌘4</kbd> and type <code>analyze</code>. For a closer look, try <code>analyze 1 8</code> or add two track IDs, as in <code>analyze 1 8 kick bass</code>. The report highlights nearby attacks, overlapping notes and repeated rhythms. Listen before deciding which ones to change.</p>
+
+      <h2 id="edit">Edit the kick</h2>
+      <p>For a quick balance change, move the first fader in <b>Mix</b>. To change the part itself, go back to <b>Visual</b> and click the arrow beside <b>Double skin</b>. Its code opens right under the waveform.</p>
+      <Shot name="code">In Iron Bend, drag the kick level from <code>1.103</code> down to <code>.9</code>. Leave the filter at <code>26</code> to hear just the level change.</Shot>
+      <p>Listen again with the bass playing. Can you still follow the kick? Put the number back to compare. For an edit across several tracks, <a href="#agent">ask your agent</a> to work from this version.</p>
+      <Shot name="mix">Press <b>S</b> to hear the kick alone. Press it again to judge the level with the rest of the band.</Shot>
+      <p>To change the whole song, open <b>Mix → Master → FX</b>. Try Gentle glue, choose a busy bar, then press <b>Measure A/B</b> and <b>Play matched</b>. Switch between the original and the draft. Listen for the kick losing its punch. <b>Apply to song</b> writes the draft to the code. The volume adjustment used for comparison stays out of exports.</p>
+      <Shot name="mastering">The original is 0.9 dB louder here. The matched loop turns it down so you can hear what the compressor changes.</Shot>
+      <h3>Keep or undo a change</h3>
+      <ul>
+        <li><b>Drag numbers and notes</b> in the code. You hear the change as you drag.</li>
+        <li><b>Type anything</b>, then press <kbd>⌘↵</kbd> (Ctrl+Enter). The song picks up your change without stopping.</li>
+        <li><b>Mute and solo</b>: select a track and press <kbd>M</kbd> or <kbd>S</kbd>. <kbd>⇧M</kbd> clears them.</li>
+        <li>Choose <b>Remix</b> on a library song to open your own copy with the current mix and credits. If you’ve already edited it, use <b>More → Remix</b>. The copy goes into your connected folder or <b>Your songs</b> in this browser. Double-click its title to rename it. The link below opens the original.</li>
+        <li><b>Revert</b> goes back to the saved version. <kbd>⌘S</kbd> saves your own songs in this browser, and downloads the <code>.js</code> file for library songs.</li>
+      </ul>
+
+      <h2 id="effects">Effects and plugins</h2>
+      <p>Open <b>Plugins</b> in the toolbar. Drag anything onto a track, or select a track and press its <b>+</b> button. <a href="/plugins">Browse plugins and try examples →</a></p>
+      <ul>
+        <li><b>Built into Strudel</b>: fades, filters, reverb, echo, sidechain, distortion, swing and more. Each one adds a line of plain Strudel code, so the song still plays anywhere Strudel runs. Start here.</li>
+        <li><b>Plugins</b> do what Strudel can't, like extreme time stretch or a wavefolder. In <b>Visual</b> and <b>Mix</b>, click the plug beside a track name to open its rack. Hover to see the plugins in order. A number means several plugins are attached. The plug dims when all are switched off.</li>
+      </ul>
+
+      <Shot name="plugins">Select the kick and check that Big Room says <b>+ Double skin</b>. Add it, then bypass it in the rack. Listen for the tail spilling into the next hit.</Shot>
+
+      <h2 id="sounds">Find a sound</h2>
+      <p>Open <b>Sounds</b> in the toolbar and search for <b>kick</b>. Use the play triangle to compare two recordings. Listen for the length of the low note after the click. <a href="/sounds">Listen to the public sound packs →</a></p>
+      <Shot name="sounds">Try <b>step</b> from Room Takes. The plus adds a new track. Mute the first kick before you compare them in the song.</Shot>
+      <h3>Use your own recordings</h3>
+      <p>Drop audio files (WAV, MP3, OGG, FLAC, AIFF or M4A) anywhere on the page. <code>clap.wav</code> then plays with <code>s("clap")</code>. Files that differ only by a number become variants (<code>kick1.wav</code>, <code>kick2.wav</code> are <code>s("kick:0")</code>, <code>s("kick:1")</code>), and a dropped folder becomes a pack. Drag any sound from <b>Sounds</b> in the toolbar onto your code to use it.</p>
+      <p className="note">Your sounds stay in this browser (up to 50 MB a file and 500 MB in all). Anyone else playing your song hears silence where they'd be.</p>
+
+      <h2 id="agent">Set up your agent</h2>
+      <p>For a new song, choose where your AI works. Give it a reference, a moment you love and something to change. Copy the prompt and paste it into your AI.</p>
+      <div className="guideSetup"><AgentSetup initialMode="chat"/></div>
+      <h3 id="agent-folder-mode">Folder · Best for ongoing work</h3>
+      <p>Use Codex, Claude Code or another file agent. In Chrome or Edge choose <b>Open a folder</b> and select the same music folder as your agent. Check <b>Create AGENTS.md</b> if you want to add <a href="/AGENTS.md">song instructions</a> and links to optional skills. Studio leaves existing instructions alone. You can hear each save while the song plays. Keep Studio connected while editing so it can see changes.</p>
+      <p>On the home screen, choose <b>Table view</b> beside the filter. Click a column heading to sort, or use the arrow keys on a song name and press Enter to open it. Search covers the library, browser songs and the active folder.</p>
+      <p>When you connect a folder, Studio adds <code>AGENTS.md</code> if it’s missing. It explains the song format and how to check edits in Studio. You can customize it. Studio leaves existing copies untouched, including empty files.</p>
+      <p>Right-click a folder name in the sidebar and choose <b>Copy path</b> to send its location to your agent. If prompted, paste the path once. On a Mac, select the folder in Finder and press <kbd>⌥⌘C</kbd>. Use <b>Edit path</b> if you move the folder.</p>
+      <p>Choose the current folder name to add another folder or switch back. Give each folder a distinct name. One folder is active at a time, and Studio follows its songs, sounds, plugins and agent edits. Switching folders leaves your files in place.</p>
+      <p>For a browser or folder song, open <b>More → Version history</b>. Name a take before a big change, preview earlier versions from any bar and restore one or save a copy. Studio groups rapid edits and keeps the last 30 automatic versions plus named checkpoints. They contain song code only and stay out of shared links and project ZIPs.</p>
+      <h3 id="agent-browser">Chrome · Work in this tab</h3>
+      <p>Give a browser agent access to your studio tab. Ask it to make a separate draft. Check <b>Your songs</b> for the result.</p>
+      <h3 id="agent-chat">Chat app · Trade code</h3>
+      <p>Use this when your AI can only reply in chat. <a href="#bring">Paste its code into the studio</a>. For the next pass, send back the current code and a bar number.</p>
+      <Shot name="agent">Open the sparkle button and describe your change. With <b>Chat app</b> selected, <b>Copy prompt + code</b> includes your current draft. You decide where to paste it.</Shot>
+
+      <h2 id="skills">Agent skills</h2>
+      <p>The prompt points your agent to <a href="/SKILL.md">the skill library</a>. It can read one part at a time. No installation is required.</p>
+      <dl className="guideSkills">{[
+        ['Producer', 'Turn a brief into a playable song.'],
+        ['Reference', 'Count the bars between two moments you love.'],
+        ['Samples', 'Compare takes against the same backing.'],
+        ['Arrangement', 'Keep the groove moving through a transition.'],
+        ['Mix', 'Find what’s covering the piano.'],
+        ['Mastering', 'Compare two versions of the same mix at equal loudness.'],
+        ['Listen', 'Hear the actual render and mark what changed.'],
+      ].map(([name, task]) => <div key={name}><dt><a href={'/skills/strudel-' + name.toLowerCase() + '/SKILL.md'}>{name}</a></dt><dd>{task}</dd></div>)}</dl>
+      <p>Your agent needs the audio itself to listen. If your agent only has meter readings, give it a WAV in a chat that accepts audio. Ask which bars it heard and where it would make the next edit.</p>
+      <p><a href="/128-skills.zip" download className="button primary">Download all seven skills ↓</a></p>
+      <p>For offline use, unzip the library and point your agent to <code>SKILL.md</code>. For automatic discovery in Codex, see the <a href="/skills/README.md">installation notes</a>. If you want your agent to remember your taste, ask it to keep <a href="/skills/strudel-producer/references/memory.md">private notes</a> in your music folder.</p>
+
+      <h2 id="bring">Bring your song</h2>
+      <p>In the <a href="/">library</a>, choose <b>New song → Paste code</b>. Paste just the JavaScript, without the surrounding chat text or backticks. Review the code and choose <b>Bring it in</b>. You can also drop a trusted <code>.js</code> file onto the page.</p>
+      <p>Try it with <a href="/skills/first-light.js" download>First light ↓</a>, an eight-bar example. Open <b>New song → Choose file…</b> and select the downloaded file. The kick rests for bar 4. When it returns at 0:07.5, mute the hat to hear how much lift it adds.</p>
+      <p>To restore a project, drop the original <code>.zip</code> onto the studio or choose <b>New song → Choose file…</b>. Review the code and recordings first. <b>Import project</b> runs the song, creates a new browser copy and adds the recordings to <b>Your sounds</b>. Only import projects you trust. Identical sounds are reused. If a name conflicts, the import stops and leaves your recordings alone.</p>
+      <p>Browser drafts disappear if you clear site data. Use <b>Download song</b> to keep a copy.</p>
+
+      <h2 id="share">Share and export</h2>
+      <ul>
+        <li><b>Copy link</b> shares a published song’s page with its cover art. For edits, local songs and development previews, the link carries the code itself. Nothing is uploaded. The recipient can review the code before bringing it in.</li>
+        <li><b>Copy embed code</b> gives you a player for your blog or site, with every stem shown. Sites that support oEmbed also accept the song's link. (Library songs only.)</li>
+        <li>Choose <b>Share → Export video</b> and select <b>Full song</b> or <b>Clip</b>. A clip starts with the current loop or eight bars from the playhead. Drag the two handles, enter bars or seconds, or pick a section or duration from <b>Choose range…</b>. Both bar numbers are included. Pick the cover or a Visuals scene, then choose a square, vertical or wide frame. The Studio mix includes mixer changes. <b>Use file…</b> takes a finished mix from your device, starting at bar 1. Preview the result before downloading. The browser creates an MP4 or, where needed, a WebM. Nothing gets posted.</li>
+        <li>Click <b>Download .js</b> beside Visuals or press <kbd>Ctrl+D</kbd> to download the current Strudel code, including unsaved edits. On a phone, choose <b>Share → Download song (.js)</b>.</li>
+        <li>To move a song with private recordings, choose <b>Share → Export project (.zip)…</b>. Select sounds from this browser or a connected folder. Check for names your code builds dynamically. The ZIP contains the current code and every take of each selected sound. Anyone with the file can extract the recordings. Custom packs and plugins need to be installed separately. <a href="#bring">Import the ZIP on another device</a>.</li>
+        <li><b>Download MP3</b> or <b>WAV</b> renders the song, faster than real time.</li>
+        <li>To share through GitHub, put the <code>.js</code> file in a public repository or gist and send <code>128.computer/gh/&lt;owner&gt;/&lt;repo&gt;/&lt;branch&gt;/&lt;file&gt;.js</code> or <code>128.computer/gist/&lt;id&gt;</code>. It opens with the same check as a shared link. Audio can sit beside it in the repository.</li>
+        <li>To be listed on the <a href="/community">community page</a>, open a pull request to the community repository. A maintainer reviews and listens before it's merged.</li>
+      </ul>
+
+      <h2 id="visuals">Visuals and posters</h2>
+      <p>Click <b>Visuals</b> beside Shortcuts or press <kbd>V</kbd> to open a window that follows the music. The studio and its pop-out share one player. Play, pause or seek in either window. Pausing holds the scene. A separately opened Visuals page follows the most recently started song in this browser. Pick a preview or press <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd> or <kbd>=</kbd>. <b>Auto</b> changes scenes with the song sections. In the pop-out, press <kbd>L</kbd> or click <b>Code</b> to weave one line of live code into the scene. It follows a ridge in Dunes and reflects in the water in Tide. The line rotates between sounding voices. Notes light up as you hear them. For songs such as Iron Bend, you see the call that generated the sound. When no exact position is available, the track label lights instead. Press <kbd>L</kbd> again to hide the code. Drag the bar slider to cue the song. Open <b>Mix</b> to change the palette, motion speed and response to sound. Auto flash enables flashes and strobe bursts. Press <kbd>H</kbd> to hide the controls. Put it on a second screen or a projector, and press <kbd>?</kbd> in it for its controls. The poster button makes a set poster from the song itself, ready to download as a PNG.</p>
+
+      <h2 id="stickers">Stickers</h2>
+      <p>Open <b>Stickers</b> and drag them onto the studio. They dance to whatever's playing. Scroll over one to turn it, and drop it on the bin to take it off. The whole set is on the <a href="/stickers">sticker page</a>.</p>
+
+      <h2 id="keys">Keyboard shortcuts</h2>
+      <p>Press <kbd>?</kbd> in the studio to see these any time. Single keys work when you're not typing in the code. On Windows and Linux, use Ctrl for ⌘.</p>
+      <GuideShortcuts/>
+
+      <h2 id="phones">Phones</h2>
+      <p>Playing, mixing, muting and soloing all work by touch. The views move to a tab bar at the bottom. On an iPhone, if you hear nothing, check the silent switch.</p>
+    </article>
+
+    <section className="guideAgents" aria-labelledby="agents">
+      <div className="aboutBand guideAgentsBand">
+        <h2 id="agents">FOR AGENTS</h2>
+        <div className="aboutBandRow"><span>THE SONG FILE CONTRACT</span><span><a href="/llms.txt">LLMS.TXT</a> · <a href="/llms-full.txt">LLMS-FULL.TXT</a></span></div>
+      </div>
+      <article className="aboutBody guideAgentsBody">
+        <Markdown text={forAgents}/>
+      </article>
+    </section>
+  </main>
+}

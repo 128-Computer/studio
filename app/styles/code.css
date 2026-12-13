@@ -1,0 +1,90 @@
+.codeView { flex: 1; overflow: auto; padding: 18px 0 60px; scrollbar-width: thin; scrollbar-color: var(--fill-3) transparent; }
+.codeColumn { container: code-cards / inline-size; max-width: 1040px; margin: 0 auto; padding: 0 22px; display: flex; flex-direction: column; gap: 12px; }
+.codeCard {
+  border-radius: 12px; background: var(--code-bg);
+  box-shadow: 0 0 0 .5px var(--sep-strong), 0 1px 2px #0000000a;
+  overflow: hidden;
+}
+.codeCard.selected { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, transparent), 0 1px 2px #0000000a; }
+.codeCard.muted .editor { opacity: .5; }
+.codeCardHead {
+  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 12px;
+  border-bottom: 1px solid var(--sep);
+}
+.codeCardHead .trackName { flex: 0 1 auto; }
+.codeCardHead .toggle, .codeCardHead .lineInfo { flex: none; }
+@container code-cards (max-width: 540px) {
+  .codeCardHead { height: auto; min-height: 40px; padding-block: 7px; flex-wrap: wrap; gap: 6px; }
+  .codeCardHead .trackName { max-width: calc(100% - 180px); }
+}
+@container code-cards (max-width: 365px) {
+  .codeCard:not(.preamble) .lineInfo { display: none; }
+  .codeCardHead .trackName { max-width: calc(100% - 124px); }
+}
+@media (max-width: 760px) {
+  .codeColumn { padding-inline: 10px; }
+}
+.codeCardHead .lineInfo { color: var(--label-3); font-size: 11px; margin-left: 2px; }
+.codeCardHead .grow { flex: 1; }
+.codeCardHead canvas { width: 180px; height: 22px; display: block; }
+.preamble { padding: 0; }
+.preamble .codeCardHead { color: var(--label-2); }
+
+/* ─── Editor ─────────────────────────────────────────────── */
+.editor { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); font: 12.5px/1.6 var(--mono); font-variant-ligatures: none; user-select: text; -webkit-user-select: text; }
+.editor .gutter { padding: 10px 10px 10px 14px; text-align: right; color: var(--code-gutter); white-space: pre; user-select: none; -webkit-user-select: none; min-width: 44px; }
+.editor .gutter b { color: var(--label-2); font-weight: 400; }
+.editor .body { min-width: 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--fill-3) transparent; }
+.editor .layer { position: relative; width: max-content; min-width: 100%; }
+.editor pre, .editor textarea {
+  margin: 0; padding: 10px 16px 10px 4px; border: 0;
+  font: inherit; letter-spacing: 0; tab-size: 2;
+  white-space: pre; overflow-wrap: normal; word-break: normal;
+}
+.editor pre { color: var(--label); min-height: 100%; position: relative; z-index: 2; pointer-events: none; }
+.editor textarea {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  resize: none; overflow: hidden; outline: none;
+  background: transparent; color: transparent; caret-color: var(--accent); z-index: 1;
+}
+.editor textarea::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); color: transparent; }
+.editor.noGutter { grid-template-columns: minmax(0, 1fr); }
+.editor.noGutter pre, .editor.noGutter textarea { padding-left: 16px; }
+.t-comment { color: var(--code-comment); }
+.t-meta { color: var(--code-meta); }
+.t-keyword { color: var(--code-keyword); font-weight: 600; }
+.t-string { color: var(--code-string); }
+.t-number { color: var(--code-number); }
+.t-fn { color: var(--code-fn); }
+.t-method { color: var(--code-method); }
+.t-label { color: var(--code-label); font-weight: 600; }
+.t-note { color: var(--code-note); }
+.t-rest { color: var(--code-rest); }
+.t-op { color: var(--code-op); }
+.editor pre .t-number.scrub, .editor pre .t-note.scrub { pointer-events: auto; cursor: move; border-radius: 3px; position: relative; z-index: 2; }
+.editor pre .t-note.scrub { cursor: ns-resize; }
+.editor pre .scrub:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
+.editor.dragging, .editor.dragging * { cursor: grabbing !important; }
+.editor.dragging textarea { caret-color: transparent; }
+::highlight(playing) { background-color: var(--hl); color: var(--label); }
+::highlight(hovered) { background-color: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--label); text-decoration: underline 2px var(--accent); }
+
+/* ─── Terminal panel (bottom of the Code view, ⌘4) ───────── */
+.console {
+  border-top: 1px solid var(--sep-strong);
+  background: color-mix(in srgb, var(--window) 60%, var(--content));
+  font: 12px/1.55 var(--mono);
+  display: flex; flex-direction: column;
+  height: 210px;
+}
+.consoleHead { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px; height: 30px; border-bottom: 1px solid var(--sep); font: 11px var(--font); color: var(--label-2); font-weight: 600; }
+.consoleHead .grow { flex: 1; }
+.consoleLog { flex: 1; overflow-y: auto; padding: 8px 14px 4px; user-select: text; -webkit-user-select: text; white-space: pre-wrap; scrollbar-width: thin; }
+.consoleLog .in { color: var(--label); }
+.consoleLog .in::before { content: "› "; color: var(--accent-text); }
+.consoleLog .out { color: var(--label-2); }
+.consoleLog .ok { color: var(--green); }
+.consoleLog .bad { color: var(--red); }
+.prompt { display: flex; align-items: center; gap: 8px; padding: 6px 14px 10px; }
+.prompt span { color: var(--accent-text); font-weight: 600; }
+.prompt input { flex: 1; border: 0; background: none; outline: none; font: inherit; color: var(--label); }

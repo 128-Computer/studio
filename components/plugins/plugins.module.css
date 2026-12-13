@@ -1,0 +1,93 @@
+.face { position: relative; width: 100%; overflow: hidden; contain: layout paint; }
+.stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
+.stage svg { display: block; }
+
+.ctl { position: absolute; touch-action: none; cursor: ns-resize; border-radius: 50%; }
+.ctl.fader { border-radius: 6px; cursor: pointer; }
+.ctl[data-locked] { cursor: not-allowed; opacity: .55; }
+.ctl:focus-within { outline: 2.5px solid #2323ff; outline-offset: 3px; }
+.ctl > svg { position: absolute; inset: 0; overflow: visible; }
+.hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0; }
+
+.switch { border: 0; padding: 0; background: none; border-radius: 6px; cursor: pointer; color: inherit; font: inherit; }
+.switch:focus-visible { outline: 2.5px solid #2323ff; outline-offset: 3px; }
+
+.plain { position: absolute; inset: 0; display: flex; align-items: center; gap: 22px; padding: 0 24px; background: #eeebe2; color: #0c0c0d; border: 2.5px solid #0c0c0d; border-radius: 10px; font: 600 12px -apple-system, system-ui, sans-serif; }
+.plain b { font: 800 26px "Avenir Next Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; margin-right: 8px; }
+.plain label { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.plain label > .ctl { position: relative; }
+
+/* Compact track controls and the shared rack popover */
+.rackButton {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 1px;
+  min-width: 22px; height: 22px; padding: 0 3px; border: 0; border-radius: 6px;
+  font: 650 10px/1 var(--font); color: color-mix(in srgb, var(--c) 62%, var(--label));
+  background: color-mix(in srgb, var(--c) 12%, transparent); cursor: pointer;
+}
+.rackButton[data-bypassed] { color: var(--label-3); background: var(--fill); }
+.rackButton[data-hovered], .rackButton[aria-expanded="true"] { color: var(--label); background: color-mix(in srgb, var(--c) 26%, var(--fill)); }
+.rackButton[data-focus-visible] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rackTip { white-space: normal; overflow-wrap: anywhere; }
+:global(.popover).rackPopover { width: min(434px, calc(100vw - 16px)); max-width: none; padding: 0; border-radius: 12px; }
+.rackDialog { outline: none; }
+.rackDialog > header { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; }
+.rackDialog > header strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.rackDialog > header span { color: var(--label-2); font-size: 12px; margin-right: auto; }
+.rackDialog .rack { padding: 10px 12px 12px; }
+.rackDialog .unit { flex-basis: 100%; min-width: 0; }
+
+/* Rack units under an open track or in the popover */
+.rack { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 16px 14px; border-top: .5px solid var(--sep); }
+.unit { flex: 1 1 340px; max-width: 460px; min-width: 260px; position: relative; display: flex; flex-direction: column; gap: 6px; }
+.unitBar { display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 2px; font: 500 12px -apple-system, system-ui, sans-serif; color: var(--label); }
+.unitName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.unitState { font-size: 11px; color: var(--label-3, #8e8e93); padding: 1px 6px; border-radius: 4px; background: var(--fill, #ffffff14); }
+.barButton { width: 24px; height: 22px; border: 0; border-radius: 6px; background: none; color: var(--label-2, #aeaeb2); display: grid; place-items: center; cursor: default; }
+.barButton:hover { background: var(--fill, #ffffff14); color: var(--label); }
+.barButton:focus-visible { outline: 2px solid var(--accent, #0a84ff); outline-offset: 1px; }
+.unitFace { border-radius: 8px; overflow: hidden; }
+.off .unitFace { filter: grayscale(1); opacity: .38; }
+.unit:focus-within { outline: none; }
+
+/* Chips on Code view cards */
+.chips { display: inline-flex; gap: 4px; margin-left: 6px; min-width: 0; overflow: hidden; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px 0 5px; border-radius: 5px; border: 0; cursor: pointer;
+  font: 600 11px/1 -apple-system, system-ui, sans-serif; color: var(--label-2); background: var(--fill-2); white-space: nowrap;
+}
+@container code-cards (max-width: 540px) {
+  .chips { order: 1; flex: 0 0 100%; flex-wrap: wrap; margin-left: 0; overflow: visible; }
+  .chip { min-height: 24px; }
+}
+.chip:hover { background: var(--fill-3); color: var(--label); }
+.chip:focus-visible { outline: 2px solid var(--accent, #0a84ff); outline-offset: 1px; }
+.chip i { width: 9px; height: 9px; border-radius: 2px; background: var(--c, #888); flex: none; }
+
+/* Floating plugin windows */
+.window {
+  position: fixed; z-index: 60; width: min(680px, calc(100vw - 24px)); border-radius: 12px; overflow: hidden;
+  background: var(--elevated, #1c1c1e); border: .5px solid var(--sep-strong, var(--sep));
+}
+.titlebar {
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 12px; cursor: grab; touch-action: none;
+  font: 600 12px -apple-system, system-ui, sans-serif; color: var(--label); user-select: none; -webkit-user-select: none;
+}
+.titlebar:active { cursor: grabbing; }
+.titlebar i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+.titlebar span { color: var(--label-3); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.titlebar .grow { flex: 1; }
+.winButton { width: 24px; height: 24px; border-radius: 6px; border: 0; background: none; color: var(--label-2); display: grid; place-items: center; cursor: pointer; }
+.winButton:hover { background: var(--fill-2); color: var(--label); }
+.winButton:disabled { opacity: .35; cursor: default; background: none; }
+.winButton:focus-visible { outline: 2px solid var(--accent, #0a84ff); }
+.winBody { padding: 0 10px 10px; }
+.gone { padding: 28px 16px; text-align: center; color: var(--label-2); font: 13px -apple-system, system-ui, sans-serif; }
+
+@media (max-width: 760px) {
+  .rack { padding: 8px 10px 12px; }
+  .unit { flex-basis: 100%; max-width: none; min-width: 0; }
+  .window { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100%; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .titlebar { cursor: default; height: 40px; }
+  .titlebar::before { content: ""; position: absolute; left: 50%; top: 5px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--fill-3); }
+}
+.unitBar .grow { flex: 1; }

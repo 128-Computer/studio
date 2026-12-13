@@ -1,0 +1,4 @@
+interface:
+  display_name: "128 · Mix"
+  short_description: "Investigate masking and balance using studio stems"
+  default_prompt: "Use $strudel-mix to find why the piano disappears when the break enters."

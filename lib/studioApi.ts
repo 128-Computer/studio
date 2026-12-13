@@ -1,0 +1,335 @@
+'use client'
+// window.studio: the studio for agents that drive a browser (Claude in Chrome,
+// Codex, ChatGPT agent). Everything an agent needs is a call away in the page:
+// read and write the song, hear it, look up sounds and plugins. Every method
+// returns plain data (or a promise of it), so results read well in a tool call.
+import {historyTarget} from './storage/folder'
+import {recordVersion, summary, versions} from './storage/versionHistory'
+import {musicMath} from './song/scoreAnalysis'
+import type {ReportOptions} from './audio/scoreReport'
+import * as engine from './audio/engine'
+import {songUrl} from './songUrl'
+import {getSoundIndex} from './extensions/sounds'
+import {bundledPlugins} from './extensions/pluginCatalog'
+import catalog from '../catalog.json'
+import {pluginDocumentation} from './extensions/manifest'
+import {pluginCall} from './extensions/pluginEdits'
+import type {Song} from './contracts'
+import {NATIVE_EFFECTS} from './extensions/nativeEffects'
+import {renderMp3, renderWav, renderInFrame} from './exportSong'
+import {parseMeta, splitTracks} from './song/parse'
+import {githubLink, parseRepo} from './github/links'
+import {savedRepo} from './github/prefs'
+import {localSamplesIn, saveSong} from './github/save'
+import {isConnected} from './github/client'
+import {linkFor} from './github/linked'
+import {searchFreesound, getFreesound, type FreesoundOptions} from './freesound'
+import {addFreesound, creditLine, freesoundSlug} from './song/freesoundEdits'
+
+const HELP = `window.studio: 128.computer for browser agents. All methods return data; await the async ones.
+
+Songs are Strudel code. Read the contract first: await studio.docs() (or ${typeof location !== 'undefined' ? location.origin : ''}/llms-full.txt).
+
+  await studio.docs('skills')   → production library. Also 'producer', 'listen', 'reference', 'samples', 'arrangement', 'mix', 'mastering'
+  studio.song()                 → {slug, title, remix, bpm, bars, code, tracks, error, playing, position}
+  await studio.write(code)      → evaluates and shows the new code; {ok, tracks} or {ok: false, error}
+                                  Write the whole file. Await each operation before starting the next.
+  await studio.remix()          → open a credited copy of the current library song in the connected folder or browser, returning its slug
+  await studio.create(code)     → a new song in this browser from code, opened; returns its slug
+  await studio.save()           → keeps the open song (in this browser, its folder, or a download)
+  await studio.history()        → version summaries for the open folder or browser song, newest first
+  await studio.checkpoint(name) → keep a named copy of the current draft, returning its id
+  await studio.restore(id)      → save that version after backing up the current source
+  studio.list()                 → songs you can open; await studio.open(slug)
+  Transport bars count from zero. Only play out loud when asked.
+  await studio.play(bar?) · studio.pause() · studio.stop() · studio.seek(bar)
+  await studio.analyze({from:1,to:8}) → scheduled score, no playback or mix render. One-based inclusive bars.
+  await studio.drums({from:1,to:8}) → drummer tags, inferred hits, extra strokes, longest rolls and flags
+  await studio.collisions({tracks:['kick','bass'],withinMs:25}) → onset pairs. Offset is second track minus first.
+  await studio.harmony()        → overlapping pitches, unisons and notes held across chord changes
+  await studio.groove({grid:16}) → signed timing offsets and spread by track
+  await studio.momentum({phraseBars:8}) → density, layer changes and rhythmic similarity
+  await studio.samples.analyze() → registered sounds, unresolved names and slices. inspect:true decodes source files.
+  await studio.conflicts({from:1,to:16}) → ranked likely masking and drum smears: bar and beat, tracks, notes or
+                                  samples, ms, Hz or dB, reason, uncertainty and one A/B to try. Score and source
+                                  evidence only; inspect:true also decodes samples not yet loaded.
+  await studio.checkConflict('s1') → opt-in: renders that finding's bars as separate stems before the master at
+                                  unchanged gain; shared and masked bands, transient overlap, sum-vs-separate dB.
+                                  Also takes {from,to,tracks:[a,b]}; add code:'…' to measure a B version
+                                  without touching the draft. Then hear the passage before judging.
+  All accept {from,to,tracks,withinMs:25,grid:16,phraseBars:8,limit:12}. Omit to scan the full source.
+  studio.math                   → stepMs(bpm,divisions), cycles(ms,bpm), loop(seconds,bars,targetBpm),
+                                  midi(note), hz(midi), fromHz(hz), gain(db)
+  studio.levels()               → live peak per track and master in dBFS while playing (-100 is silence)
+  await studio.listen()         → offline render. preMaster gives raw peakDb and clippedBars (null if incomplete).
+                                  peakDb, clipped, rmsDbPerBar and silentBars measure output after mastering.
+                                  Includes drums.tracks and drums.flags for the animated drummer.
+  await studio.audio('mp3'|'wav') → rendered audio as a Blob, MP3 by default
+  studio.effects()              → built-in Strudel effects with calls for this song
+  studio.sounds(query?)         → sounds you can call with s("…"), with their bank and source
+  await studio.freesound(query, {duration, license, tag, sort, page, pageSize}?) → Freesound search through
+                                  128.computer. duration: 'lt1'|'1-5'|'5-30'|'gt30'; license: 'cc0'|'by'|'by-nc';
+                                  pageSize ≤ 30. Each result has id, name, username, licenseName, license, url,
+                                  duration and preview (the HQ MP3 on cdn.freesound.org). Nothing plays.
+  await studio.addFreesound(id) → adds a credit comment and samples({fs_<name>: '<preview>'}) to the song's
+                                  setup and returns {name, call, credit}. Then play it with s("fs_<name>").
+  studio.plugins()              → plugin calls, parameter help, tags, docsUrl and examples
+  await studio.docs('plugin:sixty') → one plugin's manifest, examples and any bundled Markdown manual
+  await studio.docs(topic?)     → the guide as text: 'all' (default), 'sounds', 'plugins', 'covers'
+                                  or 'song' for the open library song's guide and original code
+  studio.githubLink(owner, repo, ref, path) → the 128.computer link that opens a .js file in a public repo.
+                                  A branch follows edits; a commit SHA never changes.
+  await studio.saveToGitHub({repo:'owner/name', folder:'songs', branch:'main'}?) → uses the repo the person
+                                  chose in Share → Save to GitHub when omitted. Connected: commits the song
+                                  and its local samples, returning {mode:'commit', sha, link}. Otherwise
+                                  {mode:'page', url, prefilled, link} for the person to open; nothing opens.
+                                  Connected, the song stays linked to its file and later calls update it. If the
+                                  file changed on GitHub since, nothing is written: {mode:'conflict', reason}. Ask
+                                  the person, then pass {overwrite: true} to replace it.
+                                  With the gh CLI you can also push to their repo directly.
+
+Work in small steps: write(), analyze(), revise the score, then listen() and hear the actual audio.
+Put // @by <your model name> (role) at the top of songs you write.`
+
+export type StudioBridge = {
+  slug: string | null
+  songs: Song[]
+  error: Error | null
+  codeNow(): string
+  write(code: string): Promise<{ok: boolean, error?: string}>
+  save(): Promise<boolean | void>
+  restore(id: string): Promise<{ok: boolean, error?: string}>
+  remix(): Promise<string>
+  create(code: string): Promise<string>
+  open(slug: string): Promise<void>
+}
+declare global { interface Window { studio?: ReturnType<typeof makeStudio> } }
+
+const db = (x: number) => x > 1e-5 ? Math.round(20 * Math.log10(x) * 10) / 10 : -100
+
+function makeStudio(get: () => StudioBridge) {
+  // Reject overlapping edits instead of silently applying them to a different file.
+  let busy = false
+  async function change<T>(action: () => Promise<T>) {
+    if (busy) throw new Error('Another studio edit is in progress. Await it before editing or saving.')
+    busy = true
+    try { return await action() } finally { busy = false }
+  }
+  async function analyze(input: ReportOptions = {}) {
+    const s = get()
+    if (!s?.slug) throw new Error('Open a song first')
+    if (s.error) throw new Error('Fix the current song error before analysis')
+    const code = s.codeNow()
+    const check = () => {
+      const now = get()
+      if (busy || now?.slug !== s.slug || now.error || now.codeNow() !== code) {
+        throw new Error('Song changed or still evaluating. Retry analysis after the edit.')
+      }
+    }
+    check()
+    const {scoreReport} = await import('./audio/scoreReport')
+    check()
+    return {slug: s.slug, ...await scoreReport(code, input, check)}
+  }
+  let lastFindings: {slug: string, code: string, findings: any[]} | null = null
+  async function conflicts(o: ReportOptions = {}) {
+    const report = await analyze(o)
+    lastFindings = {slug: report.slug, code: get().codeNow(), findings: report.conflicts.findings}
+    return {slug: report.slug, from: report.from, to: report.to, bpm: report.bpm, ...report.conflicts}
+  }
+  async function checkConflict(target: string | {from: number, to: number, tracks: string[], code?: string}) {
+    const s = get()
+    if (!s?.slug) throw new Error('Open a song first')
+    const current = s.codeNow()
+    const code = typeof target === 'object' && typeof target.code === 'string' ? target.code : current
+    let range = target
+    if (typeof target === 'string') {
+      if (!lastFindings || lastFindings.slug !== s.slug || lastFindings.code !== current) throw new Error('Run studio.conflicts() on the current code first')
+      const f = lastFindings.findings.find(x => x.id === target)
+      if (!f) throw new Error('Unknown finding id. Use one from studio.conflicts().findings')
+      range = f.check
+    }
+    const {from, to, tracks} = range as {from: number, to: number, tracks: string[]}
+    const ids = engine.trackIds()
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to < from || to - from > 3) throw new Error('Check one to four bars: {from, to} inclusive, one-based')
+    if (!Array.isArray(tracks) || tracks.length !== 2 || !tracks.every(t => ids.includes(t)) || tracks[0] === tracks[1]) throw new Error('Name two different tracks from ' + ids.join(', '))
+    // Same code, same bars, the song's own fader gains with solo and mute cleared.
+    const mix = Object.fromEntries(Object.entries(engine.getState().mix ?? {}).map(([k, m]: [string, any]) => [k, {...m, solo: false, mute: false}]))
+    const stems: Float32Array[] = []
+    let rate = 44100
+    for (const track of tracks) {
+      const parts: Float32Array[] = []
+      const r = await renderInFrame(code, chunk => { parts.push(Float32Array.from(chunk)) }, undefined, {from: from - 1, to, tail: .5, tracks: [track], capture: 'pre', mix})
+      rate = r.sampleRate
+      const total = parts.reduce((a, p) => a + p.length, 0) / 2, mono = new Float32Array(total)
+      let k = 0
+      for (const p of parts) for (let i = 0; i < p.length; i += 2) mono[k++] = (p[i] + p[i + 1]) / 2
+      stems.push(mono)
+      if (get().codeNow() !== current) throw new Error('Song changed during the check. Run it again.')
+    }
+    const {compareStems} = await import('./audio/transients')
+    return {evidence: 'render', from, to, tracks, variant: code !== current, ...compareStems(stems[0], stems[1], rate, tracks as [string, string]),
+      scope: 'Rendered before the song master and limiter, each track alone over the same bars at its own gain. Voices that use random noise can differ between the two renders. These are measurements; hear the passage before judging, and compare any change at matched loudness.'}
+  }
+  const studio = {
+    analyze, math: musicMath, conflicts, checkConflict,
+    drums: async (o?: ReportOptions) => (await analyze(o)).drums,
+    collisions: async (o?: ReportOptions) => (await analyze(o)).collisions,
+    harmony: async (o?: ReportOptions) => (await analyze(o)).harmony,
+    groove: async (o?: ReportOptions) => (await analyze(o)).groove,
+    momentum: async (o?: ReportOptions) => (await analyze(o)).momentum,
+    samples: {analyze: async (o?: ReportOptions) => (await analyze(o)).samples},
+    help: () => HELP,
+    githubLink: (owner: string, repo: string, ref: string, path: string) => githubLink(owner, repo, ref, path),
+    saveToGitHub: async (o: {repo?: string, folder?: string, branch?: string, overwrite?: boolean} = {}) => {
+      const s = get()
+      if (!s?.slug) throw new Error('Open a song first')
+      const link = linkFor(s.slug)
+      const linkedFile = !!link && !o.repo && isConnected()
+      const target = o.repo ? parseRepo(o.repo, o.folder ?? 'songs', o.branch ?? 'main') : linkedFile ? null : savedRepo()
+      if (!target && !linkedFile) throw new Error(o.repo ? 'Use {repo: "owner/name"} with an optional folder and branch' : 'No repository chosen yet. Pass {repo: "owner/name"}, or ask the person to pick one in Share → Save to GitHub.')
+      const code = s.codeNow()
+      let result = await saveSong(target, {code, title: parseMeta(code, s.slug).title, fallbackSlug: s.slug, id: s.slug, samples: localSamplesIn(code)})
+      if (result.mode === 'conflict' && o.overwrite) result = await saveSong(target, {code, title: parseMeta(code, s.slug).title, fallbackSlug: s.slug, id: s.slug, samples: localSamplesIn(code), file: result.file, expect: result.remote})
+      if (result.mode === 'conflict') return {...result, note: 'The file on GitHub is not the version this song last saved. Nothing was written. Ask the person, then call saveToGitHub({overwrite: true}) to replace it.'}
+      return result.mode === 'page' && !result.prefilled ? {...result, note: 'Too long to prefill: open url, paste the song, then commit.'} : result
+    },
+    song: () => {
+      const s = get(), code = s.codeNow(), meta = parseMeta(code, s.slug)
+      return {slug: s.slug, title: meta.title, remix: meta.remix, bpm: meta.bpm, bars: meta.bars, code,
+        tracks: splitTracks(code).map(t => ({id: t.id, name: t.name})),
+        error: s.error ? String(s.error.message ?? s.error) : null,
+        playing: engine.getState().playing, position: Math.round(engine.position() * 100) / 100}
+    },
+    write: async (code: string) => {
+      if (typeof code !== 'string') return {ok: false, error: 'write(code) takes the whole song as a string'}
+      if (code.length > 500000) return {ok: false, error: 'Song exceeds 500 KB'}
+      if (!get().slug) return {ok: false, error: 'No song is open. Use studio.create(code) or studio.open(slug).'}
+      const r = await change(() => get().write(code))
+      return r.ok ? {ok: true, tracks: engine.trackIds()} : {ok: false, error: r.error}
+    },
+    history: async () => {
+      const {slug} = get()
+      const rows = await versions(historyTarget(slug))
+      return {slug, versions: rows.map(summary)}
+    },
+    checkpoint: (name: string) => change(async () => {
+      const s = get()
+      if (typeof name !== 'string') throw new Error('Provide a checkpoint name')
+      const row = await recordVersion(historyTarget(s.slug), s.codeNow(), {kind:'named', name})
+      return {slug:s.slug, ...row}
+    }),
+    restore: (id: string) => change(async () => {
+      const s = get()
+      const result = await s.restore(id)
+      return {slug:s.slug, id, ...result}
+    }),
+    remix: () => change(() => get().remix()),
+    create: async (code: string) => {
+      if (typeof code !== 'string' || code.length > 500000) throw new Error('Expected a song of at most 500 KB')
+      return change(() => get().create(code))
+    },
+    save: () => change(async () => {
+      const s = get()
+      return {ok: !!s.slug && (await s.save()) !== false, slug: s.slug}
+    }),
+    list: () => get().songs.map(s => ({slug: s.slug, title: s.title, bpm: s.bpm, genre: s.genre, by: s.by})),
+    open: async (slug: string) => {
+      if (!get().songs.some(s => s.slug === slug)) throw new Error('Unknown song. Choose a slug from studio.list().')
+      await change(() => get().open(slug))
+      return studio.song()
+    },
+    play: async (bar?: number) => { if (bar != null) engine.seek(bar); await engine.play(); return {playing: engine.getState().playing} },
+    pause: () => { engine.pause(); return {playing: false} },
+    stop: () => { engine.stop(); return {playing: false} },
+    seek: (bar: number) => { engine.seek(bar); return {position: engine.position()} },
+    levels: () => {
+      const out = {}
+      for (const id of engine.trackIds()) { const [l, r] = engine.trackPeaks(id); out[id] = db(Math.max(l, r)) }
+      const m = engine.masterPeaks()
+      return {playing: engine.getState().playing, tracks: out, master: db(Math.max(...m.post))}
+    },
+    listen: async () => {
+      if (!get().slug) throw new Error('Open a song first')
+      const {frames, sampleRate, levels, drums, pre, to} = await renderInFrame(get().codeNow())
+      // The final limiter can hide an overloaded mix. Use the same raw
+      // readings as the CLI, excluding the extra bars rendered for tails.
+      const raw = pre.filter(row => row.bar <= to)
+      const preMaster = raw.length === to ? {
+        peakDb: db(Math.max(0, ...raw.map(row => row.peak))),
+        clippedBars: raw.filter(row => row.over > 0).map(row => row.bar),
+      } : null
+      const perBar = levels.map(level => db(level.rms))
+      const peak = Math.max(0, ...levels.map(level => level.peak))
+      return {seconds: Math.round(frames / sampleRate * 10) / 10, peakDb: db(peak), clipped: peak >= 1,
+        preMaster, drums, rmsDbPerBar: perBar, silentBars: perBar.flatMap((v, i) => v <= -60 ? [i + 1] : [])}
+    },
+    audio: async (format: 'mp3' | 'wav' = 'mp3') => {
+      if (!get().slug) throw new Error('Open a song first')
+      if (format !== 'mp3' && format !== 'wav') throw new Error('Choose mp3 or wav')
+      return (format === 'mp3' ? renderMp3 : renderWav)(get().codeNow())
+    },
+    effects: () => {
+      const meta = parseMeta(get().codeNow())
+      return NATIVE_EFFECTS.map(({call, ...effect}) => ({...effect, call: call(meta)}))
+    },
+    freesound: async (query: string, o: FreesoundOptions = {}) => {
+      const r = await searchFreesound(query, o)
+      return {...r, results: r.results.map(x => ({...x, call: `s("${freesoundSlug(x.name, x.id)}")`}))}
+    },
+    addFreesound: (id: number | string) => change(async () => {
+      const s = get()
+      if (!s?.slug) throw new Error('Open a song first')
+      const sound = await getFreesound(id)
+      const r = addFreesound(s.codeNow(), sound)
+      const result = {id: sound.id, name: r.name, call: r.call, credit: creditLine(sound), license: sound.license, url: sound.url}
+      if (!r.added) return {ok: true, ...result, note: 'Already in this song'}
+      const w = await s.write(r.code)
+      return w.ok ? {ok: true, ...result} : {ok: false, error: w.error}
+    }),
+    sounds: (query = '') => {
+      const q = String(query).toLowerCase()
+      let rows = []
+      try { rows = getSoundIndex() } catch {}
+      return rows.filter(r => !q || `${r.name} ${r.bank ?? ''} ${r.role ?? ''} ${r.source ?? ''}`.toLowerCase().includes(q)).slice(0, 200)
+        .map(r => ({call: r.call ?? `s("${r.name}")`, name: r.name, bank: r.bank, role: r.role, source: r.source}))
+    },
+    plugins: () => bundledPlugins().map(m => {
+      return {id: m.id, name: m.name, description: m.description, tags: m.tags, docs: m.docs,
+        ...pluginDocumentation(m, catalog.plugins.includes(m.id)), homepage: m.homepage,
+        calls: (m.provides?.functions ?? []).map(f => pluginCall(m, f)), sounds: m.provides?.sounds ?? [],
+        params: m.params}
+    }),
+    docs: async (topic = 'all') => {
+      let path = '/llms-full.txt'
+      if (topic === 'skills') path = '/SKILL.md'
+      if (['producer', 'reference', 'samples', 'arrangement', 'mix', 'mastering', 'listen'].includes(topic)) {
+        path = '/skills/strudel-' + topic + '/SKILL.md'
+      }
+      if (topic === 'sounds') path = '/sounds.txt'
+      if (topic === 'plugins' || topic.startsWith('plugin:')) path = '/plugins.json'
+      if (topic === 'covers') path = '/covers.json'
+      if (topic === 'song') {
+        const {slug} = get()
+        if (!slug || !songUrl(slug).startsWith('/s/')) throw new Error('Open a library song first. For a draft use studio.song().code.')
+        path = songUrl(slug) + '/llms.txt'
+      }
+      const response = await fetch(path)
+      if (!response.ok) throw new Error('Could not load ' + path)
+      if (topic.startsWith('plugin:')) {
+        const id = topic.slice(7)
+        const plugin = (await response.json()).find(p => p.id === id)
+        if (!plugin) throw new Error('Unknown plugin: ' + id)
+        return JSON.stringify(plugin, null, 2)
+      }
+      return response.text()
+    },
+  }
+  return studio
+}
+
+export function installStudio(get: () => StudioBridge) {
+  const studio = makeStudio(get)
+  window.studio = studio
+  return () => { if (window.studio === studio) delete window.studio }
+}

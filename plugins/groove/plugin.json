@@ -1,0 +1,55 @@
+{
+  "id": "groove",
+  "version": "1.0.0",
+  "name": "Groove",
+  "description": "Timing feel: .humanize(amount) drifts each hit a little late (seeded, so takes repeat), .shuffle(amount) swings sixteenths.",
+  "tags": [
+    "swing",
+    "timing",
+    "rhythm"
+  ],
+  "examples": [
+    {
+      "title": "Swing the pulse",
+      "description": "Listen for the second note of each pair falling behind the beat.",
+      "code": "// @uses groove\npulse: note(\"c5*16\").s(\"triangle\").clip(.2).shuffle(.65).gain(.3)"
+    }
+  ],
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "provides": {
+    "sounds": [],
+    "worklets": [],
+    "effects": [],
+    "functions": [
+      "shuffle",
+      "humanize"
+    ]
+  },
+  "example": "// @uses groove\nhats: s(\"hh*16\").bank(\"RolandTR909\").shuffle(.2).humanize(.3)",
+  "params": {
+    "shuffle": [
+      {
+        "name": "amount",
+        "label": "Shuffle",
+        "description": "Delay alternate sixteenths to make the rhythm swing.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.25
+      }
+    ],
+    "humanize": [
+      {
+        "name": "amount",
+        "label": "Humanize",
+        "description": "Vary how late each hit lands. Higher values allow more drift.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.3
+      }
+    ]
+  },
+  "ui": "face.jsx"
+}

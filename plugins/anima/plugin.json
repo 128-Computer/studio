@@ -1,0 +1,81 @@
+{
+  "id": "anima",
+  "name": "Anima",
+  "version": "1.0.0",
+  "author": "128.computer",
+  "license": "GPL-3.0-or-later",
+  "description": "Strike, pluck, bow or blow a tuned resonator. Feed a recording into its modes to hear the shape of the body.",
+  "docs": "./README.md",
+  "tags": [
+    "physical modelling",
+    "modal synthesis",
+    "strings",
+    "percussion"
+  ],
+  "provides": {
+    "functions": [
+      "anima"
+    ],
+    "sounds": [
+      "animavoice"
+    ],
+    "worklets": [
+      "anima-128"
+    ]
+  },
+  "params": {
+    "anima": [
+      {
+        "name": "excite",
+        "label": "Excite",
+        "description": "Choose strike, pluck, bow or air from 0 to 3.",
+        "min": 0,
+        "max": 3,
+        "step": 1,
+        "default": 0
+      },
+      {
+        "name": "material",
+        "label": "Material",
+        "description": "Move through wood, glass, steel and rubber.",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.42
+      },
+      {
+        "name": "decay",
+        "label": "Decay",
+        "description": "Set the ring time after excitation.",
+        "min": 0.1,
+        "max": 6,
+        "step": 0.05,
+        "default": 1.6,
+        "unit": "s"
+      },
+      {
+        "name": "body",
+        "label": "Body",
+        "description": "Choose string, membrane, beam or hollow body from 0 to 3.",
+        "min": 0,
+        "max": 3,
+        "step": 1,
+        "default": 0
+      }
+    ]
+  },
+  "ui": "face.jsx",
+  "example": "// @uses anima\nkeys: note(\"c4 g4 eb5 ~ bb4 g4 ~ d5\").anima({material: .4, decay: 2.2}).gain(.46)",
+  "examples": [
+    {
+      "title": "Glass strings",
+      "description": "Let adjacent notes ring together.",
+      "code": "// @uses anima\nkeys: note(\"c4 g4 eb5 ~ bb4 g4 ~ d5\").anima({material: .4, decay: 2.2}).gain(.46)"
+    },
+    {
+      "title": "Breath on metal",
+      "description": "The recording drives a bank of tuned beam resonances.",
+      "code": "// @uses anima afterhours\nair: note(\"c3 eb3 g3 bb3\").s(\"ahBreath\").anima({body: 2, material: .67, decay: 2}).gain(.6)"
+    }
+  ]
+}

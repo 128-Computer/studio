@@ -1,0 +1,15 @@
+{
+  "name": "Room Takes",
+  "private": false,
+  "description": "Acoustic and hybrid drums, congas, brushes, upright piano, concert harp, marimba and bowed vibraphone. See sounds.json for each take.",
+  "license": "CC0 1.0",
+  "credit": "Karoryfer Samples, Gogodze Phu Vol II and Swirly Drums. Versilian Studios, Virtuosity Drums with Austin McMahon. Drum mixes via Audizer. Pitched instruments from the Versilian Community Sample Library. Trimmed, filtered and leveled for 128.computer. The two kicks include a synthesized low layer.",
+  "sources": [
+    "https://audizer.com/sample-packs/gogodze-seventies-wav.zip",
+    "https://audizer.com/sample-packs/swirly-brushes-wav.zip",
+    "https://audizer.com/sample-packs/virtuosity-jazz-wav.zip",
+    "https://audizer.com/sample-packs/virtuosity-percussion-wav.zip",
+    "https://github.com/sgossner/VCSL"
+  ],
+  "source": "https://audizer.com/free-drum-kits/acoustic/"
+}

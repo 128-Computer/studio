@@ -1,0 +1,4 @@
+interface:
+  display_name: "128 · Samples"
+  short_description: "Find and audition performances in the actual song"
+  default_prompt: "Use $strudel-samples to find a distinctive source for this hook."

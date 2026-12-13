@@ -1,0 +1,78 @@
+{
+  "_base": "/packs/afterhours/",
+  "ahFloor": [
+    "ahFloor.wav"
+  ],
+  "ahFelt": [
+    "ahFelt.wav"
+  ],
+  "ahPalm": [
+    "ahPalm.wav"
+  ],
+  "ahRim": [
+    "ahRim.wav"
+  ],
+  "ahSkin": [
+    "ahSkin.wav"
+  ],
+  "ahLow": [
+    "ahLow.wav"
+  ],
+  "ahSnap": [
+    "ahSnap.wav"
+  ],
+  "ahSlap": [
+    "ahSlap.wav"
+  ],
+  "ahSilk": [
+    "ahSilk.wav"
+  ],
+  "ahSand": [
+    "ahSand.wav"
+  ],
+  "ahOpen": [
+    "ahOpen.wav"
+  ],
+  "ahBrush": [
+    "ahBrush.wav"
+  ],
+  "ahGlass": [
+    "ahGlass.wav"
+  ],
+  "ahAsh": [
+    "ahAsh.wav"
+  ],
+  "ahChord": [
+    "ahChord.wav"
+  ],
+  "ahLift": [
+    "ahLift.wav"
+  ],
+  "ahTide": [
+    "ahTide.wav"
+  ],
+  "ahWaking": [
+    "ahWaking.wav"
+  ],
+  "ahParadise": [
+    "ahParadise.wav"
+  ],
+  "ahSweet": [
+    "ahSweet.wav"
+  ],
+  "ahBitter": [
+    "ahBitter.wav"
+  ],
+  "ahAgo": [
+    "ahAgo.wav"
+  ],
+  "ahBreath": [
+    "ahBreath.wav"
+  ],
+  "ahDreams": [
+    "ahDreams.wav"
+  ],
+  "ahCloud": [
+    "ahCloud.wav"
+  ]
+}

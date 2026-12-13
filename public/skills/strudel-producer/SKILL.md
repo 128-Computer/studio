@@ -1,0 +1,33 @@
+---
+name: strudel-producer
+description: Write, revise or finish original music in Strudel and 128.computer. Use for song briefs, agent setup, turning references into a track, revising a draft, or coordinating sample, arrangement, mix and listening work. Produce by ear.
+---
+
+# Produce a song in 128.computer
+
+Follow the user's brief. For a narrow edit preserve the rest of the arrangement. Start from their actual file and identify one thing that must survive. For an open brief ask for the reference and what they like about it if needed. Keep the original recoverable. Work privately. Play aloud, install software or publish only with permission.
+
+## Choose the available route
+
+- **Folder agent** — Use a dedicated music folder with `samples/`, `plugins/` and `.128/`. The user connects it with **Open a folder** in desktop Chrome or Edge. Write a new lower-case `song-name.js` at its root, or revise the requested file. Check `.128/studio.json` after the studio sees the save. Leave existing files and plugin permissions intact. For recurring preferences use [optional project memory](references/memory.md) with consent.
+- **Browser agent** — With an authorized tab and permitted page calls, inspect `window.studio.help()`, `await studio.docs()` and `studio.song()`. Await `studio.create(code)` for a separate draft or `studio.write(code)` for an authorized change. Check for errors, inspect track names and save the intended draft. Transport bars count from zero, section labels from one.
+- **Chat** — If access is limited, work from pasted source and attached audio. Return one complete JavaScript code block for **New song → Paste code → Bring it in**. Mark untested or unheard work. Never claim a tab or file changed from a chat response.
+
+Read the [song contract](https://128.computer/llms-full.txt), [sound list](https://128.computer/sounds.txt) and a relevant [example](https://128.computer/llms.txt) when accessible. Give each track its own label. At one cycle per 4/4 bar use `setcpm(BPM/4)` with the numeric BPM. The website works without a repository.
+
+Before a major revision, optionally name the current take. For the open folder song, check `capabilities.history` in `.128/studio.json`, append `checkpoint Before drum rewrite` and a newline to `.128/commands.jsonl`, then verify the matching result and song in `commands.recent` before editing. Browser agents can use `await studio.checkpoint('Before drum rewrite')`. Use `history` or `await studio.history()` to list versions. Only restore when requested. Studio groups quick edits and keeps code only. Edit the song normally and leave `.128/history/` to Studio. When disconnected, preserve the original yourself and follow any existing Git workflow.
+
+## Run the relevant passes
+
+Work by ear. Render, listen in 30–60 second chunks, and fix what you hear. Reach for `await studio.analyze()`, `await studio.conflicts()` or `await studio.drums()` when a specific question needs numbers, such as which parts are smearing or whether a fill matches its cues. The [score checks](../strudel-arrangement/SKILL.md) can also point you to bars worth hearing.
+
+1. [Listen](../strudel-listen/SKILL.md) to the current song and the exact [reference](../strudel-reference/SKILL.md) through native audio. Write what you hear, with timestamps, before measuring anything. Turn one thing you love about the reference into a fresh idea.
+2. [Hunt samples](../strudel-samples/SKILL.md) by musical role. Hear the incumbent and alternatives against the same backing.
+3. [Arrange](../strudel-arrangement/SKILL.md) a short passage across a transition. Map pulse, bass, foreground, answer and what you hold back. Preserve a thread through the seam. Make the second return reveal something new.
+4. [Mix](../strudel-mix/SKILL.md) the exposed and busiest phrases. Test one change on a fixed backing. Check transients inside breaks, note releases, headroom and mono. Compare complete versions at matched levels. For a whole-song change, use [Mastering](../strudel-mastering/SKILL.md) and check the same passage at equal loudness.
+5. Check the drummer on the fastest fill. Tag each custom cut with `drum`. For several strokes in one sample use `{drum: 'kick', drumSteps: ['kick', 'hat', 'snare', null]}` with up to 32 equal subdivisions. For a roll of separate notes tag each hit with `drumRoll: i` starting at zero per fill. Review `await studio.drums()` without rendering or inspect `(await studio.listen()).drums` when available. Check flagged bars, known drum tracks with no recognized hits and the longest roll against the actual performance.
+6. Verify a clean load and an export, then hear the final version end to end, including the tail. If audio isn't available, say so and keep working. Never invent a listening pass.
+
+To share when asked, push the song to a public GitHub repository or gist and give the person `https://128.computer/gh/<owner>/<repo>/<branch>/<path>.js` or `https://128.computer/gist/<id>`; put its audio beside it and load it from `raw.githubusercontent.com`. For the community page, open a pull request to `128-Computer/community` with `songs/<slug>/song.js` and follow its CONTRIBUTING.md. See [sharing](https://128.computer/guide#agent-share).
+
+Deliver the playable draft or file, a bar or timestamp where the change matters, what was heard and what remains unchecked. For the next revision preserve feedback in the user's own words.

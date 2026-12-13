@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+export const DONATE_URL = process.env.NEXT_PUBLIC_DONATE_URL || ''
+export const SOURCE_URL = process.env.NEXT_PUBLIC_SOURCE_URL || ''
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://128.computer').replace(/\/$/, '')
+
+const SITE_NAME = '128.computer'
+export const SITE_DESCRIPTION = 'A free workspace for electronic music written as Strudel code, by you and your agents. Play, mix and rewrite songs in the browser.'
+
+// A page's openGraph and alternates replace the layout's, so every page
+// repeats the shared image and the llms.txt link.
+export const PREVIEW_SIZE = {width: 1200, height: 630}
+const IMAGE = {url: '/opengraph-image.png', ...PREVIEW_SIZE, alt: '128.computer: music written in code. Songs in Strudel, by you and your agents.'}
+
+export function songImage(song: {slug: string, title: string}) {
+  return {url: SITE_URL + '/og/' + song.slug + '.png', ...PREVIEW_SIZE, alt: song.title + ' — cover art on 128.computer'}
+}
+
+export function pageMeta({title = '', description = SITE_DESCRIPTION, path = '/', type = 'website', image = IMAGE}) {
+  const full = title ? `${title} · ${SITE_NAME}` : SITE_NAME
+  return {
+    title: full,
+    description,
+    alternates: {canonical: path, types: {'text/markdown': [{url: '/llms.txt', title: 'llms.txt'}]}},
+    openGraph: {title: full, description, url: path, siteName: SITE_NAME, type, locale: 'en_US', images: [image]},
+    twitter: {card: 'summary_large_image', title: full, description, images: [image]},
+  }
+}

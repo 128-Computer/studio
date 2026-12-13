@@ -1,0 +1,9 @@
+{
+ "name": "Good Grace",
+ "description": "A cappella hymn excerpt, piano and tonewheel stabs, synthesized horns, drum hits and vinyl texture.",
+ "private": false,
+ "credit": "Miriam Esther Goldman, I Am a Poor Wayfaring Stranger, LibriVox Hymn Collection 001, track 10 (2009), 0:39–1:14.28. Traditional. Room Takes features Karoryfer Samples and Versilian Studios percussion via Audizer, plus the VCSL Knight upright. Synthesizers and additional percussion made for 128.computer.",
+ "license": "The LibriVox recording is public domain in the US. Room Takes sources are CC0 1.0.",
+ "source": "https://librivox.org/librivox-hymn-collection-vol-001/",
+ "sources": ["https://archive.org/download/hymn_collection_001_0909_librivox/hymns001_iamapoorwayfaringstranger_meg.mp3","https://audizer.com/free-drum-kits/acoustic/","https://github.com/sgossner/VCSL","https://creativecommons.org/publicdomain/zero/1.0/"]
+}
