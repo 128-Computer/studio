@@ -15,7 +15,7 @@ import AccountButton from '../account/AccountButton'
 
 const GENRE_COLORS = ['#0a84ff', '#bf5af2', '#ff9f0a', '#30d158', '#ff375f', '#64d2ff', '#ffd60a', '#5e5ce6']
 
-export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onNew, slug, cued, playing, onOpen, onSounds, onStickers, onSettings, onHome, filter = 'all', onFilter, menuFor, renaming, onRename, onRenameEnd, onOpenGitHub = null}) {
+export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onNew, slug, cued, playing, onOpen, onSounds, onStickers, onSettings, onHome, filter = 'all', onFilter, menuFor, renaming, onRename, onRenameEnd, onOpenGitHub = null, guest = false}) {
   const menu = s => menuFor ? contextMenu(() => menuFor(s, 'sidebar'), {label: s.title}) : {}
   const [query, setQuery] = useState('')
   useEffect(() => { if (!slug) setQuery('') }, [slug])
@@ -61,6 +61,7 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
           <span className="genreDot" style={{'--c': GENRE_COLORS[i % GENRE_COLORS.length]}}/>{g}<span className="count">{n}</span>
         </Button>)}
       </>}
+      {!guest && <>
       {dir.status === 'open' && <>
         <div className="sideHeading sideHeadingRow sideFolderHeading"><span ref={connected.heading} tabIndex={0} title={dir.path || dir.name} {...folderMenu(dir.name)}>{dir.name}</span><span className="sideHeadingTools">
           <IconButton plain className="sideHeadingAdd" label={`New song in ${dir.name}`} placement="right" onPress={onNew}><Icon name="plus" size={13}/></IconButton>
@@ -90,6 +91,7 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
         <span className="sideIcon"><Icon name="folder" size={15}/></span>{dir.status === 'prompt' ? `Reconnect ${dir.name}` : dir.status === 'open' ? 'Add a folder…' : 'Open a folder…'}
       </Button>}
       {onOpenGitHub && <GitHubSongs slug={slug} onOpen={onOpenGitHub}/>}
+      </>}
       {shown.length > 0 && <>
         <div className="sideHeading"><span ref={library.heading} tabIndex={-1}>Library</span></div>
         {library.items.map(s => <NavLink key={s.slug} className="sideRow songRow" href={songUrl(s.slug)} current={s.slug === slug} onOpen={() => onOpen(s.slug)} title={s.by ? `Composed by ${s.by}` : undefined} {...menu(s)}>
@@ -101,7 +103,7 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
       </>}
       {!shown.length && !shownMine.length && !shownFolder.length && <div className="empty">No songs match.</div>}
     </div>
-    <div className="sideAccount"><AccountButton/></div>
+    {!guest && <div className="sideAccount"><AccountButton/></div>}
     <div className="sideFooter">
       <a href="/guide">Guide</a>
       <a href="/about">About</a>

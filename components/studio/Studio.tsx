@@ -416,9 +416,9 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   }, [say])
   // Everything brought in is checked first: errors stop it, risky code asks.
   // A shared link is someone else's code, so it always stops at a check first.
-  const bring = useCallback(async (text: string, title?: string, {shared = false, from = '', community = false} = {}) => {
+  const bring = useCallback(async (text: string, title?: string, {shared = false, from = '', community = false, keep = false} = {}) => {
     if (text == null) return place(null, title)
-    if (shared && guestUrlFor('/')) {
+    if (shared && !keep && guestUrlFor('/')) {
       location.assign(await shareUrl(text, title || '', guestOrigin()))
       return
     }
@@ -508,12 +508,13 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   // clear the hash, and bring it in through the same checks as paste and drop.
   useEffect(() => {
     const take = () => {
-      const away = /[#&](s|r)=/.test(location.hash) && guestUrlFor('/' + location.hash)
+      const keep = /[#&]keep=1(&|$)/.test(location.hash)
+      const away = !keep && /[#&](s|r)=/.test(location.hash) && guestUrlFor('/' + location.hash)
       if (away) return location.replace(away)
       return readShareHash().then(s => {
       if (!s) return
       history.replaceState(null, '', location.pathname + location.search)
-      bring(s.code, s.title, {shared: true})
+      bring(s.code, s.title, {shared: true, keep})
       }).catch(e => toast.error("Can't open that shared song", {description: e.message}))
     }
     take()
@@ -900,8 +901,8 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   useEffect(() => folder.onCommand(c => folder.runCommand(c, commandCtx.current)), [])
 
   return <div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (guest ? ' guestMode' : '')}>
-    {guest && <GuestBanner code={code}/>}
-    <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)}/>
+    {guest && <GuestBanner code={code} title={meta.title || ''}/>}
+    <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
     {!slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
     <PluginRackProvider code={code} setCode={setCode} onLive={onLive} tracks={tracks} evaluated={evaluated != null}>
