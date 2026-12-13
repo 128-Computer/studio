@@ -118,6 +118,7 @@
 .songProgress i::after { content: ""; position: absolute; right: -4px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--accent); scale: 0; transition: scale .12s; }
 .songProgress:hover i, .songProgress.dragging i, .songProgress:focus-visible i { height: 3px; bottom: 3px; }
 .songProgress:hover i::after, .songProgress.dragging i::after, .songProgress:focus-visible i::after { scale: 1; }
+.songProgress + .terminalBar, .songProgress + .console { border-top: 0; }
 .bpmField:not(:focus) { cursor: ns-resize; caret-color: transparent; }
 html.bpmDragging, html.bpmDragging * { cursor: ns-resize !important; user-select: none; }
 .pluginRowText .pluginSubmit { align-self: flex-start; margin-top: 4px; color: var(--accent-text); }
