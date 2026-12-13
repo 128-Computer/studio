@@ -14,6 +14,7 @@ var d=document.documentElement,g=function(k){try{return JSON.parse(localStorage.
 var v=g('128.view');if(v==='terminal')v='code';if(typeof v==='string')d.setAttribute('data-view',v);
 var s=g('128.sidebar');d.setAttribute('data-sidebar',matchMedia('(max-width: 760px)').matches||s===false?'0':'1');
 var m=matchMedia('(prefers-color-scheme: dark)'),th=function(){var t=(g('128.settings')||{}).theme;d.setAttribute('data-theme',t==='light'||t==='dark'?t:m.matches?'dark':'light')};th();m.addEventListener('change',th);window.__theme128=th;
+window.__ios128=function(){var v=document.querySelector('meta[name=viewport]');if(v&&/iPhone|iPad|iPod/.test(navigator.userAgent)||v&&navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)){if(!/maximum-scale/.test(v.content))v.content+=',maximum-scale=1'}};window.__ios128();
 var P=location.pathname,H=location.hash;if(new RegExp(${JSON.stringify(OPENING)}).test(P)||/[#&](s|r)=/.test(H)){d.setAttribute('data-opening','');setTimeout(function(){d.removeAttribute('data-opening')},20000);
 var pc=function(u){var l=document.createElement('link');l.rel='preconnect';l.href=u;l.crossOrigin='';document.head.appendChild(l)};if(/^(www\.)?128\.computer$/.test(location.hostname))pc('https://play.128.computer');pc('https://api.github.com');pc('https://raw.githubusercontent.com')}
 var a=g('128.visual')||{};if(a.size)d.setAttribute('data-track-size',a.size);if(a.zoom)d.style.setProperty('--arrange-zoom',a.zoom);

@@ -1,6 +1,8 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
+/* iPhone Safari enlarges wide text blocks on its own, which put the code out of step with its gutter, caret and playing highlight. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   background: var(--window);
   color: var(--label);

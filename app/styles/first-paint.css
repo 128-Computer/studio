@@ -65,10 +65,33 @@ html[data-sidebar="0"] .window.prePaint .drawerScrim { display: none; }
 html.songDropping .newSongDrop { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent-text); }
 .window > section[aria-label*="otification"] { position: absolute; inset: auto 0 0 auto; width: 0; height: 0; }
 
-/* A song link shows this until the song or its sandbox frame is on screen,
-   instead of flashing the home page while the app starts. */
-html[data-opening] body::after, .openingCover {
-  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
-  background: var(--window); color: var(--label-2); font: 13px var(--font);
+/* A song link shows a skeleton of the studio until the song or its sandbox
+   frame is on screen, instead of flashing the home page while the app starts. */
+html[data-opening] body::before, .openingCover {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: end center; padding-bottom: 28px;
+  background: var(--window); color: var(--label-3); font: 12px var(--font);
 }
-html[data-opening] body::after { content: 'Opening song…'; }
+html[data-opening] body::before { content: 'Opening song…'; }
+html[data-opening] body::after, .openingCover::before {
+  --sk: color-mix(in srgb, var(--label) 8%, transparent);
+  content: ''; position: fixed; inset: 0; z-index: 1001; pointer-events: none;
+  background-image:
+    linear-gradient(var(--sk), var(--sk)),
+    linear-gradient(var(--sk), var(--sk)),
+    linear-gradient(var(--sk), var(--sk)),
+    repeating-linear-gradient(to bottom, var(--sk) 0 44px, transparent 44px 52px);
+  background-repeat: no-repeat;
+  background-position: 8px 8px, 264px 8px, 264px 72px, 264px 120px;
+  background-size: 240px calc(100% - 16px), calc(100% - 272px) 48px, calc(100% - 272px) 36px, calc(100% - 272px) 412px;
+  animation: openingPulse 1.4s ease-in-out infinite alternate;
+}
+@media (max-width: 760px) {
+  html[data-opening] body::before, .openingCover { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  html[data-opening] body::after, .openingCover::before {
+    background-position: 0 0, 12px 12px, 12px 72px, 12px 124px;
+    background-size: 100% 0, calc(100% - 24px) 44px, calc(100% - 24px) 40px, calc(100% - 24px) 412px;
+  }
+}
+@keyframes openingPulse { from { opacity: 1; } to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { html[data-opening] body::after, .openingCover::before { animation: none; } }
+
