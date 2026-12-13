@@ -6,7 +6,8 @@ import {readPluginManual} from '../server/pluginManual'
 import catalog from '../../catalog.json'
 import {readFile, readdir, stat} from 'node:fs/promises'
 import path from 'node:path'
-import {PACKS, bankFor, shortNames} from './packs'
+import gm from '@strudel/soundfonts/gm.mjs'
+import {PACKS, REPL_BANKS, VCSL_INDEX, bankFor, shortNames} from './packs'
 import {SITE_URL} from '../site'
 
 // One index of every sound a song can call, built from packs/ at build time
@@ -76,6 +77,8 @@ export async function packManifest(id) {
       role, tags: [...new Set([role, s.group?.toLowerCase()].filter(Boolean))],
       variants: variants(map[name]), notes: notesOf(map[name]),
       seconds: s.seconds ?? null, source: s.source ?? null,
+      credit: typeof s.credit === 'string' ? s.credit : undefined,
+      license: typeof s.license === 'string' ? s.license : undefined,
     }
   })
   const license = meta.license ?? ''
@@ -153,7 +156,12 @@ export async function soundIndex({sources = []} = {}) {
     site: SITE_URL,
     howTo: 'Call a sound with s("name"). Pack sounds: add `// @uses <pack>` (or `await pack(\'<pack>\')`) and call s("<short>").bank("<bank>"). Variants: s("name:2"). Pitched maps: note("c4").s("name").',
     synths: SYNTHS,
-    builtins: PACKS.filter(p => p.kind === 'samples').map(({id, name, license, sounds, url}) => ({id, name, license, sounds, url, loaded: 'always'})),
+    builtins: PACKS.filter(p => p.kind !== 'synth').map(({id, name, license, sounds, url}) => ({
+      id, name, license, sounds, url, loaded: 'always',
+      indexUrl: id === 'vcsl' ? VCSL_INDEX : REPL_BANKS.find(pack => pack.id === id)?.indexUrl,
+      instruments: id === 'gm' ? Object.entries<string[]>(gm).map(([key, presets]) =>
+        ({key, call: `note("c4").s("${key}")`, presets})) : undefined,
+    })),
     packs,
     plugins,
     ...(sources.length ? {sources} : {}),
@@ -166,6 +174,11 @@ export async function soundsTxt() {
   const lines = [`# 128.computer sounds`, '', `> ${idx.howTo}`, '', `Machine-readable: ${SITE_URL}/sounds.json`, '', '## Always loaded', '']
   lines.push(`- Synths (${idx.synths.license}): ${idx.synths.sounds.map(s => s.name).join(', ')}`)
   for (const b of idx.builtins) lines.push(`- ${b.name} (${b.license}): ${b.sounds}`)
+  lines.push('', '## Remote instruments', '',
+    'Run `await studio.ready()` and search `studio.instruments("vcsl")` for registered VCSL calls. Index ' + VCSL_INDEX,
+    '', 'General MIDI downloads a preset on first use. Select a zero-based preset with `.n(0)`. Check its terms before publishing.', '')
+  for (const row of idx.builtins.find(b => b.id === 'gm').instruments)
+    lines.push(`- \`${row.call}\` (${row.presets.length} presets)`)
   lines.push('', '## Packs', '')
   for (const p of idx.packs) {
     lines.push(`### ${p.name} (\`${p.id}\`)`, '', `${p.description} Licence: ${p.spdx}. ${p.credit}`.trim(), '', `Load with \`${p.uses}\`. Bank: \`${p.bank}\`.`, '')

@@ -5,6 +5,8 @@ description: Mix and diagnose a Strudel Studio track through native listening, s
 
 # Make the arrangement audible
 
+Run `await studio.ready()`, then `studio.methods("filter")` and `studio.describe("lpf")` for installed controls and ranges. Include the returned `uses` header for plugin calls. In folder mode send `methods filter` or `describe lpf` and inspect `commands.recent`.
+
 Before rendering, use `await studio.collisions({tracks:['keys','snare'],withinMs:25})` if available. Substitute actual track IDs. Positive offsets mean the second listed track comes later. Check the same bars with `await studio.harmony()` or use a single `await studio.analyze()` for generative scores. Score overlaps identify where to listen. They cannot prove masking or predict actual level. Verify with aligned audio.
 
 Then run `await studio.conflicts()` (terminal: `conflicts`) for a ranked list of likely low-end pile-ups, buried parts and drums inside samples that smear programmed hits. Each finding names its evidence (score or source sample) and one A/B. For the strongest, `await studio.checkConflict(id)` renders the two stems before the master and measures shared bands, transient overlap and cancellation. Measure a B version with `{from, to, tracks, code}`, then compare at matched loudness and hear both.

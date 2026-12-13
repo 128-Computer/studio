@@ -16,6 +16,7 @@ import {hasFolderGuide, installFolderGuide} from './folderGuide'
 import folderGuide from '../../public/AGENTS.md'
 import {toast} from 'sonner'
 import * as engine from '../audio/engine'
+import {discovery, lookup, lookupCommands} from '../strudelReference'
 import {parseMeta} from '../song/parse'
 import {cleanName, soundFromFile, EXTENSIONS, aiffToWav} from './userSamples'
 import {registerSoundSource} from '../extensions/sounds'
@@ -544,6 +545,10 @@ export function parseCommand(line) {
       const head = String(o.cmd ?? o.command ?? o.type ?? '').trim()
       if (!head) return null
       const [cmd, ...rest] = head.split(/\s+/)
+      if (lookupCommands.includes(cmd.toLowerCase()) || cmd.toLowerCase() === 'listen') {
+        return {cmd: cmd.toLowerCase(), args: rest.length ? rest : [String(o.query ?? o.name ?? o.topic ?? '')],
+          offset: o.offset, limit: o.limit, song: o.song}
+      }
       if (cmd === 'checkpoint' || cmd === 'restore' || cmd === 'history') {
         const value = cmd === 'checkpoint' ? o.name : o.id
         return {cmd, args: rest.length ? rest : value == null ? [] : [String(value)], song: o.song}
@@ -557,7 +562,7 @@ export function parseCommand(line) {
 }
 
 // Runs a command against the studio. ctx: {open(id), tracks, songs}.
-export async function runCommand({cmd, args, song = undefined}, ctx) {
+export async function runCommand({cmd, args, song = undefined, offset = 0, limit = 12}, ctx) {
   const n = i => { const v = Number(args[i]); if (!Number.isFinite(v) || v < 1) throw new Error(`${cmd} needs a bar number (from 1)`); return v }
   const track = () => {
     const q = (args[0] ?? '').toLowerCase()
@@ -565,8 +570,9 @@ export async function runCommand({cmd, args, song = undefined}, ctx) {
     if (!q || !t) throw new Error(`no track "${args[0] ?? ''}" (tracks: ${ctx.tracks.map(t => t.id).join(', ')})`)
     return t
   }
+  if (lookupCommands.includes(cmd)) return lookup(window.studio, cmd, args.join(' '), offset, limit)
   switch (cmd) {
-    case 'checkpoint': case 'history': case 'restore': {
+    case 'listen': case 'checkpoint': case 'history': case 'restore': {
       const studio = window.studio
       const slug = studio?.song().slug
       if (!isFolderId(slug) || !H.files.has(slugOf(slug)) || (song && slugOf(String(song)) !== slugOf(slug))) {
@@ -575,6 +581,13 @@ export async function runCommand({cmd, args, song = undefined}, ctx) {
       if (cmd === 'history') return studio.history()
       if (studio.song().code !== H.files.get(slugOf(slug)).text) {
         throw new Error('Studio has a different draft. Wait for the reload or resolve unsaved edits first.')
+      }
+      if (cmd === 'listen') {
+        const directory = H.dir, code = studio.song().code
+        const {peakDb, clipped, preMaster, silentBars, rmsDbPerBar} = await studio.listen()
+        if (directory !== H.dir || studio.song().slug !== slug || studio.song().code !== code || H.files.get(slugOf(slug))?.text !== code)
+          throw new Error('The connected song changed')
+        return {slug, peakDb, clipped, preMaster, silentBars, rmsDbPerBar}
       }
       if (cmd === 'restore') {
         const result = await studio.restore(args[0])
@@ -637,7 +650,7 @@ export async function runCommand({cmd, args, song = undefined}, ctx) {
       await ctx.share(args[0] === 'sheet' ? 'sheet' : 'copy')
       return 'shared'
     }
-    default: throw new Error(`unknown command "${cmd}" (play, pause, stop, seek <bar>, open <slug>, checkpoint <name>, history, restore <id>, analyze [from to], conflicts [from to] [inspect], check <id> | check <from> <to> <a> <b>, solo <track>, mute <track>, loop <from> <to>, share)`)
+    default: throw new Error(`unknown command "${cmd}" (capabilities, methods, describe, instruments, docs strudel, listen, play, pause, stop, seek <bar>, open <slug>, checkpoint <name>, history, restore <id>, analyze [from to], conflicts [from to] [inspect], check <id> | check <from> <to> <a> <b>, solo <track>, mute <track>, loop <from> <to>, share)`)
   }
 }
 
@@ -692,7 +705,7 @@ function snapshot() {
     error: err ? {message: String(err.message ?? err).slice(0, 800), line, column: col} : null,
     levels: H.levels.peak ? {peakDb: db(H.levels.peak), peakBar: H.levels.peakBar, clippedBars: [...H.levels.clipped].sort((a, b) => a - b), measured: 'before the limiter, since the song last loaded'} : null,
     plugins: S.plugins.map(p => ({id: p.id, state: p.state})),
-    capabilities: {history: 1},
+    capabilities: {history: 1, strudel: discovery.version, discovery: discovery.folder},
     commands: {offset: H.offset ?? 0, recent: H.recent},
   }
 }

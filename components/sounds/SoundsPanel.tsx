@@ -7,13 +7,15 @@ import * as us from '../../lib/storage/userSamples'
 import {SOUND_MIME, getSoundIndex, onSoundIndex, loadManifest, soundPayload, readSoundDrag, isSoundDrag} from '../../lib/extensions/sounds'
 import Icon from '../Icon'
 import HelpLink from '../docs/HelpLink'
-import {IconButton, SearchField, SegmentedControl} from '../ui'
+import {Button, IconButton, SearchField, SegmentedControl} from '../ui'
 import FreesoundTab from './FreesoundTab'
 
-const ROW = 34
+const ROW = 44
+const label = r => r.group === 'gm' ? r.name.slice(3).replace(/_/g, ' ').replace(/^./, s => s.toUpperCase()) : r.name
+const fontLabel = name => name.replace(/^\d+_/, '').replace(/_(?:sf2_)?file$/, '').replace(/_/g, ' ')
 const TABS = [{id: 'library', label: 'Library', icon: <Icon name="library" size={13}/>}, {id: 'freesound', label: 'Freesound', icon: <Icon name="freesound" size={13}/>}]
 const KINDS: [string, string][] = [['all', 'All'], ['drums', 'Drums'], ['melodic', 'Melodic'], ['fx', 'FX'], ['yours', 'Yours']]
-const GROUPS = [['all', 'All sources'], ['pack', '128 packs'], ['folder', 'Folder samples'], ['machine', 'Drum machines'], ['dirt', 'Dirt samples'], ['synth', 'Synths'], ['yours', 'Your sounds']]
+const GROUPS = [['all', 'All sources'], ['pack', '128 packs'], ['folder', 'Folder samples'], ['machine', 'Drum machines'], ['dirt', 'Dirt samples'], ['synth', 'Synths'], ['gm', 'General MIDI'], ['vcsl', 'VCSL'], ['uzu', 'Uzu drums'], ['wavetable', 'Wavetables'], ['mridangam', 'Mridangam'], ['yours', 'Your sounds']]
 const credits = r => [r.call, r.source, r.license && 'Licence: ' + r.license, r.credit && 'Credit: ' + r.credit, r.url && 'Source: ' + r.url].filter(Boolean).join('\n')
 
 function useSoundRows() {
@@ -30,7 +32,7 @@ function useSoundRows() {
 }
 
 const lengthLabel = r => r.seconds ? `${r.seconds < 10 ? r.seconds.toFixed(1) : Math.round(r.seconds)}s`
-  : r.variants > 1 ? `${r.variants} ${r.pitched ? 'notes' : 'takes'}` : ''
+  : r.variants > 1 ? `${r.variants} ${r.group === 'gm' ? 'presets' : r.pitched ? 'notes' : 'takes'}` : ''
 
 export default function SoundsPanel({actions, onClose, onManage}) {
   const rows = useSoundRows()
@@ -40,6 +42,9 @@ export default function SoundsPanel({actions, onClose, onManage}) {
   const [top, setTop] = useState(0)
   const [height, setHeight] = useState(600)
   const [playing, setPlaying] = useState(null)
+  const [chosen, choose] = useState('')
+  const [preset, setPreset] = useState(0)
+  const auditionId = useRef(0)
   const [tab, setTab] = useState('library')
   const list = useRef(null), file = useRef(null)
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
@@ -56,22 +61,31 @@ export default function SoundsPanel({actions, onClose, onManage}) {
   useEffect(() => { list.current?.scrollTo(0, 0); setTop(0) }, [query, kind, group])
   useEffect(() => installSoundDrop(actions), [actions])
 
-  async function audition(r) {
+  const active = chosen && shown.find(r => r.id === chosen)
+  const payload = r => soundPayload(r, r.id === chosen ? preset : 0)
+  const select = r => {
+    if (chosen !== r.id) { choose(r.id); setPreset(0) }
+  }
+  async function audition(r, n = payload(r).preset ?? 0) {
+    select(r)
+    const id = ++auditionId.current
     setPlaying(r.id)
     try {
       if (r.pack && !engine.internals().webaudio?.soundMap.get()[r.key]) await window.pack(r.pack)
-      await engine.audition(r.pitched ? {s: r.key, note: r.group === 'synth' ? 'c3' : 'c4', duration: .6} : {s: r.key, duration: 1})
+      await engine.audition(r.pitched ? {s: r.key, n, note: r.group === 'synth' ? 'c3' : 'c4', duration: .6} : {s: r.key, duration: 1}, () => id === auditionId.current)
     } catch (e) { toast.error(`Couldn't play ${r.name}`, {description: String(e?.message ?? e)}) }
-    setTimeout(() => setPlaying(p => p === r.id ? null : p), 700)
+    setTimeout(() => { if (id === auditionId.current) setPlaying(null) }, 700)
   }
 
   const first = Math.max(0, Math.floor(top / ROW) - 6)
   const last = Math.min(shown.length, Math.ceil((top + height) / ROW) + 6)
 
+  useEffect(() => () => { auditionId.current++ }, [])
   function keyDown(e) {
+    if (e.target.tagName === 'BUTTON') return
     const i = Number(e.target.closest?.('[data-i]')?.dataset.i)
     if (Number.isNaN(i)) return
-    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.key === ' ' ? audition(shown[i]) : actions?.addSound(soundPayload(shown[i])) }
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.key === ' ' ? audition(shown[i]) : actions?.addSound(payload(shown[i])) }
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       const j = Math.max(0, Math.min(shown.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))
@@ -99,40 +113,78 @@ export default function SoundsPanel({actions, onClose, onManage}) {
     </div>
     <div className="soundsPanelChips" role="group" aria-label="Kind">
       {KINDS.map(([k, l]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>{l}</button>)}
-      <select value={group} onChange={e => setGroup(e.target.value)} aria-label="Source">
+    </div>
+    <div className="soundSourceFilter">
+      <select className="studioSelect" value={group} onChange={e => setGroup(e.target.value)} aria-label="Source">
         {GROUPS.map(([g, l]) => <option key={g} value={g}>{l}</option>)}
       </select>
+      <span>{shown.length} {shown.length === 1 ? 'sound' : 'sounds'}</span>
     </div>
     <div className="soundsPanelList" ref={list} onScroll={e => setTop(e.currentTarget.scrollTop)} onKeyDown={keyDown} role="list">
       <div style={{height: shown.length * ROW, position: 'relative'}}>
         {shown.slice(first, last).map((r, k) => {
           const i = first + k
-          return <div key={r.id} role="listitem" tabIndex={0} data-i={i} className={'soundsPanelRow' + (playing === r.id ? ' playing' : '')} style={{top: i * ROW}}
+          return <div key={r.id} role="listitem" tabIndex={0} data-i={i} onFocus={() => select(r)} onClick={() => select(r)}
+            className={'soundsPanelRow' + (chosen === r.id ? ' selected' : '') + (playing === r.id ? ' playing' : '')} style={{top: i * ROW}}
             draggable onDragStart={e => {
-              e.dataTransfer.setData(SOUND_MIME, JSON.stringify({...soundPayload(r), role: r.role, group: r.group}))
-              e.dataTransfer.setData('text/plain', r.call)
+              e.dataTransfer.setData(SOUND_MIME, JSON.stringify(payload(r)))
+              e.dataTransfer.setData('text/plain', payload(r).call)
               e.dataTransfer.effectAllowed = 'copy'
               document.documentElement.classList.add('soundDragging')
             }}
             onDragEnd={() => document.documentElement.classList.remove('soundDragging')}
-            onDoubleClick={() => actions?.addSound({...soundPayload(r), role: r.role, group: r.group})}>
+            onDoubleClick={e => { if (e.target instanceof Element && !e.target.closest('button')) actions?.addSound(payload(r)) }}>
             <button type="button" className="soundsPanelPlay" tabIndex={-1} aria-label={`Play ${r.name}`} onClick={() => audition(r)}><Icon name={playing === r.id ? 'pause' : 'play'} size={12}/></button>
             <span className="soundsPanelName" title={credits(r)}>
-              <b>{r.name}</b>
+              <b>{label(r)}</b>
               {r.unlicensed ? <em className="soundsPanelFlag" title="No licence recorded: check before you publish a song with it">no licence</em>
                 : <small>{r.source}</small>}
               <small className="soundLength">{lengthLabel(r)}</small>
             </span>
-            <button type="button" className="soundsPanelAdd" tabIndex={-1} aria-label={`Add ${r.name} as a new track`} title="Add as a new track" onClick={() => actions?.addSound({...soundPayload(r), role: r.role, group: r.group})}><Icon name="plus" size={12}/></button>
+            <button type="button" className="soundsPanelAdd" tabIndex={-1} aria-label={`Add ${r.name} as a new track`} title="Add as a new track" onClick={() => actions?.addSound(payload(r))}><Icon name="plus" size={12}/></button>
           </div>
         })}
       </div>
-      {!shown.length && <p className="soundsPanelEmpty">{rows.length ? 'No sounds match.' : 'Loading sounds…'}</p>}
+      {!shown.length && <div className="soundsPanelEmpty">{rows.length ? <>
+        <p>No sounds match.</p>
+        <Button small onPress={() => { setQuery(''); setKind('all'); setGroup('all') }}>Clear filters</Button>
+      </> : 'Loading sounds…'}</div>}
     </div>
+    {active && <section className="soundDetails" aria-label="Sound details">
+      <div className="soundDetailHead">
+        <strong>{label(active)}</strong>
+        <IconButton label="Hide sound details" onPress={() => choose('')}><Icon name="close" size={12}/></IconButton>
+      </div>
+      {active.presets && <label>Preset
+        <select className="studioSelect" aria-label="Soundfont preset" value={preset} onChange={e => setPreset(Number(e.target.value))}>
+          {active.presets.map((font, i) => <option key={i} value={i}>{i} · {fontLabel(font)}</option>)}
+        </select>
+      </label>}
+      <div className="soundDetailActions">
+        <Button small onPress={() => audition(active)}><Icon name="play" size={11}/>Preview</Button>
+        <Button small variant="primary" onPress={() => actions?.addSound(payload(active))}><Icon name="plus" size={12}/>Add track</Button>
+      </div>
+      <details className="soundInfo">
+        <summary>Code and credits</summary>
+        <div className="soundDetailCall">
+          <code>{payload(active).call}</code>
+          <IconButton label="Copy sound code" tooltip="Copy sound code" onPress={async () => {
+            try {
+              const snippet = [active.pack && '// @uses ' + active.pack, payload(active).call].filter(Boolean).join('\n')
+              await navigator.clipboard.writeText(snippet)
+              toast.success('Sound code copied')
+            } catch { toast.error('Could not copy. Select the sound code to copy it.') }
+          }}><Icon name="copy" size={13}/></IconButton>
+        </div>
+        <small>{active.presets ? 'WebAudioFont via Strudel' : active.credit || active.source}
+          {active.url && /^https:\/\//.test(active.url) && <> · <a href={active.url} target="_blank" rel="noopener noreferrer">Source ↗</a></>}
+          {active.license && <span>{active.license}</span>}
+        </small>
+      </details>
+    </section>}
     <div className="soundsPanelFoot">
       <button type="button" onClick={() => file.current?.click()}><Icon name="plus" size={12}/>Add your sounds</button>
       <button type="button" onClick={onManage}>Manage</button>
-      <small>{shown.length} of {rows.length}</small>
       <input ref={file} type="file" multiple accept={us.ACCEPT} hidden onChange={e => { us.importFiles(e.target.files).catch(() => {}); e.target.value = '' }}/>
     </div>
   </aside>

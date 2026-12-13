@@ -1,0 +1,48 @@
+{
+  "_base": "/packs/birdstrike-196/",
+  "cutvoid": [
+    "cutvoid.flac"
+  ],
+  "cutache": [
+    "cutache.flac"
+  ],
+  "cutlift": [
+    "cutlift.flac"
+  ],
+  "cutdepth": [
+    "cutdepth.flac"
+  ],
+  "cutmotor": [
+    "cutmotor.flac"
+  ],
+  "cutgrind": [
+    "cutgrind.flac"
+  ],
+  "cutfall": [
+    "cutfall.flac"
+  ],
+  "cutping": [
+    "cutping.flac"
+  ],
+  "cutveil": [
+    "cutveil.flac"
+  ],
+  "cutjaw": [
+    "cutjaw.flac"
+  ],
+  "cutmist": [
+    "cutmist.flac"
+  ],
+  "cutiron": [
+    "cutiron.flac"
+  ],
+  "cutglass": [
+    "cutglass.flac"
+  ],
+  "cutburn": [
+    "cutburn.flac"
+  ],
+  "cutrazor": [
+    "cutrazor.flac"
+  ]
+}

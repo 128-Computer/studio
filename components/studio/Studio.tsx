@@ -203,6 +203,11 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     names: Object.fromEntries(tracks.map(t => [t.id, t.name]))}
 
   useEffect(() => engine.subscribe((_, s) => setEng(s)), [])
+  useEffect(() => {
+    const warn = (e: Event) => toast.warning((e as CustomEvent).detail, {id: 'sound-warning'})
+    window.addEventListener('128-sound-warning', warn)
+    return () => window.removeEventListener('128-sound-warning', warn)
+  }, [])
   useEffect(() => { if (eng.playing) track('play') }, [eng.playing])
   // Remember the playhead per song, so a reload lands in the same spot.
   useEffect(() => {

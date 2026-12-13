@@ -49,7 +49,7 @@ for (const slug of catalog.songs) {
   await check('/oembed/' + slug + '.json')
   assert.match((await check('/og/' + slug + '.png')).get('content-type') ?? '', /^image\/png/)
 }
-for (const path of ['/AGENTS.md', '/llms.txt', '/sitemap.xml', '/library.json', '/sounds.json', '/plugins.json']) await check(path)
+for (const path of ['/AGENTS.md', '/llms.txt', '/sitemap.xml', '/library.json', '/sounds.json', '/sounds.txt', '/strudel-reference.json', '/plugins.json']) await check(path)
 const robots = await check('/robots.txt', '/robots.txt', 200, !locked)
 if (locked) assert.match(robots.get('x-robots-tag') ?? '', /noindex/, 'A private Space should send noindex')
 for (const path of ['/api/save', '/api/liner-notes', '/.env', '/not-a-song', '/s/not-a-song', '/packs/private/sample.wav']) await check(path, '', 404)

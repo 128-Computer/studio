@@ -5,6 +5,8 @@ description: Hunt, audition and adapt distinctive recordings or instruments for 
 
 # Find the performance
 
+Run `await studio.ready()`, then `studio.instruments("electric guitar")`. Keep each result’s exact `key`, `call`, `uses`, credit, licence and URL. General MIDI terms vary by preset. For VCSL prefer the explicit bank. Compare `await studio.preview(key, {note: 50, variant: 0})` WAVs before testing the part in context. Indexes and presets can require network access. In folder mode send `instruments electric guitar` and check `commands.recent`.
+
 Before rendering in 128.computer, use `await studio.samples.analyze()` for unresolved names, variants and slices. For a selected part, `await studio.samples.analyze({tracks:['break'],inspect:true})` can decode up to eight original files. Replace the ID. Approximate attack times and strongest frequencies refer to the first 12 seconds of raw audio. Account for speed, pitch and cuts before aligning it. `studio.math.loop(seconds,bars,targetBpm)` gives source BPM, speed and pitch change in semitones. Confirm the result by ear.
 
 Use [native listening](../strudel-listen/SKILL.md) throughout. Name the musical job before searching. An intimate breath leading into a line, a convincing low hit with a short tail, or a phrase that bends into the tonic are better search criteria than a genre tag alone.

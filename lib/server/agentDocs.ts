@@ -36,7 +36,12 @@ Bring your own agent: any agent that can use a browser or write a file can write
 
 People who sign in with GitHub can also save songs to their own repositories from the studio.
 
+Run \`await studio.ready()\` before \`studio.methods("filter")\`, \`studio.describe("lpf")\` and \`studio.instruments("electric guitar")\`. Folder agents can append \`capabilities\` to the command log to discover the same searches.
+
 ## Docs
+
+- [Strudel reference](${SITE_URL}/strudel-reference.json) with installed versions, parameters, aliases, examples and live routing
+- [Runtime discovery](${SITE_URL}/guide#agent-strudel) for sounds, previews, controls and devices
 
 - [How to use 128.computer](${SITE_URL}/guide): the guide for people, with keyboard shortcuts
 - [For agents](${SITE_URL}/guide#agents): the song file contract, sounds, live editing and presence

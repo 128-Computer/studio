@@ -29,7 +29,22 @@
 .completions small { flex: none; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--label-3); font: 10.5px -apple-system, system-ui, sans-serif; }
 .completions .listen { flex: none; width: 22px; height: 20px; border: 0; border-radius: 5px; background: none; color: var(--label-2); display: grid; place-items: center; padding: 0; }
 .completions .listen:hover { background: var(--fill-2); color: var(--label); }
+.completions .methodHelp { white-space: normal; overflow-wrap: anywhere; color: var(--label-2); font: 12px/1.4 var(--font); padding: 6px 8px; }
 .completions footer { padding: 4px 8px 2px; font: 10px -apple-system, system-ui, sans-serif; color: var(--label-3); border-top: .5px solid var(--sep); margin-top: 3px; }
+.callHelp { grid-column: 1 / -1; min-width: 0; border-top: .5px solid var(--sep); color: var(--label-2); font: 12px/1.5 var(--font); }
+.callHelp summary { display: flex; align-items: center; gap: 9px; cursor: pointer; padding: 6px 14px; }
+.callHelp summary::-webkit-details-marker { display: none; }
+.callHelp summary::before { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); flex: none; }
+.callHelp[open] summary::before { transform: rotate(135deg); }
+.callHelp summary:hover { background: var(--fill); }
+.callHelp summary code { color: var(--label); font-weight: 500; }
+.callHelp summary span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.callHelp[open] summary span { visibility: hidden; }
+.callHelp small { font-size: 11px; text-transform: capitalize; }
+.callHelp > div { padding: 0 16px 12px 30px; max-height: min(220px, 30dvh); overflow: auto; overflow-wrap: anywhere; }
+.callHelp p { margin: 0; }
+.callHelp div code { display: block; margin-top: 6px; background: var(--fill); padding: 6px 8px; border-radius: 6px; color: var(--label); white-space: pre-wrap; }
+.callHelp ul { margin: 6px 0 0; padding-left: 16px; }
 .codeTools { display: flex; justify-content: flex-end; margin: -8px 0 -4px; }
 .codeTools:empty { display: none; }
 .widgetToggle { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border: 0; border-radius: 6px; font-size: 11.5px; font-weight: 500; color: var(--label-3); background: none; align-self: flex-start; }

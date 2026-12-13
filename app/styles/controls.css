@@ -13,6 +13,9 @@ input[type="range"]::-webkit-slider-thumb {
 input[type="range"].small::-webkit-slider-thumb { width: 11px; height: 11px; margin-top: -3.5px; }
 input[type="range"].small::-webkit-slider-runnable-track { height: 3px; }
 
+.studioSelect { min-width: 0; color: var(--label); background: var(--fill); border: .5px solid var(--sep); font: inherit; padding: 4px 6px; border-radius: 6px; }
+.studioSelect:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
 /* Popover sheet */
 .sheetBackdrop { position: fixed; inset: 0; background: #00000033; display: grid; place-items: center; z-index: 50; animation: fade .15s; }
 .sheet { width: min(520px, 92vw); max-height: 80vh; overflow: auto; background: var(--elevated); border-radius: 14px; box-shadow: var(--shadow-pop); padding: 20px 22px; user-select: text; animation: rise .2s cubic-bezier(.3, .7, .2, 1); }

@@ -25,6 +25,12 @@ For every route, read https://128.computer/llms-full.txt for song syntax and htt
 
 Studio automatically groups edits to connected files and browser songs. Before a major change, optionally name a checkpoint with `await studio.checkpoint('Before drum rewrite')` or the folder command `checkpoint Before drum rewrite`. Verify the open song and command result. Leave `.128/history/` to Studio. Keep your own original when disconnected.
 
+With access to the tab, run `await studio.ready()` once. Check `studio.capabilities()`, find calls with `studio.methods("filter")`, read `studio.describe("lpf")` and search `studio.instruments("electric guitar")`. Use the returned call and any `uses` header. `await studio.preview(key)` returns a WAV without playing aloud or changing the song. With folder access, check `capabilities.strudel` in `.128/studio.json`, append `capabilities`, `describe lpf`, `instruments electric guitar` or `listen` as individual lines to `.128/commands.jsonl`, and read the matching new `commands.recent` results. Without a connection, consult the [Strudel reference](https://128.computer/strudel-reference.json) and [sound calls](https://128.computer/sounds.txt).
+
+Read `studio.capabilities()` before using an optional feature. Inspect `inputs`, `midi`, `mqtt`, `osc`, `visuals`, `notation` and `csound`. Run `studio.describe("gamepad")`, `studio.describe("midimaps")`, `studio.describe("mondo")` or `studio.describe("csound")` for working score examples. The same entries are available through folder commands such as `describe gravityY`. A callable method does not imply that a device is connected.
+
+Let the person enable devices, external outputs and SysEx in Settings. Never embed broker credentials in code. Verify an internal part with `await studio.listen()` before sending events externally. MIDI, OSC and MQTT are live only. Use an internal instrument for exported audio. For nonstandard tuning try `i("0 2 4").xen("19edo")`. Csound is experimental and loads on demand. Verify the rendered part before relying on it.
+
 ## Make the music
 
 1. Hear the exact reference with native audio input if accessible. Note when the pulse, hook, break and biggest return happen. Translate one measurable detail into an original idea. At a 4/4 tempo, seconds × BPM / 240 gives the number of bars.

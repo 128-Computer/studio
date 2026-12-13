@@ -19,7 +19,18 @@ const motion = new Set(await readdir('covers/artwork/motion').catch(error => {
 const covers = new Set(await readdir('covers/artwork/prints'))
 for (const slug of catalog.songs) {
   const file = await regularFile('songs', [slug + '.js'])
-  const result = await validateSong(await readFile(file, 'utf8'), slug)
+  const code = await readFile(file, 'utf8')
+  // Development can see packs that are absent on the static site.
+  for (const [, id] of code.matchAll(/^\s*(?:await\s+)?pack\(\s*['"]([\w-]+)['"]/gm)) {
+    if (!catalog.packs.includes(id)) throw new Error(slug + ' needs a pack outside the public catalog: ' + id)
+  }
+  for (const [, specs] of code.matchAll(/^\/\/\s*@uses[ \t]+(.+)$/gm)) {
+    for (const spec of specs.split(/[\s,]+/).filter(Boolean)) {
+      const id = spec.split('@')[0]
+      if (![...catalog.packs, ...catalog.plugins].includes(id)) throw new Error(slug + ' needs a missing dependency: ' + id)
+    }
+  }
+  const result = await validateSong(code, slug)
   if (!result.ok) throw new Error(slug + ': ' + result.errors.join(' '))
   assets.add('songs/' + slug + '.js')
   // Keep unreleased song artwork out of public source archives.

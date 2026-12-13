@@ -5,7 +5,10 @@
 // a hap feed with source locations for live highlighting.
 import type {EngineState, Hit, Mix} from '../contracts'
 import {routePluginHap, clearPluginTracks} from './pluginTracks'
-import {PACKS, bankKeys} from '../extensions/packs'
+import {beginVisuals, installDraw} from './draw'
+import {installRouting, panic, resetMappings} from './routing'
+import {registerGM} from './fonts'
+import {PACKS, bankKeys, loadReplBanks, loadVCSL} from '../extensions/packs'
 import {loadPlugins, resetPlugins} from '../extensions/plugins'
 import {allUses} from '../extensions/pluginCatalog'
 import {configureLiveRooms, liveSend} from './liveRooms'
@@ -20,11 +23,12 @@ if (repl?.scheduler.started) {
   repl.scheduler.stop()
   clearPluginTracks(webaudio)
 }
-const DRAW = ['pianoroll', 'punchcard', 'spiral', 'scope', 'tscope', 'fscope', 'pitchwheel', 'spectrum', 'wordfall']
 type Listener = (type: string, state: EngineState) => void
 const listeners = new Set<Listener>()
 const tracks = new Map() // id -> {pattern, muted}
 let order: string[] = []
+let transforms: Function[] = []
+const transform = pattern => transforms.reduce((p, fn) => fn(p), pattern)
 let base = null // stacked pattern before seek/loop
 let state: EngineState = {
   playing: false, offset: 0, loop: null, bars: 64, cps: 0.5,
@@ -45,6 +49,15 @@ const emit = (type: string) => {
   for (const fn of listeners) fn(type, state)
 }
 export const getState = () => state
+
+const warnings = new Set<string>()
+export function warnSound(e) {
+  const message = String(e?.message ?? e)
+  if (warnings.has(message) || warnings.size >= 6) return
+  warnings.add(message)
+  console.warn('[128]', message)
+  window.dispatchEvent(new CustomEvent('128-sound-warning', {detail: message}))
+}
 
 const hapListeners = G.hapListeners ??= new Set()
 export function onHap(fn: (hit: Hit) => void) { hapListeners.add(fn); return () => { hapListeners.delete(fn) } }
@@ -76,41 +89,54 @@ export function init() {
     for (const k of Object.getOwnPropertyNames(window)) {
       try { const v = window[k]; if (typeof v === 'function' && /\[native code\]/.test(Function.prototype.toString.call(v)) && /^[a-z]/.test(k)) natives[k] = v } catch {}
     }
-    await strudel.evalScope(strudel, mini, tonal, webaudio, import('@strudel/edo'))
+    const modules = await strudel.evalScope(strudel, mini, tonal, webaudio, import('@strudel/edo'))
     for (const k in natives) if (window[k] !== natives[k] && k !== 'fetch') window[k] = natives[k]
     // pack('id', {prefix}) loads a sound pack from packs/<id>/ for this song.
     // Every sound is also registered as <bank>_<name>: s("floor").bank("afterhours").
     window.packBase = id => (process.env.NEXT_PUBLIC_PACK_CDN || '/packs/') + id + '/'
-    window.pack = async (id, {prefix = ''} = {}) => {
+    window.pack = async (id, {prefix = '', local = ''} = {}) => {
       if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error('Invalid pack id: ' + id)
-      const map = await fetch(`/packs/${id}/strudel.json`).then(r => {
+      // The static studio always plays the published pack. A development
+      // session can opt into a local recording set without exporting it.
+      const alternate = process.env.NODE_ENV === 'development' && /^[a-z0-9][a-z0-9-]*$/.test(local)
+        ? await fetch(`/packs/${local}/strudel.json`).catch(() => null) : null
+      const selected = alternate?.ok ? local : id
+      const map = alternate?.ok ? await alternate.json() : await fetch(`/packs/${id}/strudel.json`).then(r => {
         if (!r.ok) throw new Error(`No sound pack called "${id}" (looked in packs/${id}/)`)
         return r.json()
       })
       const named = prefix ? Object.fromEntries(Object.entries(map).map(([k, v]) => [k === '_base' ? k : prefix + k, v])) : map
-      await webaudio.samples({...named, ...bankKeys(id, map)}, map._base || `/packs/${id}/`)
+      await webaudio.samples({...named, ...bankKeys(selected, map)}, map._base || `/packs/${selected}/`)
       return Object.keys(named).filter(k => k !== '_base')
+    }
+    installRouting(strudel, webaudio, warnSound)
+    for (const name of ['csound','csoundm']) {
+      window[name] = strudel.register(name, (instrument, pat) => pat.withValue(value => ({
+        ...(typeof value === 'object' ? value : {note: value}), bank: undefined, s: 'csound',
+        csInstrument: instrument, csMidi: name === 'csoundm',
+      })))
+    }
+    if (!strudel.Pattern.prototype.piano) window['piano'] = strudel.register('piano', pat =>
+      pat.withValue(v => ({...v, clip: v.clip ?? 1})).s('piano').release(.1).withValue(v => ({
+        ...v, pan: (v.pan ?? 1) * (.25 + .5 * Math.min(1, Math.round(strudel.valueToMidi(v)) / 108)),
+      })))
+    // Older REPL examples pass a single scale like 'C4 bebop major'.
+    // Mini reads spaces as steps, so normalize only literal root + scale names.
+    const scale = strudel.Pattern.prototype.scale
+    strudel.Pattern.prototype.scale = function (name, ...rest) {
+      if (typeof name === 'string' && /^[a-g][#b]?\d*(?: +[a-z]{2,})+$/i.test(name)) name = name.replace(/ +/g, ':')
+      return scale.call(this, name, ...rest)
     }
     window.sliderWithID = (id, value) => {
       G.sliders ??= {}
       G.sliders[id] = value
       return strudel.ref(() => G.sliders[id])
     }
-    // Draw calls are silent. ._pianoroll() and friends also keep the pattern
-    // they were called on, so the editor can draw it under the code.
-    for (const name of DRAW) {
-      window['_' + name] = p => p
-      strudel.Pattern.prototype[name] = function () { return this }
-      strudel.Pattern.prototype['_' + name] = function (id, opts) {
-        if (typeof id === 'string' && id.startsWith('_widget_')) G.widgetPatterns?.set(id, {pattern: this, opts: opts ?? {}})
-        return this
-      }
-      transpilerMod.registerWidgetType?.('_' + name)
-    }
+    await installDraw(strudel, transpilerMod)
     // sound('name', (ctx, t, value) => ({node, end})) defines an instrument
     // in raw Web Audio. Strudel runs its output through the track's usual
     // chain (filters, envelopes, effects, orbit). `end` is when it's silent.
-    window.sound = (name, make) => webaudio.registerSound(name, async (t, value, onended) => {
+    window.sound = (name, make) => typeof make !== 'function' ? strudel.sound(name) : webaudio.registerSound(name, async (t, value, onended) => {
       const ctx = webaudio.getAudioContext()
       // Hand instruments a ready pitch: note may be a number or a name like "a2".
       const midi = value.freq ? 69 + 12 * Math.log2(value.freq / 440) : strudel.valueToMidi({...value, note: value.note ?? value.n}, 48)
@@ -146,7 +172,7 @@ export function init() {
       onSchedule: (hap, t, cps) => {
         const value = liveRooms ? liveSend(hap.value, audioContext.sampleRate) : hap.value
         const event = value === hap.value ? hap : hap.withValue(() => value)
-        webaudio.webaudioOutput(routePluginHap(webaudio, event, t, cps), t, cps)
+        webaudio.webaudioOutput(routePluginHap(webaudio, event, t, cps), t, cps).catch(warnSound)
         if (hapListeners.size) {
           const ctx = webaudio.getAudioContext()
           const delay = Math.max(0, t - ctx.currentTime)
@@ -162,8 +188,14 @@ export function init() {
     await repl.evaluate('silence', false)
     // Sample indexes come from the network; the timeline doesn't need them,
     // so they load in the background and only play() waits for them.
-    G.sounds = Promise.all([webaudio.registerSynthSounds(), webaudio.registerZZFXSounds(), ...PACKS.filter(p => p.default).map(p => p.load(webaudio))])
-      .catch(e => console.warn('Some sound packs failed to load', e))
+    G.nativeNames = new Set(Object.getOwnPropertyNames(strudel.Pattern.prototype))
+    G.nativeGlobals = new Set(modules.flatMap(m => Object.keys(m).filter(k => window[k] === m[k])))
+    registerGM(strudel, webaudio)
+    G.sounds = Promise.allSettled([webaudio.registerSynthSounds(), webaudio.registerZZFXSounds(), ...PACKS.filter(p => p.default).map(p => p.load(webaudio))])
+      .then(async results => {
+        for (const result of results) if (result.status === 'rejected') console.warn(result.reason)
+        await Promise.all([loadReplBanks(webaudio), loadVCSL(webaudio)])
+      }).catch(e => console.warn('VCSL failed to load', e))
       // Your own samples (lib/storage/userSamples.ts), after the built-ins so their names are known.
       .then(() => import('../storage/userSamples').then(m => m.registerUserSounds(webaudio))).catch(e => console.warn('Your sounds failed to load', e))
       .then(() => { G.baseSounds = {...webaudio.soundMap.get()} })
@@ -220,20 +252,58 @@ async function evaluateSong(code: string, bars: number | undefined, seq: number,
   const touched = G.touching = new Set()
   const widgetPatterns = G.widgetPatterns = new Map()
   try {
+    resetMappings()
+    if (/\b(?:tune|xen|withBase|edo|ftrans(?:pose)?|tuning)\s*\(/i.test(code) && !G.xen) {
+      await strudel.evalScope(await import('@strudel/xen'))
+      G.xen = true
+    }
+    if (/\b(?:mondo|mondi|mondolang)\b/.test(code) && !G.mondo) {
+      // Mondo expects the REPL's CSS annotation hook. Preserve its metadata
+      // on the event context alongside the studio's source locations.
+      strudel.Pattern.prototype.markcss ??= function (css) {
+        return this.withContext(context => ({...context, css}))
+      }
+      await strudel.evalScope(await import('@strudel/mondo'))
+      G.mondo = true
+    }
+    if (/\b(?:loadcsound|loadorc|csoundm?)\b/i.test(code))
+      await (await import('./csound')).beginOrchestra(strudel, webaudio)
     resetPlugins(strudel)
-    G.nativeNames ??= new Set(Object.getOwnPropertyNames(strudel.Pattern.prototype))
     G.plugins = await loadPlugins(allUses(code), {strudel, webaudio})
-    const {pattern, meta, locations} = await evaluateWithSource(code, strudel, transpilerMod)
+    const visuals = beginVisuals(position, masterAnalyser, warnSound)
+    let result, initialPattern
+    const all = window['all'], each = window['each']
+    const next: Function[] = [], perTrack: Function[] = []
+    window['all'] = fn => { next.push(fn); return strudel.silence }
+    window['each'] = fn => { perTrack.push(fn); return strudel.silence }
+    let commit = false
+    try {
+      result = await evaluateWithSource(code, strudel, transpilerMod)
+      if (!captured.size && strudel.isPattern(result.pattern)) captured.set('main', {pattern: result.pattern, muted: false})
+      for (const track of captured.values()) for (const fn of perTrack) track.pattern = fn(track.pattern)
+      // Run each full-song transform once, before committing the revision.
+      if (next.length && captured.size) {
+        const labels = [...captured.keys()]
+        const ids = audible(state.mix, labels, captured)
+        const full = strudel.stack(...ids.map(id => trackPattern(id, labels.indexOf(id), state.mix, captured)))
+        initialPattern = next.reduce((p, fn) => fn(p), full)
+      }
+      commit = seq === loadSeq
+    } finally {
+      window['all'] = all
+      window['each'] = each
+      visuals.finish(commit)
+    }
+    const {meta, locations} = result
     if (seq !== loadSeq) return {tracks: order, stale: true}
+    transforms = next
+    warnings.clear()
     G.songCode = code
     G.sourceLocations = locations
     G.widgets = {patterns: widgetPatterns, list: (meta?.widgets ?? []).filter(w => w.type !== 'slider').map(w => ({...w, id: transpilerMod.getWidgetID(w)}))}
     releaseSongSounds(touched)
     setSongMaster(songMaster)
     G.masterFor?.setMaster?.(songMaster)
-    if (!captured.size && strudel.isPattern(pattern)) {
-      captured.set('main', {pattern, muted: false})
-    }
     if (state.playing && code !== G.faceRevision) clearPluginTracks(webaudio)
     G.faceRevision = null
     tracks.clear()
@@ -241,7 +311,7 @@ async function evaluateSong(code: string, bars: number | undefined, seq: number,
     order = [...tracks.keys()]
     installTaps()
     state = {...state, cps: repl.scheduler.cps, error: null}
-    rebuild()
+    rebuild(initialPattern)
     warmStart = -1
     if (warmSamples) warmWindow(state.loop ? state.loop[0] : state.offset)
     if (!performance.getEntriesByName('128:first-eval').length) performance.mark('128:first-eval')
@@ -299,7 +369,7 @@ async function preload(from: number, revision: number) {
   await G.sounds
   if (revision !== warmRevision) return
   const ctx = webaudio.getAudioContext()
-  const urls = new Set<string>(), map = webaudio.soundMap.get()
+  const jobs = new Map<string, () => Promise<unknown>>(), map = webaudio.soundMap.get()
   const to = Math.min(from + 8, state.bars)
   let yieldAt = performance.now() + 4
   for (const id of order) {
@@ -311,29 +381,38 @@ async function preload(from: number, revision: number) {
     const t = tracks.get(id)
     if (!t || t.muted) continue
     let haps = []
-    try { haps = t.pattern.queryArc(from, to, {_cps: state.cps}) } catch {}
+    try { haps = (transforms.length ? base : t.pattern).queryArc(from, to, {_cps: state.cps}) } catch {}
     for (const h of haps) {
       const v = h.value
       if (!v || typeof v.s !== 'string' || !h.hasOnset()) continue
       const src = v.pluginSource ?? v
       const sound = map[(src.bank ? src.bank + '_' + src.s : src.s).toLowerCase()]
-      if (sound?.data?.type !== 'sample') continue
-      try { urls.add(webaudio.getSampleInfo(src, sound.data.samples).url) } catch {}
+      if (h.context.dominantSchedule) continue
+      if (sound?.data?.prepare) {
+        const source = sound.data.tag === 'csound' ? {...src, duration: +h.duration / state.cps} : src
+        jobs.set(JSON.stringify([src.s, src.n, src.note, src.freq, src.csInstrument, source.duration]), () => sound.data.prepare(source, ctx))
+      } else if (sound?.data?.type === 'sample') {
+        try {
+          const {url} = webaudio.getSampleInfo(src, sound.data.samples)
+          jobs.set(url, () => webaudio.loadBuffer(url, ctx))
+        } catch {}
+      }
     }
+    if (transforms.length) break // The full stack includes all audible tracks.
   }
-  const queue = urls.values()
+  const queue = jobs.values()
   async function worker() {
-    for (const url of queue) {
+    for (const job of queue) {
       if (revision !== warmRevision) return
-      try { await webaudio.loadBuffer(url, ctx) } catch {}
+      try { await job() } catch (e) { if (revision === warmRevision) warnSound(e) }
     }
   }
-  await Promise.all(Array.from({length: Math.min(4, urls.size)}, worker))
+  await Promise.all(Array.from({length: Math.min(4, jobs.size)}, worker))
 }
 export const loadedPlugins = () => G.plugins ?? []
 
-function trackPattern(id, i, mix = state.mix) {
-  const t = tracks.get(id)
+function trackPattern(id, i, mix = state.mix, source = tracks) {
+  const t = source.get(id)
   const m = mix[id] ?? {}
   let p = t.pattern
   if (m.gain != null && m.gain !== 1) p = p.postgain(m.gain)
@@ -344,20 +423,20 @@ function trackPattern(id, i, mix = state.mix) {
   return (i < 0 ? p : p.analyze(i + 1)).withContext(c => ({...c, track: id}))
 }
 
-function audible(mix = state.mix) {
-  const solo = order.some(id => mix[id]?.solo)
-  return order.filter(id => {
-    const t = tracks.get(id), m = mix[id] ?? {}
+function audible(mix = state.mix, labels = order, source = tracks) {
+  const solo = labels.some(id => mix[id]?.solo)
+  return labels.filter(id => {
+    const t = source.get(id), m = mix[id] ?? {}
     if (t.muted || m.mute) return false
     return solo ? m.solo : true
   })
 }
 
-function rebuild() {
+function rebuild(initialPattern = null) {
   const {stack, silence} = strudel
   const ids = audible()
   if (state.playing) clearPluginTracks(webaudio, new Set(ids))
-  base = ids.length ? stack(...ids.map(id => trackPattern(id, order.indexOf(id)))) : silence
+  base = ids.length ? initialPattern ?? transform(stack(...ids.map(id => trackPattern(id, order.indexOf(id))))) : silence
   if (state.playing) schedulePattern()
 }
 
@@ -380,7 +459,7 @@ export function position() {
 
 let audioInit
 function gate(open) {
-  if (!open) clearPluginTracks(webaudio)
+  if (!open) { panic(); clearPluginTracks(webaudio) }
   const post = webaudio?.getSuperdoughAudioController?.()?.output?.destinationGain?.__master?.post
   if (!post) return
   const t = post.context.currentTime
@@ -472,6 +551,7 @@ export async function audition(value, current = () => true, preview?: {
 // Every sound the song triggers, and whether it resolves.
 export async function usedSounds(signal: AbortSignal) {
   if (!strudel || !order.length) return []
+  await G.sounds
   const map = webaudio.soundMap.get(), found = new Map()
   const revision = loadSeq
   let yieldAt = performance.now() + 4
@@ -486,7 +566,7 @@ export async function usedSounds(signal: AbortSignal) {
       try { haps = tracks.get(id).pattern.queryArc(bar, Math.min(bar + 4, state.bars), {_cps: state.cps}) } catch {}
       for (const h of haps) {
         const v = h.value
-        if (!v || typeof v !== 'object' || !h.hasOnset()) continue
+        if (!v || typeof v !== 'object' || !h.hasOnset() || h.context.dominantSchedule) continue
         const s = typeof v.s === 'string' ? v.s : v.note != null || v.freq != null ? 'triangle' : null
         if (!s) continue
         const key = (v.bank ? `${v.bank}_${s}` : s).toLowerCase()
@@ -802,7 +882,7 @@ export const inputAnalyser = () => G.masterTap?.pre?.l
 // optionally limited to some tracks.
 export function songPattern(only, mix: Mix = {}) {
   const ids = audible(mix).filter(id => !only?.length || only.includes(id))
-  return ids.length ? strudel.stack(...ids.map(id => trackPattern(id, -1, mix))) : strudel.silence
+  return ids.length ? transform(strudel.stack(...ids.map(id => trackPattern(id, -1, mix)))) : strudel.silence
 }
 const workletsIn = new WeakMap()
 export async function loadWorklets(ctx) {

@@ -9,6 +9,26 @@ If your browser tool can call JavaScript, start with `window.studio.help()`. Use
 - **Examples:** every library song is readable as plain text at `{{SITE}}/songs/<slug>.js`, and explained at `{{SITE}}/s/<slug>/llms.txt` (credits, sections, tracks, sounds, effects and how to remix it). Read two or three before you write one.
 - **Strudel itself:** https://strudel.cc/learn covers the language.
 
+### Discover Strudel in this session {#agent-strudel}
+
+```js
+const status = await studio.ready()    // wait for indexes, no playback or device requests
+studio.methods("filter")              // names, descriptions, aliases, tags and plugin functions
+studio.describe(".lpf()")             // parameters and example where available, null if absent
+const guitars = studio.instruments("electric guitar")
+const wav = await studio.preview("gm_electric_guitar_clean", {note: 50, variant: 0})
+```
+
+Read `studio.capabilities()` again for current versions, counts, device status and limitations. Omit the query for a complete list. Each instrument has an exact `key` and a `call`. Include its `uses` header when present. `studio.plugins()` and discovery searches include bundled plugins and approved folder plugins. For a missing plugin, check `studio.capabilities().folderPlugins` and let the person review pending requests. `registered` describes the current sound map. Some packs load only on use. Inspect credit, license, source URL and presets before release. General MIDI presets vary in terms and download on demand. Select a zero-based preset with `.n(0)`. VCSL is CC0. Use the explicit `.bank("vcsl")` call. If an index failed, counts can be missing. Preview returns a WAV Blob in a separate renderer. Confirm custom samples inside the song.
+
+`await studio.docs("strudel")` returns JSON text with capabilities and runtime methods. For one entry try `await studio.docs("strudel:lpf")`. Without a tab, read {{SITE}}/strudel-reference.json for installed package docs, {{SITE}}/sounds.json for sound manifests, {{SITE}}/sounds.txt for calls and {{SITE}}/plugins.json for plugins. Check availability in the tab before use. Code’s command panel accepts the same discovery searches as folder mode.
+
+Read `studio.capabilities()` before using an optional feature. Inspect `inputs`, `midi`, `mqtt`, `osc`, `visuals`, `notation` and `csound`. Run `studio.describe("gamepad")`, `studio.describe("midimaps")`, `studio.describe("mondo")` or `studio.describe("csound")` for working score examples. The same entries are available through folder commands such as `describe gravityY`. A callable method does not imply that a device is connected.
+
+Let the person enable devices, external outputs and SysEx in Settings. Never embed broker credentials in code. Verify an internal part with `await studio.listen()` before sending events externally. MIDI, OSC and MQTT are live only. Use an internal instrument for exported audio. For nonstandard tuning try `i("0 2 4").xen("19edo")`. Csound is experimental and loads on demand. Verify the rendered part before relying on it.
+
+For a gamepad use `gamepad(0).x1` for pan and `gamepad(0).tglA` for a latched gate. Read `inputs.motionSignals` for tilt and acceleration controls. Offline renders use zero for motion, keyboard and button input and centered sticks. Hydra can read the studio master with `await initHydra({detectAudio:true})` and transform the live drawing with `feedStrudel:1`. The export sheet selects its own visuals. Csound uses a worker to render individual notes through the mixer and master. Use self-contained instruments up to 60 seconds per note. Continuous orchestra state across notes is unsupported.
+
 ### Producing a song {#agent-production}
 
 Follow the person's brief, style and references. For a small fix keep the rest intact. If installed, use `$strudel-producer`. For web access read {{SITE}}/SKILL.md or call `await studio.docs('skills')`. Follow the relevant skill links, or request `producer`, `listen`, `reference`, `samples`, `arrangement` or `mix` with `studio.docs`. The [download]({{SITE}}/128-skills.zip) includes optional scripts and a picture guide. If links are unavailable, follow these steps.
@@ -125,6 +145,8 @@ loop 17 32
 {"cmd": "solo", "track": "bass"}
 ```
 
+If `capabilities.strudel` is 1 in `.128/studio.json`, append one line to `.128/commands.jsonl` ending in a newline. Try `capabilities`, `methods filter`, `describe lpf`, `instruments electric guitar`, `docs strudel` for links or `docs strudel:lpf` for one entry. Match the new line and timestamp under `commands.recent`. Check `ok` before using `result`. Searches return `total`, `items` and `next`. Pass the next offset until it is null, for example `{"cmd":"instruments","query":"gm","offset":12,"limit":12}` (limit 1–25). For a silent render of the open, saved folder song send `{"cmd":"listen","song":"night-bus"}` with the actual slug. Check the returned slug, peakDb, preMaster, silentBars and rmsDbPerBar.
+
 For the currently open folder song, append `analyze` or `analyze 1 8 kick bass` with a newline. `conflicts 1 16`, `conflicts 1 16 inspect`, `check s1` and `check 9 10 bass piano` work the same way. Read the matching entry under `commands.recent` in `.128/studio.json`. Check its time, `ok` and `result.slug`. Folder reports include up to four examples per group. They do not decode samples.
 
 **Version history.** Keep editing the song file normally. While connected, Studio keeps the earlier code from edits it sees, including changes to unopened files. Browser songs keep versions in IndexedDB. Repeated saves from the same source form one group until a minute of inactivity. A change between a folder editor and Studio starts another group. Studio retains 30 automatic versions and all named checkpoints. It does not duplicate recordings, plugins or mixer settings. Share links and project ZIPs omit history.
@@ -226,7 +248,7 @@ Use `await studio.docs('mastering')` for whole-song decisions. The ordered `fx` 
 - **Sound list:** `/sounds.json` (schema 1) and `/sounds.txt` list every callable sound: synths, built-ins, packs and plugins. Each pack sound has `name`, `short`, `bank`, `call`, `role`, `tags`, `variants`, `seconds` and `source`, and each pack has `license` (SPDX), `credit` and `uses`.
 - **A sample you add:** an audio file plus a sidecar `<file>.json` beside it: `{"name": "kick", "source": "https://...", "license": "CC0-1.0", "credit": "Who made it", "tags": ["drum", "909"], "role": "kick", "notes": ""}`. Every field is optional. `role` is one of kick, snare, clap, hat, cymbal, perc, bass, keys, pad, pitched, vox, fx, noise.
 - **A plugin:** a folder `plugins/<id>/` with `plugin.json` and `index.js`. The manifest: `{"id", "version" (semver), "name", "description", "author", "license", "provides": {"sounds": [], "worklets": [], "effects": [], "functions": []}, "example"}`. `index.js` default-exports `setup(api)`. The api has `sound`, `worklet`, `pack`, `samples`, `register(name, fn)` for Pattern functions, and `effect(name, make)` for a per-voice effect. A song asks for it with `// @uses <id>` or `// @uses <id>@1` in its header.
-- **Plugin help** is available through `studio.plugins()` and {{SITE}}/plugins.json. Search by tags and read parameter descriptions before choosing controls. Use `JSON.parse(await studio.docs('plugin:sixty'))` for one plugin's examples, `docsUrl` and any bundled Markdown in `manual`. Replace `sixty` with the plugin id.
+- **Plugin help** is available through `studio.plugins()` and {{SITE}}/plugins.json. Use each plugin’s `instruments` and `effects` method lists from `studio.plugins()`, or read `studio.describe(name).role` for one plugin method. Search by tags and read parameter descriptions before choosing controls. Use `JSON.parse(await studio.docs('plugin:sixty'))` for one plugin's examples, `docsUrl` and any bundled Markdown in `manual`. Replace `sixty` with the plugin id.
 - **Trust:** bundled plugins run when a song uses them. A plugin from anywhere else is offered and waits until the person allows it. Until then, a song that uses it shows "needs your OK".
 
 ### Sounds you make {#agent-synth}
@@ -264,11 +286,11 @@ The render uses the same engine, effects and master as the browser. Send the aud
 
 ### Inline widgets {#agent-widgets}
 
-The studio runs Strudel's inline widgets. People see them in the code editor when they switch on **Widgets** (off by default; the W key). They never change the sound, so use them where they help someone play with the song:
+The studio runs Strudel's inline widgets. The editor shows them by default. Press W or use Settings → General → Inline controls to hide or show them. They never change the sound, so use them where they help someone play with the song:
 
 - `slider(value, min, max, step)` in place of a number, e.g. `.lpf(slider(800, 200, 3000, 10))`, draws a fader beside that line. Dragging it changes the sound at once and writes the new value back into the code. With widgets off it's just the number.
 - `._pianoroll({cycles: 4, fold: 1})` draws a piano roll of the pattern it's called on under the code, in the track's colour. `._punchcard()` is the same with outlined notes. `._scope({height: 60})` and `._spectrum()` draw the track's waveform and spectrum.
-- The forms without the underscore (`.pianoroll()`, `.scope()`, `.spiral()`...) are accepted and draw nothing.
+- Use `.pianoroll()`, `.scope()` or `.spiral()` for the live canvas. Open Visuals with V and select Strudel to project it. For WebGL patterns read `studio.describe('initHydra')` and `studio.describe('H')`. Put `await initHydra()` in the header. The video exporter has its own visual selection.
 
 Keep widgets few: one or two on the tracks worth tweaking, not on every line.
 

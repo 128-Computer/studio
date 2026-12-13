@@ -4,6 +4,45 @@ Use a plugin to change a pattern or synthesize sound. Use a pack to group record
 
 Both directories use the published IDs in `catalog.json`. The plugin page gets controls and examples from its manifest. To include a static preview, save a WebP screenshot of the rack face at `public/plugin-faces/<id>.webp`, then run `pnpm images` to write its right-sized copies. Update both when the face changes. Sound previews use the pack’s own sample map and load only when played.
 
+## Strudel instruments, devices and visuals
+
+For an agent, start with `await studio.ready()`. Use `studio.methods("filter")`, `studio.describe("lpf")` and `studio.instruments("electric guitar")` for available calls. `await studio.preview(key)` renders a WAV without changing the draft. Check `studio.capabilities()` for loaded banks, approved folder plugins and live device status. The static reference at `/strudel-reference.json` comes from installed package docs. Folder agents can append `capabilities` to `.128/commands.jsonl` and read `commands.recent` in `.128/studio.json`.
+
+In Sounds, choose General MIDI or VCSL and select an instrument for credits, its exact call and a preview. Choose a General MIDI preset before using Add track or copying the code. The selected preset travels with the call. Samples need a network connection on first use. The same player handles preview, playback and audio in WAV, MP3 and video exports.
+
+```javascript
+guitar: note("d2 f2 [a2 c3] d3").s("gm_electric_guitar_clean").n(0).pianoroll()
+harp: note("d4 a4").s("harp").bank("vcsl")._spiral()
+```
+
+Use Code for the main drawing. Authored inline widgets appear by default unless previously hidden. Press W to toggle them. Place the caret inside a call to see a hint and press F1 or select the hint for examples and parameters. Open Visuals with V and select Strudel to project the drawing. For Hydra, put `await initHydra()` followed by `osc(10, .2, .5).rotate(.5).out()` in the song header. This loads the local WebGL synth on demand. Use `H(sine)` for pattern modulation. The studio controls the canvas and clock. Pass `detectAudio:true` to read the master spectrum as `a.fft` without microphone access. With `feedStrudel:1`, `src(s0)` reads the native drawings. Video exports use the visual selected in the export sheet.
+
+In your own studio, open Settings → Devices. Click Enable MIDI and choose input and output ports. These routes last for this tab. Only select devices you want the running song to access. Input and external routes are live only. Rendered audio uses zero for incoming CC and skips MIDI and OSC output tracks.
+
+```javascript
+const cc = await midin()
+const keys = await midikeys()
+lead: keys(.125).s('sawtooth').lpf(cc(1).range(300, 4000))
+hardware: note("a3 c4").midichan(2).ccn(74).ccv(.5).midi()
+```
+
+The keyboard duration is in cycles. CC values run from 0 to 1. Output supports notes, channel, program change, CC, pitch bend, channel pressure, NRPN, clock and transport commands. Use `midimaps` to map controls. SysEx requires separate permission and port reselection. Use All notes off to clear queued events. For OSC, run a trusted [Strudel bridge](https://strudel.cc/learn/input-output/) on localhost port 8080, then click Connect OSC. Append `.osc()` to a pattern to send timestamped `/dirt/play` events. The static site runs no UDP service.
+
+Gamepads and motion are opt-in. Use `gamepad(0).x1` for a centered 0–1 control, `tglA` for a toggle, or `gravityY` for device tilt. `enableMotion()` reports the current setting. MQTT uses one WebSocket broker and publish topic selected in Settings. Use `.mqtt()` for that route. The broker URL, credentials and client ID belong in Settings. Only secure WebSockets or loopback sockets are accepted. Pause or stop clears scheduled messages.
+
+Uzu, mridangam and wavetable samples are fetched on demand. Select Uzu explicitly with `s("bd rim oh").bank("uzu")`. Existing bare sample names retain their original registrations. Drum aliases include `TR909` and `TR707`. Use `studio.instruments("wavetable")` for the active tables.
+
+## Optional Strudel languages
+
+Use a Mondo template in a labelled track, or wrap a full Mondo score in a `mondolang` template. Nonstandard scales use the upstream xen package. Both load on demand.
+
+```javascript
+hats: mondo`s hh*8`
+bell: i("0 2 4").xen("19edo").s("sine")
+```
+
+For Csound, read `studio.describe("csound").example` or run `describe csound` in the command panel. Load an inline orchestra with the `loadCsound` template or call `await loadOrc(url)` with a trusted orchestra. Csound 7 runs in a worker fetched from jsDelivr with a pinned SHA-384 digest. Each note is rendered to stereo PCM before entering the mixer, including in offline renders. There is no direct route to speakers. Use self-contained notes up to 60 seconds. Csound instruments that require continuous global state, persistent buses, real-time inputs or external files are outside this integration. Cache misses can introduce latency on first playback.
+
 ## A gain control in two files
 
 Create `plugins/quiet/plugin.json` in a connected folder or in a trusted checkout. The directory and id must agree. The parameter names also appear in the editor.
@@ -146,6 +185,6 @@ The scanner makes a sound per directory and sorts the variants by filename. Loos
 {"_base":"/packs/pocket-kit/","tap":["tap/01.flac","tap/02.flac"]}
 ```
 
-Add `// @uses pocket-kit` above the first statement, then write `beat: s("tap:0 tap:1").bank("pocket_kit")`. For explicit loading, use `await pack('pocket-kit')`. The bank converts dashes to underscores. The index shortens a shared two-letter prefix such as `rt` in `rtStep`. Copy the exact call from `/sounds.txt` when in doubt.
+Add `// @uses pocket-kit` above the first statement, then write `beat: s("tap:0 tap:1").bank("pocket_kit")`. For explicit loading, use `await pack('pocket-kit')`. An optional `local` pack id selects an alternate session on the development server when available, for example `await pack('birdstrike-196', {local: 'birdstrike-local'})`. Static builds use only the first id. The bank converts dashes to underscores. The index shortens a shared two-letter prefix such as `rt` in `rtStep`. Copy the exact call from `/sounds.txt` when in doubt.
 
 For distribution, check recording rights, specify the licence and credit, update `SOURCES.md`, set `private` to `false` and add the pack id to `catalog.json`. Confirm all intended audio is tracked. Run `pnpm run ci` and verify the source archive includes the files. New songs need their own catalog entry.

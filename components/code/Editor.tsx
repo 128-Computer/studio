@@ -1,10 +1,10 @@
 'use client'
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
 import {toast} from 'sonner'
-import {tokenize, nudgeNumber, transposeNote} from '../../lib/song/tokenize'
+import {callAt, tokenize, nudgeNumber, transposeNote} from '../../lib/song/tokenize'
 import {registerEditor, resetEditor} from '../../lib/editor/highlight'
 import {lineStarts, lineAt, pointAt, offsetAt} from '../../lib/editor/codeGeom'
-import {completionsAt, dropSound} from '../../lib/editor/codeAssist'
+import {completionsAt, dropSound, loadReference, methodHelp} from '../../lib/editor/codeAssist'
 import {isSoundDrag, readSoundDrag} from '../../lib/extensions/sounds'
 import {playTrack, playSelection, stopAll, usePlayBlock} from '../../lib/audio/playBlock'
 import * as engine from '../../lib/audio/engine'
@@ -32,6 +32,19 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
   const [, setGeom] = useState(0)
   const [sel, setSel] = useState({a: 0, b: 0})
   const [focused, setFocused] = useState(false)
+  const [ready, setReady] = useState(false)
+  const help = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    if (!focused) return
+    loadReference().then(() => {
+      setReady(true)
+      setComp(current => {
+        if (current?.kind !== 'fn' || !area.current) return current
+        const next = completionsAt(area.current.value, area.current.selectionStart)
+        return next ? {...next, active: 0} : current
+      })
+    })
+  }, [focused])
   const [comp, setComp] = useState(null)
   const [dropAt, setDropAt] = useState(null)
   const playing = usePlayBlock()
@@ -131,8 +144,17 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
     if (!c || !item) return
     const next = value.slice(0, c.from) + item.insert + value.slice(c.to)
     const caret = c.from + (item.caret ?? item.insert.length)
+    setSel({a: caret, b: caret})
     onChange(next)
-    requestAnimationFrame(() => { const el = area.current; if (el) el.selectionStart = el.selectionEnd = caret })
+    requestAnimationFrame(() => {
+      const el = area.current
+      if (!el) return
+      el.selectionStart = el.selectionEnd = caret
+      // A plugin's defaults can extend beyond the horizontally scrolling editor.
+      const body = layer.current.parentElement
+      const point = pointAt(entry.current, caret)
+      if (point) body.scrollLeft = Math.max(body.scrollLeft, point.x - body.clientWidth + 40)
+    })
   }
 
   function keyDown(e) {
@@ -144,6 +166,12 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setComp(null); return }
       if (e.key === ' ' && e.altKey) { e.preventDefault(); audition(comp.items[comp.active]); return }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || mod) setComp(null)
+    }
+    if (e.key === 'F1' && help.current) {
+      e.preventDefault()
+      help.current.open = !help.current.open
+      if (help.current.open) help.current.scrollIntoView({block: 'nearest'})
+      return
     }
     // Leave text entry so the next Space controls the transport.
     if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
@@ -185,7 +213,10 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
 
   const blurTimer = useRef(0)
   function focus(e) { clearTimeout(blurTimer.current); setFocused(true); onFocus?.(e) }
-  function blur() { blurTimer.current = window.setTimeout(() => { setFocused(false); setComp(null) }, 200) }
+  function blur(e) {
+    if (e.relatedTarget === area.current || help.current?.contains(e.relatedTarget)) return
+    blurTimer.current = window.setTimeout(() => { setFocused(false); setComp(null) }, 200)
+  }
 
   // A sound dragged from the sound browser lands at the drop point.
   function layerPoint(e) {
@@ -215,6 +246,8 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
 
   const m = entry.current.m
   const caretLine = entry.current.lines && m ? lineAt(entry.current.lines, Math.min(sel.b, value.length)) : -1
+  const call = useMemo(() => focused && sel.a === sel.b && !comp ? callAt(value, sel.b) : '', [focused, sel, comp, value])
+  const doc = ready && methodHelp(call)
   const pv = playing.preview
   const previewHere = pv && pv.at >= base && pv.end <= base + value.length
   const selPoint = focused && selected.trim() && !comp ? asidePoint(entry.current, sel.a, sel.b) : null
@@ -243,6 +276,22 @@ export default function Editor({value, onChange, onRun, onLive, base = 0, live =
           onPointerDown={e => { e.preventDefault(); e.stopPropagation() }} onClick={() => playSel()} aria-label="Play selection">
           <i className="tri" aria-hidden="true"/><span className="touchOnly">Play</span><kbd>⌥↵</kbd></button>}
     </div></div>
+    {doc && <details className="callHelp" aria-label={doc.name + " help"} key={doc.name} ref={help} onBlur={blur}
+      onFocus={() => clearTimeout(blurTimer.current)} onKeyDown={e => {
+        if (e.key === 'Escape') { e.stopPropagation(); help.current.open = false; area.current.focus() }
+      }}>
+      <summary title="Show method help (F1)" onPointerDown={e => e.preventDefault()}>
+        <code>{doc.name}()</code>
+        <span>{doc.description.split(/(?<=\.)\s/)[0]}</span>
+        {doc.role && <small>{doc.role}</small>}
+        {doc.liveOnly && <small>Live only</small>}
+      </summary>
+      <div>
+        <p>{doc.description}</p>
+        {doc.example && <code>{doc.example}</code>}
+        {doc.params.length > 0 && <ul>{doc.params.map((param, i) => <li key={i}>{param}</li>)}</ul>}
+      </div>
+    </details>}
     {showWidgets && <BlockWidgets widgets={widgets} value={value} base={base} track={track} firstLine={firstLine}/>}
     {comp && m && <Completions comp={comp} at={pointAt(entry.current, comp.from)} layer={layer.current} lh={m.lh}
       onPick={accept} onHover={i => setComp(c => c && {...c, active: i})}/>}
@@ -277,7 +326,7 @@ function Completions({comp, at, layer, lh, onPick, onHover}) {
   const r = layer.getBoundingClientRect()
   const left = Math.min(innerWidth - 268, Math.max(8, r.left + at.x - 8))
   const below = r.top + at.y + lh + 2
-  const style = below + 240 > innerHeight ? {left, bottom: innerHeight - (r.top + at.y) + 2} : {left, top: below}
+  const style = below + 320 > innerHeight && below > innerHeight / 2 ? {left, bottom: innerHeight - (r.top + at.y) + 2} : {left, top: below}
   return <div className="completions" role="listbox" aria-label="Completions" style={style} onPointerDown={e => e.preventDefault()}>
     {comp.items.map((it, i) => <div key={it.label} role="option" aria-selected={i === comp.active} className={i === comp.active ? 'on' : ''}
       onPointerEnter={() => onHover(i)} onClick={() => onPick(it)}>
@@ -286,6 +335,7 @@ function Completions({comp, at, layer, lh, onPick, onHover}) {
       {it.row && <button type="button" className="listen" aria-label={'Listen to ' + it.label} tabIndex={-1}
         onClick={e => { e.stopPropagation(); audition(it) }}><i className="tri" aria-hidden="true"/></button>}
     </div>)}
+    {comp.items[comp.active]?.help && <div className="methodHelp">{comp.items[comp.active].help}</div>}
     <footer>{comp.kind === 'fn' ? '⇥ insert' : '⇥ insert · ⌥Space listen'} · esc</footer>
   </div>
 }

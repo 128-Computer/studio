@@ -2,26 +2,11 @@
 import {chromium} from 'playwright-core'
 import {readProject} from '../lib/storage/project.ts'
 import {decodeShare} from '../lib/shareCodec.ts'
-import {createServer} from 'node:http'
+import {root, server, url} from './smoke-server.mjs'
 import {readFile} from 'node:fs/promises'
-import {resolve, extname, sep} from 'node:path'
+import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 
-const root = resolve('out')
-const types = {'.png': 'image/png', '.md': 'text/markdown', '.zip': 'application/zip', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.html': 'text/html', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.wav': 'audio/wav', '.flac': 'audio/flac'}
-const server = createServer(async (req, res) => {
-  try {
-    const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
-    let file = resolve(root, '.' + (path === '/' || /^\/(my|folder)\/[^/]+$/.test(path) ? '/index.html' : path))
-    if (!file.startsWith(root + sep)) throw new Error()
-    if (!extname(file)) file += '.html'
-    const body = await readFile(file)
-    res.writeHead(200, {'content-type': types[extname(file)] ?? 'application/octet-stream'})
-    res.end(body)
-  } catch { res.writeHead(404); res.end() }
-})
-await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-const url = 'http://127.0.0.1:' + server.address().port
 let browser
 try {
   browser = await chromium.launch({channel: 'chrome', args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required']})
@@ -29,20 +14,23 @@ try {
   const page = await context.newPage()
   page.setDefaultTimeout(25000)
   // Remote community sample indexes change independently. Use local packs and synths.
+  await context.route('https://strudel.b-cdn.net/**', route => route.fulfill({json: {}, headers: {'access-control-allow-origin': '*'}}))
   await context.route('https://raw.githubusercontent.com/**', route => route.fulfill({json: {}, headers: {'access-control-allow-origin': '*'}}))
   await page.addInitScript(() => {
     window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('Agent', {create: true})
   })
+  // Account events use an optional server function outside the static export.
+  await context.route(url + '/api/account/event', route => route.fulfill({status: 204}))
   const errors = [], requests = []
   page.on('console', m => { if (m.type() === 'error') console.log(m.text().slice(0, 1500)) })
   page.on('pageerror', err => { errors.push(err.message); console.error(err.message) })
   page.on('request', r => {
-    if (r.url().startsWith(url)) requests.push(new URL(r.url()).pathname)
+    if (r.url().startsWith(url) && r.url() !== url + '/api/account/event') requests.push(new URL(r.url()).pathname)
   })
   page.on('response', r => {
     if (!r.url().startsWith(url)) return
     const path = new URL(r.url()).pathname
-    if (r.status() >= 400) errors.push(path + ' ' + r.status())
+    if (r.status() >= 400) { errors.push(path + ' ' + r.status()); console.error(path, r.status()) }
   })
   const visit = async path => {
     const response = await page.goto(url + path)
@@ -120,6 +108,8 @@ try {
   assert.equal(await tableNames.count(), 1)
   await personalTable.getByLabel('Play Preview one', {exact: true}).click()
   await personalTable.getByLabel('Pause Preview one', {exact: true}).waitFor()
+  // The pagination fixtures below expect newest first. The grid shares this sort.
+  await personalTable.getByRole('button', {name: 'Date Modified', exact: true}).click()
   await gridMode.click()
   await page.locator('.songCardPlay[aria-label="Pause Preview one"]').waitFor()
   await page.locator('.nowPlaying [aria-label="Stop"]').click()
@@ -666,6 +656,9 @@ try {
   assert.equal(await page.locator('.nativeRow').count(), await page.evaluate(() => studio.effects().length))
   console.log('Plugin count', await page.locator('.pluginRow').count())
   await click('Plugins')
+  // Keep both scroll directions testable even when the current demo fits in one screen.
+  await page.evaluate(() => studio.create('// @title Scroll test\n// @bars 160\nsetcpm(60)\nlead: note("c3").s("sine")'))
+  await page.waitForFunction(() => document.querySelector('.arrange')?.scrollWidth > innerWidth)
   await click('Play')
   await page.getByRole('button', {name: 'Pause', exact: true}).first().waitFor()
   await page.evaluate(() => { studio.seek(2); studio.seek(6); studio.seek(3) })
@@ -698,10 +691,17 @@ try {
     const loaded = await page.evaluate(id => studio.open(id), song.slug)
     assert.equal(loaded.slug, song.slug)
     assert.equal(loaded.title, song.title)
-    assert.ok(loaded.tracks.length > 0)
+    // The starter template is intentionally empty. Check each public score against its catalog.
+    assert.equal(loaded.tracks.length, song.facts.tracks.length, song.slug)
     await page.waitForFunction(() => !document.body.innerText.includes('Loading sounds…'))
     const current = await page.evaluate(() => studio.song())
-    assert.equal(current.error, null, song.slug + ' failed: ' + current.error)
+    // Report catalog errors with the other browser errors after exercising the
+    // remaining workflows. A broken demo must still fail the smoke run.
+    if (current.error) {
+      errors.push(song.slug + ' failed: ' + current.error)
+      console.error(errors.at(-1))
+      continue
+    }
     console.log('Opened', song.slug, loaded.tracks.length, 'tracks')
   }
   // Keep the automation check independent of the current demo selection.
@@ -1002,7 +1002,18 @@ try {
   assert.equal(await connection.getByRole('checkbox', {name: 'Create AGENTS.md'}).isChecked(), false)
   await connection.getByRole('button', {name: 'Connect folder'}).click()
   await page.waitForFunction(() => studio.list().some(s => s.slug === 'fs:folder-test'))
+  await click('Plugins')
+  const folderPlugin = page.locator('.pluginsPanel .folderPlugins .pluginRow').filter({hasText: 'Quiet'})
+  await folderPlugin.getByText('Needs approval').waitFor()
+  await page.evaluate(() => studio.ready())
+  assert.equal(await page.evaluate(() => studio.describe('quiet')), null)
+  assert.equal(await folderPlugin.getAttribute('draggable'), 'false')
   await page.getByRole('button', {name: 'Enable', exact: true}).click()
+  await folderPlugin.getByText('.quiet(.12)', {exact: true}).waitFor()
+  assert.equal(await page.evaluate(() => studio.describe('quiet')?.uses), '// @uses quiet')
+  assert.equal(await page.evaluate(async () => JSON.parse(await studio.docs('plugin:quiet')).id), 'quiet')
+  assert.equal(await folderPlugin.getAttribute('draggable'), 'true')
+  await click('Close plugins')
   await page.evaluate(() => studio.open('fs:folder-test'))
   await mockClipboard()
   await click('Connect your agent')
@@ -1012,6 +1023,19 @@ try {
   await page.keyboard.press('Escape')
   await agentDialog.waitFor({state: 'detached'})
   assert.match(new URL(page.url()).pathname, /^\/local\/[\w-]+\/folder-test$/)
+  // Opening the editor can finish before the folder agent sees its first snapshot.
+  await page.waitForFunction(async () => {
+    const dir = await (await window.showDirectoryPicker()).getDirectoryHandle('.128')
+    try {
+      const snapshot = await (await dir.getFileHandle('studio.json')).getFile()
+      if (!snapshot.size) return false
+      const state = JSON.parse(await snapshot.text())
+      return state.source === 'folder' && state.song === 'folder-test'
+    } catch (e) {
+      if (e.name === 'NotFoundError' || e.name === 'NotReadableError') return false
+      throw e
+    }
+  })
   await page.evaluate(async () => {
     const meta = await (await window.showDirectoryPicker()).getDirectoryHandle('.128')
     const stream = await (await meta.getFileHandle('commands.jsonl', {create:true})).createWritable()

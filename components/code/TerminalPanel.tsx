@@ -1,6 +1,7 @@
 'use client'
 import {useEffect, useRef, useState} from 'react'
 import * as engine from '../../lib/audio/engine'
+import {lookup, lookupCommands} from '../../lib/strudelReference'
 import Icon from '../Icon'
 import {Button, IconButton} from '../ui'
 
@@ -13,6 +14,10 @@ const HELP = `Commands
   solo|mute|unmute <track>     mixer, e.g. solo kick
   reset                        clear solo and mute
   tracks                       list tracks
+  capabilities · docs strudel  runtime and reference links
+  methods <query>              search Strudel and plugin functions
+  describe <name>              read parameters and an example
+  instruments <query>          search sounds and see exact calls
   analyze [from to] [tracks]   check the score, e.g. analyze 1 8 kick bass
   conflicts [from to]          likely masking and drum smears, ranked
   check <id>                   render that finding's stems and measure them
@@ -21,8 +26,7 @@ const HELP = `Commands
   clear                        clear this log`
 
 // A small command line for driving the studio by keyboard, shown as a panel
-// at the bottom of the Code view (⌘4). The same commands are the shape of a
-// future agent API.
+// at the bottom of the Code view (⌘4). Discovery is shared with folder agents.
 export default function TerminalPanel({code, api, onClose, focusKey}) {
   const [log, setLog] = useState([{kind: 'out', text: `${api.meta.title} · ${api.tracks.length} tracks · ${api.meta.bars} bars. Type help for commands.`}])
   const [input, setInput] = useState('')
@@ -38,6 +42,12 @@ export default function TerminalPanel({code, api, onClose, focusKey}) {
   async function exec(line) {
     const [cmd, ...rest] = line.trim().split(/\s+/)
     const arg = rest.join(' ')
+    if (lookupCommands.includes(cmd.toLowerCase())) {
+      const r = await lookup(window.studio, cmd.toLowerCase(), arg)
+      if (r.items) return print([r.items.length + ' of ' + r.total, ...r.items.map(item =>
+        [item.uses, item.call ?? item.name, item.description ?? item.source].filter(Boolean).join(' · '))].join('\n'))
+      return print(r.name ? [r.uses, r.name + '(' + r.params.join(', ') + ')', r.description, r.example].filter(Boolean).join('\n') : JSON.stringify(r, null, 2))
+    }
     switch ((cmd ?? '').toLowerCase()) {
       case '': return
       case 'help': case '?': return print(HELP)

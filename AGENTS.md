@@ -2,6 +2,8 @@
 
 For music tasks, read [the agent contract](lib/agent-guide.md) and [song format](songs/README.md). Preserve existing drafts, track labels and credits. Use `pnpm render <slug> --from 1 --to 2` or `await studio.listen()` for a silent check. Only play through speakers on request. Call `window.studio.help()` in a studio tab for browser tools.
 
+For runtime discovery, start with `await studio.ready()`, `studio.capabilities()`, `studio.describe('lpf')` and `studio.instruments('electric guitar')`. Keep the browser and connected folder examples in `lib/agent-guide.md` aligned. After editing the public skills, run `python3 scripts/package-skills.py`. Run `pnpm gate` and `pnpm smoke:discovery` to verify the exported guides and agent workflow. Run `pnpm smoke:devices` for simulated routing and `pnpm smoke:upstream` for the online compatibility suite. Review changed upstream examples before updating their fingerprints.
+
 For sampled drums and rolls, follow [the drum cue guide](songs/README.md#give-the-drummer-the-right-hits). Run `pnpm render <slug> --drums` or check `(await studio.listen()).drums`. Compare the busiest fill with the scheduled cues before handing it off.
 
 For application work, read [architecture](docs/ARCHITECTURE.md) and [extensions](docs/EXTENSIONS.md). Use the pinned pnpm version and frozen lockfile. Run `pnpm check` for types and tests and `pnpm gate` before a release: it also builds and inspects the export. `pnpm smoke` clicks through the studio in Chrome; it is advisory and does not block a release. Treat songs and plugins as executable code. Keep personal recordings and local drafts out of distribution.

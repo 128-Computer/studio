@@ -10,6 +10,8 @@
 
 export const SOUND_MIME = 'text/x-128-sound'
 
+import {presetCall} from '../song/soundEdits'
+import {GM, VCSL, REPL_BANKS} from './packs'
 import {runtime as G} from '../audio/hot'
 const listeners = new Set<() => void>()
 let cachedMap: object | undefined
@@ -42,14 +44,18 @@ const guessRole = name => /bd|kick/.test(name) ? 'kick' : /sd|snare/.test(name) 
 // Every sound as {id, name, bank, call, kind, group, source, role, seconds,
 // variants, pitched, pack, license, key}. `key` is what superdough plays.
 export function getSoundIndex() {
-  const map: Record<string, {data?: {samples?: object, tag?: string, type?: string}}> = G.webaudio?.soundMap?.get() ?? {}
+  const map: Record<string, {data?: {samples?: object, tables?: string[], fonts?: string[], tag?: string, type?: string}}> = G.webaudio?.soundMap?.get() ?? {}
   const key = Object.keys(map).length + ':' + (manifest ? 'm' : '') + ':' + (G.userSounds?.version ?? 0)
   if (cache && map === cachedMap && key === cacheKey) return cache
   const rows = [], taken = new Set()
   for (const p of manifest?.packs ?? []) for (const s of p.sounds) {
     const k = `${p.bank}_${s.short}`.toLowerCase()
-    taken.add(k); taken.add(s.name.toLowerCase())
-    rows.push({id: 'p/' + k, name: s.short, bank: p.bank, call: s.call, group: 'pack', source: p.name, pack: p.id, role: s.role, kind: KIND[s.role] ?? 'fx', seconds: s.seconds, variants: s.variants, pitched: !!s.notes, license: licence(p.spdx), credit: p.credit, url: s.source, unlicensed: unlicensed(p.spdx), tags: s.tags, key: k})
+    taken.add(k)
+    // Only hide a legacy pack alias while it replaces the original sound.
+    // For example studio_bank_pulse is a vocal, while pulse is a synth.
+    const alias = s.name.toLowerCase()
+    if (map[k] && map[alias] !== G.baseSounds?.[alias]) taken.add(alias)
+    rows.push({id: 'p/' + k, name: s.short, bank: p.bank, call: s.call, group: 'pack', source: p.name, pack: p.id, role: s.role, kind: KIND[s.role] ?? 'fx', seconds: s.seconds, variants: s.variants, pitched: !!s.notes, license: s.license || p.license || licence(p.spdx), credit: s.credit || p.credit, url: s.source, unlicensed: unlicensed(s.license || p.spdx), tags: s.tags, key: k})
   }
   for (const [sid, src] of sources) for (const s of src.sounds) {
     const k = (s.key ?? (s.bank ? `${s.bank}_${s.name}` : s.name)).toLowerCase()
@@ -63,7 +69,29 @@ export function getSoundIndex() {
     const d = v?.data ?? {}
     const variants = Array.isArray(d.samples) ? d.samples.length : d.samples ? Object.keys(d.samples).length : 1
     const pitched = !!d.samples && !Array.isArray(d.samples)
-    if (d.tag === 'user') {
+    if (d.type === 'soundfont' && d.fonts) {
+      rows.push({id: 'gm/' + k, name: k, key: k, call: `note("c4").s("${k}")`, group: GM.id, source: GM.name,
+        credit: GM.credit + ' · ' + d.fonts.join(', '), license: GM.license, url: GM.url,
+        role: 'pitched', kind: 'melodic', pitched: true, variants: d.fonts.length, presets: d.fonts})
+    } else if (d.tag === 'vcsl') {
+      if (!k.startsWith('vcsl_')) continue
+      const name = k.slice(5)
+      const role = pitched ? 'pitched' : guessRole(name)
+      rows.push({id: 'v/' + k, name, bank: 'vcsl', key: k, call: (pitched ? 'note("c4").' : '') + `s("${name}").bank("vcsl")`,
+        group: VCSL.id, source: VCSL.name, credit: VCSL.credit, license: VCSL.license, url: VCSL.url,
+        kind: KIND[role] ?? 'drums', role, pitched, variants})
+    } else if (d.tag === 'uzu' || d.tag === 'mridangam' || d.type === 'wavetable') {
+      const wave = d.type === 'wavetable'
+      const pack = REPL_BANKS.find(p => p.id === (wave ? 'wavetable' : d.tag))
+      const bank = !wave && k.startsWith(pack.id + '_') ? pack.id : undefined
+      const name = bank ? k.slice(bank.length + 1) : k
+      const role = wave ? 'pitched' : guessRole(name)
+      const stock = !wave || G.baseSounds?.[k] === v || d.tag === 'wavetable'
+      rows.push({id: 'r/' + k, key: k, name, bank, role, pitched: wave, variants: d.tables?.length ?? variants,
+        group: pack.id, source: stock ? pack.name : 'Song wavetable', kind: wave ? 'melodic' : 'drums',
+        ...(stock ? {credit: pack.credit, license: pack.license, url: pack.url} : {}),
+        call: (wave ? 'note("c3").' : '') + 's("' + name + '")' + (bank ? '.bank("' + bank + '")' : '')})
+    } else if (d.tag === 'user') {
       if (!k.includes('_')) continue
       const i = k.indexOf('_'), bank = k.slice(0, i), name = k.slice(i + 1)
       rows.push({id: 'u/' + k, name, bank, call: `s("${name}").bank("${bank}")`, group: 'yours', source: 'Yours · ' + bank, role: guessRole(name), kind: 'yours', variants, key: k})
@@ -82,8 +110,9 @@ export function getSoundIndex() {
   return rows
 }
 
-export function soundPayload(row) {
-  return {name: row.name, bank: row.bank ?? null, call: row.call, kind: row.kind, pack: row.pack ?? null, key: row.key, role: row.role, group: row.group}
+export function soundPayload(row, variant = 0) {
+  const preset = row.group === 'gm' && Number.isInteger(variant) && variant >= 0 && variant < row.variants ? variant : undefined
+  return {name: row.name, bank: row.bank ?? null, preset, call: row.call + presetCall({name: row.name, group: row.group, preset}), kind: row.kind, pack: row.pack ?? null, key: row.key, role: row.role, group: row.group}
 }
 
 export function readSoundDrag(dt) {
@@ -91,7 +120,8 @@ export function readSoundDrag(dt) {
     const data = JSON.parse(dt.getData(SOUND_MIME))
     const valid = (v: unknown) => typeof v === 'string' && /^[a-z0-9_.-]+$/i.test(v)
     if (!valid(data.name) || (data.bank != null && !valid(data.bank)) || (data.pack != null && !valid(data.pack))) return null
-    return getSoundIndex().map(soundPayload).find(row => row.name === data.name && row.bank === data.bank && row.pack === data.pack) ?? null
+    const row = getSoundIndex().find(r => r.name === data.name && (r.bank ?? null) === data.bank && (r.pack ?? null) === data.pack)
+    return row ? soundPayload(row, data.preset) : null
   } catch { return null }
 }
 export const isSoundDrag = dt => !!dt && [...(dt.types ?? [])].includes(SOUND_MIME)

@@ -49,7 +49,18 @@
 .dockToggles .iconButton[data-selected] { background: var(--fill-2); color: var(--accent-text); }
 .settings { width: min(560px, calc(100vw - 32px)); max-height: min(720px, calc(100dvh - 48px)); overflow: auto; }
 .settings h2 { margin: 0; }
-.settings .setLead { margin: 2px 0 14px; color: var(--label-2); font-size: 12.5px; }
+.settings .sheetDialog { display: flex; flex-direction: column; max-height: min(678px, calc(100dvh - 92px)); }
+.settingsNav { margin-top: 12px; flex: none; }
+.settingsNav button { flex: 1; justify-content: center; padding-inline: 4px; }
+.settingsContent { min-height: 0; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; padding: 0 3px 3px; margin: 0 -3px; }
+.settings .setRow b { font-size: 13px; font-weight: 500; }
+.settings .setRow small { line-height: 1.4; }
+.settings .setRow > button, .setActions button { white-space: nowrap; flex: none; }
+@media (max-width: 480px) {
+  .settings .setRow { gap: 8px; }
+  .settings .setRow .segmented button { padding: 0 6px; }
+  .settings .sheetDialog { max-height: calc(85dvh - 48px - env(safe-area-inset-bottom)); }
+}
 .settings section { margin-top: 16px; }
 .settings h3 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--label-2); }
 .setRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: .5px solid var(--sep); }
@@ -58,15 +69,22 @@
 .setActions { display: flex; gap: 6px; flex: none; }
 .setNote { color: var(--label-2); font-size: 12.5px; margin: 6px 0; }
 .setSwitch { appearance: none; flex: none; width: 34px; height: 20px; border-radius: 10px; background: var(--fill-2); position: relative; cursor: pointer; transition: background .15s; }
-.setSeg { display: inline-flex; flex: none; padding: 2px; gap: 2px; border-radius: 7px; background: var(--fill-2); }
-.setSeg label { position: relative; cursor: pointer; }
-.setSeg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.setSeg span { display: block; padding: 3px 12px; border-radius: 5px; font-size: 12px; color: var(--label-2); }
-.setSeg input:checked + span { background: var(--selected-segment); color: var(--label); box-shadow: var(--control-edge); }
-.setSeg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
 .setSwitch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .setSwitch:checked { background: var(--accent); }
 .setSwitch:checked::after { transform: translateX(14px); }
+.liveRoutes summary { font-size: 13px; font-weight: 500; cursor: pointer; padding: 10px 0; }
+.liveRoutes summary small { font-weight: 400; color: var(--label-2); margin-left: 4px; }
+.liveRoutes summary:hover, .liveRoutes summary::marker { color: var(--accent-text); }
+.liveRoutes details { border-bottom: .5px solid var(--sep); }
+.liveRoutes details[open] { padding-bottom: 8px; }
+.liveRoutes details .setRow:last-child, .liveRoutes details details { border: 0; }
+.liveRoutes code { user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+.liveRoutes [role="alert"] { color: var(--red); overflow-wrap: anywhere; }
+.liveRoutes select { max-width: 60%; }
+.liveRoutes .setRow small { overflow-wrap: anywhere; }
+.mqttFields { font-size: 13px; }
+.mqttFields label { display: grid; grid-template-columns: 105px minmax(0, 1fr); align-items: center; margin: 8px 0; }
+.mqttFields input { min-width: 0; font: inherit; color: inherit; padding: 5px; border: 1px solid var(--sep); background: transparent; border-radius: 5px; }
 .settings footer { display: flex; justify-content: flex-end; margin-top: 18px; }
 [data-reduce-motion] *, [data-reduce-motion] *::before, [data-reduce-motion] *::after { animation: none !important; transition: none !important; }
 .pluginsHint { margin: 0; padding: 8px 12px; font-size: 11.5px; color: var(--label-2); border-bottom: .5px solid var(--sep); }

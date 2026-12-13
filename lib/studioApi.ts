@@ -9,10 +9,10 @@ import {musicMath} from './song/scoreAnalysis'
 import type {ReportOptions} from './audio/scoreReport'
 import * as engine from './audio/engine'
 import {songUrl} from './songUrl'
+import {availablePlugins, makeDiscovery} from './studioDiscovery'
 import {getSoundIndex} from './extensions/sounds'
-import {bundledPlugins} from './extensions/pluginCatalog'
 import catalog from '../catalog.json'
-import {pluginDocumentation} from './extensions/manifest'
+import {pluginDocumentation, pluginMethods} from './extensions/manifest'
 import {pluginCall} from './extensions/pluginEdits'
 import type {Song} from './contracts'
 import {NATIVE_EFFECTS} from './extensions/nativeEffects'
@@ -65,6 +65,15 @@ Songs are Strudel code. Read the contract first: await studio.docs() (or ${typeo
                                   peakDb, clipped, rmsDbPerBar and silentBars measure output after mastering.
                                   Includes drums.tracks and drums.flags for the animated drummer.
   await studio.audio('mp3'|'wav', {from, to, tracks}?) → rendered audio as a Blob, MP3 by default; bars (one-based, inclusive) and track labels render as wav
+  await studio.ready()          → wait for Strudel and sample indexes before discovery. No playback or device requests.
+  studio.capabilities()         → versions, counts by source, live routing status, visuals, limitations, links and folder commands
+  studio.describe('csound')     → example for a worker-rendered instrument. Also 'mondo', 'xen', 'gamepad', 'gravityY', 'midimaps', 'mqtt', 'initHydra'
+  Live device access belongs to the person in Settings. Check capabilities().inputs, .midi, .osc and .mqtt before using routes.
+  studio.methods('filter')      → runtime methods, controls, globals and plugins by name, tag or description. Omit query for all.
+  studio.describe('lpf')        → one method with aliases, parameters and example where known, or null
+  studio.instruments('electric guitar') → exact keys, calls, @uses, credits, registration and GM presets. Omit query for all.
+  await studio.preview(key, {note:60, variant:0}) → offline WAV Blob for a catalog key, no draft changes or speaker output
+  await studio.docs('strudel')  → JSON text of runtime capabilities and callable entries. Try 'strudel:lpf' for one.
   studio.effects()              → built-in Strudel effects with calls for this song
   studio.sounds(query?)         → sounds you can call with s("…"), with their bank and source
   await studio.freesound(query, {duration, license, tag, sort, page, pageSize}?) → Freesound search through
@@ -73,7 +82,7 @@ Songs are Strudel code. Read the contract first: await studio.docs() (or ${typeo
                                   duration and preview (the HQ MP3 on cdn.freesound.org). Nothing plays.
   await studio.addFreesound(id) → adds a credit comment and samples({fs_<name>: '<preview>'}) to the song's
                                   setup and returns {name, call, credit}. Then play it with s("fs_<name>").
-  studio.plugins()              → plugin calls, parameter help, tags, docsUrl and examples
+  studio.plugins()              → calls, instrument and effect method names, parameter help, tags, docsUrl and examples
   await studio.docs('plugin:sixty') → one plugin's manifest, examples and any bundled Markdown manual
   await studio.docs(topic?)     → the guide as text: 'all' (default), 'sounds', 'plugins', 'covers'
                                   or 'song' for the open library song's guide and original code
@@ -171,7 +180,9 @@ function makeStudio(get: () => StudioBridge) {
     return {evidence: 'render', from, to, tracks, variant: code !== current, ...compareStems(stems[0], stems[1], rate, tracks as [string, string]),
       scope: 'Rendered before the song master and limiter, each track alone over the same bars at its own gain. Voices that use random noise can differ between the two renders. These are measurements; hear the passage before judging, and compare any change at matched loudness.'}
   }
+  const discovery = makeDiscovery()
   const studio = {
+    ...discovery,
     analyze, math: musicMath, conflicts, checkConflict,
     drums: async (o?: ReportOptions) => (await analyze(o)).drums,
     collisions: async (o?: ReportOptions) => (await analyze(o)).collisions,
@@ -298,17 +309,32 @@ function makeStudio(get: () => StudioBridge) {
       let rows = []
       try { rows = getSoundIndex() } catch {}
       return rows.filter(r => !q || `${r.name} ${r.bank ?? ''} ${r.role ?? ''} ${r.source ?? ''}`.toLowerCase().includes(q)).slice(0, 200)
-        .map(r => ({call: r.call ?? `s("${r.name}")`, name: r.name, bank: r.bank, role: r.role, source: r.source}))
+        .map(r => ({call: r.call ?? `s("${r.name}")`, name: r.name, bank: r.bank, role: r.role, source: r.source, credit: r.credit, license: r.license, url: r.url}))
     },
-    plugins: () => bundledPlugins().map(m => {
+    plugins: () => availablePlugins().map(m => {
       return {id: m.id, name: m.name, description: m.description, tags: m.tags, docs: m.docs,
         ...pluginDocumentation(m, catalog.plugins.includes(m.id)), homepage: m.homepage,
+        instruments: pluginMethods(m, 'instrument'), effects: pluginMethods(m, 'effect'),
         calls: (m.provides?.functions ?? []).map(f => pluginCall(m, f)), sounds: m.provides?.sounds ?? [],
         params: m.params}
     }),
     docs: async (topic = 'all') => {
+      if (topic === 'strudel' || topic.startsWith('strudel:')) {
+        const capabilities = await discovery.ready()
+        if (topic === 'strudel') return JSON.stringify({capabilities, methods: discovery.methods()})
+        const entry = discovery.describe(topic.slice(8))
+        if (!entry) throw Error('Unknown Strudel method: ' + topic.slice(8))
+        return JSON.stringify(entry, null, 2)
+      }
       let path = '/llms-full.txt'
       if (topic === 'skills') path = '/SKILL.md'
+      if (topic.startsWith('plugin:')) {
+        const local = availablePlugins().find(m => m.id === topic.slice(7) && m.state === 'allowed')
+        if (local) {
+          const {folder, ...manifest} = local
+          return JSON.stringify(manifest, null, 2)
+        }
+      }
       if (['producer', 'reference', 'samples', 'arrangement', 'mix', 'mastering', 'listen'].includes(topic)) {
         path = '/skills/strudel-' + topic + '/SKILL.md'
       }

@@ -2,7 +2,8 @@
 import type {Track} from '../contracts'
 import {splitTracks, titleCase} from './parse.ts'
 
-export type SoundChoice = {name: string, bank?: string, role?: string, kind?: string, group?: string, pack?: string}
+export type SoundChoice = {name: string, bank?: string, role?: string, kind?: string, group?: string, pack?: string, preset?: number}
+export const presetCall = (s: SoundChoice) => s.group === 'gm' && s.preset != null && Number.isSafeInteger(s.preset) && s.preset > 0 ? '.n(' + s.preset + ')' : ''
 const STEPS = 16
 const DEFAULT: Record<string, number[]> = {kick: [0, 4, 8, 12], snare: [4, 12], clap: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], cymbal: [0], perc: [2, 6, 10, 14]}
 
@@ -34,8 +35,8 @@ export function addSoundTrack(code: string, sound: SoundChoice) {
   while (ids.has(id)) id = label(sound.name) + n++
   const on = DEFAULT[sound.role ?? ''] ?? (sound.kind === 'melodic' ? [0] : [0, 4, 8, 12])
   const bank = sound.bank ? `.bank("${sound.bank}")` : ''
-  const body = sound.kind === 'melodic' && sound.group === 'synth'
-    ? `note("${stepString('c3', on)}").s("${sound.name}")`
+  const body = sound.kind === 'melodic' && ['synth', 'gm', 'vcsl'].includes(sound.group ?? '')
+    ? `note("${stepString('c3', on)}").s("${sound.name}")${bank}${presetCall(sound)}`
     : `s("${stepString(sound.name, on)}")${bank}`
   const block = `// ${titleCase(id)}\n${id}: ${body}`
   return {code: withUses(code.trimEnd(), sound.pack) + '\n\n' + block + '\n', id}
@@ -55,6 +56,8 @@ export function swapTrackSound(code: string, track: Pick<Track, 'start' | 'end'>
   const inner = m[3].replace(new RegExp(`(^|[^\\w.])${old.replace(/\./g, '\\.')}(?![\\w.])`, 'g'), `$1${sound.name}`)
   const at = (m.index ?? 0) + m[1].length
   let next = text.slice(0, at) + `${m[2]}("${inner}")` + text.slice(at + m[0].length - m[1].length)
+  const preset = presetCall(sound)
+  if (preset || sound.preset === 0) next = next.replace(/(\.?(?:s|sound)\(\s*"[^"]*"\s*\))(?:\.n\(\d+\))?/, '$1' + preset)
   const hadBank = /\.bank\(\s*"[^"]*"\s*\)/.test(next)
   if (sound.bank) next = hadBank ? next.replace(/\.bank\(\s*"[^"]*"\s*\)/, `.bank("${sound.bank}")`) : next.replace(/(\.?s|\.?sound)\(\s*"[^"]*"\s*\)/, c => c + `.bank("${sound.bank}")`)
   else if (hadBank) next = next.replace(/\.bank\(\s*"[^"]*"\s*\)/, '')

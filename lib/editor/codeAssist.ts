@@ -4,14 +4,35 @@
 // it, and where a dropped sound goes.
 import {getSoundIndex} from '../extensions/sounds'
 import {internals} from '../audio/engine'
-import {bundledPlugins} from '../extensions/pluginCatalog'
+import {availablePlugins, pluginEntry} from '../studioDiscovery'
 import {pluginCall} from '../extensions/pluginEdits'
+
+import {runtime as G} from '../audio/hot'
+import {extraGlobals, getReference, motionNames, xenCalls, type Reference} from '../strudelReference'
+
+let docs: Reference = {}
+let loading: Promise<void>
+export function loadReference() {
+  return loading ??= getReference().then(({methods}) => { docs = methods }).catch(() => { loading = undefined })
+}
+
+export function methodHelp(name: string) {
+  if (!name) return
+  if (Object.hasOwn(docs, name)) return docs[name]
+  const plugin = availablePlugins().find(m => m.provides?.functions?.includes(name))
+  if (plugin) return pluginEntry(plugin, name)
+}
+
+const hint = (name: string) => {
+  const text = methodHelp(name)?.description
+  return text?.length > 170 ? text.slice(0, 167) + '…' : text
+}
 
 const METHODS = ['s', 'sound', 'note', 'n', 'bank', 'gain', 'velocity', 'pan', 'lpf', 'hpf', 'bpf', 'lpq', 'hpq', 'lpenv', 'vowel', 'room', 'size', 'delay', 'delaytime', 'delayfeedback',
   'orbit', 'shape', 'distort', 'crush', 'coarse', 'attack', 'decay', 'sustain', 'release', 'adsr', 'legato', 'clip', 'speed', 'begin', 'end', 'cut', 'loopAt', 'chop', 'slice', 'splice', 'striate',
   'fast', 'slow', 'early', 'late', 'rev', 'palindrome', 'iter', 'ply', 'euclid', 'euclidRot', 'every', 'firstOf', 'lastOf', 'sometimes', 'often', 'rarely', 'degradeBy', 'someCyclesBy',
   'jux', 'juxBy', 'off', 'superimpose', 'layer', 'stack', 'add', 'sub', 'mul', 'range', 'segment', 'struct', 'mask', 'when', 'scale', 'transpose', 'voicing', 'chord', 'arp', 'mode',
-  'swingBy', 'hush', 'postgain', 'duck', 'phaser', 'tremolo', 'fm', 'detune', 'unison', 'color', 'p', '_pianoroll', '_punchcard', '_scope', '_spectrum']
+  'swingBy', 'hush', 'postgain', 'duck', 'phaser', 'tremolo', 'fm', 'detune', 'unison', 'color', 'p', 'midi', 'osc', 'scope', 'tscope', 'fscope', 'spectrum', 'pianoroll', 'pitchwheel', 'wordfall', 'spiral', '_wordfall', '_spiral', '_pitchwheel', '_fscope', '_tscope', '_pianoroll', '_punchcard', '_scope', '_spectrum']
 
 const STRING_CALL = /(?:^|[^\w$])(s|sound|bank)\(\s*(["`])([^"`]*)$/
 
@@ -45,7 +66,7 @@ function soundRows() {
   try { rows = getSoundIndex() } catch {}
   if (!rows.length) rows = Object.keys(internals().webaudio?.soundMap?.get() ?? {}).map(k => ({name: k, key: k, source: ''}))
   const have = new Set(rows.map(r => r.name))
-  for (const m of bundledPlugins()) for (const name of m.provides?.sounds ?? []) if (!have.has(name)) rows = [...rows, {name, key: name, source: m.name ?? m.id}]
+  for (const m of availablePlugins()) for (const name of m.provides?.sounds ?? []) if (!have.has(name)) rows = [...rows, {name, key: name, source: m.name ?? m.id}]
   return rows
 }
 
@@ -77,16 +98,38 @@ export function completionsAt(text, offset) {
     return {from: str.tokStart, to: str.tokEnd, kind: str.kind, items: items.slice(0, 8)}
   }
   const m = text.slice(Math.max(0, offset - 40), offset).match(/\.([A-Za-z_]\w*)$/)
-  if (!m || inCommentOrString(text, offset - m[0].length)) return null
+  if (!m) {
+    const q = text.slice(0, offset).match(/(?:^|[\s(,:=])([a-zA-Z]\w{2,})$/)?.[1]
+    if (!q || inCommentOrString(text, offset - q.length)) return null
+    const items = [...extraGlobals, 'initHydra', 'midin', 'midikeys'].filter(k => k !== q && k.toLowerCase().startsWith(q.toLowerCase()))
+      .map(name => {
+        const signal = Object.hasOwn(motionNames, name)
+        const suffix = signal ? '' : ['mondo','mondolang','loadCsound','loadCSound','loadcsound'].includes(name) ? '``' : '()'
+        return {label: name, insert: name + suffix, detail: signal ? 'Signal' : 'Global', help: hint(name), caret: name.length + (signal ? 0 : 1)}
+      }).slice(0, 8)
+    return items.length ? {from: offset - q.length, to: offset, kind: 'fn', items} : null
+  }
+  if (inCommentOrString(text, offset - m[0].length)) return null
   const q = m[1]
   const lq = q.toLowerCase(), plug = []
-  for (const m of bundledPlugins()) for (const fn of m.provides?.functions ?? []) {
+  for (const m of availablePlugins()) for (const fn of m.provides?.functions ?? []) {
     if (!fn.toLowerCase().startsWith(lq) || fn === q) continue
     const call = pluginCall(m, fn).slice(1)
-    plug.push({label: fn, insert: call, detail: m.name ?? m.id, caret: call.length})
+    plug.push({label: fn, insert: call, detail: m.name ?? m.id, help: hint(fn), caret: call.length})
   }
   const names = new Set(plug.map(p => p.label))
-  const items = [...plug, ...METHODS.filter(f => f.toLowerCase().startsWith(lq) && f !== q && !names.has(f)).map(f => ({label: f, insert: f + '()', detail: '', caret: f.length + 1}))].slice(0, 8)
+  const core = internals().strudel
+  const proto = core?.Pattern.prototype
+  const methods = new Set([...METHODS, ...xenCalls.filter(n => n !== 'edo')])
+  for (const name of G.nativeNames ?? []) {
+    if (/^[A-Za-z]/.test(name) && (core.isControlName(name) || Object.hasOwn(docs, name))) methods.add(name)
+  }
+  const matches = [...methods].filter(f => f.toLowerCase().startsWith(lq) && f !== q && !names.has(f)
+    && (!proto || xenCalls.includes(f) || typeof Object.getOwnPropertyDescriptor(proto, f)?.value === 'function'))
+  const items = [...plug, ...matches.map(f => ({
+    label: f, insert: f + '()', detail: core?.isControlName(f) ? 'Control' : 'Pattern',
+    help: hint(f), caret: f.length + 1,
+  }))].slice(0, 8)
   return items.length ? {from: offset - q.length, to: offset, kind: 'fn', items} : null
 }
 
@@ -112,7 +155,7 @@ export function dropSound(text, offset, sound) {
   let lineEnd = text.indexOf('\n', offset)
   if (lineEnd < 0) lineEnd = text.length
   if (!text.slice(lineStart, lineEnd).trim()) {
-    const call = sound.call && /^s\(/.test(sound.call) ? sound.call : `s("${name}")`
+    const call = sound.call && /^(?:s|note)\(/.test(sound.call) ? sound.call : `s("${name}")`
     return {text: text.slice(0, lineStart) + call + text.slice(lineEnd), caret: lineStart + call.length}
   }
   return null

@@ -52,7 +52,18 @@ for (const slug of withNotes) {
 }
 exact((await json('library.json')).map(s => s.slug), catalog.songs)
 exact((await json('plugins.json')).map(p => p.id), catalog.plugins)
-exact((await json('sounds.json')).packs.map(p => p.id), catalog.packs)
+const sounds = await json('sounds.json')
+exact(sounds.packs.map(p => p.id), catalog.packs)
+const guide = await read('sounds.txt')
+assert.ok(guide.startsWith('# 128.computer sounds\n'), 'sounds.txt was overwritten by the /sounds flight data')
+const gm = sounds.builtins.find(b => b.id === 'gm').instruments
+assert.ok(gm.length >= 125 && gm.every(row => row.presets.length && guide.includes(row.call)))
+assert.ok(sounds.packs.every(p => guide.includes(p.uses)))
+const reference = await json('strudel-reference.json')
+assert.ok(reference.methods.lpf.aliases.includes('cutoff') && reference.methods.lpf.params.length)
+assert.ok(reference.methods.midi.liveOnly && reference.methods.initHydra.example)
+assert.ok((await read('llms.txt')).includes('/strudel-reference.json'))
+assert.ok((await read('llms-full.txt')).includes('studio.ready()'))
 const sitemap = await read('sitemap.xml')
 for (const [section, ids] of [['plugins', catalog.plugins], ['sounds', catalog.packs]] as const) {
   const index = await read(section + '.html')

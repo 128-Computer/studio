@@ -37,6 +37,8 @@
 
 .signIn { position: relative; display: flex; align-items: center; gap: 6px; width: 100%; }
 .signInButton.signInButton { flex: 1; justify-content: center; gap: 7px; min-width: 0; }
+.signInButton.signInButton:disabled { opacity: 1; cursor: progress; }
+.signInButton :global(.spinner) { width: 15px; height: 15px; margin: 0; border-top-color: currentColor; }
 .help { display: inline-flex; }
 .helpButton { width: 20px; height: 20px; flex: none; border: 1px solid var(--sep-strong); border-radius: 50%; background: none; color: var(--label-2); font: 600 11px/1 var(--font); cursor: default; padding: 0; }
 .helpButton:hover, .helpButton[aria-expanded=true] { background: var(--fill); color: var(--label); }

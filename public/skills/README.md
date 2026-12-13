@@ -8,6 +8,8 @@ Tools are optional. Listening clips use Python 3, ffmpeg and ffprobe. Phrase ana
 
 For an eight-bar test, open **New song → Choose file…** and select [First light](first-light.js). Check that the kick drops out for bar 4 and returns with the hat on bar 5. The studio loads the Room Takes pack for this example.
 
+With access to the tab, run `await studio.ready()` once. Check `studio.capabilities()`, find calls with `studio.methods("filter")`, read `studio.describe("lpf")` and search `studio.instruments("electric guitar")`. Use the returned call and any `uses` header. `await studio.preview(key)` returns a WAV without playing aloud or changing the song. With folder access, check `capabilities.strudel` in `.128/studio.json`, append `capabilities`, `describe lpf`, `instruments electric guitar` or `listen` as individual lines to `.128/commands.jsonl`, and read the matching new `commands.recent` results. Without a connection, consult the [Strudel reference](https://128.computer/strudel-reference.json) and [sound calls](https://128.computer/sounds.txt).
+
 ## One edit in [Iron Bend](https://128.computer/s/iron-bend)
 
 The screenshots show an earlier project, Vesper. Use the same controls in Iron Bend.

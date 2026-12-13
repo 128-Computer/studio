@@ -17,6 +17,8 @@ export function browserText({origin, meta, slug}) {
 
 Use my existing tab at ${page}${slug ? ` (I have "${meta.title}" open)` : ''} and run window.studio.help() in the page. window.studio reads and writes the open song, plays and seeks, reports live levels, renders the song offline to check loudness bar by bar, and lists sounds and plugins. Read await window.studio.docs() before you write: it's the song format and the house style.
 
+Run await studio.ready() and check studio.capabilities(). Use studio.methods("filter"), studio.describe("lpf") and studio.instruments("electric guitar") for exact calls. Use await studio.preview(key) for an offline WAV.
+
 After studio.write(the whole file), check the result and run await studio.analyze() before rendering. Review crowded bars, then measure with await studio.listen() and hear the audio. Put // @by <your name> at the top. Don't play audio out loud unless I ask; I'm listening in my own tab. When it's good, studio.save() keeps it in my browser.`
 }
 
@@ -36,6 +38,7 @@ Talk to the studio through .128/ in that folder:
 - Write .128/agent.json to show what you're doing: {"who":"<your name>","song":"<slug>","track":"<track label>","note":"<what you're doing>","status":"working"}. It fades after 90 seconds without an update; set "status":"done" when you finish.
 - Read .128/studio.json to see what I'm doing: the open song, selected track, playhead bar, whether it's playing, levels, and the last error with line and column. Check it after each save.
 - Append one command per line to .128/commands.jsonl: play, stop, seek <bar>, open <slug>, analyze [from to], solo <track>, loop <from> <to>, share. For the open folder song, run analyze before rendering and read commands.recent in .128/studio.json. Only play when I ask.
+- If capabilities.strudel is 1, append capabilities, methods filter, describe lpf, instruments electric guitar or listen as individual commands. Check the matching new results in commands.recent.
 - For a major edit, optionally send checkpoint Before drum rewrite while this song is open. Check capabilities.history and the matching result in commands.recent. Studio manages .128/history/ for you.
 
 ${docsLine(origin)} The folder protocol is at ${origin}/guide#agent-folder. Read two or three songs before you write.

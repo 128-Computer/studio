@@ -34,6 +34,8 @@ export async function renderSong(code: string, {folder, mix, compareMaster, from
   const seconds = (to - from) / cps + tail
   const ctx = new OfflineAudioContext({numberOfChannels: compareMaster === undefined ? 2 : 4, length: Math.ceil(seconds * sampleRate), sampleRate})
   webaudio.setAudioContext(ctx)
+  // Worklet table storage belongs to one context. Send frames again on a fresh render.
+  webaudio.resetSeenKeys()
   webaudio.setSuperdoughAudioController(null)
   await webaudio.initAudio({maxPolyphony: 1024})
   await engine.loadWorklets(ctx) // the song's own DSP, if any
@@ -116,13 +118,18 @@ export async function renderSong(code: string, {folder, mix, compareMaster, from
     const b = Math.min(a + STEP, to)
     const haps = pattern.queryArc(a, b, {_cps: cps}).filter(h => h.hasOnset()).sort((x, y) => x.whole.begin - y.whole.begin)
     for (const h of haps) {
+      if (h.context.dominantSchedule) continue
       try {
         const start = at(+h.whole.begin)
         await webaudio.webaudioOutput(routePluginHap(webaudio, h, start, cps), start, cps)
         count++
         onsets[Math.floor(+h.whole.begin) - from]++
         drums?.add(h.context.track, h.value, +h.whole.begin, start)
-      } catch (e) { console.warn('[render] ' + (e?.message ?? e)) }
+      } catch (e) {
+        const data = webaudio.soundMap.get()[h.value?.s]?.data
+        if (/sound .*not found|Csound:|Cannot load gm_/i.test(e.message) || data?.type === 'wavetable' || ['csound','uzu','vcsl','mridangam'].includes(data?.tag)) throw Error(`Bar ${Math.floor(+h.whole.begin) + 1}, ${h.context.track}: ${e.message}`)
+        console.warn('[render] ' + (e?.message ?? e))
+      }
     }
     const pause = b < to ? ctx.suspend(Math.max(0, at(b) - .1)) : null
     if (!rendering) rendering = ctx.startRendering()

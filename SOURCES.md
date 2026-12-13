@@ -1,5 +1,13 @@
 # 128.computer · Recordings and credits
 
+## Strudel instruments
+
+The upstream REPL loads [Uzu drums](https://github.com/tidalcycles/uzu-drumkit), [Uzu wavetables](https://github.com/tidalcycles/uzu-wavetables) and [mridangam](https://github.com/yaxu/mrid) through Strudel’s CDN. These sounds load remotely. Check individual terms before redistributing. Mridangam is performed by Harishankar V Menon and recorded by Arthur Carabott, 2022, under Creative Commons Attribution ShareAlike. The optional [Csound browser engine](https://www.npmjs.com/package/@csound/browser/v/7.0.0) runs in a worker. Review any external orchestra and its terms separately.
+
+The studio uses the preset names and ordering from [@strudel/soundfonts 1.4.0](https://www.npmjs.com/package/@strudel/soundfonts/v/1.4.0). The browser fetches individual [WebAudioFont presets](https://github.com/felixroos/webaudiofontdata) on demand. Check rights for the specific preset before publishing. The Strudel code licence does not establish a common licence for the recordings.
+
+[Versilian Community Sample Library](https://github.com/sgossner/VCSL) publishes its samples under CC0. The studio uses [Strudel’s sample map](https://github.com/felixroos/dough-samples/blob/main/vcsl.json). Both libraries stream from upstream and their recordings stay outside the static export.
+
 ## Afterhours
 
 [The demo pack](packs/afterhours/sounds.json) contains 25 sounds. The drums use pitched oscillators, filtered noise and short room responses made from noise. Detuned oscillators form the bowed pads, dub chord and swells. The seven spoken phrases use Kristin Hughes’s public-domain reading of Christina Rossetti’s [Echo for LibriVox](https://librivox.org/echo-by-christina-rossetti/), [take 12](https://archive.org/download/echo_0904_librivox/echo_rossetti_klh.mp3). They were slowed, filtered, saturated and given a short stereo room. Cloud uses overlapping grains of “dreams” through seven tuned resonators.
@@ -44,7 +52,9 @@ The closing percussion hit in [Iron Bend](songs/iron-bend.js), `ibJoint.flac`, l
 
 ## Birdstrike
 
-The [Birdstrike pack](packs/birdstrike/pack.json) cuts six phrases from Diana Tudor's recording of a [Common Blackbird song (Turdus merula)](https://commons.wikimedia.org/wiki/File:Common_Blackbird_song_(Turdus_merula).ogg), 30 March 2022, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The excerpts are filtered, faded, slowed, reversed and retuned. Birdstrike's other sounds are synthesized in the song.
+[Birdstrike · 196 BPM](packs/birdstrike-196/pack.json) uses nine original synthesizer sounds and six new synthesized parts. Five drum loops use pitched oscillators, filtered noise and short reflections. A bank of oscillators with moving formants makes the vowel. [Individual credits](packs/birdstrike-196/sounds.json) identify each part. The development session can use a separate local pack with [jungle breaks](https://www.musicradar.com/music-tech/sampleradar-207-free-90s-jungle-samples) and a [wordless ad-lib](https://www.musicradar.com/news/tech/free-vocal-ad-lib-samples). That pack is excluded from the public catalog.
+
+The [Birdstrike pack](packs/birdstrike/pack.json) cuts six phrases from Diana Tudor's recording of a [Common Blackbird song (Turdus merula)](https://commons.wikimedia.org/wiki/File:Common_Blackbird_song_(Turdus_merula).ogg), 30 March 2022, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The excerpts are filtered, faded, slowed, reversed and retuned. This is the separate Canopy pack.
 
 ## Tension Wire
 

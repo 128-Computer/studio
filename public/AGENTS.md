@@ -38,6 +38,16 @@ answer: arrange([4, silence], [4, note("~ c4 ~ e4").s("triangle").gain(0.12)])
 - For the open folder song, append a command such as `analyze 1 8` followed by a newline to .128/commands.jsonl. Never replace the log. Check the matching new entry in commands.recent in .128/studio.json for success and the correct song. Before a major edit, use `checkpoint Before changes` if capabilities.history is 1.
 - If you have access to the studio tab, use `await studio.listen()` to measure the render silently. Report what you actually heard and what you only measured. Only start audible playback on request.
 
+## Finding sounds and methods
+
+If `capabilities.strudel` is 1 in `.128/studio.json`, append one line to `.128/commands.jsonl` ending in a newline. Try `capabilities`, `methods filter`, `describe lpf`, `instruments electric guitar`, `docs strudel` for links or `docs strudel:lpf` for one entry. Match the new line and timestamp under `commands.recent`. Check `ok` before using `result`. Searches return `total`, `items` and `next`. Pass the next offset until it is null, for example `{"cmd":"instruments","query":"gm","offset":12,"limit":12}` (limit 1–25). For a silent render of the open, saved folder song send `{"cmd":"listen","song":"night-bus"}` with the actual slug. Check the returned slug, peakDb, preMaster, silentBars and rmsDbPerBar.
+
+Read `studio.capabilities()` before using an optional feature. Inspect `inputs`, `midi`, `mqtt`, `osc`, `visuals`, `notation` and `csound`. Run `studio.describe("gamepad")`, `studio.describe("midimaps")`, `studio.describe("mondo")` or `studio.describe("csound")` for working score examples. The same entries are available through folder commands such as `describe gravityY`. A callable method does not imply that a device is connected.
+
+Let the person enable devices, external outputs and SysEx in Settings. Never embed broker credentials in code. Verify an internal part with `await studio.listen()` before sending events externally. MIDI, OSC and MQTT are live only. Use an internal instrument for exported audio. For nonstandard tuning try `i("0 2 4").xen("19edo")`. Csound is experimental and loads on demand. Verify the rendered part before relying on it.
+
+In a browser call `await studio.ready()` before `studio.instruments('electric guitar')` or `studio.describe('lpf')`. Use the exact `call` and `uses` from each instrument. Check licensing before publishing. See the [installed Strudel documentation](https://128.computer/strudel-reference.json).
+
 ## Optional production skills
 
 Seven [128.computer skills](https://github.com/128-Computer/skills#install) are available for songwriting, arrangement, samples, mixing, mastering, listening and reference analysis. Start with `$strudel-producer` if installed. Otherwise read the [production guide](https://128.computer/SKILL.md) directly.

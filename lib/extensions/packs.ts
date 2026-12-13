@@ -8,7 +8,70 @@
 
 const DOUGH = 'https://raw.githubusercontent.com/felixroos/dough-samples/main'
 
+export const VCSL_INDEX = DOUGH + '/vcsl.json'
+export const GM = {
+  id: 'gm', name: 'General MIDI', kind: 'soundfont',
+  credit: 'WebAudioFont via Strudel', license: 'Terms vary by preset. Check the source before publishing.',
+  sounds: 'gm_piano, gm_electric_guitar_clean and 123 more. Use .n() to select a preset.',
+  url: 'https://github.com/felixroos/webaudiofontdata',
+}
+export const VCSL = {
+  id: 'vcsl', name: 'VCSL', kind: 'samples',
+  credit: 'Versilian Community Sample Library', license: 'CC0 · Versilian Community Sample Library',
+  sounds: 'Harp, sax, percussion and more. Use .bank("vcsl") to select this library explicitly.',
+  url: 'https://github.com/sgossner/VCSL',
+}
+
+export async function loadVCSL(wa: {
+  soundMap: {get(): Record<string, unknown>}
+  samples(map: Record<string, unknown>, base: string, options: {tag: string}): Promise<unknown>
+}) {
+  const response = await fetch(VCSL_INDEX, {signal: AbortSignal.timeout(10000)})
+  if (!response.ok) throw Error('VCSL index unavailable')
+  const {_base, ...names} = await response.json()
+  const available = Object.entries(names).filter(([k]) => !wa.soundMap.get()[k.toLowerCase()])
+  const bank = Object.entries(names).map(([k, v]) => ['vcsl_' + k, v])
+  await wa.samples(Object.fromEntries([...available, ...bank]), _base, {tag: 'vcsl'})
+}
+
+// Match the upstream REPL preload without displacing existing Dirt drum hits.
+// Every Uzu drum is also available explicitly through .bank('uzu').
+const CDN = 'https://strudel.b-cdn.net'
+export const REPL_BANKS = [
+  {id: 'uzu', name: 'Uzu drums', indexUrl: CDN + '/uzu-drumkit.json', base: CDN + '/uzu-drumkit/',
+    url: 'https://github.com/tidalcycles/uzu-drumkit', credit: 'Uzu contributors including Mot4i, Switch Angel and Ludens',
+    license: 'Check upstream terms for each sample.', sounds: 's("bd oh rim misc").bank("uzu"). Missing bare drum names use this kit.'},
+  {id: 'wavetable', name: 'Uzu wavetables', indexUrl: CDN + '/uzu-wavetables.json', base: CDN + '/uzu-wavetables/',
+    url: 'https://github.com/tidalcycles/uzu-wavetables', credit: 'Uzu contributors',
+    license: 'Check upstream terms before publishing.', sounds: 'note("c3").s("wt_digital"), wt_vgame and individual tables'},
+  {id: 'mridangam', name: 'Mridangam', indexUrl: CDN + '/mridangam.json', base: CDN + '/mrid/',
+    url: 'https://github.com/yaxu/mrid', credit: 'Harishankar V Menon, recorded by Arthur Carabott, 2022',
+    license: 'CC BY-SA', sounds: 's("ka dhin nam").bank("mridangam")'},
+]
+async function index(url: string) {
+  const response = await fetch(url, {signal: AbortSignal.timeout(9000)})
+  if (!response.ok) throw Error('Cannot load ' + url)
+  return response.json()
+}
+export async function loadReplBanks(wa: Parameters<typeof loadVCSL>[0] & {aliasBank(map: Record<string, string | string[]>): Promise<void>}) {
+  const jobs = REPL_BANKS.map(async pack => {
+    const {_base, ...names} = await index(pack.indexUrl)
+    if (pack.id === 'uzu') {
+      for (const [name, samples] of Object.entries(names)) {
+        names['uzu_' + name] = samples
+        if (wa.soundMap.get()[name]) delete names[name]
+      }
+    }
+    await wa.samples(names, pack.base, {tag: pack.id})
+  })
+  jobs.push(index(CDN + '/tidal-drum-machines-alias.json').then(map => wa.aliasBank(map)))
+  for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.warn(r.reason)
+}
+
 export const PACKS = [
+  ...REPL_BANKS.map(b => ({...b, kind: 'samples', default: false, load: async () => {}})),
+  {...GM, default: false, load: async () => {}},
+  {...VCSL, default: false, load: loadVCSL},
   {
     id: 'synths',
     name: 'Strudel synths',

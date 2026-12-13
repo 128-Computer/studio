@@ -1,12 +1,36 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Highlighting that keeps the text identical, so offsets match hap locations.
 const KEYWORDS = new Set(['const', 'let', 'var', 'return', 'function', 'if', 'else', 'new', 'true', 'false', 'null', 'undefined', 'await', 'async'])
-const CODE = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\.)*`?)|(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g
+const CODE = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\.)*`?)|(\d+(?:\.\d+)?|\.\d+)|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g
 const MINI = /([a-gA-G](?:#|b|s)?-?\d)(?![\w#])|(~)|([\[\]<>{}(),*\/@!?:|_.^%])|(\d+(?:\.\d+)?)|([A-Za-z][\w#]*)|(\s+)|([\s\S])/g
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const span = (cls: string, s: string) => `<span class="t-${cls}">${esc(s)}</span>`
 const scrub = (cls: string, s: string, at: number) => `<span class="t-${cls} scrub" data-o="${at}">${esc(s)}</span>`
+
+// The innermost call under the caret, including unfinished expressions.
+// Use the highlighter's tokens so mini-notation and comments can't open calls.
+export function callAt(code: string, caret: number) {
+  const stack: string[] = []
+  let pending = ''
+  for (const token of code.matchAll(CODE)) {
+    const [s, comment, , , ident, ws] = token
+    if (token.index > caret) break
+    const end = token.index + s.length
+    if (comment && caret < end) return ''
+    if (ident && caret <= end && /^\s*\(/.test(code.slice(end))) return ident
+    if (caret < end) break
+    if (comment || ws) continue
+    if (s === '(') stack.push(pending)
+    if (s === ')') {
+      const closed = stack.pop()
+      // Plugin completions leave the caret just after the generated call.
+      if (closed && end === caret && !stack.length) return closed
+    }
+    pending = ident ?? ''
+  }
+  return stack.at(-1) ?? ''
+}
 
 function mini(body: string, base: number) {
   let out = ''

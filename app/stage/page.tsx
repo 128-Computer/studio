@@ -31,6 +31,24 @@ async function fullscreen() {
 
 export default function Stage() {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const native = useRef<HTMLCanvasElement>(null)
+  const [strudel, setStrudel] = useState(false)
+  const [available, setAvailable] = useState(false)
+  useEffect(() => {
+    if (!window.opener || !/^128-stage-[a-z0-9]+$/.test(window.name)) return
+    let frame = 0, timer = 0
+    const draw = () => {
+      let view
+      try { view = window.opener?.[Symbol.for('128.studio.runtime')]?.visuals } catch {}
+      setAvailable(!!view)
+      if (view && strudel && native.current) {
+        view.paint(native.current)
+        frame = requestAnimationFrame(draw)
+      } else timer = window.setTimeout(draw, 350)
+    }
+    draw()
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer) }
+  }, [strudel])
   const [code, setCode] = useState(false)
   const toggleCode = useRef<() => void>(() => {})
   const show = useRef<Show>(null)
@@ -222,6 +240,8 @@ export default function Stage() {
   return <div className={'stage' + (active ? ' awake' : '') + (hidden ? ' clean' : '')}>
     <canvas ref={canvas} aria-label={code ? "Audio-reactive visuals with live Strudel code" : "Audio-reactive visuals"} onDoubleClick={expand}
       onPointerDown={() => { setHidden(false); setPanel(null) }}/>
+    {available && strudel && <canvas ref={native} aria-label="Strudel visuals" width={1280} height={720}
+      style={{position: 'absolute', inset: 0, background: 'black', pointerEvents: 'none'}}/>}
     {error && <div className="stageError" role="alert">{error}
       <button onClick={() => location.reload()}>Reload</button></div>}
     <div className="showBar" hidden={!!error && !show.current} role="group" aria-label="Visuals controls"
@@ -267,6 +287,7 @@ export default function Stage() {
               }}/>
             <span>Bar {position} <em>/ {bars}</em></span>
           </div>}
+          {available && <button className="liveCode" aria-pressed={strudel} onClick={() => setStrudel(v => !v)}>Strudel</button>}
           <button className="liveCode" aria-pressed={code} aria-label="Live code" aria-keyshortcuts="L"
             title="Project the playing song’s code (L)" onClick={() => toggleCode.current()}>
             <Icon name="code" size={17}/><span>Code</span>

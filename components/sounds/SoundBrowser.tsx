@@ -3,10 +3,12 @@
 import {useEffect, useMemo, useState} from 'react'
 import * as engine from '../../lib/audio/engine'
 import * as us from '../../lib/storage/userSamples'
+import {toast} from 'sonner'
+import {getSoundIndex, loadManifest, onSoundIndex} from '../../lib/extensions/sounds'
 import Icon from '../Icon'
 import {Button, IconButton, SearchField} from '../ui'
 
-const SOURCES = [['all', 'All'], ['pack', '128 packs'], ['yours', 'Yours'], ['machine', 'Drum machines'], ['dirt', 'Dirt'], ['synth', 'Synths']]
+const SOURCES = [['all', 'All'], ['pack', '128 packs'], ['yours', 'Yours'], ['machine', 'Drum machines'], ['dirt', 'Dirt'], ['synth', 'Synths'], ['gm', 'General MIDI'], ['vcsl', 'VCSL']]
 const LIMIT = 80
 const licence = id => id && id.replace(/LicenseRef-128-Original/g, 'original').replace(/LicenseRef-PublicDomain/g, 'public domain').replace(/LicenseRef-Private/g, 'private').replace(/LicenseRef-Unknown/g, 'licence unknown').replace(/ AND /g, ' + ')
 
@@ -19,44 +21,19 @@ function useIndex() {
   return index
 }
 
-function rowsFrom(index, map) {
-  const rows = [], packKeys = new Set()
-  for (const p of index?.packs ?? []) for (const s of p.sounds) {
-    packKeys.add(`${p.bank}_${s.short}`.toLowerCase()); packKeys.add(s.name.toLowerCase())
-    rows.push({id: `p/${p.id}/${s.name}`, label: s.short, call: s.call, kind: 'pack', source: p.name, role: s.role, variants: s.variants, pitched: !!s.notes, pack: p.id, key: `${p.bank}_${s.short}`, license: licence(p.spdx)})
-  }
-  for (const [key, v] of Object.entries<{data?: {samples?: object, tag?: string, type?: string}}>(map)) {
-    if (packKeys.has(key)) continue
-    const d = v?.data ?? {}
-    const variants = Array.isArray(d.samples) ? d.samples.length : d.samples ? Object.keys(d.samples).length : 1
-    const pitched = d.samples && !Array.isArray(d.samples)
-    if (d.tag === 'user') {
-      if (!key.includes('_')) continue
-      const [bank, ...rest] = key.split('_')
-      rows.push({id: 'u/' + key, label: rest.join('_'), call: `s("${rest.join('_')}").bank("${bank}")`, kind: 'yours', source: `Yours · ${bank}`, variants, key})
-    } else if (d.type === 'synth') rows.push({id: 's/' + key, label: key, call: `note("c3 e3 g3").s("${key}")`, kind: 'synth', source: 'Synth', variants: 1, pitched: true, key})
-    else if (d.type === 'sample' && key.includes('_')) {
-      const i = key.indexOf('_'), bank = key.slice(0, i), name = key.slice(i + 1)
-      rows.push({id: 'm/' + key, label: name, call: `s("${name}").bank("${bank}")`, kind: 'machine', source: bank, variants, pitched, key})
-    } else if (d.type === 'sample') rows.push({id: 'd/' + key, label: key, call: `s("${key}")`, kind: 'dirt', source: key === 'piano' ? 'Salamander piano' : 'Dirt samples', variants, pitched, key})
-  }
-  return rows
-}
-
 export function SoundBrowser() {
-  const index = useIndex()
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState('all')
   const [version, setVersion] = useState(0)
   const [playing, setPlaying] = useState(null)
   useEffect(() => {
-    const {webaudio, sounds} = engine.internals()
-    if (!webaudio) engine.init().then(() => setVersion(v => v + 1)).catch(() => {})
-    sounds?.then(() => setVersion(v => v + 1))
-    const off = us.subscribe(() => setVersion(v => v + 1))
-    return off
+    const bump = () => setVersion(v => v + 1)
+    const off = us.subscribe(bump), offIndex = onSoundIndex(bump)
+    loadManifest()
+    engine.init().then(() => engine.internals().sounds).then(bump).catch(() => {})
+    return () => { off(); offIndex() }
   }, [])
-  const rows = useMemo(() => rowsFrom(index, engine.internals().webaudio?.soundMap.get() ?? {}), [index, version])
+  const rows = useMemo(() => getSoundIndex().map(r => ({...r, label: r.name, kind: r.group})), [version])
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   const shown = rows.filter(r => (kind === 'all' || r.kind === kind) && words.every(w => `${r.label} ${r.source} ${r.role ?? ''} ${r.call}`.toLowerCase().includes(w)))
   const counts = Object.fromEntries(SOURCES.map(([k]) => [k, k === 'all' ? rows.length : rows.filter(r => r.kind === k).length]))
@@ -67,7 +44,7 @@ export function SoundBrowser() {
       const {webaudio} = engine.internals()
       if (r.pack && !webaudio?.soundMap.get()[r.key.toLowerCase()]) await window.pack(r.pack)
       await engine.audition(r.pitched ? {s: r.key, note: r.kind === 'synth' ? 'c3' : 'c4', duration: .6} : {s: r.key, n, duration: 1})
-    } catch (e) { console.warn('[128] Could not play', r.key, e) }
+    } catch (e) { toast.error(String(e?.message ?? e)) }
     setTimeout(() => setPlaying(p => p === r.id ? null : p), 600)
   }
 
@@ -82,7 +59,7 @@ export function SoundBrowser() {
         <IconButton label={`Play ${r.label}`} tooltip="Play" onPress={() => audition(r)}><Icon name={playing === r.id ? 'pause' : 'play'} size={14}/></IconButton>
         <span className="soundRowName">
           <SnippetCopy text={r.call}/>
-          <small>{[r.source, r.role !== 'other' && r.role, r.variants > 1 && `${r.variants} ${r.pitched ? 'notes' : 'variants'}`, r.license].filter(Boolean).join(' · ')}</small>
+          <small title={r.credit}>{[r.source, r.role !== 'other' && r.role, r.variants > 1 && `${r.variants} ${r.group === 'gm' ? 'presets' : r.pitched ? 'notes' : 'variants'}`, r.license].filter(Boolean).join(' · ')}</small>
         </span>
       </li>)}
     </ul>

@@ -29,9 +29,28 @@
 .soundsPanelChips { display: flex; align-items: center; gap: 4px; padding: 4px 10px 8px; overflow-x: auto; scrollbar-width: none; border-bottom: .5px solid var(--sep); }
 .soundsPanelChips button { flex: none; font: inherit; font-size: 11.5px; padding: 3px 9px; border-radius: 99px; border: .5px solid var(--sep-strong); background: none; color: var(--label-2); cursor: pointer; }
 .soundsPanelChips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.soundsPanelChips select { flex: none; margin-left: auto; font: inherit; font-size: 11.5px; padding: 2px 4px; border-radius: 6px; border: .5px solid var(--sep-strong); background: none; color: var(--label-2); max-width: 110px; }
+.soundsPanelChips { border: 0; padding-bottom: 3px; gap: 3px; flex-wrap: wrap; }
+.soundsPanelChips button { padding: 4px 8px; }
+.soundSourceFilter { display: flex; align-items: center; justify-content: space-between; padding: 4px 11px 8px; border-bottom: .5px solid var(--sep); font-size: 11.5px; color: var(--label-2); }
+.soundSourceFilter select { max-width: 66%; }
+.soundDetails { flex: none; border-top: .5px solid var(--sep-strong); padding: 8px 12px 12px; display: grid; gap: 8px; min-width: 0; max-height: 43%; overflow-y: auto; font-size: 12px; }
+.soundDetailHead, .soundDetailCall, .soundDetailActions, .soundDetails label { display: flex; gap: 8px; align-items: center; justify-content: space-between; min-width: 0; }
+.soundDetailHead strong { font-size: 13px; overflow-wrap: anywhere; }
+.soundDetails select { flex: 1; min-width: 0; max-width: none; }
+.soundInfo summary { cursor: pointer; color: var(--label-2); padding: 3px 0; }
+.soundInfo summary:hover, .soundInfo summary::marker { color: var(--accent-text); }
+.soundInfo .soundDetailCall { margin: 6px 0; }
+.soundDetailCall { background: var(--fill); border-radius: 6px; padding: 6px 4px 6px 8px; }
+.soundDetailCall code { overflow-wrap: anywhere; font: 11.5px/1.45 var(--mono); user-select: text; -webkit-user-select: text; }
+.soundDetailActions button { flex: 1; }
+.soundDetails small { font-size: 11px; line-height: 1.4; color: var(--label-2); overflow-wrap: anywhere; }
+.soundDetails small span { display: block; }
+.soundDetails a { color: var(--accent-text); }
+.soundsPanelRow.selected { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+.soundsPanelRow.selected .soundsPanelAdd { opacity: 1; }
+.soundsPanelRow.selected .soundsPanelName b { color: var(--accent-text); }
 .soundsPanelList { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.soundsPanelRow { position: absolute; left: 0; right: 0; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 8px; cursor: grab; user-select: none; -webkit-user-select: none; }
+.soundsPanelRow { position: absolute; left: 0; right: 0; height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 8px; cursor: grab; user-select: none; -webkit-user-select: none; }
 .soundsPanelRow:hover, .soundsPanelRow:focus-visible { background: var(--fill); }
 .soundsPanelRow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .soundsPanelRow.playing .soundsPanelPlay { color: var(--accent); }
@@ -40,11 +59,11 @@
 .soundsPanelAdd { opacity: 0; }
 .soundsPanelRow:hover .soundsPanelAdd, .soundsPanelRow:focus-visible .soundsPanelAdd { opacity: 1; }
 .soundsPanelName {
-  flex: 1; min-width: 0; display: grid; align-items: baseline; gap: 6px;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(32px, max-content);
+  flex: 1; min-width: 0; display: grid; align-items: baseline; gap: 2px 6px;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .soundsPanelName b, .soundsPanelName small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.soundsPanelName b { font: 500 12.5px var(--mono); }
+.soundsPanelName b { grid-column: 1 / -1; font: 500 12.5px var(--font); color: var(--label); }
 .soundsPanelName small { color: var(--label-2); font-size: 11px; }
 .soundLength { text-align: right; font-variant-numeric: tabular-nums; }
 .soundsPanelEmpty { padding: 16px 12px; color: var(--label-3); font-size: 12px; }
@@ -60,7 +79,7 @@ html.soundDragging .laneSpacer::after { content: "+ Drop to add a track"; positi
 @media (max-width: 760px) {
   .window.soundsOpen, .window.soundsOpen.noSidebar { grid-template-columns: minmax(0, 1fr); }
   .soundsPanel { position: fixed; z-index: 58; left: 0; right: 0; bottom: 0; height: min(62vh, 520px); border-left: 0; border-top: .5px solid var(--sep-strong); border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
-  .soundsPanelRow { height: 34px; }
+  .soundsPanelRow { height: 44px; }
   .soundsPanelAdd { opacity: 1; width: 32px; height: 32px; }
   .soundsPanelPlay { width: 32px; height: 32px; }
 }

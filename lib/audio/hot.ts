@@ -5,6 +5,7 @@ type Runtime = {
   hapListeners: Set<(hit: Hit) => void>
   offered: Record<string, PluginOffer>
   nativeNames?: Set<string>
+  nativeGlobals?: Set<string>
   tick?: ReturnType<typeof setInterval>
   worklets?: Map<string, string>
   masterTap?: Record<'pre' | 'post', {l: AnalyserNode, r: AnalyserNode}>

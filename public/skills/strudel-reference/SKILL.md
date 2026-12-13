@@ -5,6 +5,8 @@ description: Study a specific recording, mix, artist reference or DJ transition 
 
 # Turn listening into composition
 
+When translating a timbre into an original part, run `await studio.ready()`, search `studio.instruments("guitar")` and compare `await studio.preview(key)` WAVs at a common pitch. Check the chosen preset’s terms and credit.
+
 Use [native audio](../strudel-listen/SKILL.md) first. Locate the named recording, check edit, duration, mix credit and position in a continuous set. Identify substitutions and missing passages. Listen to adjacent references to separate this record’s character from genre habits.
 
 ## Make a prediction

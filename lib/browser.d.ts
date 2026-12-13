@@ -15,7 +15,7 @@ declare global {
     }
   }
   interface Window {
-    pack(id: string, options?: {prefix?: string}): Promise<string[]>
+    pack(id: string, options?: {prefix?: string, local?: string}): Promise<string[]>
     packBase(id: string): string
     sound(name: string, make: Instrument): void
     worklet(name: string, source: string | (() => void)): Promise<void>

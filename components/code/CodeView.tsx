@@ -2,6 +2,7 @@
 import {referenceItems} from '../../lib/reference'
 import {useEffect, useRef, useState} from 'react'
 import * as engine from '../../lib/audio/engine'
+import {SongVisuals} from './CodeWidgets'
 import Editor from './Editor'
 import Icon, {trackGlyph} from '../Icon'
 import {HUE} from '../../lib/colors'
@@ -44,6 +45,7 @@ export default function CodeView({code, setCode, tracks, live, eng, selected, on
         {hasWidgets(code) && <ToggleButton className="widgetToggle" isSelected={showWidgets} onChange={setShowWidgets} label="Show sliders and scopes in the code"
           tooltip="Draw slider() calls as faders and scopes and piano rolls as live pictures, right in the code" shortcut="W"><Icon name="knobs" size={12}/>{showWidgets ? 'Hide' : 'Show'} sliders and scopes</ToggleButton>}
       </div>
+      <SongVisuals/>
       {preamble && <section className="codeCard preamble">
         <div className="codeCardHead"><Icon name="info" size={15}/><span className="trackName">Song</span><span className="lineInfo">Metadata and tempo</span></div>
         <Editor value={preamble} flash={flash} base={0} live={live} onRun={onRun} onLive={onLive} label="Song header" song={song}

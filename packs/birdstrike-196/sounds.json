@@ -1,0 +1,113 @@
+[
+  {
+    "sound": "cutvoid",
+    "group": "pad",
+    "seconds": 7.3469,
+    "license": "own work",
+    "credit": "Birdstrike. Original four-voice detuned oscillators and diffuse stereo reflections. MIDI [49, 56, 57, 64, 68, 73]"
+  },
+  {
+    "sound": "cutache",
+    "group": "pad",
+    "seconds": 7.3469,
+    "license": "own work",
+    "credit": "Birdstrike. Original four-voice detuned oscillators and diffuse stereo reflections. MIDI [50, 57, 61, 64, 66, 73]"
+  },
+  {
+    "sound": "cutlift",
+    "group": "pad",
+    "seconds": 7.3469,
+    "license": "own work",
+    "credit": "Birdstrike. Original four-voice detuned oscillators and diffuse stereo reflections. MIDI [52, 59, 64, 66, 68, 71]"
+  },
+  {
+    "sound": "cutdepth",
+    "group": "bass",
+    "seconds": 5.4122,
+    "license": "own work",
+    "credit": "Birdstrike. Original sine sub and two driven, moving banks of 22 harmonics, F sharp 1."
+  },
+  {
+    "sound": "cutmotor",
+    "group": "bass",
+    "seconds": 5.4122,
+    "license": "own work",
+    "credit": "Birdstrike. Original sine sub and two driven, moving banks of 22 harmonics, F sharp 1."
+  },
+  {
+    "sound": "cutgrind",
+    "group": "bass",
+    "seconds": 2,
+    "license": "own work",
+    "credit": "Birdstrike. Original F sharp FM growl through a sweeping bank of seven formants."
+  },
+  {
+    "sound": "cutfall",
+    "group": "fx",
+    "seconds": 3.0612,
+    "license": "own work",
+    "credit": "Birdstrike. Original FM feedback shriek dissolving into a stereo noise tail."
+  },
+  {
+    "sound": "cutping",
+    "group": "fx",
+    "seconds": 4.898,
+    "license": "own work",
+    "credit": "Birdstrike. Original FM call and tape echoes in C sharp, 196 bpm."
+  },
+  {
+    "sound": "cutveil",
+    "group": "voice",
+    "bpm": 196,
+    "seconds": 9.7959,
+    "license": "own work",
+    "credit": "Birdstrike. Original three-voice formant synthesizer with breath noise, portamento and stereo reflections."
+  },
+  {
+    "sound": "cutjaw",
+    "group": "kick",
+    "seconds": 0.8,
+    "license": "own work",
+    "credit": "Birdstrike. Synthesized F sharp hard kick, frequency drop and folded parallel midrange."
+  },
+  {
+    "sound": "cutmist",
+    "group": "hat",
+    "bpm": 172,
+    "seconds": 2.7907,
+    "license": "own work",
+    "credit": "Birdstrike. Original synthesized hat and rim loop at 172 BPM. Oscillators, noise and short reflections."
+  },
+  {
+    "sound": "cutiron",
+    "group": "drum break",
+    "bpm": 172,
+    "seconds": 2.7907,
+    "license": "own work",
+    "credit": "Birdstrike. Original synthesized break at 172 BPM. Oscillators, noise and short reflections."
+  },
+  {
+    "sound": "cutglass",
+    "group": "drum break",
+    "bpm": 172,
+    "seconds": 2.7907,
+    "license": "own work",
+    "credit": "Birdstrike. Original synthesized break at 172 BPM. Oscillators, noise and short reflections."
+  },
+  {
+    "sound": "cutburn",
+    "group": "drum break",
+    "bpm": 168,
+    "seconds": 2.8571,
+    "license": "own work",
+    "credit": "Birdstrike. Original synthesized break at 168 BPM. Oscillators, noise and short reflections."
+  },
+  {
+    "sound": "cutrazor",
+    "group": "drum break",
+    "bpm": 172,
+    "seconds": 2.7907,
+    "license": "own work",
+    "credit": "Birdstrike. Original synthesized overdriven break at 172 BPM. Oscillators, noise and short reflections."
+  }
+]

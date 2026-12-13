@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Sign in with GitHub, or the signed-in person's menu: email updates,
 // privacy, delete, sign out. Renders nothing until the GitHub App is set up.
-import {useId, useRef, useState} from 'react'
+import {useEffect, useId, useRef, useState} from 'react'
 import {toast} from 'sonner'
 import {Button, Img, MenuButton, Sheet} from '../ui'
 import {connect} from '../../lib/github/client'
@@ -23,9 +23,31 @@ export default function AccountButton({prompt = true, className = ''}: {prompt?:
   const {identity, profile, enabled} = useAccount()
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [signingIn, setSigningIn] = useState(false)
+  useEffect(() => {
+    if (!signingIn) return
+    // connect resolves when navigation starts. Allow retry after Back or a stopped redirect.
+    const reset = () => setSigningIn(false)
+    window.addEventListener('pageshow', reset)
+    const timeout = window.setTimeout(reset, 30_000)
+    return () => {
+      window.removeEventListener('pageshow', reset)
+      window.clearTimeout(timeout)
+    }
+  }, [signingIn])
+  const signIn = () => {
+    setSigningIn(true)
+    connect().catch(e => {
+      setSigningIn(false)
+      fail("Couldn't start GitHub sign-in")(e)
+    })
+  }
   if (!enabled) return null
-  if (!identity) return <div className={styles.signIn}>
-    <Button small className={styles.signInButton + ' ' + className} onPress={() => connect().catch(fail("Couldn't start GitHub sign-in"))}><Icon name="github" size={15}/>Sign in with GitHub</Button>
+  if (!identity) return <div className={styles.signIn} aria-busy={signingIn}>
+    <Button small className={styles.signInButton + ' ' + className} onPress={signIn} isDisabled={signingIn}>
+      {signingIn ? <span className="spinner" aria-hidden/> : <Icon name="github" size={15}/>}
+      Sign in with GitHub
+    </Button>
     <Help/>
   </div>
 

@@ -3,6 +3,8 @@
 // ._pianoroll(), ._punchcard(), ._scope() and ._spectrum() draw under the code.
 import {useEffect, useMemo, useRef, useState} from 'react'
 import * as engine from '../../lib/audio/engine'
+import {onFrame} from '../../lib/audio/frame'
+import {paintView} from '../../lib/audio/draw'
 import {lineAt} from '../../lib/editor/codeGeom'
 
 import {runtime as G} from '../../lib/audio/hot'
@@ -75,93 +77,37 @@ function CodeWidget({w, line, track}) {
   const height = Math.max(30, Math.min(240, Number(opts.height) || (type === 'scope' || type === 'spectrum' ? 64 : 88)))
   useEffect(() => {
     const el = canvas.current
-    let raf = 0, visible = true, last = -1, rows = null
+    let visible = true, last = -1, previous
     const io = new IntersectionObserver(([x]) => { visible = x.isIntersecting })
     io.observe(el)
-    let data = new Float32Array(2048), bytes = new Uint8Array(1024)
-    const draw = () => {
-      raf = requestAnimationFrame(draw)
-      const s = engine.getState()
-      const pos = engine.position()
-      if (!visible || (!s.playing && pos === last && type !== 'scope')) return
+    const off = onFrame(() => {
+      const view = G.widgets?.patterns.get(w.id)
+      if (!visible || !view || !el.clientWidth) return
+      const pos = engine.position(), playing = engine.getState().playing
+      const width = Math.round(el.clientWidth * devicePixelRatio), height = Math.round(el.clientHeight * devicePixelRatio)
+      if (el.width !== width || el.height !== height) { el.width = width; el.height = height }
+      else if (!playing && pos === last && view === previous) return
       last = pos
-      const cw = el.clientWidth, ch = el.clientHeight, d = devicePixelRatio
-      if (!cw) return
-      if (el.width !== Math.round(cw * d)) { el.width = Math.round(cw * d); el.height = Math.round(ch * d) }
-      const g = el.getContext('2d')
-      g.setTransform(d, 0, 0, d, 0, 0)
-      g.clearRect(0, 0, cw, ch)
-      const color = getComputedStyle(el).getPropertyValue('--c').trim() || getComputedStyle(el).getPropertyValue('--accent').trim() || '#0a84ff'
-      g.fillStyle = g.strokeStyle = color
-      if (type === 'scope' || type === 'spectrum') {
-        const i = track ? engine.trackIds().indexOf(track) : -1
-        const a = s.playing ? (i >= 0 ? engine.trackAnalyser(i) : engine.masterAnalyser()) : null
-        if (type === 'scope') {
-          if (a && data.length !== a.fftSize) data = new Float32Array(a.fftSize)
-          if (a) a.getFloatTimeDomainData(data); else data.fill(0)
-          const n = data.length
-          g.lineWidth = 1.25; g.beginPath()
-          for (let x = 0; x <= cw; x++) g.lineTo(x, ch / 2 - Math.tanh(data[Math.floor(x / cw * (n - 1))] * 2.5) * ch * .44)
-          g.stroke()
-        } else if (a) {
-          const n = a.frequencyBinCount
-          if (bytes.length !== n) bytes = new Uint8Array(n)
-          a.getByteFrequencyData(bytes)
-          const bars = Math.floor(cw / 4)
-          for (let b = 0; b < bars; b++) {
-            const k = Math.min(n - 1, Math.floor(Math.pow(n, b / bars)))
-            const v = bytes[k] / 255
-            g.globalAlpha = .35 + v * .65
-            g.fillRect(b * 4, ch - v * ch, 3, v * ch)
-          }
-          g.globalAlpha = 1
-        }
-        return
-      }
-      const pattern = G.widgets?.patterns.get(w.id)?.pattern
-      if (!pattern) return
-      const cycles = Number(opts.cycles) || 4, ph = opts.playhead ?? .5
-      const from = pos - cycles * ph, to = from + cycles
-      let haps = []
-      try { haps = pattern.queryArc(from, to).filter(h => h.whole && h.hasOnset()) } catch {}
-      const fold = type === 'punchcard' || opts.fold
-      rows ??= new Map()
-      for (const h of haps) { h.p = pitch(h.value); if (!rows.has(h.p)) rows.set(h.p, 0) }
-      const keys = [...rows.keys()].sort((a, b) => (typeof a === 'number' && typeof b === 'number') ? a - b : String(a).localeCompare(String(b)))
-      const nums = keys.filter(k => typeof k === 'number')
-      const lo = Math.min(...nums), hi = Math.max(...nums)
-      const span = fold || !nums.length ? keys.length : hi - lo + 1
-      const rowOf = p => fold || typeof p !== 'number' ? keys.indexOf(p) : p - lo
-      const rh = Math.max(2, Math.min(10, (ch - 4) / Math.max(1, span)))
-      g.globalAlpha = .12
-      for (let c = Math.ceil(from); c <= to; c++) g.fillRect(Math.round((c - from) / cycles * cw), 0, 1, ch)
-      for (const h of haps) {
-        const x = (h.whole.begin - from) / cycles * cw, ww = Math.max(2, (h.whole.end - h.whole.begin) / cycles * cw - 1)
-        const y = ch - 2 - (rowOf(h.p) + 1) * ((ch - 4) / Math.max(1, span))
-        const on = pos >= h.whole.begin && pos < h.whole.end
-        g.globalAlpha = on ? 1 : .4
-        g.fillRect(x, y, ww, rh - 1)
-        if (type === 'punchcard' && !on) { g.globalAlpha = .9; g.strokeRect(x + .5, y + .5, ww - 1, rh - 2) }
-      }
-      g.globalAlpha = 1
-      g.fillRect(Math.round(ph * cw), 0, 1, ch)
-    }
-    draw()
-    return () => { cancelAnimationFrame(raf); io.disconnect() }
-  }, [w.id, type, track]) // eslint-disable-line react-hooks/exhaustive-deps
+      previous = view
+      const index = track ? engine.trackIds().indexOf(track) : -1
+      paintView(view, el, pos, playing ? (index >= 0 ? engine.trackAnalyser(index) : engine.masterAnalyser()) : null)
+    })
+    return () => { off(); io.disconnect() }
+  }, [w.id, type, track])
   return <figure className="codeWidget">
     <figcaption>line {line} · {type}</figcaption>
     <canvas ref={canvas} style={{height}} aria-label={`${type} of the pattern on line ${line}`}/>
   </figure>
 }
 
-function pitch(v) {
-  if (v == null || typeof v !== 'object') return typeof v === 'number' ? v : String(v)
-  const n = v.note ?? v.n
-  if (typeof n === 'number') return n
-  if (typeof n === 'string') {
-    try { return G.strudel?.noteToMidi?.(n) ?? n } catch { return n }
-  }
-  if (v.freq) return Math.round(69 + 12 * Math.log2(v.freq / 440))
-  return String(v.s ?? '?')
+export function SongVisuals() {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const visuals = G.visuals
+  useEffect(() => {
+    if (visuals) return onFrame(() => {
+      if (canvas.current?.clientWidth) visuals.paint(canvas.current)
+    })
+  }, [visuals])
+  return visuals ? <canvas aria-label="Strudel visuals" ref={canvas} width={960} height={visuals.compact ? 240 : 540}
+    style={{display: 'block', width: '100%', background: '#13151b', borderRadius: 8}}/> : null
 }

@@ -16,6 +16,10 @@ import {useShowWidgets, setShowWidgets, hasWidgets} from '../../lib/storage/widg
 const CONTROLS = [
   ['lpf', 'Low-pass filter', '.lpf(2000)'], ['hpf', 'High-pass filter', '.hpf(200)'], ['gain', 'Gain', '.gain(0.8)'],
   ['pan', 'Pan', '.pan(0.5)'], ['room', 'Reverb', '.room(0.3)'], ['delay', 'Delay', '.delay(0.25)'],
+  ['attack', 'Attack', '.attack(slider(.01,0,1,.01))'], ['release', 'Release', '.release(slider(.2,0,3,.01))'],
+  ['lpq', 'Resonance', '.lpq(slider(2,0,16,.1))'], ['djf', 'DJ filter', '.djf(slider(.5,0,1,.01))'],
+  ['vib', 'Vibrato', '.vib(5)'], ['fm', 'FM depth', '.fm(slider(1,0,10,.1))'],
+  ['phaser', 'Phaser', '.phaser(2)'], ['tremolosync', 'Tremolo', '.tremolosync(4).tremolodepth(.5)'],
   ['shape', 'Drive', '.shape(0.3)'], ['crush', 'Bitcrush', '.crush(8)'], ['lpenv', 'Filter envelope', '.lpenv(4)'],
 ]
 

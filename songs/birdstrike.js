@@ -1,285 +1,300 @@
 // @title Birdstrike
-// @description A blackbird two octaves down, a grand piano and four Ludwig breaks cut by hand. The strings learn the bird’s call.
-// @by GPT-6
+// @by GPT-6.3
+// @description Four jungle breaks keep cutting across a wordless voice. At 196 BPM, two short pieces of the vowel are enough to recognize the singer through the noise.
 // @genre Breakcore
+// @key F# minor
+// @bpm 196
 // @cover artwork sun {art: 'birdstrike'}
-// @bpm 192
-// @key C minor
+// @uses sixty lofi overtime
 // @bars 96
-// @section 1 Before glass
-// @section 9 Wingbeats
-// @section 17 Birdstrike
-// @section 33 Splinters
-// @section 41 Canopy
-// @section 49 Flock
-// @section 57 Crosswind
-// @section 65 Gravity
-// @section 73 Red sky
-// @section 81 Through
-// @section 89 Open window
-// @source Diana Tudor, Common Blackbird song (Turdus merula), CC BY 4.0, filtered, slowed and reversed. https://commons.wikimedia.org/wiki/File:Common_Blackbird_song_(Turdus_merula).ogg
-// @source Ludwig breaks by Future Music / MusicRadar from Sirocco. Salamander Grand Piano by Alexander Holm (CC BY 3.0). VSCO 2 CE by Sam Gossner and Simon Dalzell, edited by Elan Hickler (CC0). Pack manifests contain the individual credits.
+// @section 1 Carrier
+// @section 9 Black ice
+// @section 25 Overspeed
+// @section 33 Into the fence
+// @section 45 Blind spot
+// @section 53 Updraught
+// @section 65 Whiteout
+// @section 81 Birdstrike
+// @section 93 Afterimage
+// @source Birdstrike · 196 BPM. Original synthesis. The public edition uses drum oscillators, noise and a formant voice.
+// @source Local studio edition only. MusicRadar / Future Music 90s Jungle and a wordless ad-lib via Silver Halide.
+// https://www.musicradar.com/music-tech/sampleradar-207-free-90s-jungle-samples
+// https://www.musicradar.com/news/tech/free-vocal-ad-lib-samples
 
-setcpm(192/4)
-master({gain:1.48,drive:0,ceiling:-6.2,release:.125})
-await pack('birdstrike')
-await pack('sirocco')
-await pack('gu-piano')
-await pack('bow-room')
-const beat=60/192, step=beat/4
-const within=(b,a,z)=>b>=a&&b<=z
-const move=(x,a,z)=>Math.max(0,Math.min(1,(x-a)/(z-a)))
-const loud=b=>within(b,17,40)||within(b,57,88)
-const wave=b=>b<9?.14:b<17?.25+.42*move(b,9,16):b<=40?.77+.17*move(b,23,40):b<49?.18:b<57?.33+.51*move(b,49,56):b<65?.93:b<73?.68:b<89?1:.18
-const wind=(b,j)=>Math.sin(b*3.134+j*5.194+.52)*Math.cos(b*.569+j*7.68)
-// One bar per cycle. The score uses fractional sixteenths so cuts can cross a downbeat.
-function part(write){
-  const index=Array.from({length:96},()=>[])
-  for(let b=1;b<=96;b++){
-    function put(at,len,s,gain,options={},ms=0){
-      const x=b-1+(at+ms/(1000*step))/16, y=Math.min(96,x+len/16)
-      if(x<0||x>=y||gain<=0)return
-      const w=new TimeSpan(Math.round(x*96000)/96000,Math.round(y*96000)/96000)
-      const value={s,gain,...options}
-      for(let n=Math.floor(x);n<y;n++)index[n].push([w,value])
+// Liner notes • Birdstrike
+//
+// At 0:54, the break cuts out and there’s a voice hanging in the air. It
+// sounds like somebody getting through on a bad connection. For once you get
+// to hear the length of the breath.
+//
+// A formant synth sings the public version. The same voice
+// supplies the long, turning sound at the opening and the two short jabs
+// that keep breaking through the kit. Listen for those two notes when the
+// drums are at their busiest. They’re the part of the transmission that
+// survives.
+//
+// 0:29   Overspeed
+//
+// Try following the piece of break that repeats every six sixteenths.
+// Against a bar of sixteen, it keeps turning up where you least expect it.
+// Three bars later it lands back on one. Listen for the quieter taps
+// between the big strokes.
+//
+// 1:18   Whiteout
+//
+// A rasp appears above the low F-sharp. That’s the top of the same bass
+// note, driven hard enough to make a second voice. The snare rolls can get
+// faster while each hit falls in pitch. Just before 1:31 the break shrinks
+// to a scrape, a ping and a reply from the snare.
+//
+// When the opening call comes back at 1:38, it’s easy to hear a human voice
+// in it. At the beginning it could have been anything.
+
+// Development can use the local recording session. The public pack is synthesized.
+await pack('birdstrike-196', {local: 'birdstrike-local'})
+setcpm(196/4)
+master({gain:1.03,drive:0,ceiling:-5,release:.11})
+const bars=96, tick=60/196/4
+const rate=n=>2**(n/12)
+const inside=(b,l,h)=>b>=l&&b<=h
+// Time is in sixteenths. Index by every bar touched so a long note can
+// still be found on a seek, even if it began before that bar.
+function score(write){
+  const ix=Array.from({length:bars},()=>[])
+  for(let b=1;b<=bars;b++){
+    function hit(t,len,s,gain,opts={}){
+      const from=b-1+t/16,to=Math.min(bars,from+len/16)
+      if(from<0||from>=to||gain<=0)return
+      const w=new TimeSpan(Math.round(from*96000)/96000,Math.round(to*96000)/96000)
+      for(let i=Math.floor(from);i<to;i++)ix[i].push([w,{s,gain,...opts}])
     }
-    write(put,b,(b-1)%8,wave(b))
+    write(hit,b,(b-1)%8)
   }
-  return new Pattern(state=>{
-    const span=state.span, haps=[],first=Math.floor(+span.begin)
-    for(let n=first;n<+span.end;n++)for(const [whole,v] of index[n]||[]){
-      if(n!==first&&+whole.begin<n)continue
-      const slice=whole.intersection(span)
-      if(slice)haps.push(new Hap(whole,slice,{...v}))
+  return new Pattern(({span})=>{
+    const haps=[], first=Math.floor(+span.begin)
+    for(let i=first;i<+span.end;i++)for(const [whole,v] of ix[i]||[]){
+      if(i!==first&&+whole.begin<i)continue
+      const part=whole.intersection(span)
+      if(part)haps.push(new Hap(whole,part,{...v}))
     }
     return haps
   })
 }
 
-// C minor 9, A-flat major 7, E-flat 6, B-flat suspended, F minor 9, G7 flat 9
-const chords={c:[36,48,55,58,63,74],a:[32,48,55,60,63,70],e:[39,46,55,60,63,67],b:[34,46,53,60,62,65],f:[29,48,53,56,63,67],g:[31,47,53,56,62,67],d:[38,46,53,56,60,65]}
-const changes=['ccccaaag','ccaaeebg','ccaaeebb','ffaaccbg','accbfagg','aacceebg','ffaaddgg','ccaaeebg','ffggaagg','aaeeccbb','faecfagg','ccaaggcc']
-const harmony=b=>chords[changes[Math.floor((b-1)/8)][(b-1)%8]]
-
-// Diana Tudor’s call at 7 seconds centers on E-flat, then rises to G.
-const calls=[[1,0,'Canopy',.09,1,64],[1,2,'Flute',.102,1,60],[6,5,'Wing',.078,1.02,35],
- [11,7,'Trill',.067,.5,42],[13,4,'Lift',.061,1.04,60],[17,0,'Flute',.131,1,60],
- [25,9,'Wing',.074,.99,36],[32,8,'Trill',.045,.91,16],[38,1,'Lift',.059,1.32,47],
- [40,13,'Canopy',.108,.83,79],[41,4,'Song',.054,.95,44],[43,12,'Flute',.125,1,62],
- [48,9,'Trill',.072,.5,41],[53,1,'Lift',.082,1.11,56],[57,1,'Flute',.126,1,64],
- [63,6,'Wing',.09,1,30],[68,4,'Trill',.086,.5,40],[69,3,'Lift',.093,1.16,56],
- [73,0,'Flute',.15,1,60],[78,9,'Wing',.081,.99,29],[83,12,'Trill',.022,.5,26],
- [88,4,'Lift',.06,1.38,46],[89,1,'Flute',.107,1,59],[91,8,'Canopy',.113,1,70],[93,5,'Song',.037,.94,42]]
-// Under the leaves
-canopy: part((put,b)=>{
-  for(const [bar,t,id,g,speed,len] of calls)if(bar===b)
-    put(t,len,'bs'+id,g*(loud(b)?.71:.88),{speed,pan:.51+.19*wind(b,t),release:.33,cutoff:id==='Song'?4250:5200})
-}).orbit(1).room(.23).size(2.6).delay(.09).delaytime(beat*1.5).delayfeedback(.24)
-
-// The piano plays across two bars. The last note releases before the drum answer.
-// Felt left hand only in the open passages. Under the breaks the cellos own that register.
-const question=[
- [[1.83,75,5.3,1],[8.05,79,5.6,.81],[14,77,3.2,.68]],
- [[2.02,74,4.5,.79],[8.09,72,5.5,.74]],
- [[2.08,75,7,.94],[10,72,4.75,.74]],
- [[1.97,67,5,.59],[7.98,68,5,.72]],
- [[1.93,79,6,.87],[9.98,82,4.5,.7]],
- [[1.99,77,5,.78],[8.03,75,6,.72]],
- [[1.98,74,6,.81],[8.04,72,4,.68],[13.9,70,4,.58]],
- [[2,67,4.3,.69],[7.92,71,4,.73]]
-]
-const answer=[
- [[1.95,75,5.2,.94],[8,79,8,.79]],
- [[2,77,5,.75],[8,75,6,.76]],
- [[2,70,5,.72],[8,75,6,.78]],
- [[2,79,6,.82]],
- [[2,80,5,.86],[8,79,5,.83]],
- [[2,75,6,.71],[8,72,5,.67]],
- [[1.99,74,6,.76],[8,71,6,.67]],[]]
-const air=b=>b<=8||within(b,41,48)||b>=89
-// Salamander grand
-keys: part((put,b,j,w)=>{
-  const ch=harmony(b)
-  if(air(b)&&[1,5,8,41,45,48,89,91,93,95].includes(b)){
-    const notes=b===95?[48,55,63]:[ch[1],ch[4]]
-    notes.forEach((note,k)=>put(.07+.29*k,b===95?17:12,'gpFelt',(.078-.011*k)*(b===95?.54:1),{note,pan:.38+.08*k,attack:.008,release:.26}))
-  }
-  if(b<3||within(b,15,16)||within(b,33,42)||within(b,53,56)||within(b,65,72)||b>=93)return
-  const i=b<=8||within(b,43,48)?j-2:j
-  const line=(within(b,25,32)||within(b,57,64)||within(b,81,88))?answer[i]:question[i]
-  if(within(b,73,80)&&j>=4||within(b,81,88)&&j<4)return
-  for(const [at,n,len,weight] of line){
-    if((b===24||b===32||b===64||b===88)&&at>5)continue
-    const note=b>=89?n-12:n
-    const gain=air(b)?.133:b<17?.128:b>=73?.183:.161
-    put(at,len,air(b)?'gpFelt':'gpWarm',gain*weight*(note>=79?.88:1),
-      {note,pan:.49+.025*wind(b,n),attack:.006,release:air(b)?.26:.14},wind(b,at)*6)
-  }
-}).hpf(165).lpf(4050).orbit(2).room(.135).size(2.45)
-
-// Low strings
-cello: part((put,b,j,w)=>{
-  if(b<5||b>94||[16,56,72].includes(b))return
-  const ch=harmony(b)
-  if(b!==5&&ch===harmony(b-1)&&j%2!==0)return
-  const len=ch===harmony(b+1)?31.4:15.25
-  for(const k of [1,2])put(.35*k,len-.35*k,'guFelt',(.042+w*.022)*(k===1?1:.81),
-    {note:ch[k],pan:k===1?.33:.64,attack:.18,release:.26})
-}).orbit(3).hpf(130).lpf(2880).room(.19).size(2.95)
-
-// Violins answer the last piano note. Save the top octave for the return.
-strings: part((put,b,j,w)=>{
-  const arcs=[
-    [21,67,30],[23,65,29],[27,67,30],[29,70,27],[31,65,15],[32,67,12],
-    [33,68,15],[34,67,30],[36,65,15],[37,68,15],[38,70,15],[39,71,31],
-    [45,67,30],[47,65,15],[48,67,14],[49,68,29],[51,67,30],[53,65,22],[54,68,10],[55,71,25],
-    [57,67,31],[59,63,31],[61,67,22],[63,65,15],[64,67,14],[71,68,15],[72,71,15],
-    [73,67,31],[75,70,29],[77,75,21],[78,79,10],[79,77,17],[80,74,15],
-    [81,80,14],[82,79,16],[83,82,17],[84,84,13],[85,72,31],[87,71,29],[89,72,30],[91,67,31]]
-  for(const [bar,n,d] of arcs)if(b===bar){
-    const lead=within(b,77,84)
-    put(-.51,d,'guSilk',lead?.088:within(b,33,40)?.083:.059,{note:n,attack:.17,release:.28,pan:.65})
-  }
-}).orbit(3).hpf(255).lpf(3910).room(.19).size(2.95)
-
-// Four Ludwig reels. Each cut begins a few milliseconds ahead of the transient.
-// Tuple = reel, offset in milliseconds, level trim, length in original sixteenths.
-// The short pickup comes from Snarl. Tins has a ringing cymbal on its kicks.
-const cuts={
- K:[0,1786,.91,2],k:[1,1,.92,2],p:[1,1225,.88,.92],S:[0,447,1,1.95],s:[1,450,.99,1.99],
- R:[2,2235,.88,1.92],r:[3,1346,.93,1.1],G:[1,778,.99,1],g:[1,1004,.95,1],
- h:[0,663,1.2,1],t:[1,672,1.2,1],H:[0,892,.94,2],o:[2,904,.68,2],
- A:[0,1786,.92,8],B:[1,1,.95,8],C:[3,904,.95,8],D:[0,1123,.95,6],E:[1,2450,.96,6],
- F:[3,2903,.91,6],J:[1,1793,.97,8],L:[0,0,.84,8],V:[2,2235,.9,8]
+// Cut sheet. Each letter is a sixteenth of recorded time.
+// The source stays continuous until the next splice.
+const kit={
+ R:['cutrazor',172,.5, 'k.hgs.k.'+'hghgs.hg'+'s.hgk.hg'+'hgs.k.k.'],
+ A:['cutglass',172,1,   'khhgs.hg'+'hgk.s.hg'+'k.hgs.k.'+'hgs.s.hg'],
+ C:['cutiron',172,.81,  'k.hgs.k.'+'hghgs.hg'+'s.hgk.hg'+'hgs.k.k.'],
+ B:['cutburn',168,.51,  'k.hshgk.'+'hsk.s.hg'+'hkshhghk'+'shhghghg'],
+ D:['cutmist',172,.44,  'h.hghhh.'+'hgh.h.hg'+'h.hgh.h.'+'hgh.h.hh']
 }
-const drumGain=b=>b<9?0:b<17?.075+move(b,9,16)*.085:b<=40?.202:b<45?0:b<57?.068+.105*move(b,45,56):b<65?.213:b<73?.159:b<=88?.222:b<=90?.08:0
-// A single kit keeps the backbeat. The rolls take the place of a slice.
-const riffs=[
- '0A8 8H2 10K2 12s2 14h 15g',
- '0K2 2t 4S2 6g 7t 8K2 10H2 12s2 14h',
- '0B8 8h 9G 10D6',
- '0K2 2h 4s2 6t 7g 8p2 10K2 12S2 14G 15t',
- '0B8 8h 10K2 12s2 14G 15t',
- '0k2 2h 3g 4s2 6t 7g 8H2 10K2 12R2 14h 15G',
- '0K2 2t 4S2 6h 8h 10K2 12s2 14H2',
- '0p2 2h 4s2 6G 7g 8k2 10t 11G 12S2 14g 15G'
-]
-const order=[[6,6,6,6,6,6,6,6],[6,1,6,2,6,1,0,3],[0,1,0,5,2,3,0,7],[0,1,2,3,0,4,5,7],
- [2,7,0,3,4,5,0,7],[6,6,6,6,6,1,6,2],[0,1,6,5,0,3,2,7],[0,3,4,7,0,5,2,7],
- [0,1,0,3,0,1,0,3],[0,1,2,5,0,3,4,7],[0,5,2,7,4,3,0,7],[6,6,0,0,0,0,0,0]]
-const turns={
- 16:[10,8,5,'S',6],20:[13,5,3,'g',-3],24:[12,10,4,'S',-7],
- 28:[14,5,2,'G',4],32:[10,12,6,'s',6],34:[14,5,2,'G',-2],
- 36:[8,13,8,'s',-8],38:[12,8,4,'r',4],40:[10,11,5,'S',-9],
- 52:[14,5,2,'g',3],54:[12,6,4,'s',3],56:[8,13,7,'s',8],
- 58:[13,6,3,'G',4],60:[12,9,4,'r',5],62:[14,5,2,'G',-2],64:[10,12,6,'S',-8],
- 68:[13,5,3,'g',3],72:[10,12,5,'s',7],74:[14,5,2,'g',-3],76:[10,11,6,'s',6],
- 78:[12,7,4,'S',-4],80:[8,14,8,'R',-8],82:[12,10,4,'s',5],84:[8,13,8,'S',7],
- 86:[12,8,4,'G',-4],87:[14,5,2,'g',3],88:[7,18,8,'R',-10]}
+const drum={k:'kick',s:'snare',g:'rim',h:'hat'}
+function splice(hit,at,id,start,n,d,gain,drift=0,pan=.5,roll,top=12200){
+  const [s,bpm,level,grid]=kit[id]
+  const entry=Math.max(0,start-.028)
+  const steps=Array.from(grid.slice(start,start+n),x=>drum[x]||null)
+  const tags={drum:steps[0]}
+  if(n>1)tags.drumSteps=steps
+  if(roll!==undefined)tags.drumRoll=roll
+  hit(at,d,s,level*gain,{...tags,begin:entry/32,end:Math.min(1,(start+n-.016)/32),
+    speed:196/bpm*(roll===undefined?n/d:1)*rate(drift),attack:.00035,release:.007,clip:1,pan,hcutoff:49,cutoff:top})
+}
+// Words specify reel, first slice, number of slices and optional new length.
 
-// Visual cues for the kit. A, B and D keep several strokes on one piece of tape.
-const kitHits={K:'kick',k:'kick',p:'kick',S:'snare',s:'snare',R:'snare',r:'snare',
-  G:'rim',g:'rim',h:'hat',t:'hat',H:'open',o:'open',A:'kick',B:'kick',D:'kick'}
-const kitSteps={
-  A:['kick',null,'hat','hat','snare',null,'hat','hat'],
-  B:['kick',null,'hat','kick','snare',null,'hat','rim'],
-  D:['kick',null,'snare','kick',null,'hat']
+const lines={
+  3:'A16.16',4:'A0.16',5:'A16.12 C12.4',6:'C0.12 A12.4',7:'C0.8 C8.6 A4.2',
+  8:'A0.6 B9.3',
+  9:'A0.16',10:'A16.10 C12.4 C28.2',11:'C0.12 A12.4',12:'A0.4 C12.3 C9.3 B9.2',
+  13:'A0.6 B6.8 C30.2',14:'C0.8 C8.8.6 A4.2',15:'A16.6 C6.6 C12.4',16:'B0.6 B14.6.4',
+  17:'A0.8 C0.8',18:'C16.4 B14.12.9 B9.3',19:'A16.4 C12.4 C28.4 A12.4',20:'C0.6 B9.3',
+  21:'B0.10 A10.6',22:'A16.8 A24.6.4 C28.4',23:'C0.4 A4.4 C8.4 B9.4',24:'A0.4',
+  // The snare gets out in front of the downbeat. It takes three bars
+  // for the same six-step fragment to hit the same place again.
+  25:'C0.6 C0.6 C0.4',26:'C4.2 C0.6 C0.6 C0.2',27:'C2.4 C0.6 R0.6',
+  28:'A4.2 C12.3 C12.3',29:'A0.10 C28.4 R12.2',30:'R16.4 B6.6 A10.6',
+  31:'A0.8.6 R8.8.6 B9.4',32:'R0.4 R4.2',
+  33:'A0.4 R12.4 C6.6 R28.2',34:'R0.8 R8.8.6 A12.2',
+  35:'A16.6 B6.4 C12.4 C28.2',36:'R16.4 A0.6',37:'B0.6 C6.6 R12.4',
+  38:'A0.4 R12.4 R12.4.3 R12.4.2 R28.2',39:'C0.6 R6.6 B9.4',40:'A0.4',
+  41:'A0.16',42:'C16.12 R28.4',43:'A0.8 R0.8',44:'R16.4 B6.3',
+  48:'C8.6.8',49:'A0.16',50:'A16.16',51:'C0.8 A4.4 C12.4',52:'A0.4 C12.2',
+  53:'A0.16',54:'A16.16',55:'A0.12 B9.4',56:'C0.6 C6.4 A4.4',
+  57:'A0.6 C6.8 C28.2',58:'C16.10 A26.6',59:'A16.8 R8.4 C12.4',
+  60:'B0.6 A4.2',61:'R0.8 A0.8',62:'A16.12 C28.4',63:'C0.16',64:'A0.4',
+  // Pass the downbeat between three textures, always one kick at a time.
+  65:'R0.8 A0.4 C12.4',66:'C0.12 R28.4',67:'A16.6 B6.6 R12.4',
+  68:'B0.6',69:'A0.8 C8.8',70:'C16.4 C12.4 R20.8',71:'A0.4 R12.4 B6.6 A4.2',
+  72:'R0.6 R6.4',73:'A0.4 R12.3 C28.2 A4.3 R28.4',74:'R0.4 R12.2',
+  75:'B0.6 R6.6 B9.4',76:'R16.4 A0.4 R12.4',77:'A0.16',78:'R0.12 B9.4',
+  79:'B6.6 C0.6 R28.4',80:'A0.4',
+  81:'A0.16',82:'A16.10 R12.4 C28.2',83:'C0.12 A12.4',84:'R0.4 A4.4',
+  85:'C0.8 R8.8',86:'B0.6 C6.6 R12.4',87:'A16.6 B6.4 R12.4 C28.2',
+  88:'C0.6',89:'A0.16',90:'A16.16',91:'A0.8 C8.8',92:'C16.4 A0.6',93:'A0.4'
 }
-function slice(put,b,time,key,len,amp=1,pitch=0,pan=.5,ms=0,drumRoll=undefined){
-  const [n,start,g,d]=cuts[key],speed=192/134*Math.pow(2,pitch/12)
-  const pos=start/(n===0?7164.18:3582.09)
-  const top=b<17?1280+move(b,9,16)*7400:b<57&&b>40?1550+move(b,45,56)*6500:b>=89?1450:8350
-  const motion={drum:kitHits[key]}
-  if(kitSteps[key])motion.drumSteps=kitSteps[key].slice(0,len)
-  if(drumRoll!==undefined)motion.drumRoll=drumRoll
-  put(time,len,'siKit',drumGain(b)*g*amp*('sSRr'.includes(key)?.84:'HtoghG'.includes(key)?.68:1),{...motion,n,begin:pos,end:Math.min(1,pos+d/(n===0?64:32)),speed,pan,attack:.0006,release:.009,clip:1,cutoff:top,hcutoff:72},ms)
+const bursts={
+  8:[9,5,10,'aag',-4,2],12:[12,4,9,'aag',-1,4],16:[10,5,12,'cgb',2,-8],
+  20:[9,7,16,'acag',-5,7],24:[4,10,21,'ccbab',2,-8],
+  28:[8,7.5,18,'ar',-4,5],32:[6,7,14,'kcr',3,-9,.84],
+  36:[10,6,14,'acg',-2,6],40:[4,10,25,'rrb',5,-7,.86],44:[7,8,18,'rac',4,-11],
+  52:[6,8,13,'gga',-7,1],56:[14,2,5,'ba',-4,3],60:[8,8,19,'cgaa',0,7],
+  64:[4,8,18,'brc',6,-8,.83],68:[6,9.5,24,'karb',0,6],72:[10,5,11,'arb',-3,5],
+  74:[6,7,15,'kkrr',1,-9],76:[12,4,12,'rb',3,-3],80:[4,9,23,'raggc',-5,6,1.31],
+  84:[8,8,17,'ggac',-1,5],88:[6,9,22,'arrb',3,-8],92:[10,5,12,'ag',2,-7]
 }
-// Ludwig scissors
-breaks: part((put,b,j)=>{
-  if(!drumGain(b))return
-  const turn=turns[b], stops=turn?turn[0]:16
-  const half=within(b,65,72)
-  let line=riffs[order[Math.floor((b-1)/8)][j]]
-  if(half)line=j%2===0?'2t 6h 8S2 11g 14t':'2h 6G 8s2 10t 13g 14h'
-  if(b===89||b===90)line='0K2 4g 6t 8S2 12h'
-  for(const str of line.split(' ')){
-    const [,t,key,l]=str.match(/^(\d+)([a-zA-Z])(\d*)$/),at=+t
-    if(at>=stops)continue
-    const ghost='ghtG'.includes(key)
-    const pitch=half?-3:ghost?wind(b,at)*1.2:0
-    slice(put,b,at,key,Math.min(stops-at,+l||1),ghost?.78:1,pitch,.5+(ghost?.18:.046)*wind(b,at),at===0?0:ghost?wind(b,at)*4:1.2*wind(b,at))
+const reelLevel=b=>b<9?.05+.021*(b-3):inside(b,45,52)?.074+.029*(b-48):b===93?.13:inside(b,33,44)||inside(b,65,88)?.273:.257
+const colour=b=>b<9?780+(b-3)*1750:inside(b,48,52)?1120+(b-48)*1300:inside(b,89,93)?14600-(b-89)*2340:13500
+
+// Break pressure
+breaks: score((hit,b)=>{
+  if(!lines[b])return
+  let t=0
+  for(const word of lines[b].split(' ')){
+    const [start,n,d=n]=word.slice(1).split('.').map(Number)
+    splice(hit,t,word[0],start,n,d,reelLevel(b),0,.5,undefined,colour(b))
+    t+=d
   }
 })
-// Retriggers and tape dives
-ratchets: part((put,b)=>{
-  if(!turns[b])return
-  const [start,count,length,key,sweep]=turns[b]
+
+// Double exposure
+air: score((hit,b,j)=>{
+  if(!lines[b]||[8,24,32,40,44,52,64,74,80,88,92,93].includes(b))return
+  const start=[0,16,8,0,16,0,8,16][j]
+  splice(hit,0,'D',start,16,16,b<9||b<53&&b>44?.038:.123,0,.57)
+})
+
+// Reset the hands at the start of every burst
+shred: score((hit,b)=>{
+  if(!bursts[b])return
+  const [at,d,count,word,start,end,power=1.12]=bursts[b]
+  const src={r:['R',12],a:['A',4],c:['C',12],b:['B',9],g:['A',7],k:['B',0]}
   for(let i=0;i<count;i++){
-    const x=i/count,t=start+length*x
-    const woven=[20,28,36,38,52,58,60,68,74,80,82,84,86].includes(b)
-    const drum=woven?[key,'g','t',key,'G','h',key,'t'][i%8]:key
-    slice(put,b,t,drum,length/count*.91,(i%3===0?.84:.55)*(woven?.8:.57+.21*x),sweep*x+(sweep>0?-3:0)+(woven?0:i%5===4?-4:0),.5+.115*Math.sin(Math.PI*x*2),0,i)
+    const x=i/count, pos=d*x**power, dt=d*((i+1)/count)**power-pos
+    const [id,n]=src[word[i%word.length]]
+    splice(hit,at+pos,id,n,1,dt*.97,reelLevel(b)*(i%3?.7:.93),start+(end-start)*x,.5+.13*Math.sin(9*x),i)
   }
 })
 
-// A dry fundamental with two independently beating saw pairs above it.
-sound('bsReese',(ctx,t,v)=>{
-  const stop=t+v.duration+.042
-  const out=new GainNode(ctx,{gain:0})
-  const f=new BiquadFilterNode(ctx,{type:'lowpass',frequency:v.open,Q:.72})
-  f.connect(out)
-  f.frequency.exponentialRampToValueAtTime(Math.max(160,v.open*.22),t+v.duration*.61)
-  f.frequency.exponentialRampToValueAtTime(v.open*.68,t+v.duration)
-  for(const [mult,detune,g] of [[1,0,.52],[2,-11,.235],[2,11,.235],[4,-14,.079],[4,14,.079]]){
-    const o=new OscillatorNode(ctx,{type:mult===1?'sine':mult===4?'triangle':'sawtooth',frequency:v.freq*mult,detune})
-
-    o.connect(new GainNode(ctx,{gain:g})).connect(mult===1?out:f)
-    o.start(t);o.stop(stop)
-  }
-  out.gain.setValueAtTime(0,t)
-  out.gain.linearRampToValueAtTime(1,t+.023)
-  out.gain.setValueAtTime(.91,t+v.duration)
-  out.gain.linearRampToValueAtTime(0,stop)
-  return {node:out,end:stop}
-})
-// Thermal
-reese: part((put,b,j,w)=>{
-  if(b<10||b>92||b===16||b===41||b===42||b===43||b===44)return
-  const n=harmony(b)[0]
-  const half=within(b,65,72)
-  const phrase=half?[[1.31,5.9],[9.29,5.95]]:!loud(b)?[[.9,14.4]]:j%2===0?[[1.04,8.17],[11.04,4.41]]:[[1.01,6.24],[9.04,6.35]]
-  for(const [t,d] of phrase){
-    if([40,56,72,88].includes(b)&&t>=8)continue
-    put(t,d,'bsReese',(.034+.091*w)*(b<17?.53:b>88?.51:1),{note:n,open:159+530*w*w})
-  }
+// Kick reinforcement where the cut needs a longer, torn tail
+jaw: score((hit,b)=>{
+  const hits={9:[0],13:[0,6],17:[0,8],19:[0,8],20:[0,6],21:[0,6,10],22:[0,12],23:[0],24:[0],
+    25:[0,6,12],26:[2,8,14],27:[4,10],29:[0,10],30:[4,10],32:[0],
+    33:[0,8,14],34:[0,6],35:[0,6,14],36:[4],37:[0,6],38:[0,13],39:[0,6],40:[0],
+    41:[0,10],42:[4,12],43:[0,8],44:[4],53:[0],57:[0],59:[0],60:[0],61:[0,8],64:[0],
+    65:[0,6,8],66:[0,6,12],67:[0,6],68:[0],69:[0],70:[8],71:[0,8],72:[0,6],
+    73:[0,7,12],74:[0],75:[0,6],76:[4],77:[0,10],78:[0,6],79:[0,6,12],80:[0],
+    81:[0,10],82:[0,6],83:[0,6],84:[0],85:[0,6],86:[0,6],87:[0,6],88:[0],89:[0],93:[0]}
+  for(const t of hits[b]||[])hit(t,b>=65&&b<81?3.19:2.46,'cutjaw',inside(b,33,40)||inside(b,65,80)?.166:.116,
+    {speed:t===6?1.13:b===93?.5:1,drum:'kick',attack:.001,release:.021})
 })
 
-// A brief answer in the gaps between phrases
-feathers: part((put,b,j,w)=>{
-  if(![14,22,30,35,39,47,50,55,59,63,67,71,75,79,85].includes(b))return
-  for(const [t,p] of [[0,0],[3,7],[6,4]]){
-    put(8+t,1.9,'bsTrill',.051,{speed:.5*2**(p/12),begin:.116,attack:.009,release:.035,pan:t===3?.33:.62,cutoff:2460})
-  }
-}).orbit(4).room(.16).size(2.3)
-
-// A kick folded into its own tail. This replaces the acoustic kick for eight bars.
-sound('bsStone',(ctx,t,v)=>{
-  const end=t+v.duration+.02,osc=new OscillatorNode(ctx,{type:'sine',frequency:212})
-  osc.frequency.exponentialRampToValueAtTime(76,t+.017)
-  osc.frequency.exponentialRampToValueAtTime(v.freq,t+.109)
-  const env=new GainNode(ctx,{gain:0}),pre=new GainNode(ctx,{gain:1.52})
-  const fold=new WaveShaperNode(ctx,{curve:Float32Array.from({length:513},(_,i)=>Math.tanh((i-256)*.01)),oversample:'2x'})
-  const low=new BiquadFilterNode(ctx,{type:'lowpass',frequency:1750})
-  pre.gain.exponentialRampToValueAtTime(.29,end)
-  env.gain.linearRampToValueAtTime(.81,t+.002)
-  env.gain.setValueAtTime(.55,t+.06)
-  env.gain.exponentialRampToValueAtTime(.0001,end)
-  osc.connect(pre).connect(fold).connect(low).connect(env)
-  osc.start(t);osc.stop(end)
-  return {node:env,end}
+// n is the displacement from F sharp. Use the brighter take only when
+// the bass takes the foreground. The last two beats often belong to the kit.
+const notes={
+  5:[[1,24,0]],7:[[0,14,-4]],8:[[0,6,-2]],
+  9:[[1,22,0]],10:[[10,4,7]],11:[[0,28,0]],13:[[0,29,-4]],15:[[1,13,-4]],16:[[1,8,-2]],
+  17:[[.8,14,0]],18:[[2,6,7],[10,5,0]],19:[[1,19,0]],20:[[6,2,12],[9,4,0]],
+  21:[[.5,12,-2]],22:[[0,8,-2],[11,4,5]],23:[[0,14,-2]],24:[[0,4,-5]],
+  25:[[.75,16,0]],26:[[2,4,7],[8,4,0],[14,3.5,0]],27:[[4,4,7],[10,9,0]],
+  29:[[0,8,-4],[10,4,8]],30:[[0,15,-4]],31:[[0,6,-2],[9,5,-2]],32:[[0,5,-5]],
+  33:[[1,6,0],[8.4,4,0],[14,1.6,12]],34:[[0,13,0]],35:[[0,4,0],[6,6,3],[14,3,0]],
+  36:[[4,4,0],[10,5,-5]],37:[[0,13,-4]],38:[[0,3,-4],[5,3,8],[10,4,-4]],
+  39:[[0,6,-2],[6.7,8,-2]],40:[[0,3,-5]],41:[[0,22,0]],42:[[9,4,7]],
+  43:[[0,12,0]],44:[[0,6,0]],49:[[0,27,-4]],51:[[0,13,-2]],52:[[0,4,-5]],
+  53:[[1,27,-4]],55:[[0,23,3]],56:[[11,4,7]],57:[[.8,20,-2]],58:[[7,6,5]],
+  59:[[0,22,0]],60:[[8,5,-5]],61:[[0,15,0]],62:[[0,9,0],[11,4,7]],63:[[1,11,-2]],64:[[0,3,-5]],
+  65:[[1,4,0],[8.5,10,0]],66:[[6,3,12],[12,7,0]],67:[[6,9,0]],68:[[0,5,0],[7,5,-5]],
+  69:[[0,14,-4]],70:[[0,4,-4],[8,6,8]],71:[[0,6,-2],[8,6,-2]],72:[[0,8,-5]],
+  73:[[.63,5,0],[7,3,12],[12,5,0]],74:[[1,3,0]],75:[[.6,12,-5]],76:[[4,7,-5]],
+  77:[[.5,19,-4]],78:[[6,6,-4]],79:[[.5,9,-2],[12,3,5]],80:[[.5,3,-5]],
+  81:[[.9,21,0]],82:[[9,6,7]],83:[[.6,20,0]],84:[[9,4,0]],85:[[0,21,-4]],
+  86:[[9,6,3]],87:[[.6,15,-2]],88:[[.52,5,-2]],89:[[.8,27,0]],91:[[0,14,0]],92:[[.3,8,-5]],93:[[1,26,0]]
+}
+// Sub and tearing harmonics
+pressure: score((hit,b)=>{
+  const rip=inside(b,17,44)||inside(b,61,88)
+  const level=b<9?.085:inside(b,45,52)||b>=93?.082:rip?.127:.119
+  for(const [t,d,n] of notes[b]||[])hit(t,d,rip?'cutmotor':'cutdepth',level,
+    {speed:rate(n),attack:.015,release:.064,cutoff:rip?3470:1140})
 })
-// Gravity
-stone: part((put,b,j)=>{
-  if(!within(b,65,72))return
-  for(const t of [0,8])put(t,3.1,'bsStone',t===8?.113:.16,{note:harmony(b)[0],drum:'kick'})
+
+// A second print of the F sharp, all rasp above 235 Hz.
+// Let a longer vowel through, then catch it on a moving head.
+throat: score((hit,b)=>{
+  const stabs={
+    30:[[4,2,-4],[10,3,-4]],32:[[0,4,-5]],
+    33:[[.4,5,0],[8,2,0],[14,1,0]],34:[[1,10,-12]],36:[[5,3,0],[10,4,-5]],
+    37:[[0,6,-4],[10,3,-4]],38:[[0,2,-4],[4,2,-4],[8,1.5,-4],[11,1,-4],[13,1,-4]],
+    40:[[0,3,-5]],44:[[2,4,0]],
+    63:[[8,3,-2]],65:[[.3,5,0],[8,6,0]],66:[[6,3,0],[12,3,0]],
+    68:[[0,4,0],[6,7,-5]],69:[[0,12,-4]],70:[[0,3,-4],[8,6,-4]],
+    71:[[0,4,-2],[8,5,-2]],72:[[1,7,-5]],
+    73:[[0,3,0],[7,2,0],[12,3,0]],74:[[0,4,0]],75:[[1,9,-5]],76:[[4,6,-5]],
+    80:[[0,3,-5]],84:[[8,3,0]],88:[[0,3,-2]]}
+  for(const [t,d,p] of stabs[b]||[])hit(t,d,'cutgrind',b<65?.068:.086,{
+    speed:rate(p),begin:t===0?0:t>7?.29:.102,attack:.006,release:.026,cutoff:2820,pan:t>7?.59:.42})
+  if(b===35||b===67||b===79)for(let i=0;i<6;i++){
+    hit(10+i*.82,.57,'cutgrind',.064,{speed:rate((b===79?-2:0)-i*1.5),begin:.13,attack:.003,release:.012,pan:i%2?.63:.37,cutoff:3410})
+  }
+})
+
+// A broken transmission. Let the first syllable hang in the air,
+// bring back the entire breath at half distance in the eye of the storm.
+signal: score((hit,b)=>{
+  const phrases={
+    1:[1,85,.113,1],9:[.3,113,.154,1],17:[.3,96,.131,1.003],29:[1,36,.114,.84],
+    41:[.3,49,.132,1],45:[.3,117,.155,1],53:[0,91,.146,1.002],
+    61:[.15,49,.123,1],69:[.35,31,.108,.84],77:[0,47,.119,.841],
+    81:[.26,100,.164,1],89:[0,123,.137,1]}
+  if(!phrases[b])return
+  const [at,d,g,speed]=phrases[b]
+  hit(at,d,'cutveil',g,{speed,attack:.18,release:.52,cutoff:b<9?2480:4590})
+})
+  .sixty({i:1,ii:0,mix:.38,hiss:0}).postgain(1.09)
+  .orbit(1).room(.23).size(3.1).delay(.16).delaytime(tick*6).delayfeedback(.31)
+
+// Vapour
+haze: score((hit,b)=>{
+  const beds={1:'void',5:'ache',9:'void',13:'ache',17:'void',21:'lift',25:'void',
+    29:'ache',33:'void',37:'ache',41:'void',45:'void',49:'ache',51:'lift',53:'ache',
+    55:'void',57:'lift',59:'void',61:'void',65:'void',69:'ache',73:'void',77:'ache',
+    79:'lift',81:'void',85:'ache',87:'lift',89:'void',93:'void'}
+  if(!beds[b])return
+  const n=inside(b,33,40)||inside(b,65,76)?.088:inside(b,53,60)||inside(b,81,88)?.194:.16
+  const d=({25:48,41:56,61:49,73:21,93:51})[b]||(beds[b+2]?36:84)
+  hit(0,d,'cut'+beds[b],b===93?.09:n,{attack:.047,release:.56,hcutoff:171})
+})
+
+// Re-pitch grains from the first vowel. These two short jabs come back
+// inside the violent passage, where the sustained vocal has disappeared.
+ghost: score((hit,b)=>{
+  const echoes={6:[6,2],10:[10,0],14:[10,0],18:[8,0],22:[8,-2],26:[2,0],27:[4,0],
+    34:[8,-5],35:[8,-5],38:[4,-2],40:[8,0],44:[8,-5],48:[6,0],50:[10,0],
+    54:[10,0],58:[10,-2],62:[10,0],66:[4,0],68:[2,7],70:[8,0],72:[10,-2],
+    73:[0,0],74:[0,0],75:[0,-5],76:[0,-5],82:[10,0],86:[10,0],90:[10,0]}
+  if(!echoes[b])return
+  const [at,p]=echoes[b]
+  for(const i of [0,1])hit(at+i*2,1.29,'cutveil',b<9||b===48||b===50?.061:.105,
+    {begin:.123,speed:rate(p+(i?12:7)),pan:i?.62:.4,attack:.008,release:.027,hcutoff:410,cutoff:3330})
+})
+  .lofi({bits:12,rate:2,squash:.67})
+  .orbit(2).delay(.29).delaytime(tick*3).delayfeedback(.4).room(.17).size(1.7)
+
+// Doppler
+radar: score((hit,b)=>{
+  const p={2:[8,-12],8:[11,0],16:[11,0],24:[9,-5],32:[13,-12],44:[11,-12],
+    47:[4,-5],52:[12,0],60:[8,0],64:[11,-12],74:[12,0],80:[10,-5],88:[12,0],94:[0,-12]}
+  if(!p[b])return
+  const [at,n]=p[b]
+  hit(at,44,'cutping',b<9||b>=93?.043:.063,{speed:rate(n),pan:b%3?.67:.35,attack:.013,release:.44,cutoff:3130})
+})
+  .overtime({mode:2,length:3,mix:.24}).postgain(1.19)
+
+// Torn metal
+shock: score((hit,b)=>{
+  if([9,17,25,33,37,41,45,53,61,65,73,81,89,93].includes(b))
+    hit(0,30,'cutfall',b===45||b===93?.076:.139,{speed:b===33||b===65?.69:1,attack:.002,release:.14,pan:.47,drum:'crash'})
+  if([8,24,32,52,64,80,88].includes(b))
+    hit(-1,17,'cutfall',.103,{speed:-2.35,attack:.009,release:.07,pan:.61,hcutoff:338})
 })

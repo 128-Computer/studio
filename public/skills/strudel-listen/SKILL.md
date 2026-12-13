@@ -5,6 +5,8 @@ description: Hear Strudel songs, references and samples through the model's nati
 
 # Listen by ear
 
+For a silent audition, `await studio.ready()` then pass an exact `studio.instruments()` key to `await studio.preview(key)`. Send the returned WAV to audio input. The folder command `listen` gives measurements for the open saved song. MIDI and OSC output require a separate recording to hear.
+
 Produce by ear. Send real audio into your model's native audio input and react to what you hear: the groove, the hook, what carries each section, what feels wrong. Meters and score checks support specific decisions. They don't replace listening. Never play through speakers unless asked, and never claim to have heard audio that didn't reach you.
 
 ## Get the audio

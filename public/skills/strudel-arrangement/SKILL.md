@@ -5,6 +5,8 @@ description: Compose and restructure Strudel songs with momentum, evolving layer
 
 # Write the path to the return
 
+Run `await studio.ready()` and inspect `studio.describe("arrange")` or `studio.methods("sequence")` for the installed syntax. Check entrances with `studio.analyze()` and use `.pianoroll()` for live feedback. Folder agents can append `describe arrange` and `analyze 1 8` on separate lines.
+
 Hear the current passage with [native audio](../strudel-listen/SKILL.md). In work, map **bars | pulse | low end | foreground | answer | held back | carry into next phrase**. Several layers can play one idea. If two independent hooks demand attention, let one answer in the gap or give it a different section.
 
 - Establish something memorable with room around it. Let the listener learn a fragment, hear it elsewhere and eventually hear it completed. Reuse the spacing or contour with changed instrumentation. Write a distinct second return by changing the harmony under the hook, revealing the full take or exchanging lead and answer. Save a real musical event for late.
