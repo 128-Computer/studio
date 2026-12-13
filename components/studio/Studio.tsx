@@ -51,7 +51,7 @@ import {songUrl, songFromLocation, folderFromLocation} from '../../lib/songUrl'
 import {PluginRackProvider, PluginWindows} from '../plugins/Rack'
 import {openOwnSong} from '../github/openOwn'
 import {track} from '../../lib/account'
-import {guestOrigin, guestUrlFor, isGuest} from '../../lib/guest'
+import {guestOrigin, guestUrlFor, isGuest, mainOrigin} from '../../lib/guest'
 import GuestBanner from './GuestBanner'
 
 const HistorySheet = dynamic(() => import('./HistorySheet'))
@@ -172,6 +172,8 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   const [guest, setGuest] = useState(false)
   useEffect(() => {
     if (!isGuest()) return
+    const p = location.pathname
+    if (!/[#&](s|r)=/.test(location.hash) && !parseGitHubPath(p) && !/^\/my\//.test(p)) return location.replace(mainOrigin() + p + location.search)
     setGuest(true)
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.append(m)
   }, [])
