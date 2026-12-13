@@ -33,7 +33,14 @@ assert.equal(await read('AGENTS.md'), await readFile('public/AGENTS.md', 'utf8')
 const skills = await json('skills/manifest.json')
 assert.ok(!files.has('skills/github-status.py') && !Object.hasOwn(skills.sha256, 'skills/github-status.py'))
 for (const path of ['guide/agent.html', 'AGENTS.md', 'llms.txt', 'skills/README.md']) {
+  assert.ok((await read(path)).includes('create_song'), 'Missing new song workflow in ' + path)
   assert.ok((await read(path)).includes('https://128.computer/mcp'), 'Missing remote connector in ' + path)
+}
+for (const [page, anchor] of [['agent','remote-mcp'],['github','github-mcp'],['for-agents','agent-share'],['songs','share']]) {
+  assert.ok((await read('guide/'+page+'.html')).includes('id="'+anchor+'"'), 'Broken agent guide destination '+anchor)
+}
+for (const path of ['guide/agent.html','guide.html','llms.txt']) {
+  assert.ok((await read(path)).includes('/guide/github#github-mcp'),'Missing GitHub MCP guide link in '+path)
 }
 // Both guides should ship the same screenshots, including offline enlargement links.
 const guidePages = ['guide.html', ...['studio', 'agent', 'songs', 'github', 'more', 'for-agents'].map(p => `guide/${p}.html`)]

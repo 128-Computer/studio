@@ -24,14 +24,14 @@ export default function AgentCursor({target, expandedRows, rowsRef, scrollerRef,
 
   useEffect(() => {
     if (!target || target.working || touring) return
-    const t = setTimeout(() => tick(n => n + 1), LINGER + 50)
+    const t = setTimeout(() => tick(n => n + 1), Math.max(0, target.at + tracks.length * STEP + LINGER + 50 - Date.now()))
     return () => clearTimeout(t)
   }, [target?.at, target?.working, touring]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useLayoutEffect(() => {
     if (!track || !rowsRef.current) return
     const row = rowsRef.current.querySelector(`[data-track="${CSS.escape(track)}"]`)
-    if (!row) return
+    if (!row) { setPos(null); return }
     const left = (scrollerRef.current?.scrollLeft ?? 0) + headerW + 36
     setPos(p => ({x: p && Math.abs(p.x - left) < 400 ? p.x : left, y: row.offsetTop + rowH * .5, name: row.querySelector('.trackName')?.textContent}))
   }, [track, target?.at, expandedRows, rowH, headerW, rowsRef, scrollerRef])

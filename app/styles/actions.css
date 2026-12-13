@@ -84,7 +84,7 @@ body:has([data-studio-tour]) .stickerBoard { visibility: hidden; }
 }
 @keyframes agentSpeech { 0%,95% {opacity:1} 100% {opacity:0} }
 .agentApproval.sheet { overflow-wrap: anywhere; }
-@media (min-width: 761px) { .agentApproval.sheet { width: 380px; } }
+@media (min-width: 761px) { .agentApproval.sheet { width: 380px; } .agentCreate.sheet { width: min(540px, 90vw); } }
 .agentApproval h2 { font-size: 18px; letter-spacing: -.4px; }
 .agentApproval p { margin: 10px 0; line-height: 1.45; }
 .agentApproval fieldset { min-width: 0; margin: 14px 0; padding: 0; border: 0; }
@@ -156,7 +156,8 @@ body:has([data-studio-tour]) .stickerBoard { visibility: hidden; }
 
 .remoteConnector { display: flex; align-items: center; gap: 8px; margin-block: 10px; }
 .remoteConnector input { min-width: 0; flex: 1; font: 12px var(--mono); color: var(--label); background: var(--fill); border: 0; border-radius: 6px; padding: 7px; }
-.remoteConnector a { color: var(--accent-text); }
+.connectGithubGuide { display: inline-block; font-size: 12px; margin-bottom: 8px; }
+.connectGithubGuide, .remoteConnector a { color: var(--accent-text); }
 .remoteConnector .button { flex: none; }
 @media (max-width: 440px) {
   .remoteConnector { flex-wrap: wrap; }

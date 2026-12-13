@@ -16,6 +16,9 @@
 
 .guideCode { margin: 12px 0 16px; padding: 12px 14px; border-radius: 10px; background: var(--fill); overflow-x: auto; font: 12.5px/1.55 var(--mono); }
 .guide .aboutBody .guideCode code { padding: 0; background: none; font: inherit; overflow-wrap: normal; }
+.guideCopy { margin: 16px 0 24px; padding-left: 16px; border-left: 2px solid var(--sep-strong); }
+.guideCopy p { margin: 0 0 10px; user-select: text; }
+.guideCopy [role=status] { margin-left: 8px; font-size: 13px; color: var(--label-2); }
 .guidePrompt { white-space: pre-wrap; }
 .guide .aboutBody .guidePrompt code { overflow-wrap: anywhere; }
 

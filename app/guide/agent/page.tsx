@@ -1,4 +1,5 @@
 import {GuidePage, OnThisPage, Shot, guideMeta} from '../parts'
+import GuidePrompt from '../GuidePrompt'
 import AgentSetup from '../../../components/studio/AgentSetup'
 import '../guide.css'
 
@@ -11,6 +12,7 @@ export default async function Page() {
 
       <h2 id="agent">Set up your agent</h2>
       <p>An AI agent like Codex or Claude Code can write and edit your song. Open the same music folder in 128 Computer and your agent to hear each change. You can start without a 128.computer account.</p>
+      <p>Using a web chat? <a href="#remote-mcp">Connect Claude or ChatGPT with MCP</a>.</p>
       <div className="guideSetup"><AgentSetup/></div>
       <h3 id="agent-folder-mode">Folder · Best for ongoing work</h3>
       <Shot name="setup">In the <a href="/?tour=1">tour</a>, choose <b>Set up my agent → Folder</b>. Use desktop Chrome or Edge for direct folder access.</Shot>
@@ -25,13 +27,43 @@ export default async function Page() {
       <p>For a browser or folder song, open <b>More → Version history</b>. Name a take before a big change, preview earlier versions from any bar and restore one or save a copy. 128 Computer groups rapid edits and keeps the last 30 automatic versions plus named checkpoints. They contain song code only and stay out of shared links and project ZIPs.</p>
       <h3 id="agent-browser">Chrome · Work in this tab</h3>
       <p>Give a browser agent access to your 128 Computer tab. Ask it to make a separate draft. Check <b>Your songs</b> for the result.</p>
-      <h3 id="remote-mcp">Connect Claude or another web chat</h3>
-      <p>In Claude, open <b>Customize → Connectors → Add → Custom → Web</b>. Name it <b>128 Computer</b>, enter <code>https://128.computer/mcp</code> and choose <b>No sign in</b>. Other MCP clients can use the same URL with Streamable HTTP.</p>
-      <p>Try “Use 128 Computer to make an eight-bar house track with a soft piano. Find a sound, check the draft and give me a preview link.” Open the link, review the code and press Play. Ask for a revised link to hear another take.</p>
-      <p>For a song you already have open, try “Connect to 128 Computer and check my mix for clipping.” Open the one-time link within five minutes in the same browser. Choose the song, uncheck any permissions you don’t want to grant and click <b>Allow for this song</b>. Return to the chat and tell your agent you’re ready.</p>
-      <p>Mix and score measurements are included. Reading the source, adjusting track volume, controlling playback and sending short audio clips are all checked by default. Review proposed JavaScript before running it. Click the computer beside Share to disconnect. Closing the studio tab, changing songs or reaching one hour ends access. No GitHub sign-in is required.</p>
-      <p>Only approve links you requested. Keep the chat and session key private. Anyone with the key can use your grant. Shared content may stay in your chat. A guest preview link is separate and anyone with that link can read its song.</p>
-      <p>Building an integration? <a href="https://128.computer/api/v1">Get the tool list and argument schemas</a>. POST JSON to the same URL with <code>{'{"name":"search_sounds","arguments":{"query":"piano"}}'}</code>. No key required.</p>
+      <h2 id="remote-mcp">Connect Claude or ChatGPT with MCP</h2>
+      <p>MCP lets your chat ask 128 Computer to create a song, check a mix or work on one song you approve. Keep the song tab open for live requests. Your browser renders the music. No 128 Computer account or local server is required.</p>
+      <GuidePrompt label="Copy server URL">https://128.computer/mcp</GuidePrompt>
+      <ul>
+        <li><b>Claude</b> — Open <a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener noreferrer">Connectors</a> and choose <b>Add → Add custom connector</b>. Paste the URL and continue. On a team account, check who can use the connector before adding it.</li>
+        <li><b>ChatGPT</b> — Open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">Plugins</a> and choose <b>Add → Add custom MCP server</b>. Enter the URL, select <b>No authentication</b>, review the notice and choose <b>Create as a plugin → Connect 128 Computer</b>.</li>
+        <li><b>Other clients</b> — Choose a remote server with Streamable HTTP and no sign-in. Name it <b>128 Computer</b>. If your workspace manages connectors, ask the owner to enable it.</li>
+      </ul>
+      <p>Start a new chat and select <b>128 Computer</b> in its tools. If you already added it, skip setup. Refresh the tool list if the chat can’t find <code>connect_studio</code>.</p>
+      <Shot name="connector">In a song, open the computer beside Share and choose <b>Chat with MCP</b> to copy the URL or a prompt.</Shot>
+      <h3>Make a first song</h3>
+      <p>Start in chat. You don’t need an open song, a folder or a GitHub account.</p>
+      <GuidePrompt>Use 128 Computer to write eight bars of house at 120 BPM. Bring a soft piano in at bar 3. Call create_song with the complete song and send me the approval link. Keep the session key private.</GuidePrompt>
+      <ol>
+        <li>Open the link within five minutes. Review the code and permissions. Only trust code you understand. Choose <b>Create and connect</b> to save a new song in this browser.</li>
+        <li>Press Play to hear it. Leave the tab open and return to chat. With audio enabled, the studio sends up to five seconds of the opening to the chat. Uncheck audio for levels alone.</li>
+      </ol>
+      <Shot name="create">Check the draft and choose what your chat can do. The song stays in <b>Your songs</b> after you disconnect.</Shot>
+      <GuidePrompt>Approved. Check studio_status. Request audio starting at bar 3 and listen to the piano entrance if you can. Tell me what you heard or measured. Propose one change for review, then check the same passage after I approve it.</GuidePrompt>
+      <p>Some chats only receive text. Ask for <code>studio_status</code> with <code>format</code> set to <code>summary</code> for levels. To attach the WAV yourself, open the computer beside Share and choose <b>Download last clip</b> after sending a clip.</p>
+      <p>For a guest link instead, ask for <code>preview_song</code>. Anyone with that link can read the source. Keep private material out of previews.</p>
+      <h3>Check a song you already have open</h3>
+      <p>Open <a href="/s/iron-bend" target="_blank" rel="noopener">Iron Bend</a> in another tab. Send this in the chat.</p>
+      <GuidePrompt>Use 128 Computer to check my open song for clipping. Call connect_studio with initial set to measure. Give me just the approval link and wait. Keep the session key private.</GuidePrompt>
+      <ol>
+        <li>Open the link within five minutes in the same browser profile. Choose the song if prompted. Only approve a link you requested.</li>
+        <li>Mix and score measurements are included. The four extra permissions start checked. For a meter check alone, uncheck all four and click <b>Allow for this song</b>.</li>
+        <li>Leave the song tab open. Return to the chat and say “Approved. Check studio_status and tell me the peak, RMS and whether the mix clipped.”</li>
+      </ol>
+      <Shot name="approval">The song name and permissions appear before you connect. Reading code includes comments. Audio clips may include private sounds.</Shot>
+      <p>If the chat says <b>queued</b>, keep the song open and ask it to check again in a few seconds. If the link expired or was used, request a fresh one. Review every proposed code change before running it.</p>
+      <Shot name="paired">Click the computer beside Share to see access or <b>Disconnect</b>. Switching songs, closing the song tab or reaching one hour also stops new work.</Shot>
+      <h3>Follow an edit</h3>
+      <p>Select a track and ask your agent to check it. Agents can show their name, a cursor and a short note. The name comes from the agent. Approving a code change highlights the affected tracks. Settings lets you turn off the cursor or edit notifications.</p>
+      <p>Other tabs on the same project in this browser can follow activity and saved changes. Keep the connected tab open for approvals. Use the song code permission to share your selection, or approve that request once.</p>
+      <p>Keep the chat private. Anyone with the session key can use your grant. Your chat may retain results. See <a href="/privacy#remote">how sharing works</a>.</p>
+      <p>Ready to keep a version? <a href="/guide/github#github-mcp">Save with GitHub MCP</a> or <a href="/guide/songs#share">export your project</a>. For integrations, <a href="/api/v1">browse the JSON API</a> and <a href="/guide/for-agents#agent-share">read the agent instructions</a>.</p>
       <h3 id="agent-chat">Chat without a connector</h3>
       <p>Use this when your AI can only reply in chat. <a href="/guide/songs#bring">Paste its code into 128 Computer</a>. For the next pass, send back the current code and a bar number.</p>
       <Shot name="agent">Open the computer button beside Share and describe your change. With <b>Chat without MCP</b> selected, <b>Copy prompt + code</b> includes your current draft. You decide where to paste it.</Shot>

@@ -18,8 +18,8 @@ const selected = new Set([
   'public/stage-scenes.webp', 'public/studio-tour.jpg', 'public/studio-tour.mp4', 'public/studio-tour.vtt', 'public/producer.txt', 'public/_headers', 'public/_redirects', 'public/provider-icons-license.txt', 'app/icon.svg', 'app/apple-icon.png', 'app/opengraph-image.png', 'app/opengraph-image.alt.txt',
   'scripts/package-skills.py', 'public/skills/manifest.json',
   'public/AGENTS.md', 'public/SKILL.md', 'public/128-skills.zip', 'public/skills/README.md', 'public/skills/first-light.js',
-  ...['visual', 'code', 'mix', 'mastering', 'plugins', 'sounds', 'setup', 'folder', 'agent', 'bring', 'share', 'stage', 'phone'].flatMap(name => ['png', 'webp'].map(ext => 'public/guide/' + name + '.' + ext)),
-  ...['visual', 'code', 'mix', 'mastering', 'bring'].map(name => 'public/guide/' + name + '.800w.webp'), 'scripts/images.ts',
+  ...['visual', 'code', 'mix', 'mastering', 'plugins', 'sounds', 'setup', 'folder', 'agent', 'bring', 'share', 'stage', 'phone', 'connector', 'create', 'approval', 'paired'].flatMap(name => ['png', 'webp'].map(ext => 'public/guide/' + name + '.' + ext)),
+  ...['visual', 'code', 'mix', 'mastering', 'bring', 'connector', 'create', 'approval', 'paired'].map(name => 'public/guide/' + name + '.800w.webp'), 'scripts/images.ts',
   ...['producer', 'reference', 'samples', 'arrangement', 'mix', 'mastering', 'listen'].flatMap(name =>
     ['SKILL.md', 'agents/openai.yaml'].map(path => 'public/skills/strudel-' + name + '/' + path)),
   'public/skills/github-extension/manifest.json',

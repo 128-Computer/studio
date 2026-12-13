@@ -78,7 +78,7 @@ export async function prepareMcp(root: string, out: string) {
   assert.equal(link.origin, 'https://play.128.computer')
   assert.equal((await decodeShare(link.hash))?.code, data.example)
   const api = await import(pathToFileURL(resolve(dir, 'api/v1.ts')).href)
-  assert.equal((await (await api.GET(new Request('https://128.computer/api/v1'))).json()).tools.length, 11)
+  assert.equal((await (await api.GET(new Request('https://128.computer/api/v1'))).json()).tools.length, 13)
 
   // Verify that all three generated entry points share the deployment DB.
   const studio = await import(pathToFileURL(resolve(dir, 'api/studio.ts')).href)

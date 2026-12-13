@@ -63,7 +63,21 @@ To try the reply, choose **New song → Paste code**. Paste only the JavaScript,
 In the 128 Computer tab, call `oneTwentyEight.githubStatus()`. A connected account can save a commit with permission. A remembered login may need to reconnect. The file agent equivalent is `capabilities.github` in the connected folder’s `.128/studio.json`. Check the snapshot time. Neither check proves write access.
 
 ## Connect a web chat
-Add `https://128.computer/mcp` as a remote MCP connector with no sign-in. Start with `get_started`. Search public sounds, plugins and reference songs, then use `preview_song` to turn a complete draft into a guest link. Only send material you can share. Anyone with the link can read the code. The connector has no access to your GitHub, browser, files or recordings. [Setup and API](https://128.computer/guide/agent#remote-mcp).
+Add `https://128.computer/mcp` to Claude or ChatGPT as a remote MCP connector without sign-in. See the [setup guide](https://128.computer/guide/agent#remote-mcp). Ask your agent to start with `get_started`, write the song and call `create_song`. Open its one-time link, review the code and choose **Create and connect**. Keep the tab open and tell your agent to check `studio_status` for the opening clip. Ask for `studio_request` action `audio` at a specific bar to compare edits. If the chat cannot receive audio, retry status with `format` set to `summary` for levels. Use `preview_song` for a shareable guest preview. Anyone with a preview link can read the code.
+
+![Chat with MCP in the studio](../guide/connector.png)
+
+![Review a new song and choose whether to share audio](../guide/create.png)
+
+For a live check, open Iron Bend. Ask the agent to run `connect_studio` with `initial` set to `measure`. Open its link within five minutes, review permissions and approve one song. Return to chat and ask for `studio_status`. Keep the session key private.
+
+![Approve access for one song](../guide/approval.png)
+
+Disconnect from the computer icon beside Share. Access lasts up to one hour.
+
+![Find the remote agent and Disconnect](../guide/paired.png)
+
+With a separate [GitHub connector](https://128.computer/guide/github#github-mcp), ask for `github_status` through `studio_request` to review a linked file. Confirm destination, visibility and changes before allowing a write. Stop on conflicts. Use `github_song_links` only for confirmed public songs.
 
 ## Optional GitHub indicator
 

@@ -33,6 +33,7 @@ const HELP = `window.oneTwentyEight: 128.computer for browser agents. All method
 Songs are Strudel code. Read the contract first: await oneTwentyEight.docs() (or ${typeof location !== 'undefined' ? location.origin : ''}/llms-full.txt).
 
   await oneTwentyEight.docs('skills')   → production library. Also 'producer', 'listen', 'reference', 'samples', 'arrangement', 'mix', 'mastering'
+  oneTwentyEight.presence()             → selected track, view, one-based bar and playing. Pass {who, track, note} to show your cursor or {status:"done"} to clear.
   oneTwentyEight.song()                 → {slug, title, remix, bpm, bars, code, tracks, error, playing, position}
   await oneTwentyEight.write(code)      → evaluates and shows the new code; {ok, tracks} or {ok: false, error}
                                   Write the whole file. Await each operation before starting the next.
@@ -106,12 +107,14 @@ Songs are Strudel code. Read the contract first: await oneTwentyEight.docs() (or
 Work in small steps: write(), analyze(), revise the score, then listen() and hear the actual audio.
 Put // @by <your model name> (role) at the top of songs you write.`
 
+export type AgentFocus = {who?: string, track?: string, note?: string, status?: 'working'|'done'}
 export type StudioBridge = {
+  presence(focus?: AgentFocus): {track:string|null, view:string, bar:number, playing:boolean}
   slug: string | null
   songs: Song[]
   error: Error | null
   codeNow(): string
-  write(code: string): Promise<{ok: boolean, error?: string}>
+  write(code: string, who?: string): Promise<{ok: boolean, error?: string}>
   save(): Promise<boolean | void>
   restore(id: string): Promise<{ok: boolean, error?: string}>
   remix(): Promise<string>
@@ -213,6 +216,7 @@ function makeStudio(get: () => StudioBridge) {
       if (result.mode === 'conflict') return {...result, note: 'The file on GitHub is not the version this song last saved. Nothing was written. Ask the person, then call saveToGitHub({overwrite: true}) to replace it.'}
       return result.mode === 'page' && !result.prefilled ? {...result, note: 'Too long to prefill: open url, paste the song, then commit.'} : result
     },
+    presence: (focus?: AgentFocus) => get().presence(focus),
     song: () => {
       const s = get(), code = s.codeNow(), meta = parseMeta(code, s.slug)
       return {slug: s.slug, title: meta.title, remix: meta.remix, bpm: meta.bpm, bars: meta.bars, code,
@@ -220,11 +224,11 @@ function makeStudio(get: () => StudioBridge) {
         error: s.error ? String(s.error.message ?? s.error) : null,
         playing: engine.getState().playing, position: Math.round(engine.position() * 100) / 100}
     },
-    write: async (code: string) => {
+    write: async (code: string, who?: string) => {
       if (typeof code !== 'string') return {ok: false, error: 'write(code) takes the whole song as a string'}
       if (code.length > 500000) return {ok: false, error: 'Song exceeds 500 KB'}
       if (!get().slug) return {ok: false, error: 'No song is open. Use oneTwentyEight.create(code) or oneTwentyEight.open(slug).'}
-      const r = await change(() => get().write(code))
+      const r = await change(() => get().write(code, who))
       return r.ok ? {ok: true, tracks: engine.trackIds()} : {ok: false, error: r.error}
     },
     history: async () => {
@@ -380,7 +384,7 @@ export function installStudio(get: () => StudioBridge) {
   for (const [name, label] of Object.entries(observations)) {
     const method = api[name]
     api[name] = (...args: unknown[]) => {
-      window.dispatchEvent(new CustomEvent('128:tool', {detail:label}))
+      if (name !== 'write' || !args[1]) window.dispatchEvent(new CustomEvent('128:tool', {detail:label}))
       return method(...args)
     }
   }

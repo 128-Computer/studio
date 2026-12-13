@@ -35,6 +35,7 @@ import Welcome from './Welcome'
 import StickerBoard from '../stickers/StickerBoard'
 import Icon from '../Icon'
 import {NARROW} from '../../lib/useNarrow'
+import {useCollaboration, announceEdit, type Change} from './useCollaboration'
 import {useDiskWatch} from './useDiskWatch'
 import {Toaster, toast} from 'sonner'
 import {NewSongSheet, EmptySong} from './BringSong'
@@ -113,6 +114,8 @@ async function songText(id) {
 
 export default function Studio({songs: initialSongs, initialSlug, initialCode, initialNotes, initialFilter = 'all', page, catalog}: {songs: import('../../lib/contracts').LibrarySong[], initialSlug?: string, initialCode?: string, initialNotes?: string | null, initialFilter?: string, page?: import('react').ReactNode, catalog?: unknown[]}) {
   const [songs, setSongs] = useState(initialSongs)
+  // The connection sheet clears the fragment before the first-run tour effect.
+  const connecting = useRef(typeof window !== 'undefined' && /^#connect=[a-f0-9]{64}$/.test(location.hash))
   const [slug, setSlug] = useState(initialSlug ?? null)
   const [storageId, setStorageId] = useState(initialSlug ?? null)
   const openedFolder = useRef<string | null>(null)
@@ -169,8 +172,8 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   canSaveRef.current = canSave
   const [previewSource, setPreviewSource] = useState<string | null>(null)
   const [cued, setCued] = useState(null) // playing from the start screen, not open
-  const [edits, setEdits] = useState([]) // edits that arrived from disk, newest first
-  const [agent, setAgent] = useState(null) // what an agent says it's working on
+  const [edits, setEdits] = useState<Change[]>([])
+  const [diskAgent, setAgent] = useState(null) // what an agent says it's working on
   const [mine, setMine] = useState([]) // songs kept in this browser
   const [renaming, setRenaming] = useState(null) // a song being renamed in the library list
   const [titleEdit, setTitleEdit] = useState(0) // bumped to start editing the title in the toolbar
@@ -209,6 +212,10 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   const dirty = evaluated != null && code !== evaluated
   const edited = disk != null && code !== disk
   const live = !dirty && !error
+  const collaboration = useCollaboration(guest || framed || sandbox ? null : storageId, diskAgent)
+  const agent = collaboration.active
+  const feedback = (before:string, after:string, who:string, gain?:{track:string,percent:number}) =>
+    announceEdit(before, after, who, songRef.current.names, entry => setEdits(list => [entry, ...list].slice(0,30)), setSelected, gain)
   const edit = edits[0] && Date.now() - edits[0].at < 6000 ? edits[0] : null
   // Where the agent's cursor sits: what it says it's on, else its last edit.
   const cursor = !settings.agentCursor ? null : agent?.track ? {who: agent.who, track: agent.track, label: agent.note, working: true, at: agent.at}
@@ -270,7 +277,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     const preview = params.get('tour') === '1'
     const demo = params.get('lesson') === '1' ? 'lesson' : params.get('demo')
     if (window.top === window && !location.hash && demo && (demo === 'lesson' || bundledPlugins().some(p => p.id === demo))) setDemoId(demo)
-    else if (!location.hash && window.top === window && (preview || (!location.pathname.startsWith('/r/') && !parseGitHubPath(location.pathname) && !read('128.tourSeen', false)))) {
+    else if (!connecting.current && !location.hash && window.top === window && (preview || (!location.pathname.startsWith('/r/') && !parseGitHubPath(location.pathname) && !read('128.tourSeen', false)))) {
       setTour(0)
       write('128.tourSeen', true)
     }
@@ -624,29 +631,75 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   }, [slug, open, home, openSandbox])
 
   // Keep drafts and mixer settings per song.
-  const pendingLocal = useRef<{slug: string, code: string} | null>(null)
+  const pendingLocal = useRef<{slug: string, code: string, base:string} | null>(null)
   const flushLocal = useCallback(() => {
     const p = pendingLocal.current
     pendingLocal.current = null
-    if (p && getLocal(p.slug) != null) putLocal(p.slug, p.code, 'auto')
+    if (!p) return true
+    const saved = getLocal(p.slug)
+    if (saved === p.code) return true
+    if (saved !== p.base) {
+      // Never overwrite a newer save, even on navigation or pagehide.
+      createLocal(setMetaField(p.code, 'title', parseMeta(p.code,p.slug).title + ' (conflict copy)'))
+      toast.warning('Another tab saved first. Your edits are safe in a separate copy.')
+      if (p.slug === slugRef.current) setDiskChanged(true)
+      return false
+    }
+    putLocal(p.slug, p.code, 'auto')
+    return true
   }, [])
   useEffect(() => {
     if (disk == null || !slug) return
     if (isLocal(slug)) {
       if (code === disk) { pendingLocal.current = null; return }
-      pendingLocal.current = {slug, code}
-      const t = setTimeout(() => { flushLocal(); setDisk(code) }, 500)
+      if (diskChanged) return
+      pendingLocal.current = {slug, code, base:disk}
+      const t = setTimeout(() => { if (flushLocal()) setDisk(code) }, 500)
       return () => clearTimeout(t)
     }
-    write(draftKey(storageId), code !== disk ? {code, base: disk} : null)
-  }, [code, disk, slug, storageId, flushLocal])
+    if (!diskChanged) write(draftKey(storageId), code !== disk ? {code, base: disk, applied:code === evaluated} : null)
+  }, [code, disk, slug, storageId, flushLocal, diskChanged, evaluated])
   useEffect(() => {
     addEventListener('pagehide', flushLocal)
     return () => { removeEventListener('pagehide', flushLocal); flushLocal() }
   }, [slug, flushLocal])
   useEffect(() => { if (storageId && evaluated != null) write(mixKey(storageId), eng.mix) }, [eng.mix, storageId, evaluated])
 
-  useDiskWatch({slug, disk, edited, run, canSave, names: songRef.current.names, agentWho: agent?.who},
+  // Follow saved browser projects and evaluated drafts in other tabs. Always
+  // re-read our own storage. A presence message can never supply song code.
+  useEffect(() => {
+    if (!slug || disk == null || guest || framed || sandbox) return
+    const sync = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage || slugRef.current !== slug) return
+      if (event.key === mixKey(storageId)) {
+        const next = read(event.key, {})
+        if (JSON.stringify(next) !== JSON.stringify(engine.getState().mix)) engine.replaceMix(next)
+        return
+      }
+      const local = isLocal(slug)
+      if (event.key !== (local ? LOCAL_SONGS_KEY : draftKey(storageId))) return
+      const draft = local ? null : read(event.key, null)
+      if (draft && (!draft.applied || draft.base !== disk)) return
+      const text = local ? getLocal(slug) : draft?.code ?? disk
+      const before = codeRef.current
+      if (typeof text !== 'string' || text === before || (local && text === disk)) return
+      if (diskChanged || (local ? before !== disk : before !== evaluated)) {
+        if (local) flushLocal()
+        setDiskChanged(true)
+        return
+      }
+      clearTimeout(liveTimer.current)
+      feedback(before,text,collaboration.peer?.who || 'Another tab')
+      if (local) setDisk(text)
+      codeRef.current = text
+      setCode(text)
+      runRef.current(text, true)
+    }
+    addEventListener('storage',sync)
+    return () => removeEventListener('storage',sync)
+  }, [slug, disk, storageId, evaluated, diskChanged, guest, framed, sandbox, collaboration.peer, flushLocal])
+
+  useDiskWatch({slug, disk, edited, run, canSave, names: songRef.current.names, agentWho: diskAgent?.who},
     folderState.status === 'open', {openRef, codeRef, runRef, setDiskChanged, setSelected, setDisk, setCode, setEdits, setAgent, setAgentLive, setSongs})
 
   // Both choices preserve the other writer's work. Keep mine adopts the
@@ -656,13 +709,14 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     try {
       const target = folder.historyTarget(slug)
       const text = await songText(slug)
+      const peerDraft = !folder.isFolderId(slug) && !isLocal(slug) ? read(draftKey(slug),null)?.code : null
       if (!keep && target.root && text !== draft) await recordVersion(target, draft, {kind:'discard'})
       if (request !== loadId.current || draft !== codeRef.current || target.root !== folder.historyTarget(slug).root) return
       setDisk(text)
       setDiskChanged(false)
       if (keep) return
-      setCode(text)
-      run(text, true)
+      setCode(peerDraft ?? text)
+      run(peerDraft ?? text, true)
     } catch (e) { toast.error('Could not reconcile edits', {description:e.message}) }
   }, [slug, run])
 
@@ -680,7 +734,11 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
 
   const save = useCallback(async () => {
     const code = codeRef.current
-    if (isLocal(slug)) { putLocal(slug, code); setDisk(code); say('Saved in this browser'); return }
+    if (isLocal(slug)) {
+      if (diskChanged || (getLocal(slug) !== disk && getLocal(slug) !== code)) { setDiskChanged(true); return false }
+      pendingLocal.current = null
+      putLocal(slug, code); setDisk(code); say('Saved in this browser'); return
+    }
     if (folder.isFolderId(slug)) {
       const request = loadId.current
       try {
@@ -965,7 +1023,16 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   useLayoutEffect(() => {
     bridge.current = {
       songs: agentSongs, slug, error, open: openForAgent, save, codeNow: () => codeRef.current,
-      write: async text => {
+      presence: focus => {
+        if (focus) {
+          if (focus.track && !tracks.some(t => t.id === focus.track)) throw Error('Unknown track label')
+          collaboration.report(focus)
+        }
+        return {track: tracks.some(t => t.id === selected) ? selected : null, view, playing:engine.getState().playing, bar:Math.floor(engine.position())+1}
+      },
+      write: async (text, author) => {
+        if (diskChanged) return {ok:false,error:'Resolve the conflicting change before editing.'}
+        const before = codeRef.current
         clearTimeout(liveTimer.current)
         codeRef.current = text
         setCode(text)
@@ -973,6 +1040,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
         const ok = await run(text, true)
         await committed()
         if (request !== loadId.current || codeRef.current !== text) return {ok: false, error: 'Song changed during evaluation'}
+        if (ok) feedback(before, text, author || collaboration.browser?.who || 'Browser agent')
         return ok ? {ok} : {ok, error: String(lastError.current?.message ?? lastError.current ?? 'Evaluation failed')}
       },
       restore: async id => {
@@ -1033,7 +1101,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   commandCtx.current = {open, tracks, songs, share}
   useEffect(() => folder.onCommand(c => folder.runCommand(c, commandCtx.current)), [])
 
-  return <StudioSession song={sandbox || guest || framed ? null : slug} project={storageId} title={meta.title || slug}>
+  return <StudioSession report={collaboration.setRemote} onGain={(who,track,percent) => feedback(code,code,who,{track,percent})} song={sandbox || guest || framed ? null : slug} project={storageId} title={meta.title || slug}>
     <SongTransfers copy={copySong} guest={guest}><div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (framed ? ' framed' : '')}>
     <StudioMetadata song={current} browse={browse} detail={!!detail} privateSong={!!slug && !current}/>
     <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>
@@ -1051,10 +1119,10 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
         onTour={() => setTour(0)} agentOpen={agentOpen} setAgentOpen={setAgentOpen} notesLabel={notesLabel} onNotes={() => setNoteSong(current)} meta={meta} edited={edited} dirty={dirty} eng={eng} view={view} setView={setView}
         onSidebar={() => framed ? tellParent({type: '128:sidebar'}) : setSidebar(v => !v)} onRun={() => run()} onRevert={revert} onSave={save}
         onHistory={isLocal(slug) || folder.isFolderId(slug) ? () => setSheet('history') : null} canSave={canSave} saveTo={folder.isFolderId(slug) ? folderState.name : null}
-        onLoop={toggleLoop} onBpm={setBpm} onExport={id => id === 'zip' ? setProject('export') : id === 'video' ? setSheet('video') : id === 'github' ? setSheet('github') : id === 'community' ? setSheet('community') : exportAs(id)} onMeta={editMeta} titleEdit={titleEdit} onDuplicate={() => duplicateSong({slug, title: meta.title})} onShare={() => { share(); track('share_link') }} agent={agent ?? (agentLive?.song ? null : agentLive)} slug={slug} dock={dock} onDock={toggleDock}/>
+        onLoop={toggleLoop} onBpm={setBpm} onExport={id => id === 'zip' ? setProject('export') : id === 'video' ? setSheet('video') : id === 'github' ? setSheet('github') : id === 'community' ? setSheet('community') : exportAs(id)} onMeta={editMeta} titleEdit={titleEdit} onDuplicate={() => duplicateSong({slug, title: meta.title})} onShare={() => { share(); track('share_link') }} agent={(agent?.via === 'remote' ? diskAgent : agent) ?? (agentLive?.song ? null : agentLive)} slug={slug} dock={dock} onDock={toggleDock}/>
       <div className="surface">
         {error && <div className="banner error"><pre>{String(error.message ?? error)}</pre><span className="grow"/>{edited && <Button variant="quiet" onPress={revert}>Revert</Button>}</div>}
-        {diskChanged && <div className="banner"><span>This song changed on disk while you had unsaved edits.</span><span className="grow"/><Button variant="quiet" onPress={() => resolveDisk(true)}>Keep mine</Button><Button onPress={() => resolveDisk(false)}>Load disk version</Button></div>}
+        {diskChanged && <div className="banner"><span>{isLocal(slug) || !folder.isFolderId(slug) && !canSave ? 'This song changed in another tab.' : 'This song changed on disk while you had unsaved edits.'}</span><span className="grow"/><Button variant="quiet" onPress={() => resolveDisk(true)}>Keep mine</Button><Button onPress={() => resolveDisk(false)}>{isLocal(slug) || !folder.isFolderId(slug) && !canSave ? 'Load other version' : 'Load disk version'}</Button></div>}
         {!code && !error ? <div className="loading"><div><div className="spinner"/>Loading {current?.title ?? 'song'}…</div></div>
           : tracks.length === 0 && !error && (view === 'visual' || view === 'mix') ? <EmptySong key={slug} onLesson={() => tryDemo('lesson')} onTour={() => setTour(0)} onProject={importProject} slug={slug} onDisk={(canSave && !isLocal(slug)) || folder.isFolderId(slug)} folder={folder.isFolderId(slug) ? folderState : null} onCode={t => bring(t)} onStarter={() => { const next = code.trimEnd() + '\n\n' + STARTER; setCode(next); run(next) }} onShowCode={() => setView('code')}/>
           // Before booting, every view is rendered and CSS shows the saved one.

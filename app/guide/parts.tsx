@@ -7,6 +7,10 @@ import './guide.css'
 const STEPS = '1000100010001000'
 
 const shots = {
+  create: [1216, 1272, 'New browser song approval with the draft code, optional audio sharing and Create and connect'],
+  connector: [2560, 1600, 'Chat with MCP selected in the studio with Copy URL and Copy prompt'],
+  approval: [2560, 1600, 'Iron Bend approval sheet with four optional permissions checked'],
+  paired: [2560, 1600, 'Remote agent connected to Iron Bend with the Disconnect control'],
   visual: [2560, 1344, 'Iron Bend in Visual with the playhead at bar 7 and a yellow loop over Underneath'],
   code: [1364, 354, 'Double skin expanded to show the kick level of 1.103 and high-pass filter at 26'],
   mix: [1120, 940, 'The yellow S button and active green meter on the Double skin channel in Mix'],
@@ -48,12 +52,12 @@ export function Shot({name, children}: {name: keyof typeof shots, children: Reac
 export const PAGES = [
   {slug: 'studio', title: 'Around the studio', blurb: 'Play, loop and mix a song. Edit its code, add effects and plugins, and find sounds.',
     sections: [['studio', 'Around 128 Computer'], ['edit', 'Edit the kick'], ['effects', 'Effects and plugins'], ['sounds', 'Find a sound']]},
-  {slug: 'agent', title: 'Set up your agent', blurb: 'Ask your AI for a beat or a new bass line. Let it edit the song file directly or paste the code from a chat.',
-    sections: [['agent', 'Set up your agent'], ['agent-folder-mode', 'Folder'], ['agent-browser', 'Chrome'], ['remote-mcp', 'Claude or another web chat'], ['agent-chat', 'Chat without a connector'], ['skills', 'Agent skills']]},
+  {slug: 'agent', title: 'Set up your agent', blurb: 'Ask your AI for a beat or a new bass line. Work on the song file directly or connect Claude or ChatGPT with MCP.',
+    sections: [['agent', 'Set up your agent'], ['agent-folder-mode', 'Folder'], ['agent-browser', 'Chrome'], ['remote-mcp', 'Claude and ChatGPT with MCP'], ['agent-chat', 'Chat without a connector'], ['skills', 'Agent skills']]},
   {slug: 'songs', title: 'Bring and share songs', blurb: 'Open a song from a file or link, share a playable remix, or download a copy.',
     sections: [['bring', 'Bring your song'], ['strudel', 'Open a song link'], ['share', 'Share and export']]},
-  {slug: 'github', title: 'GitHub and contributing', blurb: 'Pick songs from your repositories, save changes back, and contribute plugins, packs and songs.',
-    sections: [['github', 'Choose songs from GitHub'], ['contribute', 'Contribute']]},
+  {slug: 'github', title: 'GitHub and contributing', blurb: 'Save and share songs with GitHub or GitHub MCP. Contribute plugins, packs and songs.',
+    sections: [['github', 'Choose songs from GitHub'], ['github-mcp', 'Save and share with GitHub MCP'], ['contribute', 'Contribute']]},
   {slug: 'more', title: 'Visuals, shortcuts and phones', blurb: 'Visuals and posters, stickers, every keyboard shortcut, and 128 Computer on a phone.',
     sections: [['visuals', 'Visuals and posters'], ['stickers', 'Stickers'], ['keys', 'Keyboard shortcuts'], ['phones', 'Phones']]},
   {slug: 'for-agents', title: 'For agents', blurb: 'The song file contract: format, sounds, folders, live editing and presence.', sections: []},

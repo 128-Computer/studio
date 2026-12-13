@@ -1,13 +1,11 @@
 import {useEffect, useRef} from 'react'
-import {toast} from 'sonner'
-import {diffSongs, describe} from '../../lib/song/diff'
-import {getSettings} from '../../lib/storage/settings'
+import {announceEdit, type Change} from './useCollaboration'
 import {isLocal} from '../../lib/storage/localSongs'
 import * as folder from '../../lib/storage/folder'
 import type {LibrarySong} from '../../lib/contracts'
 
 type Agent = {who: string, at: number, song?: string, track?: string, note?: string}
-type Edit = ReturnType<typeof diffSongs> & {id: number, at: number, who: string, text: string}
+type Edit = Change
 type Setter<T> = React.Dispatch<React.SetStateAction<T>>
 type Watch = {
   slug: string, disk: string, edited: boolean, run(text: string, quiet: boolean): Promise<boolean>
@@ -33,12 +31,8 @@ export function useDiskWatch(state: Watch, connected: boolean,
       const {disk, edited, run, names} = watch.current
       if (text == null || disk == null || text === disk) return
       if (edited) { setDiskChanged(true); return }
-      const d = diffSongs(disk, text)
       const who = watch.current.agentWho || (folder.isFolderId(watch.current.slug) ? 'Folder' : 'Disk')
-      const entry = {...d, id: Date.now(), at: Date.now(), who, text: describe(d, names)}
-      setEdits(list => [entry, ...list].slice(0, 30))
-      const first = d.added[0] ?? d.changed[0]
-      if (getSettings().agentToasts) toast(<><b>{who}</b> {entry.text}</>, {id: 'edit-' + entry.id, action: first ? {label: 'Show', onClick: () => setSelected(first)} : undefined})
+      announceEdit(disk, text, who, names, entry => setEdits(list => [entry, ...list].slice(0,30)), setSelected)
       setDisk(text)
       setCode(text)
       await run(text, true)

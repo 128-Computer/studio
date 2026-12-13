@@ -3,11 +3,15 @@
   "sha256": {
     "SKILL.md": "8723d94f83f7caf51ba108b1c4a0e7f62dc359743b45a4140f6f6c7f62ee0123",
     "guide/agent.png": "236e7be702c1f85304ba0b0f837f62c3b6366de3356b94a3748e09b5e0439408",
+    "guide/approval.png": "300075510cbc24c92cb615b634c75944f8c1bb502da98f15f0e35b2f12beb4a6",
     "guide/bring.png": "80d5b5af0e8adce7dff2ddf29556012717f3ee6133ca77c6c7ab5bd523676a6e",
     "guide/code.png": "9b34ec8e372c4e6995820c60c2200fb74999b7e0836f03c6841c373c7b0eedec",
+    "guide/connector.png": "5fdd575d9fa272c138e5fb0136fcec4dbd1f238464b02845a1351e9a6154026b",
+    "guide/create.png": "67e629556186d47ee54bf33863ea52feb49e3e808c0524d29840e43cf52d9272",
     "guide/folder.png": "dd40ea80098125d6a4fff9fafe4103f1588d91a3a58664d0839e6c2c424cc935",
     "guide/mastering.png": "7cf5b0585083297a7a522f62bd3c9b9da05744e9b1a4be52c03edf20ee0b94e8",
     "guide/mix.png": "931520352d525dff115a9e4e56c2ea4b7c5d47d4a52f75b7d7b6d9674d7b1f18",
+    "guide/paired.png": "98ca2ec26d2d83dbad8186e9bccecf8b6a091a3829d9c555a51234a1b8175081",
     "guide/phone.png": "48655758cc0f4e5fdd80d279ae5dc8df2309a2f2f801ab4dc833dc072bbeb0ab",
     "guide/plugins.png": "1b131343841c9bb4093e4c79f8c55bd7fdf1628ad2f5bb68cb02db1bbcf1b0ee",
     "guide/setup.png": "58818a05806262db0169663222555e16bd1ad8a250fb233d92f0dc70fed31290",
@@ -15,7 +19,7 @@
     "guide/sounds.png": "79b5fe4dcb3228870bafb4c4e8931abbcd84b2dfb852d9a3067db9b5cd7db759",
     "guide/stage.png": "99cd5688ecf12e8cfdfdf4dbd7c04c070ec6885e5dfb101efbb4a2d9624ebe51",
     "guide/visual.png": "55fc8b51396e67e1b79317d8467e8d374e37d87d00170991a879dc548bc6eaf6",
-    "skills/README.md": "afff9aa8d826d73cec0626bb2d8479801628bb606e208b02f07f99349c023b2b",
+    "skills/README.md": "c57525e89bbd747c221aaa25fa1da6ef64db830be44cf439d6b906049356f9d6",
     "skills/first-light.js": "58f229a858ecab41c83d390878480e7f8384b492181919a3b89ea6a89d4a4f2f",
     "skills/github-extension/manifest.json": "48da34d4621eaa29caf3d4a043dca2d901e12c642b1f2b27debc319f36f8b38b",
     "skills/github-extension/status.html": "8ec450e62ae4d325564af7523251c6425351d24f92e468eb3b290d81fc6b1df0",
@@ -39,6 +43,6 @@
     "skills/strudel-reference/references/studies.md": "ba485ff5e9f37ca7d61f922063c650c42aed8a73a6585e619d5cad07827f382e",
     "skills/strudel-samples/SKILL.md": "524581a53affd77d21b1f78959e1df8de7e57d71ab8cee2192877e1f57329587",
     "skills/strudel-samples/agents/openai.yaml": "0eff7d896e72cc0450588de0d90ef5617b90e7a175d152ac87d574a892a0a13b",
-    "128-skills.zip": "07662cde851b666545c9c807cd8a9914a12e188ae360614e2b76d6c7093f41ff"
+    "128-skills.zip": "7ec134f1fb5280608eea0b25a7e1e4829bb3c5c3d2388c2c4cb1863a315e6159"
   }
 }

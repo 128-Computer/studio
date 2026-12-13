@@ -25,6 +25,56 @@ function fixture(t: import('node:test').TestContext) {
   return {db,browser,tool}
 }
 
+test('presence is scoped to an approved song and uses a self-reported name', async t => {
+  const {browser,tool} = fixture(t)
+  const {url,session} = (await tool('connect_studio',{who:'Test composer'})).structuredContent
+  const approval = url.split('=')[1]
+  assert.equal((await browser({action:'inspect',approval})).who,'Test composer')
+  const args = {session,action:'presence',track:'keys',note:'Checking a phrase'}
+  assert.equal((await tool('studio_request',args)).structuredContent.accepted,false)
+  const {writer} = await browser({action:'allow',approval})
+  for (const input of [{status:'done'},{action:'read_code'},{percent:50},{bar:1},{note:'a'.repeat(121)}])
+    assert.ok((await tool('studio_request',{...args,...input})).isError)
+  assert.ok((await tool('studio_request',args)).structuredContent.accepted)
+  const {operation} = await browser({action:'poll',writer})
+  assert.deepEqual(operation,{action:'presence',track:'keys',note:'Checking a phrase'})
+})
+
+test('a new song is encrypted pending review and cannot bind to an old song', async t => {
+  const {db,browser,tool} = fixture(t)
+  for (const code of ['not music', 's("bd")', 'kick: s("bd")\nfetch("x")', 'kick: s("bd")\n// @uses missing'])
+    assert.ok((await tool('create_song',{code})).isError)
+  const code = '// @title First take\nkick: s("bd")\n//' + 'a'.repeat(38000)
+  for (const action of ['decline','allow_create']) {
+    const {session,url} = (await tool('create_song',{code})).structuredContent
+    const approval = url.split('=')[1]
+    assert.equal(url.includes(session),false)
+    assert.deepEqual(await status(db,session),{status:'pending'})
+    const pending = await browser({action:'inspect',approval})
+    assert.equal(pending.code,code)
+    assert.equal(pending.initial,'create')
+    const parts = await db.prepare('SELECT COUNT(*) AS n FROM studio_parts').first<{n:number}>()
+    assert.ok(parts.n>1)
+    assert.equal((await browser({action:'allow',approval})).status,'invalid')
+    const paired = await browser({action,approval})
+    assert.equal((await browser({action:'inspect',approval})).status,'used')
+    assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM studio_parts').first<{n:number}>()).n,0)
+    if (action==='decline') {
+      assert.equal((await status(db,session)).status,'declined')
+      continue
+    }
+    const {writer} = paired
+    const {job,operation} = await browser({action:'poll',writer})
+    assert.deepEqual(operation,{action:'audio',firstTake:true})
+    assert.ok((await tool('studio_request',{session,action:'audio',firstTake:true})).isError)
+    await browser({action:'finish',writer,job,result:{wav:'UklGRg==',peakDb:-10}})
+    const summary = await tool('studio_status',{session,format:'summary'})
+    assert.equal(summary.content.length,1)
+    assert.deepEqual(summary.structuredContent.result,{peakDb:-10})
+    assert.equal((await tool('studio_status',{session})).content[1].data,'UklGRg==')
+  }
+})
+
 test('only one browser can claim a request, credentials are separate and the link is short lived', async t => {
   const {db,browser} = fixture(t)
   const {url,session} = await connect(db,'measure')

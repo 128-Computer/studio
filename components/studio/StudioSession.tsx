@@ -4,22 +4,26 @@ import {createContext, useCallback, useEffect, useLayoutEffect, useRef, useState
 import {toast} from 'sonner'
 import {Button, Sheet} from '../ui'
 import {isGuest, isFramed} from '../../lib/guest'
+import {validateSong} from '../../lib/song/validateSong'
+import {downloadBlob} from '../../lib/exportSong'
 import {activity, execute, type Review} from '../../lib/agentSession'
+import type {Presence} from './useCollaboration'
+import {diffSongs} from '../../lib/song/diff'
 import type {Operation} from '../../functions/_studio'
 
 type Scope = 'source'|'audio'|'transport'|'gain'
 const scopes: [Scope, string][] = [
-  ['source', 'Read the full song code, including comments'],
+  ['source', 'Read song code, comments, selected track, view and playhead'],
   ['gain', 'Adjust track volumes in the mixer'],
   ['transport', 'Play out loud, pause and seek'],
   ['audio', 'Send short audio clips, including private sounds'],
 ]
 const permission: Partial<Record<Operation['action'], Scope>> = {gain:'gain', read_code:'source', audio:'audio', play:'transport', pause:'transport', seek:'transport'}
-type Connection = {writer: string, scopes: Scope[], target: string}
+type Connection = {who: string, writer: string, scopes: Scope[], target: string}
 type Target = {id: string, title: string}
-type Link = {approval: string, expires: number, measure: boolean}
+type Link = {who: string, approval: string, expires: number, measure: boolean, draft?: {code: string, title: string}}
 type Question = Review & {scope?: Scope, answer: (allowed: boolean, remember?: boolean) => void}
-type Status = {access: string, working: string, asking: boolean, connected: boolean, disconnect: () => void}
+type Status = {who: string, access: string, working: string, asking: boolean, connected: boolean, downloadClip?: () => void, disconnect: () => void}
 export const Session = createContext<Status>(null)
 const channel = '128:studio-pair'
 const send = async (body: object, signal?: AbortSignal) => {
@@ -33,10 +37,15 @@ const send = async (body: object, signal?: AbortSignal) => {
 const end = (writer: string) => void send({action:'disconnect', writer}).catch(() => {})
 const available = () => !isGuest() && !isFramed() && (location.origin === 'https://128.computer' || location.hostname === 'localhost')
 
-export default function StudioSession({song, project, title, children}: {project:string, song: string | null, title: string, children: ReactNode}) {
+export default function StudioSession({song, project, title, children, report, onGain}: {
+  report: (p:Presence) => void, onGain: (who:string, track:string, percent:number) => void, project:string, song: string | null, title: string, children: ReactNode}) {
   const [target, setTarget] = useState('')
   const [connection, setConnection] = useState<Connection>(null)
+  const [clip, setClip] = useState<string | null>(null)
   const [extra, setExtra] = useState<Scope[]>([])
+  const [focus, setFocus] = useState<Presence>(null)
+  const gain = useRef(onGain)
+  gain.current = onGain
   const [working, setWorking] = useState('')
   const [question, setQuestion] = useState<Question>(null)
   const [link, setLink] = useState<Link>(null)
@@ -51,9 +60,20 @@ export default function StudioSession({song, project, title, children}: {project
   const [trust, setTrust] = useState(false)
   const active = useRef<AbortController>(null)
   const current = useRef('')
+  useEffect(() => {
+    if (!focus) return
+    const timer = setTimeout(() => setFocus(null), 90_000)
+    return () => clearTimeout(timer)
+  }, [focus])
+  useEffect(() => {
+    report(connection ? {via:'remote', who:connection.who, at:focus?.at ?? Date.now(), connected:true,
+      note:question ? 'Needs approval' : working || focus?.note, track:focus?.track} : null)
+  }, [connection, focus, working, question, report])
   const disconnect = useCallback(() => {
     active.current?.abort()
+    setFocus(null)
     setConnection(null)
+    setClip(null)
     setExtra([])
     setWorking('')
     setQuestion(null)
@@ -81,7 +101,18 @@ export default function StudioSession({song, project, title, children}: {project
       setSearching(true); setPeers([]); setGrants(scopes.map(([scope]) => scope)); setChosen(''); setSelecting(false)
       try {
         const data = await send({action:'inspect',approval:key})
-        setLink({approval:key, expires:Date.now()+data.remaining, measure:data.initial === 'measure'})
+        const expires = Date.now() + data.remaining
+        let draft: Link['draft']
+        if (data.initial === 'create') {
+          const check = await validateSong(data.code)
+          if (!check.ok || check.warnings.length) {
+            await send({action:'decline',approval:key})
+            return setNotice('The draft failed the song checks. Ask your chat to fix it and make a new link. ' + (check.errors[0] || check.warnings[0]))
+          }
+          draft = {code:data.code, title:check.summary.title}
+          setTrust(false)
+        }
+        setLink({who:data.who || 'Remote agent', approval:key, expires, measure:data.initial === 'measure', draft})
       } catch (e) { setNotice(e.message) }
       finally { setPending(false) }
     }
@@ -99,7 +130,7 @@ export default function StudioSession({song, project, title, children}: {project
       if (data?.type === 'discover') bus.postMessage({type:'song', query:data.query, id:target, title})
       if (data?.type === 'grant' && typeof data.writer === 'string' && Array.isArray(data.scopes) && data.target === target && current.current === target) {
         bus.postMessage({type:'received',target})
-        setConnection({writer:data.writer, scopes:data.scopes, target})
+        setConnection({who:data.who || 'Remote agent', writer:data.writer, scopes:data.scopes, target})
         bus.close()
       }
     }
@@ -108,7 +139,7 @@ export default function StudioSession({song, project, title, children}: {project
   useEffect(() => {
     if (!link) return
     const expiry = setTimeout(() => { setLink(null); setNotice('This link has expired.') }, link.expires - Date.now())
-    const bus = !target && !selecting && 'BroadcastChannel' in window ? new BroadcastChannel(channel) : null
+    const bus = !link.draft && !target && !selecting && 'BroadcastChannel' in window ? new BroadcastChannel(channel) : null
     if (bus) {
       const query = crypto.randomUUID()
       bus.onmessage = ({data}) => {
@@ -124,14 +155,29 @@ export default function StudioSession({song, project, title, children}: {project
   const options = target ? [{id:target,title}] : selecting ? [] : peers
   const selection = options.find(p => p.id === chosen) ?? (options.length === 1 ? options[0] : null)
   async function decide(allow: boolean) {
-    if (pending || !link || allow && !selection) return
+    if (pending || !link || allow && (link.draft ? !trust : !selection)) return
     setPending(true)
     setLink(null)
     try {
-      const {writer} = await send({action:allow ? 'allow':'decline', approval:link.approval})
+      const action = !allow ? 'decline' : link.draft ? 'allow_create' : 'allow'
+      const {writer} = await send({action, approval:link.approval})
       if (!allow) return
+      if (link.draft) {
+        try {
+          const studio = window.oneTwentyEight
+          const id = await studio.create(link.draft.code)
+          const opened = studio.song()
+          if (!current.current || opened.slug !== id || opened.code !== link.draft.code) throw Error('Draft changed')
+          setConnection({who:link.who, writer, scopes:grants, target:current.current})
+          toast('Song created. Keep this tab open and return to your chat.')
+        } catch {
+          end(writer)
+          setNotice('Could not connect the new song. Check Your songs before requesting another link.')
+        }
+        return
+      }
       if (selection.id === current.current) {
-        setConnection({writer,scopes:grants,target:selection.id})
+        setConnection({who:link.who, writer,scopes:grants,target:selection.id})
         return
       }
       const bus = new BroadcastChannel(channel)
@@ -140,7 +186,7 @@ export default function StudioSession({song, project, title, children}: {project
         bus.onmessage = ({data}) => {
           if (data?.type === 'received' && data.target === selection.id) { clearTimeout(timer); resolve(true) }
         }
-        bus.postMessage({type:'grant',target:selection.id, writer,scopes:grants})
+        bus.postMessage({type:'grant',target:selection.id, who:link.who, writer,scopes:grants})
       })
       bus.close()
       if (!received) { end(writer); return setNotice('That tab is no longer available. Ask for a new link.') }
@@ -176,9 +222,17 @@ export default function StudioSession({song, project, title, children}: {project
           if (lastJob !== job) {
             lastJob = job
             setWorking(activity[op.action])
+            if (op.action === 'gain' || op.action === 'propose_edit') {
+              const diff = op.code && diffSongs(window.oneTwentyEight.song().code, op.code)
+              const track = op.track || diff?.changed[0]
+              setFocus(track ? {track, who:connection.who, at:Date.now()} : null)
+            }
             try {
               lastResult = await execute(window.oneTwentyEight, op, signal, review => {
+                if (op.action === 'presence' && allowed.has('source')) return Promise.resolve(true)
                 if (allowed.has(permission[op.action])) return Promise.resolve(true)
+                // Respect an unchecked audio scope without a second prompt.
+                if (op.firstTake) return Promise.resolve(false)
                 setTrust(false)
                 setRemember(!!permission[op.action])
                 return new Promise<boolean>(resolve => {
@@ -203,12 +257,23 @@ export default function StudioSession({song, project, title, children}: {project
                   disconnect()
                   return false
                 })
-              })
+              }, connection.who)
+              check()
+              if (op.action === 'presence' && lastResult && typeof lastResult === 'object' &&
+                  !('error' in lastResult) && !('declined' in lastResult)) {
+                if (op.status === 'done') setFocus(null)
+                else if (op.track || op.note) setFocus({who:connection.who, at:Date.now(), track:op.track, note:op.note})
+              }
+              if (op.action === 'gain' && (lastResult as {applied?:boolean})?.applied)
+                gain.current(connection.who, op.track, op.percent)
             } catch { lastResult = {error:'The studio could not complete that request. Check the current song.'} }
           }
+          if (op.action === 'gain' || op.action === 'propose_edit') setFocus(null)
           check()
           await send({action:'finish',writer,job,result:lastResult},signal)
           check()
+          if (lastResult && typeof lastResult === 'object' && 'wav' in lastResult && typeof lastResult.wav === 'string')
+            setClip(lastResult.wav)
           lastResult = null
           setWorking('')
           delay = 1200
@@ -231,21 +296,30 @@ export default function StudioSession({song, project, title, children}: {project
     }
   }, [connection, target, song, disconnect])
 
-  const choosing = link && !selection && !options.length
-  return <Session.Provider value={{access: ['Measurements', ...(connection?.scopes ?? []), ...extra].join(' · '), working, asking: !!link || !!question, connected: !!connection, disconnect}}>
+  const choosing = link && !link.draft && !selection && !options.length
+  const downloadClip = clip ? () => downloadBlob(new Blob([Uint8Array.from(atob(clip), c => c.charCodeAt(0))], {type:'audio/wav'}), '128-clip.wav') : undefined
+  return <Session.Provider value={{who:connection?.who, access: ['Measurements', ...(connection?.scopes ?? []), ...extra].join(' · '), working:working || focus?.note || '', asking: !!link || !!question, connected: !!connection, downloadClip, disconnect}}>
     {children}
-    {link && !choosing && <Sheet label="Approve agent connection" onClose={() => decide(false)} className="agentApproval">
+    {link && !choosing && <Sheet label="Approve agent connection" onClose={() => decide(false)} className={link.draft ? 'agentApproval agentCreate' : 'agentApproval'}>
+      {link.draft ? <>
+        <h2>Create “{link.draft.title}”?</h2>
+        <p>Save a new song in this browser and connect it to your chat for one hour. The studio checks the opening and shares up to five seconds if audio is enabled.</p>
+        <p>This JavaScript can access the studio and connected files. Review it before running it.</p>
+        <pre tabIndex={0} className="connectBlock">{link.draft.code}</pre>
+        <label><input type="checkbox" checked={trust} onChange={e => setTrust(e.target.checked)}/>I reviewed and trust this code</label>
+      </> : <>
       <h2>{link.measure ? 'Let your agent check this mix?' : 'Connect your agent?'}</h2>
       {options.length > 1 && <select className="studioSelect" aria-label="Studio tab" value={chosen} onChange={e => setChosen(e.target.value)}>
         <option value="">Choose an open song…</option>
         {options.map((p,i) => <option key={p.id} value={p.id}>{p.title} · Tab {i+1}</option>)}
       </select>}
       <p>Connect {selection ? <b>{selection.title}</b> : 'one song'} for one hour. The agent can check the mix and analyze the score. New code always needs your review.</p>
-      <fieldset><legend>Also allow this agent to</legend>
+      </>}
+      <fieldset><legend>Also allow {link.who === 'Remote agent' ? 'this agent' : link.who + ' (self-reported)'} to</legend>
         {scopes.map(([scope,label]) => <label key={scope}><input type="checkbox" checked={grants.includes(scope)} onChange={e => setGrants(e.target.checked ? [...grants,scope] : grants.filter(s => s !== scope))}/>{label}</label>)}
       </fieldset>
       <p>Only approve a link you requested. Anyone with the session key can use these permissions. Close the song tab or disconnect to stop.</p>
-      <footer><Button variant="quiet" onPress={() => decide(false)}>Decline</Button><Button variant="primary" isDisabled={!selection} onPress={() => decide(true)}>Allow for this song</Button></footer>
+      <footer><Button variant="quiet" onPress={() => decide(false)}>Decline</Button><Button variant="primary" isDisabled={link.draft ? !trust : !selection} onPress={() => decide(true)}>{link.draft ? 'Create and connect' : 'Allow for this song'}</Button></footer>
     </Sheet>}
     {choosing && !searching && !selecting && <Sheet label="Open a song" className="agentApproval" onClose={() => decide(false)}>
       <h2>Choose a song to connect</h2><p>Open a song in this tab, then review the request. Nothing is shared yet.</p>

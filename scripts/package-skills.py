@@ -21,7 +21,7 @@ files += [
     'skills/strudel-listen/scripts/hear.py',
     'skills/strudel-arrangement/scripts/score.cjs',
 ]
-files += [f'guide/{name}.png' for name in 'visual code mix mastering plugins sounds setup folder agent bring share stage phone'.split()]
+files += [f'guide/{name}.png' for name in 'visual code mix mastering plugins sounds setup folder agent bring share stage phone connector create approval paired'.split()]
 (root / 'producer.txt').write_bytes((root / 'SKILL.md').read_bytes())
 bundle = root / '128-skills.zip'
 hashes = {}

@@ -112,19 +112,29 @@ async function close(db: StudioDB, kind: 'receipt'|'writer', token: string, row:
   return {status: 'closed'}
 }
 
-export const actions = ['measure','analyze','read_code','propose_edit','gain','audio','play','pause','seek','disconnect'] as const
-export type Operation = {action: typeof actions[number], code?: string, bar?: number, revision?: string, track?: string, percent?: number}
+export const actions = ['measure','analyze','presence','read_code','github_status','propose_edit','gain','audio','play','pause','seek','disconnect'] as const
+export type Operation = {action: typeof actions[number], code?: string, bar?: number, revision?: string, track?: string, percent?: number, firstTake?: boolean, note?: string, status?: 'working'|'done'}
 
-export async function connect(db: StudioDB, initial: 'measure'|'idle') {
+export async function connect(db: StudioDB, initial: 'measure'|'idle'|{code: string}, who?: string) {
   await prepare(db)
   const secret = id(), approval = id() + secret, session = id() + secret
   const job = id()
-  await db.prepare(`INSERT INTO studio_sessions (approval, receipt, phase, initial, expires, job, last_job)
-    VALUES (?, ?, 'pending', ?, ?, ?, 0)`)
-    .bind(await hash(approval), await hash(session), initial, Date.now() + 5 * minute, job).run()
+  const expires = Date.now() + 5 * minute
+  const creating = typeof initial === 'object'
+  const payload = creating || who ? await stage(db, await seal(approval, job, {code: creating ? initial.code : undefined, who}), expires) : null
+  try {
+    await db.prepare(`INSERT INTO studio_sessions (approval, receipt, phase, initial, expires, job, last_job, payload)
+      VALUES (?, ?, 'pending', ?, ?, ?, 0, ?)`)
+      .bind(await hash(approval), await hash(session), creating ? 'create' : initial, expires, job, payload).run()
+  } catch (error) {
+    await discard(db, payload)
+    throw error
+  }
   return {
     url: site + '/#connect=' + approval, session,
-    next: 'Show only the clickable approval URL. Keep session private and out of links. Ask the listener to approve within five minutes and tell you when ready. Call studio_status with session. Never ask them for a code.'
+    next: creating
+      ? 'Show only the clickable URL. Ask the user to review and create the song within five minutes, leave the tab open and tell you when ready. Keep session private. Call studio_status for the first clip and levels. If your client rejects audio, retry with format summary.'
+      : 'Show only the clickable approval URL. Keep session private and out of links. Ask the listener to approve within five minutes and tell you when ready. Call studio_status with session. Never ask them for a code.'
   }
 }
 
@@ -170,19 +180,24 @@ export async function browserSession(request: Request, db: StudioDB) {
       const row = await lookup(db, 'approval', approval)
       if (!row) return reply('expired', 410)
       if (row.phase !== 'pending') return reply('used', 409)
-      if (action === 'inspect')
-        return reply('pending', 200, {initial: row.initial, remaining: Number(row.expires) - Date.now()})
-      if (action !== 'allow' && action !== 'decline') return reply('invalid', 400)
+      const creating = row.initial === 'create'
+      if (action === 'inspect') {
+        const draft = row.payload ? await unseal(db, approval, row) : null
+        return reply('pending', 200, {initial: row.initial, remaining: Number(row.expires) - Date.now(), code: draft?.code, who: draft?.who})
+      }
+      // A stale browser must never pair a creation link to an existing project.
+      if (action !== (creating ? 'allow_create' : 'allow') && action !== 'decline') return reply('invalid', 400)
       // Conditional update plus a unique marker works on SQLite and MySQL
       // without relying on driver-specific affected-row counts.
       const client = id() + approval.slice(32), marker = await hash(client)
-      const queued = row.initial === 'measure' && action === 'allow'
+      const queued = (creating || row.initial === 'measure') && action !== 'decline'
       const phase = action === 'decline' ? 'declined' : queued ? 'queued' : 'idle'
-      const payload = queued ? await seal(client, row.job, {action: 'measure'}) : null
+      const payload = queued ? await seal(client, row.job, creating ? {action: 'audio', firstTake: true} : {action: 'measure'}) : null
       await db.prepare("UPDATE studio_sessions SET phase = ?, writer = ?, expires = ?, payload = ? WHERE approval = ? AND phase = 'pending' AND expires > ?")
         .bind(phase, marker, Date.now() + (phase === 'declined' ? 5 : 60) * minute, payload, await hash(approval), Date.now()).run()
       if ((await lookup(db, 'approval', approval))?.writer !== marker) return reply('used', 409)
-      return reply(phase, 200, action === 'allow' ? {writer: client} : {})
+      await discard(db, row.payload)
+      return reply(phase, 200, action === 'decline' ? {} : {writer: client})
     }
     if (!valid(writer)) return reply('invalid', 400)
     const row = await lookup(db, 'writer', writer)

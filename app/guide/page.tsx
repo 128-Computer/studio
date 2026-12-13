@@ -12,7 +12,7 @@ export const metadata = pageMeta({
 const STEPS = '1000100010001000'
 
 // The guide used to be one page. Old links name a section, so send them to its page.
-const MOVED = {"studio": "studio", "edit": "studio", "effects": "studio", "sounds": "studio", "agent": "agent", "agent-folder-mode": "agent", "agent-browser": "agent", "remote-mcp": "agent", "agent-chat": "agent", "skills": "agent", "bring": "songs", "strudel": "songs", "share": "songs", "github": "github", "contribute": "github", "visuals": "more", "stickers": "more", "keys": "more", "phones": "more", "agents": "for-agents"}
+const MOVED = {"studio": "studio", "edit": "studio", "effects": "studio", "sounds": "studio", "agent": "agent", "agent-folder-mode": "agent", "agent-browser": "agent", "remote-mcp": "agent", "agent-chat": "agent", "skills": "agent", "bring": "songs", "strudel": "songs", "share": "songs", "github": "github", "github-mcp": "github", "contribute": "github", "visuals": "more", "stickers": "more", "keys": "more", "phones": "more", "agents": "for-agents"}
 const follow = `(()=>{const m=${JSON.stringify(MOVED)},id=decodeURIComponent(location.hash.slice(1));if(!id||document.getElementById(id))return;const p=m[id]||(id.startsWith('agent-')?'for-agents':'');if(p)location.replace('/guide/'+p+location.hash)})()`
 
 export default async function Guide() {
@@ -44,6 +44,7 @@ export default async function Guide() {
         <a className="button" href="/s/demo?lesson=1">Try a guided song</a>
         <a href="/studio-tour.mp4">Watch a song take shape · 0:44</a>
       </div>
+      <p>Using a web chat? <a href="/guide/agent#remote-mcp">Connect Claude or ChatGPT with MCP</a> or <a href="/guide/github#github-mcp">save a song with GitHub</a>.</p>
       <Shot name="visual">Iron Bend at bar 7. The yellow band marks the section on loop, <b>Underneath</b>. Select any screenshot to enlarge it.</Shot>
 
       <h2 id="start">Start in a minute</h2>

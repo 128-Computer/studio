@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs'
 import {handle} from '../functions/_mcp.ts'
 import {tools, type Music} from '../functions/_music.ts'
 import {encodeShare, decodeShare} from '../lib/shareCodec.ts'
+import {sharedGitHubSource} from '../lib/githubSource.ts'
 import {screen} from '../lib/song/screen.ts'
 
 const example = readFileSync('public/skills/first-light.js', 'utf8')
@@ -38,8 +39,27 @@ test('MCP handshake, version negotiation and notifications need no session', asy
   }
   assert.equal((await post({jsonrpc: '2.0', method: 'notifications/initialized'})).status, 202)
   assert.equal((await handle(new Request(endpoint), music)).status, 405)
-  assert.equal((await rpc('tools/list').then(r => r.json())).result.tools.length, 11)
+  assert.equal((await rpc('tools/list').then(r => r.json())).result.tools.length, 13)
   assert.equal((await rpc('unknown').then(r => r.json())).error.code, -32601)
+})
+
+test('starter guide and public GitHub links work in the real listener and remix routes', async () => {
+  const {guides,github} = (await call('get_started')).structuredContent
+  assert.equal(guides.start,'https://128.computer/guide')
+  assert.equal(guides.github,'https://128.computer/guide/github#github-mcp')
+  assert.match(github,/github_status/)
+  const args = {repository:'maker/songs',ref:'1'.repeat(40),path:'songs/Night bus.js',visibility:'public'}
+  const result = (await call('github_song_links',args)).structuredContent
+  for (const [key,prefix] of [['listen','p'],['remix','r']]) {
+    const url = new URL(result[key])
+    assert.equal(url.origin,'https://128.computer')
+    assert.ok(url.pathname.startsWith('/'+prefix+'/gh/'))
+    assert.deepEqual(sharedGitHubSource(url.pathname),{kind:'repo',owner:'maker',repo:'songs',ref:args.ref,path:args.path})
+  }
+  assert.equal(result.source,'https://github.com/maker/songs/blob/'+args.ref+'/songs/Night%20bus.js')
+  for (const invalid of [{visibility:'private'},{visibility:undefined},{repository:'o/..'},{repository:'o/r/more'},
+    {path:'../song.js'},{path:'songs/secret.txt'},{path:'%2e%2e/a.js'},{ref:'topic/foo'},{ref:'..'},{token:'no'}])
+    assert.ok((await call('github_song_links',{...args,...invalid})).isError)
 })
 
 test('stateless discovery and modern method, tool and version headers', async () => {

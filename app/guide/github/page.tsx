@@ -1,4 +1,5 @@
 import {GuidePage, OnThisPage, Shot, guideMeta} from '../parts'
+import GuidePrompt from '../GuidePrompt'
 import '../guide.css'
 
 export const metadata = guideMeta('github')
@@ -13,6 +14,20 @@ export default async function Page() {
       <p>Missing a repository? Choose <b>Install app</b> for a new account or <b>Manage GitHub access</b> for an existing installation. Configure the app and choose <b>Only select repositories</b>. Return here and refresh the list. GitHub controls access. Your sidebar choices only control browsing.</p>
       <p>The sidebar lists JavaScript files in <code>songs/</code> and folders you’ve used for linked songs. Opening a file creates a linked browser copy. To commit a change, choose <b>Share → Save to GitHub</b> and check the repository, branch and files. If the remote file changed, compare versions before replacing it.</p>
       <p>For agent access, see <a href="/guide/for-agents#agent-share">GitHub tools</a>. For account storage and email preferences, see <a href="/privacy">Privacy</a>.</p>
+
+      <h2 id="github-mcp">Use GitHub MCP with 128 Computer</h2>
+      <p>Use 128 Computer for the music and your chat’s GitHub connector for version history. Signing into GitHub in the studio and connecting GitHub to a chat are separate choices. You can use either or both.</p>
+      <ol>
+        <li><a href="/guide/agent#remote-mcp">Connect your chat to a song</a>. Enable the <a href="https://github.com/github/github-mcp-server">GitHub connector</a> in the same chat. Check that it can write to the intended repository. For read-only access, save from <b>Share → Save to GitHub</b> instead.</li>
+        <li>Ask the agent to check the destination. If you already linked this song in the studio, <b>Share GitHub details?</b> lets you review the file, branch and repository before sharing them. This works once per request and grants no GitHub access. Otherwise, tell the agent where you want the file.</li>
+        <li>Confirm the repository, visibility, branch and path. Review the changes before committing. A pull request lets you listen and review before merging. Keep private samples, credentials and session keys out of the repository.</li>
+      </ol>
+      <GuidePrompt>Use 128 Computer and GitHub to save my current song. Use studio_request with action github_status to check for a linked file, then read_code for the current draft. Show me the destination, visibility and changes. If this is new, suggest a file under songs/. Wait for my approval before writing. Stop if someone else changed the file.</GuidePrompt>
+      <p>A GitHub connector commit does not update the studio’s linked copy automatically. Compare the new version before saving over it. A song file contains code. For browser mix settings and private recordings, keep a <a href="/guide/songs#share">project ZIP</a> too.</p>
+      <h3>Share a song or a remix</h3>
+      <p>For a private repository, send the GitHub file link only to collaborators who have access. For a public song, check that its samples are public and licensed for sharing. Pin a commit for a particular take or use a branch to follow future changes.</p>
+      <GuidePrompt>Verify this song is public in GitHub. Use github_song_links with the saved commit SHA and file path. Give me a listening link and a remix link. If the file is private, stop and keep it private.</GuidePrompt>
+      <p>Try the public example. <a href="/p/gh/128-Computer/library/main/songs/iron-bend.js">Listen to Iron Bend</a> or <a href="/r/gh/128-Computer/library/main/songs/iron-bend.js">open it for remixing</a>.</p>
 
       <h3>Check GitHub from your agent</h3>
       <p>In the 128 Computer tab, call <code>oneTwentyEight.githubStatus()</code>. A folder agent can read <code>capabilities.github</code> in <code>.128/studio.json</code>. A remembered login may need to reconnect. Always confirm where to save before committing.</p>

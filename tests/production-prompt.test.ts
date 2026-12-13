@@ -21,4 +21,5 @@ test('hosted setup needs neither a checkout nor a locally installed skill', () =
   assert.match(setupPrompt('folder', ''), /Open a folder/)
   assert.match(setupPrompt('browser', ''), /oneTwentyEight\.create/)
   assert.match(setupPrompt('chat', ''), /Paste code/)
+  assert.match(setupPrompt('chat', ''), /create_song.*studio_status.*WAV.*propose_edit/s)
 })

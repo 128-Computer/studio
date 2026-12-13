@@ -83,6 +83,8 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
     if (!open || !canSave || songsDir) return
     fetch('/api/songs', {method: 'HEAD'}).then(r => setSongsDir(r.headers.get('x-songs-dir'))).catch(() => {})
   }, [open, canSave, songsDir])
+  const session = useContext(Session)
+  useEffect(() => { if (session?.connected) setMode('remote') }, [session?.connected])
   const folderSong = folder.isFolderId(slug)
   const folderOk = f.supported
   const checkout = canSave && !isLocal(slug) && !folderSong
@@ -92,7 +94,9 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
       : f.status === 'open' ? `Save a copy in ${f.name} for your agent to edit. The original stays here.`
         : 'Choose a dedicated music folder. You can then save a copy there for your agent to edit.'}] : []),
     {id: 'browser', label: 'Chrome', hint: 'Give this prompt to an agent with access to this tab.'},
-    {id: 'remote', label: 'Chat with MCP', hint: 'Add this URL to your chat app once. Ask it to connect to 128 Computer, then open its link to approve this song.'},
+    {id: 'remote', label: 'Chat with MCP', hint: session?.connected
+      ? 'Return to the same chat to keep working. Ask it to check a specific bar or propose an edit.'
+      : 'Add this URL to your chat app once. Ask it to connect to 128 Computer, then open its link to approve this song.'},
     {id: 'paste', label: 'Chat without MCP', hint: 'Copy prompt + code shares this song with your chat. Only share code you trust.'},
     ...(checkout ? [{id: 'checkout', label: 'This checkout', hint: 'Paste into the agent working in this checkout.'}] : []),
   ]
@@ -102,8 +106,12 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
   const needsFile = inFolder && (!folderSong || f.status !== 'open')
   const includeCode = !!code && current.id === 'paste'
   const prompt = () => {
+    if (current.id === 'remote' && session?.connected) return [
+      'Continue our current 128 Computer session. Check studio_status first. Use studio_request action audio for a specific bar. If you cannot hear the WAV, use format summary and say what you measured. Wait for review of any proposed edit.',
+      brief.trim() || 'Check the opening, then compare it with the busiest part of the song.',
+    ].join('\n\n')
     if (current.id === 'remote') return [
-      'Use the 128 Computer connector. Call connect_studio and show me only the approval link. Keep the session key private. After I confirm, check studio_status and use studio_request on the approved song.',
+      'Use the 128 Computer connector. Start with get_started for the guide and tools. Call connect_studio and show me only the approval link. Keep the session key private. After I confirm, check studio_status and use studio_request on the approved song. If I ask to save with GitHub, check for a separate GitHub connector and confirm the destination and changes before writing.',
       brief.trim() || 'Check my mix for clipping.',
     ].join('\n\n')
     const setup = inFolder ? folderText({origin, meta, slug, dir: f.path.trim(), name: f.name})
@@ -131,7 +139,6 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
     }
   }
   const live = agent && Date.now() - agent.at < 90000
-  const session = useContext(Session)
   const [browser, setBrowser] = useState('')
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
@@ -145,10 +152,10 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
     return () => { clearTimeout(timer); window.removeEventListener('128:tool', observed) }
   }, [])
   const task = session?.working || browser
-  const who = live && (task || session?.connected) ? '2 agents' : task || session?.connected ? 'Agent' : agent?.who || 'Agent'
-  const message = session?.asking ? 'Needs approval' : task || (live ? agent.note || 'Working' : '')
-  const state = session?.asking ? 'ask' : message ? 'active' : session?.connected ? 'idle' : 'off'
-  const hint = message ? who + ' · ' + message : session?.connected ? 'Agent connected' : 'Connect your agent'
+  const who = session?.who || agent?.who || 'Browser agent'
+  const message = session?.asking ? 'Needs approval' : task || (live ? agent.note || (agent.connected ? '' : 'Working') : '')
+  const state = session?.asking ? 'ask' : message ? 'active' : session?.connected || live ? 'idle' : 'off'
+  const hint = message ? who + ' · ' + message : session?.connected || live ? who + ' connected' : 'Connect your agent'
   const openFolder = () => (f.status === 'prompt' ? folder.reconnect() : folder.pick()).catch(e => toast.error("Couldn't open that folder", {description: String(e?.message ?? e)}))
 
   return <DialogTrigger isOpen={open} onOpenChange={value => { setOpen(value); setPreview(false) }}>
@@ -170,15 +177,19 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
           </select>
         </header>
         {session?.connected && <div className="agentSession">
-          <span><b>Remote agent</b>{session.working || 'Connected to this song'}<small>{session.access}</small></span>
+          <span><b>{session.who}</b>{session.working || 'Connected to this song'}<small>{session.access}</small>
+            {session.downloadClip && <Button small variant="quiet" onPress={session.downloadClip}>Download last clip</Button>}</span>
           <Button small onPress={() => { session.disconnect(); setOpen(false) }}>Disconnect</Button>
         </div>}
         {live && <div className="connectStatus" role="status"><i aria-hidden="true"/>
-          <span><b>{agent.who || 'An agent'}</b> is active{agent.note ? <> · {agent.note}</> : null}</span></div>}
+          <span><b>{agent.who || 'An agent'}</b> {agent.via === 'tab' ? 'in another tab' : 'is active'}{agent.note ? <> · {agent.note}</> : null}</span></div>}
         {!needsFile && <textarea className="connectRequest" aria-label="What should your AI make or change?" rows={2} value={brief}
           onChange={e => setBrief(e.target.value)} placeholder="Keep the drums. Give the piano more space."/>}
         <p>{current.hint}</p>
-        {current.id === 'remote' && <RemoteConnector/>}
+        {current.id === 'remote' && <>
+          {!session?.connected && <RemoteConnector/>}
+          <a className="connectGithubGuide" href="/guide/github#github-mcp" target="_blank" rel="noopener noreferrer">Save and share with GitHub MCP ↗</a>
+        </>}
         {inFolder && (f.status === 'open'
           ? !folderSong ? <Button variant="primary" isDisabled={copying} onPress={makeCopy}>Save and open folder copy</Button> : <details className="connectPath">
             <summary>{f.path.trim() || f.name}</summary>

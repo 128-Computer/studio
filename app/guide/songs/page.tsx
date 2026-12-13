@@ -34,7 +34,7 @@ export default async function Page() {
         <li>Click <b>Download .js</b> beside Visuals or press <kbd>Ctrl+D</kbd> to download your song’s code, including unsaved edits. On a phone, choose <b>Share → Download song (.js)</b>.</li>
         <li>To move a song with private recordings, choose <b>Share → Export project (.zip)…</b>. Select sounds from this browser or a connected folder. Check for names your code builds dynamically. The ZIP contains the current code and every take of each selected sound. Anyone with the file can extract the recordings. Custom packs and plugins need to be installed separately. <a href="/guide/songs#bring">Import the ZIP on another device</a>.</li>
         <li><b>Download MP3</b> or <b>WAV</b> renders the song, faster than real time.</li>
-        <li>For a GitHub file, send <code>128.computer/p/gh/&lt;owner&gt;/&lt;repo&gt;/&lt;branch&gt;/&lt;file&gt;.js</code>. For a Gist, send <code>128.computer/p/&lt;id&gt;</code>. The file and any samples it loads must be accessible to the listener.</li>
+        <li><a href="/guide/github#github-mcp">Save and share with GitHub MCP</a>. For a GitHub file, send <code>128.computer/p/gh/&lt;owner&gt;/&lt;repo&gt;/&lt;branch&gt;/&lt;file&gt;.js</code>. For a Gist, send <code>128.computer/p/&lt;id&gt;</code>. The file and any samples it loads must be accessible to the listener.</li>
         <li>To be listed on the <a href="/community">community page</a>, open a pull request to the community repository. A maintainer reviews and listens before it's merged.</li>
       </ul>
     </article>
