@@ -429,6 +429,28 @@ async function saveFile(root, slug, name, text, create, expected, restoring) {
   return folderId(slug)
 }
 
+// Deleting a song moves it into .128/trash/, and the returned function puts it back.
+export async function trashSong(id) {
+  need()
+  const slug = slugOf(id), name = slug + '.js', root = H.dir
+  return navigator.locks.request('128-song:' + slug, async () => {
+    if (root !== H.dir) throw new Error('The connected folder changed')
+    const file = await fileOf(root, name)
+    if (!file) throw new Error(name + ' is no longer in the folder')
+    const text = await file.text()
+    const trash = await (await root.getDirectoryHandle('.128', {create: true})).getDirectoryHandle('trash', {create: true})
+    const kept = slug + '-' + Date.now() + '.js'
+    await writeText(trash, kept, text)
+    await root.removeEntry(name)
+    H.files.delete(slug)
+    set({songs: [...H.files.values()].map(f => f.meta).sort((a, b) => b.modified - a.modified)})
+    return async () => {
+      await writeSong(folderId(slug), text, {create: true})
+      await trash.removeEntry(kept).catch(() => {})
+    }
+  })
+}
+
 // A drop on a remembered folder must not switch the open project, samples
 // or plugins. Only create a new file there, under the same lock as writeSong.
 export async function createSong(title, text, destination = S.name) {

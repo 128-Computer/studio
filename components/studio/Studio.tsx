@@ -447,6 +447,13 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     if (slugRef.current === id) homeRef.current()
     toast('Removed from this browser', {action: {label: 'Undo', onClick: () => { putLocal(id, code); undo.then(restore => restore && restore()).catch(folder.historyWarning); toast('Restored') }}})
   }, [say])
+  const trashFolderSong = useCallback(id => {
+    folder.trashSong(id).then(restore => {
+      if (slugRef.current === id) homeRef.current()
+      toast(`Moved ${folder.slugOf(id)}.js to the trash`, {description: 'It is in the folder\'s .128/trash/.',
+        action: {label: 'Undo', onClick: () => restore().then(() => toast('Restored'), e => toast.error(String(e?.message ?? e)))}})
+    }, e => toast.error("Couldn't move it to the trash", {description: String(e?.message ?? e)}))
+  }, [])
 
   const stopCue = useCallback(() => {
     ++cueId.current
@@ -831,8 +838,10 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
         .then(() => toast(own ? 'Copied a link to 128.computer' : 'Copied the link', own ? {description: 'This song only lives in your browser, so others can\'t open it yet. Send them the .js file instead.'} : undefined))},
       own && '-',
       own && {label: 'Delete', danger: true, onAction: () => removeMine(id)},
+      folder.isFolderId(id) && '-',
+      folder.isFolderId(id) && {label: 'Move to trash', danger: true, onAction: () => trashFolderSong(id)},
     ]
-  }, [canSave, cue, duplicateSong, openFromList, removeMine, folderState.status, folderState.name, guest, copySong])
+  }, [canSave, cue, duplicateSong, openFromList, removeMine, trashFolderSong, folderState.status, folderState.name, guest, copySong])
   const {folderMenu, folderPathSheet} = useFolderPathMenu()
   const listProps = {folderMenu, menuFor: songMenu, renaming, onRename: renameSong, onRenameEnd: () => setRenaming(null)}
 
