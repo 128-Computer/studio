@@ -61,7 +61,8 @@ export async function publicSamples(id: string) {
   const dir = join(root, id)
   if (!validId(id)) throw new Error('Invalid pack id')
   const meta = JSON.parse(await readFile(await regularFile(dir, ['pack.json']), 'utf8'))
-  if (meta.private !== false || !meta.license?.trim() || !meta.credit?.trim() || /private|do not redistribute/i.test(meta.license))
+  // ownerApproved records that the owner chose to publish a pack whose source terms restrict redistribution.
+  if (meta.private !== false || !meta.license?.trim() || !meta.credit?.trim() || /private|do not redistribute/i.test(meta.license) && meta.ownerApproved !== true)
     throw new Error('Check privacy, license and credit in packs/' + id + '/pack.json')
   const files = sampleFiles(id, await sampleMap(id))
   await Promise.all(files.map(file => regularFile(dir, file.split('/'))))

@@ -1,0 +1,254 @@
+[
+ {
+  "sound": "k4",
+  "group": "drums",
+  "file": "drums/k4.wav",
+  "source": "808 and 909 Reimagined/Hits/KDFX/TReImag_KDFX_Kick_04.wav",
+  "seconds": 0.55
+ },
+ {
+  "sound": "k5",
+  "group": "drums",
+  "file": "drums/k5.wav",
+  "source": "808 and 909 Reimagined/Hits/KDFX/TReImag_KDFX_Kick_05.wav",
+  "seconds": 0.55
+ },
+ {
+  "sound": "hc",
+  "group": "drums",
+  "file": "drums/hc.wav",
+  "source": "808 and 909 Reimagined/Hits/KDFX/TReImag_KDFX_HatClosed_02.wav",
+  "seconds": 0.35
+ },
+ {
+  "sound": "ho",
+  "group": "drums",
+  "file": "drums/ho.wav",
+  "source": "808 and 909 Reimagined/Hits/KDFX/TReImag_KDFX_HatOpen_02.wav",
+  "seconds": 0.55
+ },
+ {
+  "sound": "hat",
+  "group": "drums",
+  "file": "drums/hat.wav",
+  "source": "808 and 909 Reimagined/Hits/Quantize and Alias/TReImag_QuantAlias_HatClosed.wav",
+  "seconds": 0.4
+ },
+ {
+  "sound": "snap",
+  "group": "drums",
+  "file": "drums/snap.wav",
+  "source": "808 and 909 Reimagined/Hits/KDFX/TReImag_KDFX_Clap_02.wav",
+  "seconds": 0.51
+ },
+ {
+  "sound": "clap",
+  "group": "drums",
+  "file": "drums/clap.wav",
+  "source": "808 and 909 Reimagined/Hits/Quantize and Alias/TReImag_QuantAlias_Clap.wav",
+  "seconds": 0.53
+ },
+ {
+  "sound": "snare",
+  "group": "drums",
+  "file": "drums/snare.wav",
+  "source": "808 and 909 Reimagined/Hits/KDFX/TReImag_KDFX_Snare_02.wav",
+  "seconds": 0.55
+ },
+ {
+  "sound": "conga",
+  "group": "drums",
+  "file": "drums/conga.wav",
+  "source": "808 and 909 Reimagined/Hits/Quantize and Alias/TReImag_QuantAlias_Conga_01.wav",
+  "seconds": 0.53
+ },
+ {
+  "sound": "conga2",
+  "group": "drums",
+  "file": "drums/conga2.wav",
+  "source": "808 and 909 Reimagined/Hits/Quantize and Alias/TReImag_QuantAlias_Conga_02.wav",
+  "seconds": 0.55
+ },
+ {
+  "sound": "tom",
+  "group": "drums",
+  "file": "drums/tom.wav",
+  "source": "808 and 909 Reimagined/Hits/KDFX/TReImag_KDFX_Tom_02.wav",
+  "seconds": 0.55
+ },
+ {
+  "sound": "ride",
+  "group": "drums",
+  "file": "drums/ride.wav",
+  "source": "808 and 909 Reimagined/Hits/KDFX/TReImag_KDFX_Cymbal_02.wav",
+  "seconds": 1.2
+ },
+ {
+  "sound": "vibes",
+  "group": "orchestral",
+  "file": "orchestral/vibes.wav",
+  "source": "Vibraphone.sustain.mf.C4B4.aif +0",
+  "seconds": 3.49
+ },
+ {
+  "sound": "cello",
+  "group": "orchestral",
+  "file": "orchestral/cello.wav",
+  "source": "Cello.arco.pp.sulG.B2A3.aiff +24.23",
+  "seconds": 2.27
+ },
+ {
+  "sound": "flute",
+  "group": "orchestral",
+  "file": "orchestral/flute.wav",
+  "source": "Flute.vib.pp.B3B4.aiff +9.39",
+  "seconds": 2.39
+ },
+ {
+  "sound": "clave",
+  "group": "percussion",
+  "file": "percussion/clave.wav",
+  "source": "clave3.mf.aif +0",
+  "seconds": 0.38
+ },
+ {
+  "sound": "wood",
+  "group": "percussion",
+  "file": "percussion/wood.wav",
+  "source": "8.5wb.mf.aif +0",
+  "seconds": 0.26
+ },
+ {
+  "sound": "guiro",
+  "group": "percussion",
+  "file": "percussion/guiro.wav",
+  "source": "guiro.away.mf.aif +0",
+  "seconds": 0.47
+ },
+ {
+  "sound": "tamb",
+  "group": "percussion",
+  "file": "percussion/tamb.wav",
+  "source": "tambourine1.normal.mf.aif +0",
+  "seconds": 0.62
+ },
+ {
+  "sound": "nova",
+  "group": "bass",
+  "file": "bass/nova.wav",
+  "source": "sampleradar-free-90s-samples/130bpm/Bass/90s_BassStation_[130]-D.wav",
+  "seconds": 0.23
+ },
+ {
+  "sound": "res",
+  "group": "bass",
+  "file": "bass/res.wav",
+  "source": "sampleradar-free-90s-samples/130bpm/Bass/90s_BassStayshun_[130]-D.wav",
+  "seconds": 0.23
+ },
+ {
+  "sound": "break",
+  "group": "breaks",
+  "file": "breaks/break.wav",
+  "source": "sampleradar-free-90s-samples/130bpm/Beats/90s_BreakA[130]_02.wav",
+  "seconds": 1.85
+ },
+ {
+  "sound": "hall",
+  "group": "ir",
+  "file": "ir/hall.wav",
+  "source": "Hopkins IR Library/Digital Reverb Devices/480L Halls 01 Large Hall.wav",
+  "seconds": 3.66
+ },
+ {
+  "sound": "plate",
+  "group": "ir",
+  "file": "ir/plate.wav",
+  "source": "Hopkins IR Library/Analog Reverb Devices/EMT 07 Present Plate 02.wav",
+  "seconds": 3.54
+ },
+ {
+  "sound": "room",
+  "group": "ir",
+  "file": "ir/room.wav",
+  "source": "Hopkins IR Library/Digital Reverb Devices/480L Halls 05 Small Hall.wav",
+  "seconds": 2.59
+ },
+ {
+  "sound": "night",
+  "group": "voice",
+  "file": "voice/night.wav",
+  "source": "echo_rossetti_klh.mp3 +8.8",
+  "seconds": 2.67
+ },
+ {
+  "sound": "dreams",
+  "group": "voice",
+  "file": "voice/dreams.wav",
+  "source": "echo_rossetti_klh.mp3 +59.46",
+  "seconds": 1.93
+ },
+ {
+  "sound": "pulse",
+  "group": "voice",
+  "file": "voice/pulse.wav",
+  "source": "echo_rossetti_klh.mp3 +62.8",
+  "seconds": 1.5
+ },
+ {
+  "sound": "breath",
+  "group": "voice",
+  "file": "voice/breath.wav",
+  "source": "echo_rossetti_klh.mp3 +64.65",
+  "seconds": 1.45
+ },
+ {
+  "sound": "speak",
+  "group": "voice",
+  "file": "voice/speak.wav",
+  "source": "echo_rossetti_klh.mp3 +66.61",
+  "seconds": 1.22
+ },
+ {
+  "sound": "hit",
+  "group": "voice",
+  "file": "voice/hit.wav",
+  "source": "echo_rossetti_klh.mp3 +63.625",
+  "seconds": 0.68
+ },
+ {
+  "sound": "paradise",
+  "group": "voice",
+  "file": "voice/paradise.wav",
+  "source": "echo_rossetti_klh.mp3 @ 36.925",
+  "seconds": 0.93
+ },
+ {
+  "sound": "waking",
+  "group": "voice",
+  "file": "voice/waking.wav",
+  "source": "echo_rossetti_klh.mp3 @ 35.54",
+  "seconds": 2.31
+ },
+ {
+  "sound": "sweet",
+  "group": "voice",
+  "file": "voice/sweet.wav",
+  "source": "echo_rossetti_klh.mp3 @ 31.99",
+  "seconds": 1.03
+ },
+ {
+  "sound": "bitter",
+  "group": "voice",
+  "file": "voice/bitter.wav",
+  "source": "echo_rossetti_klh.mp3 @ 33.62",
+  "seconds": 1.19
+ },
+ {
+  "sound": "ago",
+  "group": "voice",
+  "file": "voice/ago.wav",
+  "source": "echo_rossetti_klh.mp3 @ 72.66",
+  "seconds": 1.74
+ }
+]

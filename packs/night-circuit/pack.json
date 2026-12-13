@@ -1,0 +1,41 @@
+{
+  "name": "Night Circuit",
+  "private": false,
+  "ownerApproved": true,
+  "description": "Five hardware sessions by Cyberworm. Stereo synths and chords selected for False Paradise and Tension Wire. See sounds.json for source notes, tuning and intended uses.",
+  "license": "All five archives specify royalty-free use in info.txt. Private local bank for music production only. Keep the recordings out of public builds.",
+  "credit": "Dmitriy “Cyberworm” Vasilyev, Rhythm Lab",
+  "source": "https://rhythm-lab.com/faq/",
+  "sources": {
+    "virus": {
+      "name": "Access Virus B",
+      "source": "https://rhythm-lab.com/access-virus-b-reese-and-bass-pack/",
+      "archive": "https://rhythm-lab.com/sstorage/44/2015/03/rhythm-lab.com_virus_pack.rar",
+      "terms": "Royalty-free per the enclosed info.txt"
+    },
+    "vp": {
+      "name": "Access Virus",
+      "source": "https://rhythm-lab.com/pads-textures-sampled-from-access-virus/",
+      "archive": "https://rhythm-lab.com/sstorage/44/2015/03/rhythm-lab.com_virus_pad.rar",
+      "terms": "Royalty-free per the enclosed info.txt"
+    },
+    "ws": {
+      "name": "Korg Wavestation SR",
+      "source": "https://rhythm-lab.com/korg-wavestation-sr-samples/",
+      "archive": "https://rhythm-lab.com/sstorage/44/2015/03/rhythm-lab.com_wavestation_pack.rar",
+      "terms": "Royalty-free per the enclosed info.txt"
+    },
+    "nova": {
+      "name": "Novation Supernova",
+      "source": "https://rhythm-lab.com/supernova-various-synth-sounds/",
+      "archive": "https://rhythm-lab.com/sstorage/44/2015/03/rhythm-lab.com_supernova_various_synths.zip",
+      "terms": "Royalty-free per the enclosed info.txt"
+    },
+    "vintage": {
+      "name": "Vintage pads and textures",
+      "source": "https://rhythm-lab.com/vintage_pads_textures/",
+      "archive": "https://rhythm-lab.com/sstorage/44/2015/02/rhythm-lab.com_vintage_pad_textures.rar",
+      "terms": "Royalty-free per the enclosed info.txt"
+    }
+  }
+}

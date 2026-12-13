@@ -1,0 +1,26 @@
+{
+  "_base": "/packs/bow-room/",
+  "guSolo": {
+    "E4": "guSoloE4.wav",
+    "G4": "guSoloG4.wav",
+    "A4": "guSoloA4.wav",
+    "C5": "guSoloC5.wav",
+    "E5": "guSoloE5.wav"
+  },
+  "guSilk": {
+    "D4": "guSilkD4.wav",
+    "F#4": "guSilkFs4.wav",
+    "A4": "guSilkA4.wav",
+    "C5": "guSilkC5.wav",
+    "E5": "guSilkE5.wav"
+  },
+  "guFelt": {
+    "D3": "guFeltD3.wav",
+    "F3": "guFeltF3.wav",
+    "A3": "guFeltA3.wav",
+    "C4": "guFeltC4.wav",
+    "D4": "guFeltD4.wav",
+    "F4": "guFeltF4.wav",
+    "A4": "guFeltA4.wav"
+  }
+}

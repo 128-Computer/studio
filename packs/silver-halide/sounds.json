@@ -1,0 +1,121 @@
+[
+  {
+    "sound": "shBend",
+    "file": "shBend.wav",
+    "source": "PG_HogChain[95]-A",
+    "seconds": 5.0526,
+    "rmsDb": -15.97
+  },
+  {
+    "sound": "shLetRing",
+    "file": "shLetRing.wav",
+    "source": "PG_HogChain[128]-A",
+    "seconds": 3.75,
+    "rmsDb": -15.23
+  },
+  {
+    "sound": "shSigh",
+    "file": "shSigh.wav",
+    "source": "C#130BPM1",
+    "seconds": 2.3077,
+    "rmsDb": -14.2
+  },
+  {
+    "sound": "shCall",
+    "file": "shCall.wav",
+    "source": "C#130BPM20",
+    "seconds": 3.4615,
+    "rmsDb": -14.2
+  },
+  {
+    "sound": "shArc",
+    "file": "shArc.wav",
+    "source": "C#130BPM16",
+    "seconds": 6.4615,
+    "rmsDb": -14.2
+  },
+  {
+    "sound": "shLow",
+    "file": "shLow.wav",
+    "source": "C#130BPM29",
+    "seconds": 1.8462,
+    "rmsDb": -14.2
+  },
+  {
+    "sound": "shHigh",
+    "file": "shHigh.wav",
+    "source": "C#130BPM30",
+    "seconds": 2.7693,
+    "rmsDb": -14.2
+  },
+  {
+    "sound": "shShutter",
+    "file": "shShutter.wav",
+    "source": "PG_HogChain[95]-A + C#130BPM1",
+    "seconds": 7.0,
+    "rmsDb": -22.1
+  },
+  {
+    "sound": "shNegative",
+    "file": "shNegative.wav",
+    "source": "C#130BPM16",
+    "seconds": 16.0,
+    "rmsDb": -17.54
+  },
+  {
+    "sound": "shBloom",
+    "file": "shBloom.wav",
+    "source": "PG_HogChain[128]-A + PG_HogChain[95]-A",
+    "seconds": 7.5,
+    "rmsDb": -19.68
+  },
+  {
+    "sound": "shMainline",
+    "file": "shMainline.flac",
+    "seconds": 13.31,
+    "source": "AirChime K5LA",
+    "license": "CC0-1.0"
+  },
+  {
+    "sound": "shShort",
+    "file": "shShort.flac",
+    "seconds": 7.822,
+    "source": "AirChime K5LA",
+    "license": "CC0-1.0"
+  },
+  {
+    "sound": "shDistance",
+    "file": "shDistance.flac",
+    "seconds": 8.921,
+    "source": "G48-11",
+    "license": "CC0-1.0"
+  },
+  {
+    "sound": "shCrossing",
+    "file": "shCrossing.flac",
+    "seconds": 19.449,
+    "source": "G48-11",
+    "license": "CC0-1.0"
+  },
+  {
+    "sound": "shRelay",
+    "file": "shRelay.flac",
+    "seconds": 4.0565,
+    "source": "AirChime K5LA",
+    "license": "CC0-1.0"
+  },
+  {
+    "sound": "shAxle",
+    "file": "shAxle.flac",
+    "seconds": 2.395,
+    "source": "G48-11",
+    "license": "CC0-1.0"
+  },
+  {
+    "sound": "shRail",
+    "file": "shRail.flac",
+    "seconds": 2.395,
+    "source": "G48-11",
+    "license": "CC0-1.0"
+  }
+]

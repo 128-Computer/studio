@@ -1,0 +1,111 @@
+{
+ "_base": "/packs/studio-bank/",
+ "k4": [
+  "drums/k4.wav"
+ ],
+ "k5": [
+  "drums/k5.wav"
+ ],
+ "hc": [
+  "drums/hc.wav"
+ ],
+ "ho": [
+  "drums/ho.wav"
+ ],
+ "hat": [
+  "drums/hat.wav"
+ ],
+ "snap": [
+  "drums/snap.wav"
+ ],
+ "clap": [
+  "drums/clap.wav"
+ ],
+ "snare": [
+  "drums/snare.wav"
+ ],
+ "conga": [
+  "drums/conga.wav"
+ ],
+ "conga2": [
+  "drums/conga2.wav"
+ ],
+ "tom": [
+  "drums/tom.wav"
+ ],
+ "ride": [
+  "drums/ride.wav"
+ ],
+ "vibes": [
+  "orchestral/vibes.wav"
+ ],
+ "cello": [
+  "orchestral/cello.wav"
+ ],
+ "flute": [
+  "orchestral/flute.wav"
+ ],
+ "clave": [
+  "percussion/clave.wav"
+ ],
+ "wood": [
+  "percussion/wood.wav"
+ ],
+ "guiro": [
+  "percussion/guiro.wav"
+ ],
+ "tamb": [
+  "percussion/tamb.wav"
+ ],
+ "nova": [
+  "bass/nova.wav"
+ ],
+ "res": [
+  "bass/res.wav"
+ ],
+ "break": [
+  "breaks/break.wav"
+ ],
+ "hall": [
+  "ir/hall.wav"
+ ],
+ "plate": [
+  "ir/plate.wav"
+ ],
+ "room": [
+  "ir/room.wav"
+ ],
+ "night": [
+  "voice/night.wav"
+ ],
+ "dreams": [
+  "voice/dreams.wav"
+ ],
+ "pulse": [
+  "voice/pulse.wav"
+ ],
+ "breath": [
+  "voice/breath.wav"
+ ],
+ "speak": [
+  "voice/speak.wav"
+ ],
+ "hit": [
+  "voice/hit.wav"
+ ],
+ "paradise": [
+  "voice/paradise.wav"
+ ],
+ "waking": [
+  "voice/waking.wav"
+ ],
+ "sweet": [
+  "voice/sweet.wav"
+ ],
+ "bitter": [
+  "voice/bitter.wav"
+ ],
+ "ago": [
+  "voice/ago.wav"
+ ]
+}

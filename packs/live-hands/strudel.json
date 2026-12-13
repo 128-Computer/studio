@@ -1,0 +1,34 @@
+{
+  "gpPalm": [
+    "gpPalm0.wav",
+    "gpPalm1.wav",
+    "gpPalm2.wav",
+    "gpPalm3.wav"
+  ],
+  "gpLift": [
+    "gpLift0.wav",
+    "gpLift1.wav",
+    "gpLift2.wav"
+  ],
+  "gpSand": [
+    "gpSand0.wav",
+    "gpSand1.wav"
+  ],
+  "gpSkip": [
+    "gpSkip0.wav",
+    "gpSkip1.wav",
+    "gpSkip2.wav",
+    "gpSkip3.wav"
+  ],
+  "gpBox": [
+    "gpBox0.wav",
+    "gpBox1.wav",
+    "gpBox2.wav"
+  ],
+  "gpSkin": [
+    "gpSkin0.wav",
+    "gpSkin1.wav",
+    "gpSkin2.wav"
+  ],
+  "_base": "/packs/live-hands/"
+}

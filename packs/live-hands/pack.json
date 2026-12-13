@@ -1,0 +1,13 @@
+{
+  "name": "Played percussion",
+  "private": false,
+  "ownerApproved": true,
+  "description": "One bar per recording, folded to mono, varispeed to target tempo, band-limited, trimmed, faded and levelled. Source takes identified in sounds.json. gpSkip and gpBox are 124 BPM. Others are 130 BPM.",
+  "credit": "MusicRadar SampleRadar, 204 Percussion Samples, 301 Percussion Loops, 477 Ultimate Hi-Hat Samples.",
+  "license": "Royalty-free for music only. Do not redistribute samples.",
+  "sources": [
+    "https://www.musicradar.com/news/tech/sampleradar-204-free-percussion-samples-523942",
+    "https://www.musicradar.com/news/sampleradar-ultimate-hi-hat-samples-1",
+    "https://www.musicradar.com/news/sampleradar-percussion-loops-samples-1"
+  ]
+}

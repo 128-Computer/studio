@@ -1,0 +1,146 @@
+[
+  {
+    "sound": "jbSweet",
+    "group": "voice",
+    "file": "jbSweet.wav",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_jb.mp3",
+    "from": 34.795,
+    "to": 35.667,
+    "transpose": 0,
+    "seconds": 0.87197
+  },
+  {
+    "sound": "jbBitter",
+    "group": "voice",
+    "file": "jbBitter.wav",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_jb.mp3",
+    "from": 36.317,
+    "to": 37.437,
+    "transpose": 0,
+    "seconds": 1.12
+  },
+  {
+    "sound": "jbParadise",
+    "group": "voice",
+    "file": "jbParadise.wav",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_jb.mp3",
+    "from": 41.37,
+    "to": 42.56,
+    "transpose": 0,
+    "seconds": 1.19
+  },
+  {
+    "sound": "jbWaking",
+    "group": "voice",
+    "file": "jbWaking.wav",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_jb.mp3",
+    "from": 38.435,
+    "to": 42.56,
+    "transpose": 0,
+    "seconds": 4.12499
+  },
+  {
+    "sound": "jbAgo",
+    "group": "voice",
+    "file": "jbAgo.wav",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_jb.mp3",
+    "from": 90.58,
+    "to": 93.03,
+    "transpose": 0,
+    "seconds": 2.45
+  },
+  {
+    "sound": "drbParadise",
+    "group": "voice",
+    "file": "drbParadise.wav",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_drb.mp3",
+    "from": 41.698,
+    "to": 42.961,
+    "transpose": 0,
+    "seconds": 1.26299
+  },
+  {
+    "sound": "drbWaking",
+    "group": "voice",
+    "file": "drbWaking.wav",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_drb.mp3",
+    "from": 39.68,
+    "to": 42.961,
+    "transpose": 0,
+    "seconds": 3.281
+  },
+  {
+    "sound": "drbAgo",
+    "group": "voice",
+    "file": "drbAgo.wav",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_drb.mp3",
+    "from": 80.984,
+    "to": 83.05,
+    "transpose": 0,
+    "seconds": 2.06601
+  },
+  {
+    "sound": "meFall",
+    "group": "voice",
+    "file": "meFall.wav",
+    "source": "https://www.musicradar.com/news/tech/free-female-vocal-samples",
+    "from": 0,
+    "to": 7.452109,
+    "transpose": -2,
+    "seconds": 8.36465,
+    "take": "musicradar-female-vocal-samples/other/ahh soft.wav"
+  },
+  {
+    "sound": "meHeaven",
+    "group": "voice",
+    "file": "meHeaven.wav",
+    "source": "https://www.musicradar.com/news/tech/free-female-vocal-samples",
+    "from": 0,
+    "to": 2.980975,
+    "transpose": -1,
+    "seconds": 3.15823,
+    "take": "musicradar-female-vocal-samples/trance/halfway to heaven soft.wav"
+  },
+  {
+    "sound": "meLate",
+    "group": "voice",
+    "file": "meLate.wav",
+    "source": "https://www.musicradar.com/news/tech/free-female-vocal-samples",
+    "from": 0,
+    "to": 0.882676,
+    "transpose": -1,
+    "seconds": 0.93517,
+    "take": "musicradar-female-vocal-samples/trance/it's too late soft.wav"
+  },
+  {
+    "sound": "meAir",
+    "group": "voice",
+    "file": "meAir.wav",
+    "source": "https://www.musicradar.com/news/tech/free-female-vocal-samples",
+    "from": 0,
+    "to": 2.199796,
+    "transpose": -4,
+    "seconds": 2.77159,
+    "take": "musicradar-female-vocal-samples/trance/ooh soft.wav"
+  },
+  {
+    "sound": "drbSweetEnd",
+    "group": "voice",
+    "file": "drbSweetEnd.wav",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_drb.mp3",
+    "from": 35.86,
+    "to": 37.226,
+    "transpose": 0,
+    "seconds": 1.36603
+  },
+  {
+    "sound": "drbBitterEnd",
+    "group": "voice",
+    "file": "drbBitterEnd.wav",
+    "source": "https://archive.org/download/echo_0904_librivox/echo_rossetti_drb.mp3",
+    "from": 37.392,
+    "to": 39.228,
+    "transpose": 0,
+    "seconds": 1.83603
+  }
+]

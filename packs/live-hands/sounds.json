@@ -1,0 +1,344 @@
+[
+  {
+    "file": "gpBox0.wav",
+    "source": "https://www.musicradar.com/news/tech/sampleradar-204-free-percussion-samples-523942",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-percussion-samples.zip",
+    "original": "musicradar-percussion-samples/Cajon/Cajon_Loop_24(128BPM).wav",
+    "originalBpm": 128,
+    "bpm": 124,
+    "bars": 1,
+    "rmsDb": -22.9,
+    "peakDb": -1.3,
+    "bandHz": [
+      180,
+      6000
+    ],
+    "sound": "gpBox",
+    "group": "Cajon",
+    "seconds": 1.93549
+  },
+  {
+    "file": "gpBox1.wav",
+    "source": "https://www.musicradar.com/news/tech/sampleradar-204-free-percussion-samples-523942",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-percussion-samples.zip",
+    "original": "musicradar-percussion-samples/Cajon/Cajon_Loop_25(128BPM).wav",
+    "originalBpm": 128,
+    "bpm": 124,
+    "bars": 1,
+    "rmsDb": -22.2,
+    "peakDb": -1.3,
+    "bandHz": [
+      180,
+      6000
+    ],
+    "sound": "gpBox",
+    "group": "Cajon",
+    "seconds": 1.93549
+  },
+  {
+    "file": "gpBox2.wav",
+    "source": "https://www.musicradar.com/news/tech/sampleradar-204-free-percussion-samples-523942",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-percussion-samples.zip",
+    "original": "musicradar-percussion-samples/Cajon/Cajon_Loop_34(128BPM).wav",
+    "originalBpm": 128,
+    "bpm": 124,
+    "bars": 1,
+    "rmsDb": -22.0,
+    "peakDb": -1.3,
+    "bandHz": [
+      180,
+      6000
+    ],
+    "sound": "gpBox",
+    "group": "Cajon",
+    "seconds": 1.93549
+  },
+  {
+    "file": "gpPalm3.wav",
+    "source": "https://www.musicradar.com/news/tech/sampleradar-204-free-percussion-samples-523942",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-percussion-samples.zip",
+    "original": "musicradar-percussion-samples/Conga/Conga_Loop04(140BPM).wav",
+    "originalBpm": 140,
+    "bpm": 130,
+    "bars": 1,
+    "rmsDb": -21.8,
+    "peakDb": -4.7,
+    "bandHz": [
+      130,
+      6800
+    ],
+    "sound": "gpPalm",
+    "group": "Conga",
+    "seconds": 1.84615
+  },
+  {
+    "file": "gpPalm0.wav",
+    "source": "https://www.musicradar.com/news/tech/sampleradar-204-free-percussion-samples-523942",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-percussion-samples.zip",
+    "original": "musicradar-percussion-samples/Conga/Conga_Loop07(140BPM).wav",
+    "originalBpm": 140,
+    "bpm": 130,
+    "bars": 1,
+    "rmsDb": -21.8,
+    "peakDb": -5.8,
+    "bandHz": [
+      130,
+      6800
+    ],
+    "sound": "gpPalm",
+    "group": "Conga",
+    "seconds": 1.84615
+  },
+  {
+    "file": "gpPalm2.wav",
+    "source": "https://www.musicradar.com/news/tech/sampleradar-204-free-percussion-samples-523942",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-percussion-samples.zip",
+    "original": "musicradar-percussion-samples/Conga/Conga_Loop11(140BPM).wav",
+    "originalBpm": 140,
+    "bpm": 130,
+    "bars": 1,
+    "rmsDb": -21.8,
+    "peakDb": -2.4,
+    "bandHz": [
+      130,
+      6800
+    ],
+    "sound": "gpPalm",
+    "group": "Conga",
+    "seconds": 1.84615
+  },
+  {
+    "file": "gpPalm1.wav",
+    "source": "https://www.musicradar.com/news/tech/sampleradar-204-free-percussion-samples-523942",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-percussion-samples.zip",
+    "original": "musicradar-percussion-samples/Conga/Conga_Loop12(140BPM).wav",
+    "originalBpm": 140,
+    "bpm": 130,
+    "bars": 1,
+    "rmsDb": -21.8,
+    "peakDb": -2.9,
+    "bandHz": [
+      130,
+      6800
+    ],
+    "sound": "gpPalm",
+    "group": "Conga",
+    "seconds": 1.84615
+  },
+  {
+    "file": "gpSkin0.wav",
+    "source": "https://www.musicradar.com/news/tech/sampleradar-204-free-percussion-samples-523942",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-percussion-samples.zip",
+    "original": "musicradar-percussion-samples/Djembe/Djembe_loop16(140BPM).wav",
+    "originalBpm": 140,
+    "bpm": 130,
+    "bars": 1,
+    "rmsDb": -21.8,
+    "peakDb": -2.2,
+    "bandHz": [
+      170,
+      5900
+    ],
+    "sound": "gpSkin",
+    "group": "Djembe",
+    "seconds": 1.84615
+  },
+  {
+    "file": "gpSkin1.wav",
+    "source": "https://www.musicradar.com/news/tech/sampleradar-204-free-percussion-samples-523942",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-percussion-samples.zip",
+    "original": "musicradar-percussion-samples/Djembe/Djembe_loop22(140BPM).wav",
+    "originalBpm": 140,
+    "bpm": 130,
+    "bars": 1,
+    "rmsDb": -21.8,
+    "peakDb": -2.1,
+    "bandHz": [
+      170,
+      5900
+    ],
+    "sound": "gpSkin",
+    "group": "Djembe",
+    "seconds": 1.84615
+  },
+  {
+    "file": "gpSkin2.wav",
+    "source": "https://www.musicradar.com/news/tech/sampleradar-204-free-percussion-samples-523942",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-percussion-samples.zip",
+    "original": "musicradar-percussion-samples/Djembe/Djembe_loop24(140BPM).wav",
+    "originalBpm": 140,
+    "bpm": 130,
+    "bars": 1,
+    "rmsDb": -22.5,
+    "peakDb": -1.3,
+    "bandHz": [
+      170,
+      5900
+    ],
+    "sound": "gpSkin",
+    "group": "Djembe",
+    "seconds": 1.84615
+  },
+  {
+    "file": "gpSand0.wav",
+    "source": "https://www.musicradar.com/news/sampleradar-percussion-loops-samples-1",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-percussion-loops.zip",
+    "original": "musicradar-percussion-loops/Shaker Loops/120BPM/37.wav",
+    "originalBpm": 120,
+    "bpm": 130,
+    "bars": 1,
+    "rmsDb": -27.6,
+    "peakDb": -1.3,
+    "bandHz": [
+      1900,
+      9000
+    ],
+    "sound": "gpSand",
+    "group": "Shaker",
+    "seconds": 1.84615
+  },
+  {
+    "file": "gpSand1.wav",
+    "source": "https://www.musicradar.com/news/sampleradar-percussion-loops-samples-1",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-percussion-loops.zip",
+    "original": "musicradar-percussion-loops/Shaker Loops/120BPM/38.wav",
+    "originalBpm": 120,
+    "bpm": 130,
+    "bars": 1,
+    "rmsDb": -30.3,
+    "peakDb": -1.3,
+    "bandHz": [
+      1900,
+      9000
+    ],
+    "sound": "gpSand",
+    "group": "Shaker",
+    "seconds": 1.84615
+  },
+  {
+    "file": "gpSkip3.wav",
+    "source": "https://www.musicradar.com/news/sampleradar-ultimate-hi-hat-samples-1",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-ultimate-hihat-samples.zip",
+    "original": "musicradar-ultimate-hihat-samples/128bpm/UHH_AcoustiHatB_128-01.wav",
+    "originalBpm": 128,
+    "bpm": 124,
+    "bars": 1,
+    "rmsDb": -26.2,
+    "peakDb": -4.0,
+    "bandHz": [
+      1150,
+      9300
+    ],
+    "sound": "gpSkip",
+    "group": "Hat",
+    "seconds": 1.93549
+  },
+  {
+    "file": "gpSkip0.wav",
+    "source": "https://www.musicradar.com/news/sampleradar-ultimate-hi-hat-samples-1",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-ultimate-hihat-samples.zip",
+    "original": "musicradar-ultimate-hihat-samples/128bpm/UHH_AcoustiHatB_128-03.wav",
+    "originalBpm": 128,
+    "bpm": 124,
+    "bars": 1,
+    "rmsDb": -26.2,
+    "peakDb": -2.9,
+    "bandHz": [
+      1150,
+      9300
+    ],
+    "sound": "gpSkip",
+    "group": "Hat",
+    "seconds": 1.93549
+  },
+  {
+    "file": "gpSkip1.wav",
+    "source": "https://www.musicradar.com/news/sampleradar-ultimate-hi-hat-samples-1",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-ultimate-hihat-samples.zip",
+    "original": "musicradar-ultimate-hihat-samples/128bpm/UHH_AcoustiHatB_128-04.wav",
+    "originalBpm": 128,
+    "bpm": 124,
+    "bars": 1,
+    "rmsDb": -26.2,
+    "peakDb": -3.8,
+    "bandHz": [
+      1150,
+      9300
+    ],
+    "sound": "gpSkip",
+    "group": "Hat",
+    "seconds": 1.93549
+  },
+  {
+    "file": "gpSkip2.wav",
+    "source": "https://www.musicradar.com/news/sampleradar-ultimate-hi-hat-samples-1",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-ultimate-hihat-samples.zip",
+    "original": "musicradar-ultimate-hihat-samples/128bpm/UHH_AcoustiHatB_128-05.wav",
+    "originalBpm": 128,
+    "bpm": 124,
+    "bars": 1,
+    "rmsDb": -26.2,
+    "peakDb": -2.9,
+    "bandHz": [
+      1150,
+      9300
+    ],
+    "sound": "gpSkip",
+    "group": "Hat",
+    "seconds": 1.93549
+  },
+  {
+    "file": "gpLift0.wav",
+    "source": "https://www.musicradar.com/news/sampleradar-ultimate-hi-hat-samples-1",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-ultimate-hihat-samples.zip",
+    "original": "musicradar-ultimate-hihat-samples/128bpm/UHH_AcoustiHatC_128-02.wav",
+    "originalBpm": 128,
+    "bpm": 130,
+    "bars": 1,
+    "rmsDb": -26.2,
+    "peakDb": -2.1,
+    "bandHz": [
+      1450,
+      11200
+    ],
+    "sound": "gpLift",
+    "group": "Hat",
+    "seconds": 1.84615
+  },
+  {
+    "file": "gpLift1.wav",
+    "source": "https://www.musicradar.com/news/sampleradar-ultimate-hi-hat-samples-1",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-ultimate-hihat-samples.zip",
+    "original": "musicradar-ultimate-hihat-samples/128bpm/UHH_AcoustiHatC_128-04.wav",
+    "originalBpm": 128,
+    "bpm": 130,
+    "bars": 1,
+    "rmsDb": -26.2,
+    "peakDb": -1.8,
+    "bandHz": [
+      1450,
+      11200
+    ],
+    "sound": "gpLift",
+    "group": "Hat",
+    "seconds": 1.84615
+  },
+  {
+    "file": "gpLift2.wav",
+    "source": "https://www.musicradar.com/news/sampleradar-ultimate-hi-hat-samples-1",
+    "url": "https://cdn.mos.musicradar.com/audio/samples/musicradar-ultimate-hihat-samples.zip",
+    "original": "musicradar-ultimate-hihat-samples/128bpm/UHH_AcoustiHatC_128-05.wav",
+    "originalBpm": 128,
+    "bpm": 130,
+    "bars": 1,
+    "rmsDb": -28.0,
+    "peakDb": -1.3,
+    "bandHz": [
+      1450,
+      11200
+    ],
+    "sound": "gpLift",
+    "group": "Hat",
+    "seconds": 1.84615
+  }
+]

@@ -1,0 +1,54 @@
+{
+  "_base": "/packs/silver-halide/",
+  "shBend": [
+    "shBend.wav"
+  ],
+  "shLetRing": [
+    "shLetRing.wav"
+  ],
+  "shSigh": [
+    "shSigh.wav"
+  ],
+  "shCall": [
+    "shCall.wav"
+  ],
+  "shArc": [
+    "shArc.wav"
+  ],
+  "shLow": [
+    "shLow.wav"
+  ],
+  "shHigh": [
+    "shHigh.wav"
+  ],
+  "shShutter": [
+    "shShutter.wav"
+  ],
+  "shNegative": [
+    "shNegative.wav"
+  ],
+  "shBloom": [
+    "shBloom.wav"
+  ],
+  "shMainline": [
+    "shMainline.flac"
+  ],
+  "shShort": [
+    "shShort.flac"
+  ],
+  "shDistance": [
+    "shDistance.flac"
+  ],
+  "shCrossing": [
+    "shCrossing.flac"
+  ],
+  "shRelay": [
+    "shRelay.flac"
+  ],
+  "shAxle": [
+    "shAxle.flac"
+  ],
+  "shRail": [
+    "shRail.flac"
+  ]
+}

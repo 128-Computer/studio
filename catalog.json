@@ -1,5 +1,5 @@
 {
-  "songs": ["birdstrike", "iron-bend", "demo"],
-  "packs": ["afterhours", "birdstrike", "echo-readers", "for-always", "good-grace", "iron-bend", "marina", "room-takes"],
+  "songs": ["silver-halide", "tension-wire", "iron-bend", "birdstrike", "demo"],
+  "packs": ["afterhours", "birdstrike", "bow-room", "echo-readers", "for-always", "good-grace", "iron-bend", "live-hands", "marina", "night-circuit", "room-takes", "second-reading", "silver-halide", "studio-bank", "tension-wire"],
   "plugins": ["anima", "bigroom", "crosswire", "fold-synth", "glacier", "groove", "lofi", "organism", "overtime", "rupture", "sixty", "slipstream", "tape"]
 }

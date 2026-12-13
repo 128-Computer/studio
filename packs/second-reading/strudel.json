@@ -1,0 +1,45 @@
+{
+  "jbSweet": [
+    "jbSweet.wav"
+  ],
+  "jbBitter": [
+    "jbBitter.wav"
+  ],
+  "jbParadise": [
+    "jbParadise.wav"
+  ],
+  "jbWaking": [
+    "jbWaking.wav"
+  ],
+  "jbAgo": [
+    "jbAgo.wav"
+  ],
+  "drbParadise": [
+    "drbParadise.wav"
+  ],
+  "drbWaking": [
+    "drbWaking.wav"
+  ],
+  "drbAgo": [
+    "drbAgo.wav"
+  ],
+  "meFall": [
+    "meFall.wav"
+  ],
+  "meHeaven": [
+    "meHeaven.wav"
+  ],
+  "meLate": [
+    "meLate.wav"
+  ],
+  "meAir": [
+    "meAir.wav"
+  ],
+  "_base": "/packs/second-reading/",
+  "drbSweetEnd": [
+    "drbSweetEnd.wav"
+  ],
+  "drbBitterEnd": [
+    "drbBitterEnd.wav"
+  ]
+}

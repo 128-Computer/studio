@@ -46,6 +46,67 @@ The closing percussion hit in [Iron Bend](songs/iron-bend.js), `ibJoint.flac`, l
 
 The [Birdstrike pack](packs/birdstrike/pack.json) cuts six phrases from Diana Tudor's recording of a [Common Blackbird song (Turdus merula)](https://commons.wikimedia.org/wiki/File:Common_Blackbird_song_(Turdus_merula).ogg), 30 March 2022, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The excerpts are filtered, faded, slowed, reversed and retuned. Birdstrike's other sounds are synthesized in the song.
 
+## Tension Wire
+
+[The Tension Wire pack](packs/tension-wire/pack.json): Rekkerd Analog Kick Pack by Ronnie at Rekkerd.org, edited and filtered, CC BY 3.0. See sources for all credits.
+
+- Rekkerd Analog Kick Pack, Ronnie at Rekkerd.org. Jomox MBase 01: <https://rekkerd.org/rekkerd-analog-kick-pack-65-free-kick-drum-samples/>
+- Future Music / MusicRadar, drum breaks on a Ludwig Super Classic: <https://www.musicradar.com/news/tech/sampleradar-200-free-drum-break-samples-522667>
+- MusicRadar, World Percussion: <https://www.musicradar.com/news/sampleradar-free-world-percussion-samples>
+- MusicRadar, Roland SH-101: <https://www.musicradar.com/news/tech/sampleradar-123-free-roland-sh-101-synth-samples-529084>
+- Future Music / MusicRadar, Dub Percussion: <https://www.musicradar.com/news/sampleradar-253-free-dub-percussion-samples>
+- Versilian Community Sample Library: <https://github.com/sgossner/VCSL>
+- Cori Samuel reads A Dream Within a Dream by Edgar Allan Poe, LibriVox take 03: <https://www.gutenberg.org/files/28908/28908_index.html>
+- felix.blume, Post vibrating, contact microphone: <https://freesound.org/people/felix.blume/sounds/169798/>
+- LilMati, Abandoned Metro Tunnel 05: <https://freesound.org/people/LilMati/sounds/396544/>
+- JavierZumer, Contact Microphone on Metallic Drying Rack Impacts: <https://freesound.org/people/JavierZumer/sounds/418452/>
+- CHallSmith, Metal Distress, Barbed Wire in Windstorm: <https://freesound.org/people/CHallSmith/sounds/870790/>
+- delfieldrecordings, London Underground last Train, Bethnal Green Area, UK: <https://freesound.org/people/delfieldrecordings/sounds/842067/>
+
+## Second reading
+
+[The Second reading pack](packs/second-reading/pack.json): Echo by Christina Rossetti, read by David Barnes and JemmaBlythe for LibriVox. Sung vowels and lines from Computer Music / MusicRadar SampleRadar, performer uncredited. Edited, band-limited and level matched. Sung lines tuned to F minor.
+
+- <https://librivox.org/echo-by-christina-rossetti/>
+- <https://www.musicradar.com/news/tech/free-female-vocal-samples>
+
+## Bow Room
+
+[The Bow Room pack](packs/bow-room/pack.json): VS Chamber Orchestra 2 Community Edition, Versilian Studios. Recorded by Sam Gossner & Simon Dalzell, editing by Elan Hickler / Soundemote. CC0 1.0.
+
+- <https://github.com/sgossner/VSCO-2-CE>
+
+## Played percussion
+
+[The Played percussion pack](packs/live-hands/pack.json): MusicRadar SampleRadar, 204 Percussion Samples, 301 Percussion Loops, 477 Ultimate Hi-Hat Samples.
+
+- <https://www.musicradar.com/news/tech/sampleradar-204-free-percussion-samples-523942>
+- <https://www.musicradar.com/news/sampleradar-ultimate-hi-hat-samples-1>
+- <https://www.musicradar.com/news/sampleradar-percussion-loops-samples-1>
+
+## Night Circuit
+
+[The Night Circuit pack](packs/night-circuit/pack.json): Dmitriy “Cyberworm” Vasilyev, Rhythm Lab.
+
+- Access Virus B: <https://rhythm-lab.com/access-virus-b-reese-and-bass-pack/>
+- Access Virus: <https://rhythm-lab.com/pads-textures-sampled-from-access-virus/>
+- Korg Wavestation SR: <https://rhythm-lab.com/korg-wavestation-sr-samples/>
+- Novation Supernova: <https://rhythm-lab.com/supernova-various-synth-sounds/>
+- Vintage pads and textures: <https://rhythm-lab.com/vintage_pads_textures/>
+
+## Silver Halide
+
+[The Silver Halide pack](packs/silver-halide/pack.json): AirChime K5LA by HarveyHenkelmann and vintage diesel by Craig Smith / USC Cinema, CC0. Guitar and voice from MusicRadar SampleRadar. Edited and processed for 128.computer.
+
+- <https://www.musicradar.com/news/sampleradar-free-processed-guitar-samples>
+- <https://www.musicradar.com/news/tech/free-vocal-ad-lib-samples>
+- <https://commons.wikimedia.org/wiki/File:AirChime_K5LA.ogg>
+- <https://freesound.org/people/craigsmith/sounds/438779/>
+
+## Studio bank
+
+[The Studio bank pack](packs/studio-bank/pack.json): Lexicon 480L Large Hall impulse response from the Hopkins IR Library by Greg Hopkins, Hopkins Media Services (2012). CC BY.
+
 ## Room Takes
 
 The [57 edits](packs/room-takes/sounds.json) use [CC0](https://creativecommons.org/publicdomain/zero/1.0/) recordings. [Audizer](https://audizer.com/free-drum-kits/acoustic/) supplied the drum mixes from Karoryfer Samples’ [Gogodze Phu Vol II](https://shop.karoryfer.com/pages/free-gogodze-phu-vol-ii) and [Swirly Drums](https://shop.karoryfer.com/pages/free-swirly-drums), and Versilian Studios’ [Virtuosity Drums](https://versilian-studios.com/virtuosity-drums/) with Austin McMahon. The Knight upright, concert harp, marimba and bowed vibraphone come from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL).

@@ -1,0 +1,35 @@
+{
+  "_base": "/packs/night-circuit/",
+  "ncAir": {
+    "C3": "ncAirC3.wav",
+    "C4": "ncAirC4.wav",
+    "C5": "ncAirC5.wav"
+  },
+  "ncGlass": {
+    "C4": "ncGlassC4.wav"
+  },
+  "ncJuno": {
+    "C3": "ncJunoC3.wav"
+  },
+  "ncPulse": {
+    "C2": "ncPulseC2.wav"
+  },
+  "ncVoltage": {
+    "C3": "ncVoltageC3.wav"
+  },
+  "ncAsh": [
+    "ncAsh.wav"
+  ],
+  "ncInk": [
+    "ncInk.wav"
+  ],
+  "ncMorpheus": [
+    "ncMorpheus.wav"
+  ],
+  "ncTine": {
+    "C3": "ncTineC3.wav"
+  },
+  "ncSea": [
+    "ncSea.wav"
+  ]
+}

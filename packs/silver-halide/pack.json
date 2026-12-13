@@ -1,0 +1,13 @@
+{
+  "name": "Silver Halide",
+  "private": false,
+  "description": "Locomotive calls, electric guitar, wordless voice and stereo treatments for Silver Halide. See SOURCES.md for takes and reconstruction.",
+  "credit": "AirChime K5LA by HarveyHenkelmann and vintage diesel by Craig Smith / USC Cinema, CC0. Guitar and voice from MusicRadar SampleRadar. Edited and processed for 128.computer.",
+  "license": "CC0 locomotive recordings. Guitar and voice royalty-free for music only, no sample redistribution.",
+  "sources": [
+    "https://www.musicradar.com/news/sampleradar-free-processed-guitar-samples",
+    "https://www.musicradar.com/news/tech/free-vocal-ad-lib-samples",
+    "https://commons.wikimedia.org/wiki/File:AirChime_K5LA.ogg",
+    "https://freesound.org/people/craigsmith/sounds/438779/"
+  ]
+}

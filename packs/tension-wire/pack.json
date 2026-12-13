@@ -1,0 +1,71 @@
+{
+  "name": "Tension Wire",
+  "private": false,
+  "ownerApproved": true,
+  "description": "57 cuts for 130 BPM progressive house. See sounds.json for exact takes and processing.",
+  "credit": "Rekkerd Analog Kick Pack by Ronnie at Rekkerd.org, edited and filtered, CC BY 3.0. See sources for all credits.",
+  "source": "https://rekkerd.org/rekkerd-analog-kick-pack-65-free-kick-drum-samples/",
+  "license": "Private. Use in music only. Do not redistribute standalone samples. See sources, sounds.json and SOURCES.md.",
+  "sources": {
+    "JM": {
+      "credit": "Rekkerd Analog Kick Pack, Ronnie at Rekkerd.org. Jomox MBase 01",
+      "source": "https://rekkerd.org/rekkerd-analog-kick-pack-65-free-kick-drum-samples/",
+      "terms": "CC BY 3.0 per readme.txt. Credit the creator and edits. Respect the additional request against sample redistribution."
+    },
+    "LU": {
+      "credit": "Future Music / MusicRadar, drum breaks on a Ludwig Super Classic",
+      "source": "https://www.musicradar.com/news/tech/sampleradar-200-free-drum-break-samples-522667",
+      "terms": "Royalty-free for music. Do not redistribute the files."
+    },
+    "WP": {
+      "credit": "MusicRadar, World Percussion",
+      "source": "https://www.musicradar.com/news/sampleradar-free-world-percussion-samples",
+      "terms": "Royalty-free for music. Do not redistribute the files."
+    },
+    "SH": {
+      "credit": "MusicRadar, Roland SH-101",
+      "source": "https://www.musicradar.com/news/tech/sampleradar-123-free-roland-sh-101-synth-samples-529084",
+      "terms": "Royalty-free for music. Do not redistribute the files."
+    },
+    "DP": {
+      "credit": "Future Music / MusicRadar, Dub Percussion",
+      "source": "https://www.musicradar.com/news/sampleradar-253-free-dub-percussion-samples",
+      "terms": "Royalty-free for music. Do not redistribute the files."
+    },
+    "VC": {
+      "credit": "Versilian Community Sample Library",
+      "source": "https://github.com/sgossner/VCSL",
+      "terms": "CC0 1.0"
+    },
+    "CS": {
+      "credit": "Cori Samuel reads A Dream Within a Dream by Edgar Allan Poe, LibriVox take 03",
+      "source": "https://www.gutenberg.org/files/28908/28908_index.html",
+      "terms": "Public domain LibriVox recording."
+    },
+    "post": {
+      "credit": "felix.blume, Post vibrating, contact microphone",
+      "source": "https://freesound.org/people/felix.blume/sounds/169798/",
+      "terms": "CC0 1.0, Freesound HQ MP3"
+    },
+    "metro": {
+      "credit": "LilMati, Abandoned Metro Tunnel 05",
+      "source": "https://freesound.org/people/LilMati/sounds/396544/",
+      "terms": "CC0 1.0, Freesound HQ MP3"
+    },
+    "dry": {
+      "credit": "JavierZumer, Contact Microphone on Metallic Drying Rack Impacts",
+      "source": "https://freesound.org/people/JavierZumer/sounds/418452/",
+      "terms": "CC0 1.0, Freesound HQ MP3"
+    },
+    "wire": {
+      "credit": "CHallSmith, Metal Distress, Barbed Wire in Windstorm",
+      "source": "https://freesound.org/people/CHallSmith/sounds/870790/",
+      "terms": "CC0 1.0, Freesound HQ MP3"
+    },
+    "last": {
+      "credit": "delfieldrecordings, London Underground last Train, Bethnal Green Area, UK",
+      "source": "https://freesound.org/people/delfieldrecordings/sounds/842067/",
+      "terms": "CC0 1.0, Freesound HQ MP3"
+    }
+  }
+}

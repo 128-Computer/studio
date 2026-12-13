@@ -1,0 +1,108 @@
+{
+  "_base": "/packs/tension-wire/",
+  "twFloor": [
+    "twFloor-0.wav",
+    "twFloor-1.wav",
+    "twFloor-2.wav"
+  ],
+  "twRoom": [
+    "twRoom-0.wav",
+    "twRoom-1.wav",
+    "twRoom-2.wav",
+    "twRoom-3.wav"
+  ],
+  "twSkin": [
+    "twSkin-0.wav",
+    "twSkin-1.wav",
+    "twSkin-2.wav",
+    "twSkin-3.wav"
+  ],
+  "twAir": [
+    "twAir-0.wav",
+    "twAir-1.wav",
+    "twAir-2.wav"
+  ],
+  "twFrame": [
+    "twFrame-0.wav",
+    "twFrame-1.wav"
+  ],
+  "twConga": [
+    "twConga-0.wav",
+    "twConga-1.wav"
+  ],
+  "twQuinto": [
+    "twQuinto-0.wav",
+    "twQuinto-1.wav"
+  ],
+  "twRub": [
+    "twRub-0.wav"
+  ],
+  "twBeads": [
+    "twBeads-0.wav"
+  ],
+  "twRoot": [
+    "twRoot-0.wav",
+    "twRoot-1.wav",
+    "twRoot-2.wav",
+    "twRoot-3.wav"
+  ],
+  "twRubber": [
+    "twRubber-0.wav",
+    "twRubber-1.wav",
+    "twRubber-2.wav"
+  ],
+  "twVoice": [
+    "twVoice-0.wav"
+  ],
+  "twAcid": [
+    "twAcid-0.wav",
+    "twAcid-1.wav"
+  ],
+  "twThrow": [
+    "twThrow-0.wav",
+    "twThrow-1.wav",
+    "twThrow-2.wav",
+    "twThrow-3.wav",
+    "twThrow-4.wav",
+    "twThrow-5.wav"
+  ],
+  "twMast": [
+    "twMast-0.wav"
+  ],
+  "twTap": [
+    "twTap-0.wav",
+    "twTap-1.wav"
+  ],
+  "twKey": [
+    "twKey-0.wav",
+    "twKey-1.wav"
+  ],
+  "twShaft": [
+    "twShaft-0.wav",
+    "twShaft-1.wav"
+  ],
+  "twWind": [
+    "twWind-0.wav"
+  ],
+  "twLine": [
+    "twLine-0.wav"
+  ],
+  "twWord": [
+    "twWord-0.wav",
+    "twWord-1.wav",
+    "twWord-2.wav"
+  ],
+  "twZither": [
+    "twZither-0.wav",
+    "twZither-1.wav",
+    "twZither-2.wav",
+    "twZither-3.wav"
+  ],
+  "twBow": [
+    "twBow-0.wav"
+  ],
+  "twLight": [
+    "twLight-0.wav",
+    "twLight-1.wav"
+  ]
+}
