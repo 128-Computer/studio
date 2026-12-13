@@ -58,6 +58,7 @@ import {openOwnSong} from '../github/openOwn'
 import {track} from '../../lib/account'
 import {guestOrigin, guestUrlFor, isFramed, isGuest, mainOrigin, tellParent} from '../../lib/guest'
 import SandboxFrame from './SandboxFrame'
+import {songLink} from '../../lib/songImport'
 
 const HistorySheet = dynamic(() => import('./HistorySheet'))
 const MasterSheet = dynamic(() => import('../mixer/MasterSheet'))
@@ -443,8 +444,14 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   }, [say])
   // Everything brought in is checked first: errors stop it, risky code asks.
   // A shared link is someone else's code, so it always stops at a check first.
+  const openGitHubRef = useRef<(src: GitHubSource) => void>(null)
   const bring = useCallback(async (text: string, title?: string, {shared = false, from = '', community = false, keep = false} = {}) => {
     if (text == null) return place(null, title)
+    // A pasted strudel.cc or GitHub link is someone else's song, so it opens in the sandbox.
+    const link = !shared ? songLink(text) : null
+    if (link?.kind === 'github') return openGitHubRef.current?.(link.source)
+    if (link?.kind === 'unsupported') return toast.error("Can't open that link", {description: link.message})
+    if (link?.kind === 'strudel') { text = link.code; title = link.title; shared = true; from = 'strudel.cc' }
     if (shared && !keep && guestUrlFor('/')) {
       return openSandbox(await shareUrl(text, title || '', guestOrigin()))
     }
@@ -566,6 +573,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     fetchGitHubSong(src).then(s => { toast.dismiss(id); sharedSource.current = {code: s.code, source: src}; bring(s.code, s.title, {shared: true, from: s.from, community}) })
       .catch(e => toast.error("Can't open that song from GitHub", {id, description: e.message}))
   }, [bring])
+  openGitHubRef.current = openGitHub
   useEffect(() => {
     const src = parseGitHubPath(location.pathname)
     if (!src) return

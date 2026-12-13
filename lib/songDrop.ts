@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {looksLikeSong} from './storage/localSongs'
+import {songLink} from './songImport'
 
 const TEXT = /^(text\/|application\/(x-)?javascript)/
 const ZIP = /\.zip$/i
@@ -27,7 +28,7 @@ export function installSongDrop(onSong, onProject: (file: File) => void) {
     const t = e.target
     if (t.closest?.('textarea, input, [contenteditable="true"]')) return
     const text = e.clipboardData?.getData('text/plain') ?? ''
-    if (!looksLikeSong(text)) return
+    if (!looksLikeSong(text) && !songLink(text)) return
     e.preventDefault()
     onSong(text, null)
   }

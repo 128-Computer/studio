@@ -295,7 +295,7 @@ async function fetchSong(src: GitHubSource, fetcher: typeof fetch) {
     if (!res.ok) throw new Error('GitHub answered ' + res.status)
     const code = (await res.text()).slice(0, LIMIT)
     const parts = src.path.split('/')
-    return readMeta(code, (parts.at(-1) === 'song.js' && parts.length > 1 ? parts.at(-2) : parts.at(-1).replace(/\.js$/, '')).replace(/[-_]+/g, ' '), src.owner)
+    return readMeta(code, (parts.at(-1) === 'song.js' && parts.length > 1 ? parts.at(-2) : parts.at(-1).replace(/\.(js|strudel)$/, '')).replace(/[-_]+/g, ' '), src.owner)
   }
   // The API limits callers by address, and workers share theirs. The gist page's
   // redirect names the owner, and the raw host serves the file without that limit.
@@ -303,15 +303,15 @@ async function fetchSong(src: GitHubSource, fetcher: typeof fetch) {
   const owner = /^https:\/\/gist\.github\.com\/([\w-]{1,39})\/[0-9a-f]+\/?$/i.exec(named?.headers.get('location') ?? '')?.[1]
   if (owner) {
     const raw = await fetcher(`https://gist.githubusercontent.com/${owner}/${src.id}/raw${src.file ? '/' + encodeURIComponent(src.file) : ''}`, {headers})
-    if (raw.ok) return readMeta((await raw.text()).slice(0, LIMIT), (src.file ?? 'untitled').replace(/\.js$/, '').replace(/[-_]+/g, ' '), owner)
+    if (raw.ok) return readMeta((await raw.text()).slice(0, LIMIT), (src.file ?? 'untitled').replace(/\.(js|strudel)$/, '').replace(/[-_]+/g, ' '), owner)
   }
   const res = await fetcher(`https://api.github.com/gists/${src.id}`, {headers: {...headers, accept: 'application/vnd.github+json'}})
   if (!res.ok) throw new Error('GitHub answered ' + res.status)
   const gist = await res.json() as {owner?: {login?: string}, files?: Record<string, {filename: string, content?: string}>}
   const files = Object.values(gist.files ?? {})
-  const file = src.file ? files.find(f => f.filename === src.file) : files.find(f => f.filename.endsWith('.js')) ?? files[0]
+  const file = src.file ? files.find(f => f.filename === src.file) : files.find(f => /\.(js|strudel)$/.test(f.filename)) ?? files[0]
   if (typeof file?.content !== 'string') throw new Error('No song in that gist')
-  return readMeta(file.content.slice(0, LIMIT), file.filename.replace(/\.js$/, '').replace(/[-_]+/g, ' '), gist.owner?.login ?? '')
+  return readMeta(file.content.slice(0, LIMIT), file.filename.replace(/\.(js|strudel)$/, '').replace(/[-_]+/g, ' '), gist.owner?.login ?? '')
 }
 
 // Repeat unfurls of one link read GitHub once an hour, where the runtime has a cache.

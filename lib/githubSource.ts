@@ -20,7 +20,7 @@ export function parseGitHubPath(pathname: string): GitHubSource | null {
   const parts = pathname.split('/').filter(Boolean).map(p => { try { return decodeURIComponent(p) } catch { return '' } })
   if (parts[0] === 'gh' && parts.length >= 5) {
     const [, owner, repo, ref, ...rest] = parts
-    if (!NAME.test(owner) || !NAME.test(repo) || !REF.test(ref) || !safePath(rest) || !rest.at(-1).endsWith('.js')) return null
+    if (!NAME.test(owner) || !NAME.test(repo) || !REF.test(ref) || !safePath(rest) || !/\.(js|strudel)$/.test(rest.at(-1))) return null
     return {kind: 'repo', owner, repo, ref, path: rest.join('/')}
   }
   if (parts[0] === 'gist') {
@@ -81,14 +81,14 @@ export async function fetchGitHubSong(src: GitHubSource, fetcher: typeof fetch =
   if (src.kind === 'repo') {
     const code = await text(await fetcher(rawUrl(src), opts))
     const parts = src.path.split('/')
-    const title = parts.at(-1) === 'song.js' && parts.length > 1 ? parts.at(-2) : parts.at(-1).replace(/\.js$/, '')
+    const title = parts.at(-1) === 'song.js' && parts.length > 1 ? parts.at(-2) : parts.at(-1).replace(/\.(js|strudel)$/, '')
     return {code, title, from: describe(src)}
   }
   const res = await fetcher(rawUrl(src), {...opts, headers: {accept: 'application/vnd.github+json'}})
   const gist = JSON.parse(await text(res))
   const files = Object.values(gist?.files ?? {}) as {filename: string, content?: string, truncated?: boolean, size?: number}[]
-  const file = src.file ? files.find(f => f.filename === src.file) : files.find(f => f.filename.endsWith('.js')) ?? files[0]
+  const file = src.file ? files.find(f => f.filename === src.file) : files.find(f => /\.(js|strudel)$/.test(f.filename)) ?? files[0]
   if (!file) throw new Error(src.file ? `The gist has no file called ${src.file}.` : 'The gist is empty.')
   if (file.truncated || typeof file.content !== 'string' || file.content.length > MAX) throw new Error('That file is too big to be a song.')
-  return {code: file.content, title: file.filename.replace(/\.js$/, ''), from: describe(src)}
+  return {code: file.content, title: file.filename.replace(/\.(js|strudel)$/, ''), from: describe(src)}
 }
