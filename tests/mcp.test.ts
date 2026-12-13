@@ -38,7 +38,7 @@ test('MCP handshake, version negotiation and notifications need no session', asy
   }
   assert.equal((await post({jsonrpc: '2.0', method: 'notifications/initialized'})).status, 202)
   assert.equal((await handle(new Request(endpoint), music)).status, 405)
-  assert.equal((await rpc('tools/list').then(r => r.json())).result.tools.length, 8)
+  assert.equal((await rpc('tools/list').then(r => r.json())).result.tools.length, 11)
   assert.equal((await rpc('unknown').then(r => r.json())).error.code, -32601)
 })
 

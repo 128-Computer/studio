@@ -3,6 +3,7 @@ import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from
 import * as engine from '../../lib/audio/engine'
 import {parseMeta, splitTracks} from '../../lib/song/parse'
 import {openStage, startStageFeed} from '../../lib/stage/feed'
+import StudioSession from './StudioSession'
 import StudioMetadata from './StudioMetadata'
 import Sidebar from './Sidebar'
 import {copyActions, SongTransfers} from './SongDrag'
@@ -626,7 +627,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   }, [slug, flushLocal])
   useEffect(() => { if (storageId && evaluated != null) write(mixKey(storageId), eng.mix) }, [eng.mix, storageId, evaluated])
 
-  useDiskWatch({slug, disk, edited, run, canSave, by: meta.by, names: songRef.current.names, agentWho: agent?.who},
+  useDiskWatch({slug, disk, edited, run, canSave, names: songRef.current.names, agentWho: agent?.who},
     folderState.status === 'open', {openRef, codeRef, runRef, setDiskChanged, setSelected, setDisk, setCode, setEdits, setAgent, setAgentLive, setSongs})
 
   // Both choices preserve the other writer's work. Keep mine adopts the
@@ -1013,7 +1014,8 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   commandCtx.current = {open, tracks, songs, share}
   useEffect(() => folder.onCommand(c => folder.runCommand(c, commandCtx.current)), [])
 
-  return <SongTransfers copy={copySong} guest={guest}><div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (framed ? ' framed' : '')}>
+  return <StudioSession song={sandbox || guest || framed ? null : slug} project={storageId} title={meta.title || slug}>
+    <SongTransfers copy={copySong} guest={guest}><div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (framed ? ' framed' : '')}>
     <StudioMetadata song={current} browse={browse} detail={!!detail} privateSong={!!slug && !current}/>
     <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
@@ -1029,7 +1031,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
         onTour={() => setTour(0)} agentOpen={agentOpen} setAgentOpen={setAgentOpen} notesLabel={notesLabel} onNotes={() => setNoteSong(current)} meta={meta} edited={edited} dirty={dirty} eng={eng} view={view} setView={setView}
         onSidebar={() => framed ? tellParent({type: '128:sidebar'}) : setSidebar(v => !v)} onRun={() => run()} onRevert={revert} onSave={save}
         onHistory={isLocal(slug) || folder.isFolderId(slug) ? () => setSheet('history') : null} canSave={canSave} saveTo={folder.isFolderId(slug) ? folderState.name : null}
-        onLoop={toggleLoop} onBpm={setBpm} onExport={id => id === 'zip' ? setProject('export') : id === 'video' ? setSheet('video') : id === 'github' ? setSheet('github') : id === 'community' ? setSheet('community') : exportAs(id)} onMeta={editMeta} titleEdit={titleEdit} onDuplicate={() => duplicateSong({slug, title: meta.title})} onShare={() => { share(); track('share_link') }} agent={agentLive} slug={slug} dock={dock} onDock={toggleDock}/>
+        onLoop={toggleLoop} onBpm={setBpm} onExport={id => id === 'zip' ? setProject('export') : id === 'video' ? setSheet('video') : id === 'github' ? setSheet('github') : id === 'community' ? setSheet('community') : exportAs(id)} onMeta={editMeta} titleEdit={titleEdit} onDuplicate={() => duplicateSong({slug, title: meta.title})} onShare={() => { share(); track('share_link') }} agent={agent ?? (agentLive?.song ? null : agentLive)} slug={slug} dock={dock} onDock={toggleDock}/>
       <div className="surface">
         {error && <div className="banner error"><pre>{String(error.message ?? error)}</pre><span className="grow"/>{edited && <Button variant="quiet" onPress={revert}>Revert</Button>}</div>}
         {diskChanged && <div className="banner"><span>This song changed on disk while you had unsaved edits.</span><span className="grow"/><Button variant="quiet" onPress={() => resolveDisk(true)}>Keep mine</Button><Button onPress={() => resolveDisk(false)}>Load disk version</Button></div>}
@@ -1123,5 +1125,5 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     {shared && <SharedSongSheet shared={shared} folder={folderState.status === 'open' ? folderState.name : null} onCancel={() => setShared(null)}
       onBring={async ({disconnect = false} = {}) => { const s = shared; setShared(null); if (disconnect) await folder.close().catch(() => {}); s.go() }}/>}
     <StickerBoard home={!slug} tray={sheet === 'stickers'} onCloseTray={closeSheet} onOpenTray={() => setSheet('stickers')}/>
-  </div></SongTransfers>
+  </div></SongTransfers></StudioSession>
 }

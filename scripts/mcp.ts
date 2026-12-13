@@ -4,6 +4,7 @@
 import {readFile, mkdir, writeFile, copyFile} from 'node:fs/promises'
 import {join, resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
+import {d1} from './d1-sqlite.ts'
 import {decodeShare} from '../lib/shareCodec.ts'
 import assert from 'node:assert/strict'
 import catalog from '../catalog.json' with {type: 'json'}
@@ -45,6 +46,8 @@ export async function prepareMcp(root: string, out: string) {
   await mkdir(join(dir, 'api'), {recursive: true})
   const data = await publicCatalog(out)
   for (const [file, dest] of [
+    ['functions/_request.ts', '_request.ts'], ['functions/_studio.ts', '_studio.ts'],
+    ['functions/api/studio.ts', 'api/studio.ts'],
     ['functions/_music.ts', '_music.ts'], ['functions/_mcp.ts', '_mcp.ts'],
     ['lib/shareCodec.ts', '_codec.ts'], ['lib/song/screen.ts', '_screen.ts'],
   ]) await copyFile(join(root, file), join(dir, dest))
@@ -54,8 +57,10 @@ export async function prepareMcp(root: string, out: string) {
     "import {encodeShare} from './_codec.ts'",
     "import {screen} from './_screen.ts'",
     'const music = {encodeShare, screen, catalog: ' + JSON.stringify(data) + '}',
-    'export const connector = (request: Request) => handle(request, music)',
-    'export const api = (request: Request) => handle(request, music, true)',
+    "import type {StudioDB} from './_studio.ts'",
+    'type Context = {env: {DB: StudioDB}}',
+    'export const connector = (request: Request, ctx?: Context) => handle(request, {...music, db: ctx?.env.DB})',
+    'export const api = (request: Request, ctx?: Context) => handle(request, {...music, db: ctx?.env.DB}, true)',
   ].join('\n'))
   await writeFile(join(dir, 'mcp.ts'), "import {connector} from './_platform.ts'\nexport const POST = connector\nexport const OPTIONS = connector\n")
   await writeFile(join(dir, 'api/v1.ts'), "import {api} from '../_platform.ts'\nexport const GET = api\nexport const POST = api\nexport const OPTIONS = api\n")
@@ -70,5 +75,25 @@ export async function prepareMcp(root: string, out: string) {
   assert.equal(link.origin, 'https://play.128.computer')
   assert.equal((await decodeShare(link.hash))?.code, data.example)
   const api = await import(pathToFileURL(resolve(dir, 'api/v1.ts')).href)
-  assert.equal((await (await api.GET(new Request('https://128.computer/api/v1'))).json()).tools.length, 8)
+  assert.equal((await (await api.GET(new Request('https://128.computer/api/v1'))).json()).tools.length, 11)
+
+  // Verify that all three generated entry points share the deployment DB.
+  const studio = await import(pathToFileURL(resolve(dir, 'api/studio.ts')).href)
+  const db = d1()
+  try {
+    const ctx = {env: {DB: db}}
+    const origin = 'https://128.computer'
+    const post = (path: string, body: object) => new Request(origin + path, {
+      method: 'POST', headers: {origin, 'content-type': 'application/json'}, body: JSON.stringify(body),
+    })
+    const connected = await route.POST(post('/mcp', {
+      jsonrpc: '2.0', id: 2, method: 'tools/call', params: {name: 'connect_studio', arguments: {}},
+    }), ctx)
+    const {url, session} = (await connected.json()).result.structuredContent
+    const approval = new URLSearchParams(new URL(url).hash.slice(1)).get('connect')
+    const approved = await studio.POST(post('/api/studio', {action: 'allow', approval}), ctx)
+    assert.equal((await approved.json()).status, 'idle')
+    const state = await api.POST(post('/api/v1', {name: 'studio_status', arguments: {session}}), ctx)
+    assert.equal((await state.json()).status, 'idle')
+  } finally { db.close() }
 }

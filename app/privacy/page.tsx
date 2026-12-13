@@ -26,11 +26,15 @@ export default function Privacy() {
       </ul>
       <p>Your browser keeps your GitHub access and refresh tokens together in an encrypted cookie that only our sign-in service can read. This lets you stay signed in across tabs. The studio uses a short-lived copy of the access token in memory. We don&apos;t store tokens on our servers.</p>
 
-      <h2 id="never">What we never keep</h2>
+      <h2 id="remote">When you connect an agent</h2>
+      <p>Only approve a link you requested in your own chat. The link expires in five minutes and works once. For up to one hour, the chat can ask this tab for measurements of the selected song. Sharing full code and short audio clips, adjusting the mixer and controlling playback are checked by default. Uncheck any of these before approving. Review each proposed code change before it runs.</p>
+      <p>The relay processes requests and results, including source or audio you choose to send. It encrypts the latest request or result in temporary storage. The next request replaces the result. Disconnecting clears it. If the browser closes without notifying the relay, your chat can still retrieve the last result until the session expires. Expired sessions are inaccessible and are removed when new connections are requested. Your chat provider may keep what you share.</p>
+      <p>Click the computer beside Share to disconnect. Switching songs or closing the studio tab also stops processing. A guest preview link is separate. Anyone with that link can read the song.</p>
+      <h2 id="never">What stays on your device unless you share it</h2>
       <ul>
         <li>Your songs. They live in this browser, in a folder on your computer or in your own GitHub repositories.</li>
         <li>Your samples and recordings.</li>
-        <li>Passwords. GitHub handles sign-in.</li>
+
       </ul>
 
       <h2 id="usage">Anonymous usage counts</h2>

@@ -41,7 +41,7 @@ export default function AgentSetup({folderAction, buttonClass}: {folderAction?: 
     {mode === 'folder' && folderAction ? folderAction : <>
     <p>{mode === 'folder' ? 'Open the same music folder in 128 Computer and Codex or Claude Code. If you need help creating a folder, give your agent this setup prompt.'
       : mode === 'browser' ? 'Paste this into an agent that can use your Chrome tab. Give it access to 128 Computer when you’re ready.'
-      : 'Add this connector to your chat app without signing in. Ask for a guest link to play your draft. Anyone with the link can read the song.'}</p>
+      : 'Add this connector to your chat app without signing in. Ask it to connect to 128 Computer, then open the one-time link to choose a song and allow access.'}</p>
     {mode === 'chat' && <RemoteConnector/>}
     <AgentBrief newSong value={brief} onChange={v => { setBrief(v); notify('') }}/>
     <Button variant="primary" className={buttonClass} onPress={copy}>Copy setup prompt</Button>

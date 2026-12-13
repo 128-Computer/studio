@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// One row per short-lived connection, one outstanding operation. No identity,
+// filesystem access or code execution on the relay. An approval link, the agent
+// receipt and the browser credential each work on a different interface.
+import {readJson} from './_request.ts'
+
+type Statement = {
+  bind(...values: unknown[]): Statement
+  first<T>(): Promise<T | null>
+  run(): Promise<unknown>
+}
+export type StudioDB = {prepare(sql: string): Statement}
+type Phase = 'pending' | 'declined' | 'idle' | 'queued' | 'ready' | 'closed'
+type Row = {phase: Phase, writer: string, payload: string, expires: number, job: string, initial: string}
+const minute = 60_000
+const site = 'https://128.computer'
+const hex = (data: Uint8Array) => Array.from(data, b => b.toString(16).padStart(2, '0')).join('')
+const id = () => hex(crypto.getRandomValues(new Uint8Array(16)))
+const hash = async (s: string) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))))
+const valid = (s: unknown): s is string => typeof s === 'string' && /^[a-f0-9]{64}$/.test(s)
+
+// The second half of each credential is the same per-session encryption key.
+// Store only hashes and authenticated ciphertext. Even a stale database backup
+// cannot recover a proposed edit, shared source or an audio result on its own.
+async function cipher(token: string) {
+  const key = Uint8Array.from(token.slice(32).match(/../g)!, b => parseInt(b, 16))
+  return crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['encrypt','decrypt'])
+}
+
+async function seal(token: string, job: string, value: unknown) {
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const additionalData = new TextEncoder().encode(job)
+  const bytes = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData}, await cipher(token),
+    new TextEncoder().encode(JSON.stringify(value))))
+  let text = ''
+  for (let i = 0; i < bytes.length; i += 16384) text += String.fromCharCode(...bytes.subarray(i, i + 16384))
+  return btoa(String.fromCharCode(...iv) + text)
+}
+
+async function unseal(token: string, row: Row) {
+  const bytes = Uint8Array.from(atob(row.payload), c => c.charCodeAt(0))
+  const additionalData = new TextEncoder().encode(row.job)
+  const data = await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytes.subarray(0, 12), additionalData}, await cipher(token), bytes.subarray(12))
+  return JSON.parse(new TextDecoder().decode(data))
+}
+
+async function prepare(db: StudioDB) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS studio_sessions (
+    approval VARCHAR(64) PRIMARY KEY, receipt VARCHAR(64) UNIQUE NOT NULL, writer VARCHAR(64) UNIQUE,
+    phase VARCHAR(16) NOT NULL, initial VARCHAR(12) NOT NULL, expires BIGINT NOT NULL,
+    job VARCHAR(32) NOT NULL, payload MEDIUMTEXT, last_job BIGINT NOT NULL
+  )`).run()
+  await db.prepare('DELETE FROM studio_sessions WHERE expires <= ?').bind(Date.now()).run()
+}
+
+async function lookup(db: StudioDB, kind: 'approval'|'receipt'|'writer', token: string) {
+  if (!valid(token)) return null
+  return db.prepare('SELECT phase, writer, job, payload, expires, initial FROM studio_sessions WHERE ' + kind + ' = ? AND expires > ?')
+    .bind(await hash(token), Date.now()).first<Row>()
+}
+
+async function close(db: StudioDB, kind: 'receipt'|'writer', token: string) {
+  await db.prepare("UPDATE studio_sessions SET phase = 'closed', payload = NULL WHERE " + kind + " = ? AND phase <> 'declined'")
+    .bind(await hash(token)).run()
+  return {status: 'closed'}
+}
+
+export const actions = ['measure','analyze','read_code','propose_edit','gain','audio','play','pause','seek','disconnect'] as const
+export type Operation = {action: typeof actions[number], code?: string, bar?: number, revision?: string, track?: string, percent?: number}
+
+export async function connect(db: StudioDB, initial: 'measure'|'idle') {
+  await prepare(db)
+  const secret = id(), approval = id() + secret, session = id() + secret
+  const job = id()
+  await db.prepare(`INSERT INTO studio_sessions (approval, receipt, phase, initial, expires, job, last_job)
+    VALUES (?, ?, 'pending', ?, ?, ?, 0)`)
+    .bind(await hash(approval), await hash(session), initial, Date.now() + 5 * minute, job).run()
+  return {
+    url: site + '/#connect=' + approval, session,
+    next: 'Show only the clickable approval URL. Keep session private and out of links. Ask the listener to approve within five minutes and tell you when ready. Call studio_status with session. Never ask them for a code.'
+  }
+}
+
+export async function status(db: StudioDB, session: string) {
+  const row = await lookup(db, 'receipt', session)
+  if (!row) return {status: 'expired'}
+  if (row.phase !== 'ready') return {status: row.phase}
+  return {status: 'ready', job: row.job, result: await unseal(session, row)}
+}
+
+export async function enqueue(db: StudioDB, session: string, op: Operation) {
+  const row = await lookup(db, 'receipt', session)
+  if (!row) return {status: 'expired'}
+  if (op.action === 'disconnect') return close(db, 'receipt', session)
+  if (row.phase !== 'idle' && row.phase !== 'ready') return {status: row.phase, accepted: false}
+  const job = id(), now = Date.now()
+  await db.prepare(`UPDATE studio_sessions SET job = ?, phase = 'queued', payload = ?, last_job = ?
+    WHERE receipt = ? AND job = ? AND phase = ? AND expires > ? AND last_job <= ?`)
+    .bind(job, await seal(session, job, op), now, await hash(session), row.job, row.phase, now, now - 1000).run()
+  const current = await lookup(db, 'receipt', session)
+  if (current?.job !== job) return {accepted: false, status: current?.phase ?? 'expired', retryAfterSeconds: 2}
+  return {accepted: true, job, status: current.phase, next: 'Check studio_status after a few seconds. The browser may need approval.'}
+}
+
+// The browser has no agent credential. A used link can never read a job,
+// recover a browser credential or choose a different song for a session.
+export async function browserSession(request: Request, db: StudioDB) {
+  const reply = (status: string, code = 200, fields = {}) =>
+    Response.json({status, ...fields}, {status: code, headers: {'Cache-Control': 'private, no-store'}})
+  if (request.method !== 'POST' || request.headers.get('origin') !== site ||
+      request.headers.get('content-type') !== 'application/json') return reply('forbidden', 403)
+  if (!db) return reply('unavailable', 503)
+  const body = await readJson(request, 512 * 1024).catch(() => null) as Record<string, unknown> | null
+  if (!body) return reply('invalid', 400)
+  const {action, approval, writer, job, result} = body
+  try {
+    if (valid(approval)) {
+      const row = await lookup(db, 'approval', approval)
+      if (!row) return reply('expired', 410)
+      if (row.phase !== 'pending') return reply('used', 409)
+      if (action === 'inspect')
+        return reply('pending', 200, {initial: row.initial, remaining: Number(row.expires) - Date.now()})
+      if (action !== 'allow' && action !== 'decline') return reply('invalid', 400)
+      // Conditional update plus a unique marker works on SQLite and MySQL
+      // without relying on driver-specific affected-row counts.
+      const client = id() + approval.slice(32), marker = await hash(client)
+      const queued = row.initial === 'measure' && action === 'allow'
+      const phase = action === 'decline' ? 'declined' : queued ? 'queued' : 'idle'
+      const payload = queued ? await seal(client, row.job, {action: 'measure'}) : null
+      await db.prepare("UPDATE studio_sessions SET phase = ?, writer = ?, expires = ?, payload = ? WHERE approval = ? AND phase = 'pending' AND expires > ?")
+        .bind(phase, marker, Date.now() + (phase === 'declined' ? 5 : 60) * minute, payload, await hash(approval), Date.now()).run()
+      if ((await lookup(db, 'approval', approval))?.writer !== marker) return reply('used', 409)
+      return reply(phase, 200, action === 'allow' ? {writer: client} : {})
+    }
+    if (!valid(writer)) return reply('invalid', 400)
+    const row = await lookup(db, 'writer', writer)
+    if (!row) return reply('expired', 410)
+    if (action === 'disconnect') {
+      await close(db, 'writer', writer)
+      return reply('closed')
+    }
+    if (action === 'poll') return reply(row.phase, 200, row.phase === 'queued'
+      ? {job: row.job, operation: await unseal(writer, row)} : {})
+    if (action !== 'finish' || row.phase !== 'queued' || job !== row.job || !result || typeof result !== 'object')
+      return reply('stale', 409)
+    await db.prepare("UPDATE studio_sessions SET phase = 'ready', payload = ? WHERE writer = ? AND job = ? AND phase = 'queued' AND expires > ?")
+      .bind(await seal(writer, row.job, result), await hash(writer), job, Date.now()).run()
+    return reply('ready')
+  } catch { return reply('unavailable', 503) }
+}

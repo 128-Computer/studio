@@ -376,6 +376,14 @@ function makeStudio(get: () => StudioBridge) {
 
 export function installStudio(get: () => StudioBridge) {
   const api = makeStudio(get)
+  const observations = {write:'Editing the song', listen:'Checking the mix', audio:'Rendering audio', analyze:'Analyzing the score'}
+  for (const [name, label] of Object.entries(observations)) {
+    const method = api[name]
+    api[name] = (...args: unknown[]) => {
+      window.dispatchEvent(new CustomEvent('128:tool', {detail:label}))
+      return method(...args)
+    }
+  }
   for (const name of NAMES) window[name] = api
   return () => { for (const name of NAMES) if (window[name] === api) delete window[name] }
 }

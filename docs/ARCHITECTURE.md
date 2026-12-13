@@ -43,7 +43,13 @@ Songs from other people never run on the main origin. Shared links, `/gh/` and `
 
 ## Remote music tools
 
-The anonymous MCP endpoint at `/mcp` and the JSON API at `/api/v1` share `functions/_music.ts`. Both are stateless. `scripts/mcp.ts` packages the verified public catalog into the release, with no user files or per-call network lookups. Only the guest player evaluates drafts after review. See `/guide#remote-mcp` for setup.
+The anonymous MCP endpoint at `/mcp` and the JSON API at `/api/v1` share `functions/_music.ts`. Catalog and guest-preview calls are stateless. `scripts/mcp.ts` packages the verified public catalog into the release, with no user files or per-call network lookups. See `/guide#remote-mcp` for setup.
+
+`connect_studio` issues a five-minute approval link and an independent agent credential. Show only the link to the listener. The main site strips the fragment, locates eligible song tabs in the same browser profile using BroadcastChannel and asks for consent. The conditional database update in `functions/_studio.ts` grants a third, memory-only credential to the selected tab. No OAuth or GitHub identity is inferred. The receipt is a bearer credential visible to the chat client. Do not use this in a shared chat.
+
+`studio_request` queues one operation. `studio_status` returns pending, idle, queued, ready, declined, expired or closed. The browser polls only while paired. `lib/agentSession.ts` dispatches allowlisted operations against the existing engine. Measurement and numeric analysis are included. Source, audio, gain and transport are preselected and can each be unchecked before approval. Every code proposal requires a matching revision, validation and manual trust before running. No remote file picker, repository or arbitrary method access. Execution ends on song change, page hide, disconnect or the one-hour limit. If a tab is killed without a pagehide event, the last encrypted result can remain readable to the agent until expiry.
+
+Spacefast Functions require the existing DB binding. No new secret or background process is needed. Only credential hashes and AES-GCM ciphertext for the latest job are stored alongside transient state. The relay itself sees plaintext while processing calls. New connections sweep expired rows. Run `pnpm build && pnpm smoke:studio` to exercise production browser code and the in-memory handlers without a local MCP server.
 
 ## Checks and releases
 

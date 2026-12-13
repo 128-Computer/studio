@@ -11,7 +11,7 @@ type Edit = ReturnType<typeof diffSongs> & {id: number, at: number, who: string,
 type Setter<T> = React.Dispatch<React.SetStateAction<T>>
 type Watch = {
   slug: string, disk: string, edited: boolean, run(text: string, quiet: boolean): Promise<boolean>
-  canSave: boolean, by: string, names: Record<string, string>, agentWho?: string
+  canSave: boolean, names: Record<string, string>, agentWho?: string
 }
 type Actions = {
   openRef: React.RefObject<(slug: string) => void>, codeRef: React.RefObject<string>, runRef: React.RefObject<Watch['run']>
@@ -30,11 +30,11 @@ export function useDiskWatch(state: Watch, connected: boolean,
   useEffect(() => {
     // A new version from disk or the folder: diff, toast, and play it without stopping.
     async function take(text) {
-      const {disk, edited, run, by, names} = watch.current
+      const {disk, edited, run, names} = watch.current
       if (text == null || disk == null || text === disk) return
       if (edited) { setDiskChanged(true); return }
       const d = diffSongs(disk, text)
-      const who = watch.current.agentWho || by || 'Agent'
+      const who = watch.current.agentWho || (folder.isFolderId(watch.current.slug) ? 'Folder' : 'Disk')
       const entry = {...d, id: Date.now(), at: Date.now(), who, text: describe(d, names)}
       setEdits(list => [entry, ...list].slice(0, 30))
       const first = d.added[0] ?? d.changed[0]
@@ -54,7 +54,7 @@ export function useDiskWatch(state: Watch, connected: boolean,
     const {signal} = controller
     const t = enabled ? setInterval(async () => {
       if (document.hidden || polling) return
-      const {slug, disk, canSave, by} = watch.current
+      const {slug, disk, canSave} = watch.current
       if (!canSave && folder.getState().status !== 'open') return
       polling = true
       try {
@@ -62,7 +62,7 @@ export function useDiskWatch(state: Watch, connected: boolean,
         if (signal.aborted || watch.current.slug !== slug) return
         const a = folder.newestAgent(p?.agent, folder.getState().agent)
         const fresh = a && (!a.song || a.song === slug) ? a : null
-        setAgent(prev => JSON.stringify(prev) === JSON.stringify(fresh) ? prev : fresh && {...fresh, who: fresh.who || by || 'Agent'})
+        setAgent(prev => JSON.stringify(prev) === JSON.stringify(fresh) ? prev : fresh && {...fresh, who: fresh.who || 'Agent'})
         setAgentLive(prev => JSON.stringify(prev) === JSON.stringify(a) ? prev : a)
         if (!canSave) return
         const raw = await fetch('/library.json', {cache: 'no-store', signal}).then(r => r.ok ? r.text() : null)

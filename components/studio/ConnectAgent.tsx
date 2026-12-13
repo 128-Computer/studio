@@ -1,5 +1,6 @@
 'use client'
-import {useEffect, useRef, useState} from 'react'
+import {Session} from './StudioSession'
+import {useContext, useEffect, useRef, useState} from 'react'
 import {DialogTrigger, Dialog, Button as RACButton} from 'react-aria-components'
 import {toast} from 'sonner'
 import Icon from '../Icon'
@@ -91,15 +92,20 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
       : f.status === 'open' ? `Save a copy in ${f.name} for your agent to edit. The original stays here.`
         : 'Choose a dedicated music folder. You can then save a copy there for your agent to edit.'}] : []),
     {id: 'browser', label: 'Chrome', hint: 'Give this prompt to an agent with access to this tab.'},
-    {id: 'paste', label: 'Chat app', hint: 'Add this connector to your chat app for guest links. Copy prompt + code includes your song. Only share drafts others can read.'},
+    {id: 'remote', label: 'Chat with MCP', hint: 'Add this URL to your chat app once. Ask it to connect to 128 Computer, then open its link to approve this song.'},
+    {id: 'paste', label: 'Chat without MCP', hint: 'Copy prompt + code shares this song with your chat. Only share code you trust.'},
     ...(checkout ? [{id: 'checkout', label: 'This checkout', hint: 'Paste into the agent working in this checkout.'}] : []),
   ]
-  const preferred = folderOk ? 'folder' : checkout ? 'checkout' : 'paste'
+  const preferred = folderOk ? 'folder' : checkout ? 'checkout' : 'remote'
   const current = modes.find(m => m.id === mode) ?? modes.find(m => m.id === preferred)!
   const inFolder = current.id === 'folder'
   const needsFile = inFolder && (!folderSong || f.status !== 'open')
   const includeCode = !!code && current.id === 'paste'
   const prompt = () => {
+    if (current.id === 'remote') return [
+      'Use the 128 Computer connector. Call connect_studio and show me only the approval link. Keep the session key private. After I confirm, check studio_status and use studio_request on the approved song.',
+      brief.trim() || 'Check my mix for clipping.',
+    ].join('\n\n')
     const setup = inFolder ? folderText({origin, meta, slug, dir: f.path.trim(), name: f.name})
       : current.id === 'browser' ? browserText({origin, meta, slug})
         : setupText({origin, meta, slug, onDisk: current.id === 'checkout', presence: canSave, songsDir})
@@ -125,13 +131,34 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
     }
   }
   const live = agent && Date.now() - agent.at < 90000
+  const session = useContext(Session)
+  const [browser, setBrowser] = useState('')
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    const observed = (event: Event) => {
+      if (!(event instanceof CustomEvent) || typeof event.detail !== 'string') return
+      clearTimeout(timer)
+      setBrowser(event.detail)
+      timer = setTimeout(() => setBrowser(''), 4000)
+    }
+    window.addEventListener('128:tool', observed)
+    return () => { clearTimeout(timer); window.removeEventListener('128:tool', observed) }
+  }, [])
+  const task = session?.working || browser
+  const who = live && (task || session?.connected) ? '2 agents' : task || session?.connected ? 'Agent' : agent?.who || 'Agent'
+  const message = session?.asking ? 'Needs approval' : task || (live ? agent.note || 'Working' : '')
+  const state = session?.asking ? 'ask' : message ? 'active' : session?.connected ? 'idle' : 'off'
+  const hint = message ? who + ' · ' + message : session?.connected ? 'Agent connected' : 'Connect your agent'
   const openFolder = () => (f.status === 'prompt' ? folder.reconnect() : folder.pick()).catch(e => toast.error("Couldn't open that folder", {description: String(e?.message ?? e)}))
 
   return <DialogTrigger isOpen={open} onOpenChange={value => { setOpen(value); setPreview(false) }}>
-    <Tooltip content={live ? `${agent.who || 'An agent'} is connected` : 'Connect your agent'} placement={placement}>
-      <RACButton className={'iconButton connectButton' + (live ? ' live' : '')} aria-label="Connect your agent">
-        <Icon name="sparkle" size={18}/>
-        {live && <i className="connectDot" aria-hidden="true"/>}
+    <Tooltip content={hint} placement={placement}>
+      <RACButton className="iconButton connectButton" data-agent={state} aria-label="Connect your agent">
+        <svg className="computerFace" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="15" rx="3.5"/><path d="M8 21h8m-4-3v3"/>
+          <path d={state === 'ask' ? 'M12 7v4m0 3v.05' : state === 'off' ? 'M7 10h3m4 0h3' : 'M8 8v1.6M16 8v1.6M9 13q3 2.6 6 0'}/>
+        </svg>
+        {message && !open && <span className="agentSpeech" key={hint} role="status">{hint}</span>}
       </RACButton>
     </Tooltip>
     <Popover placement={placement} className="connectPopover">
@@ -142,12 +169,16 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
             {modes.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
           </select>
         </header>
+        {session?.connected && <div className="agentSession">
+          <span><b>Remote agent</b>{session.working || 'Connected to this song'}<small>{session.access}</small></span>
+          <Button small onPress={() => { session.disconnect(); setOpen(false) }}>Disconnect</Button>
+        </div>}
         {live && <div className="connectStatus" role="status"><i aria-hidden="true"/>
-          <span><b>{agent.who || 'An agent'}</b> is connected{agent.note ? <> · {agent.note}</> : null}</span></div>}
+          <span><b>{agent.who || 'An agent'}</b> is active{agent.note ? <> · {agent.note}</> : null}</span></div>}
         {!needsFile && <textarea className="connectRequest" aria-label="What should your AI make or change?" rows={2} value={brief}
           onChange={e => setBrief(e.target.value)} placeholder="Keep the drums. Give the piano more space."/>}
         <p>{current.hint}</p>
-        {current.id === 'paste' && <RemoteConnector/>}
+        {current.id === 'remote' && <RemoteConnector/>}
         {inFolder && (f.status === 'open'
           ? !folderSong ? <Button variant="primary" isDisabled={copying} onPress={makeCopy}>Save and open folder copy</Button> : <details className="connectPath">
             <summary>{f.path.trim() || f.name}</summary>

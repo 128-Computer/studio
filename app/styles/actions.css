@@ -70,7 +70,33 @@
 }
 body:has([data-studio-tour]) .stickerBoard { visibility: hidden; }
 
-.connectDot { position: absolute; top: 3px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); border: 1.5px solid var(--window); box-sizing: border-box; }
+.connectButton .computerFace { overflow: visible; }
+.connectButton[data-agent="active"] .computerFace { color: light-dark(#537500, #e4ff38); }
+.connectButton[data-agent="ask"] .computerFace { color: var(--orange); }
+.connectButton[data-agent="idle"] .computerFace { color: var(--label); }
+.connectButton:is([data-agent="active"],[data-agent="ask"]) .computerFace rect { fill: currentColor; }
+.connectButton:is([data-agent="active"],[data-agent="ask"]) .computerFace path:last-child { stroke: var(--window); }
+.agentSpeech {
+  position: absolute; top: calc(100% + 7px); right: 0; z-index: 4; width: max-content; max-width: min(260px, 68vw);
+  background: var(--label); color: var(--window); box-shadow: var(--shadow-pop); pointer-events: none;
+  border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; animation: agentSpeech 4s both;
+}
+@keyframes agentSpeech { 0%,95% {opacity:1} 100% {opacity:0} }
+.agentApproval.sheet { overflow-wrap: anywhere; }
+@media (min-width: 761px) { .agentApproval.sheet { width: 380px; } }
+.agentApproval h2 { font-size: 18px; letter-spacing: -.4px; }
+.agentApproval p { margin: 10px 0; line-height: 1.45; }
+.agentApproval fieldset { min-width: 0; margin: 14px 0; padding: 0; border: 0; }
+.agentApproval legend { padding: 0; font-weight: 600; }
+.agentApproval label { display: flex; gap: 8px; align-items: baseline; margin: 9px 0; }
+.agentApproval .studioSelect { width: 100%; margin-top: 10px; }
+.agentApproval footer { flex-wrap: wrap; }
+.agentSession { padding: 10px; border-radius: 9px; background: var(--fill); display: flex; gap: 6px; align-items: center; }
+.agentSession span { flex: 1; font-size: 12px; }
+.agentSession b, .agentSession small { display: block; }
+.agentSession small { margin-top: 3px; color: var(--label-2); }
+
 .popover.connectPopover { width: min(368px, calc(100vw - 24px)); max-width: none; padding: 12px 14px 14px; }
 .connectDialog { outline: none; display: flex; flex-direction: column; gap: 10px; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
 .connectDialog header, .connectDialog footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

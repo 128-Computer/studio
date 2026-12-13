@@ -23,6 +23,7 @@
     "smoke": "node scripts/smoke.mjs",
     "smoke:devices": "node scripts/smoke-devices.mjs",
     "smoke:upstream": "node scripts/smoke-upstream.mjs",
+    "smoke:studio": "node scripts/smoke-studio.mjs",
     "smoke:github": "node scripts/smoke-github.mjs",
     "smoke:discovery": "node scripts/smoke-discovery.mjs",
     "source:archive": "node scripts/source.ts",
@@ -32,7 +33,7 @@
     "release:publish": "pnpm dlx spacefast@0.17.0 publish .release/site --prebuilt --no-open --json",
     "release:check": "node scripts/check-live.ts",
     "gate": "pnpm check && pnpm build && pnpm verify:export",
-    "ci": "pnpm gate && pnpm smoke:discovery && pnpm smoke:github && pnpm smoke:devices && pnpm smoke",
+    "ci": "pnpm gate && pnpm smoke:discovery && pnpm smoke:studio && pnpm smoke:github && pnpm smoke:devices && pnpm smoke",
     "functions": "node scripts/functions-dev.mjs"
   },
   "dependencies": {

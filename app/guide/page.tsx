@@ -166,11 +166,13 @@ export default async function Guide() {
       <h3 id="remote-mcp">Connect Claude or another web chat</h3>
       <p>In Claude, open <b>Customize → Connectors → Add → Custom → Web</b>. Name it <b>128 Computer</b>, enter <code>https://128.computer/mcp</code> and choose <b>No sign in</b>. Other MCP clients can use the same URL with Streamable HTTP.</p>
       <p>Try “Use 128 Computer to make an eight-bar house track with a soft piano. Find a sound, check the draft and give me a preview link.” Open the link, review the code and press Play. Ask for a revised link to hear another take.</p>
-      <p>The connector sees the public library and what you send it. It cannot read your folder, GitHub, open song or recordings. The service processes draft code without saving it. Your chat may keep it. Anyone with the link can read the song. For long songs, ask for a JavaScript file and drop it into 128 Computer.</p>
+      <p>For a song you already have open, try “Connect to 128 Computer and check my mix for clipping.” Open the one-time link within five minutes in the same browser. Choose the song, uncheck any permissions you don’t want to grant and click <b>Allow for this song</b>. Return to the chat and tell your agent you’re ready.</p>
+      <p>Mix and score measurements are included. Reading the source, adjusting track volume, controlling playback and sending short audio clips are all checked by default. Review proposed JavaScript before running it. Click the computer beside Share to disconnect. Closing the studio tab, changing songs or reaching one hour ends access. No GitHub sign-in is required.</p>
+      <p>Only approve links you requested. Keep the chat and session key private. Anyone with the key can use your grant. Shared content may stay in your chat. A guest preview link is separate and anyone with that link can read its song.</p>
       <p>Building an integration? <a href="https://128.computer/api/v1">Get the tool list and argument schemas</a>. POST JSON to the same URL with <code>{'{"name":"search_sounds","arguments":{"query":"piano"}}'}</code>. No key required.</p>
       <h3 id="agent-chat">Chat without a connector</h3>
       <p>Use this when your AI can only reply in chat. <a href="#bring">Paste its code into 128 Computer</a>. For the next pass, send back the current code and a bar number.</p>
-      <Shot name="agent">Open the sparkle button and describe your change. With <b>Chat app</b> selected, <b>Copy prompt + code</b> includes your current draft. You decide where to paste it.</Shot>
+      <Shot name="agent">Open the computer button beside Share and describe your change. With <b>Chat without MCP</b> selected, <b>Copy prompt + code</b> includes your current draft. You decide where to paste it.</Shot>
 
       <h2 id="skills">Agent skills</h2>
       <p>The prompt points your agent to <a href="/SKILL.md">the skill library</a>. It can read one part at a time. No installation is required. To install them for an agent like Claude Code, Codex or Cursor, run <code>npx skills add 128-Computer/skills</code>.</p>
