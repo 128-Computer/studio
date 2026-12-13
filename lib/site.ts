@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 export const DONATE_URL = process.env.NEXT_PUBLIC_DONATE_URL || ''
 export const SOURCE_URL = process.env.NEXT_PUBLIC_SOURCE_URL || ''
+export const CONTRIBUTE_URL = 'https://github.com/128-Computer/studio/blob/main/CONTRIBUTING.md'
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://128.computer').replace(/\/$/, '')
 
 const SITE_NAME = '128.computer'

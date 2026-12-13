@@ -10,7 +10,7 @@ import type {parseMeta} from '../../lib/song/parse'
 import Icon from '../Icon'
 import {formatTime, formatBar, sectionAt} from '../../lib/song/parse'
 import {Sticker, Drummer} from '../stickers/Stickers'
-import {DONATE_URL} from '../../lib/site'
+import {CONTRIBUTE_URL, DONATE_URL} from '../../lib/site'
 import {NewSongTile} from './BringSong'
 import {Button, IconButton, InlineEdit, NavLink, Popover, Tooltip, contextMenu, SearchField, SegmentedControl, MenuButton} from '../ui'
 import {toast} from 'sonner'
@@ -113,6 +113,7 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
       <div className="welcomeActions">
         <Button variant="quiet" href="/guide">Guide</Button>
         <Button variant="quiet" href="/about">About</Button>
+        <Button variant="quiet" href={CONTRIBUTE_URL} target="_blank" rel="noopener noreferrer" tooltip="How to contribute, on GitHub"><Icon name="github" size={14}/>Contribute</Button>
         <Button variant="quiet" href={DONATE_URL || '/about#support'} target={DONATE_URL ? '_blank' : undefined} rel="noopener noreferrer" tooltip={DONATE_URL ? 'Leave a one-time tip on Stripe' : undefined}><Icon name="heart" size={14}/>Tip jar</Button>
         {(table || !personal.page.total || !!query.trim() || filter !== 'all') && <Button className="welcomeNew" onPress={onNew}><Icon name="plus" size={13}/>New song</Button>}
         {latest && !community && !catalog && <Button variant="primary" onPress={() => onCue(latest.slug)}><Icon name="play" size={13}/>Play newest</Button>}

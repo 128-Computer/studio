@@ -3,7 +3,7 @@ import {useSongDrag} from './SongDrag'
 import {useEffect, useMemo, useState} from 'react'
 import Icon from '../Icon'
 import LiveCover from '../brand/LiveCover'
-import {DONATE_URL} from '../../lib/site'
+import {CONTRIBUTE_URL, DONATE_URL} from '../../lib/site'
 import {Button, IconButton, InlineEdit, NavLink, contextMenu, SearchField} from '../ui'
 import {type browseProjects, searchSongs} from '../../lib/song/search'
 import {SongPages, useSongPage} from './SongPages'
@@ -44,10 +44,13 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
   const library = useSongPage(shown, options)
 
   return <aside className="sidebar" aria-label="Library">
-    <a className="brandRow" href="/" onClick={e => { if (onHome && !e.metaKey) { e.preventDefault(); onHome() } }} title="All songs">
-      <div className="brandMark">128</div>
-      <div className="brandName">128<span>.computer</span></div>
-    </a>
+    <div className="sideTop">
+      <a className="brandRow" href="/" onClick={e => { if (onHome && !e.metaKey) { e.preventDefault(); onHome() } }} title="All songs">
+        <div className="brandMark">128</div>
+        <div className="brandName">128<span>.computer</span></div>
+      </a>
+      <IconButton className="sideTopIcon" label="Stickers" placement="bottom" onPress={onStickers}><Icon name="sticker" size={16}/></IconButton>
+    </div>
     {slug && <SearchField label="Search songs" value={query} onChange={setQuery}/>}
     <div className="sideScroll">
       <div className="sideHeading">Browse</div>
@@ -117,7 +120,7 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
       <a href={DONATE_URL || '/about#support'} target={DONATE_URL ? '_blank' : undefined} rel="noopener noreferrer" title={DONATE_URL ? 'Leave a one-time tip on Stripe' : undefined}><Icon name="heart" size={12}/>Tip jar</a>
       <span className="grow" style={{flex: 1}}/>
       <IconButton className="sideFooterIcon" label="Settings" tooltip="Settings" shortcut="⌘ ," placement="top" onPress={onSettings}><Icon name="gear" size={16}/></IconButton>
-      <IconButton className="sideFooterIcon" label="Stickers" placement="top" onPress={onStickers}><Icon name="sticker" size={16}/></IconButton>
+      <IconButton className="sideFooterIcon" label="Contribute on GitHub" placement="top" href={CONTRIBUTE_URL} target="_blank" rel="noopener noreferrer"><Icon name="github" size={15}/></IconButton>
     </div>
   </aside>
 }

@@ -67,7 +67,7 @@ export default function VisualView({tourTrack = null, meta, analysis, automation
   // tracks or sections).
   const pick = (e, ref) => {
     const from: any = getAnchor()
-    if (!e.shiftKey || !from || from.kind !== ref.kind) return togglePick(ref)
+    if (!e.shiftKey || !from || from.kind !== ref.kind || isPicked(ref)) return togglePick(ref)
     if (ref.kind === 'track') {
       const [i, j] = [ids.indexOf(from.track), ids.indexOf(ref.track)].sort((x, y) => x - y)
       return addPicks(ids.slice(i, j + 1).map(id => ({kind: 'track', track: id})), ref)
@@ -89,8 +89,10 @@ export default function VisualView({tourTrack = null, meta, analysis, automation
   useEffect(() => {
     if (!picks.length) return
     const esc = e => { if (e.key === 'Escape' && !e.defaultPrevented) clearPicks() }
+    const click = e => { if (e.button === 0 && !pickKey(e) && !(e.target as HTMLElement).closest?.('[role=menu], [role=dialog], [data-keep-picks]')) clearPicks() }
     addEventListener('keydown', esc)
-    return () => removeEventListener('keydown', esc)
+    addEventListener('pointerdown', click, true)
+    return () => { removeEventListener('keydown', esc); removeEventListener('pointerdown', click, true) }
   }, [picks.length])
   const [renamingTrack, setRenamingTrack] = useState(null)
   const [renamingSection, setRenamingSection] = useState(null)
