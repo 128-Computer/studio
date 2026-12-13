@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {useEffect, useRef, useState} from 'react'
 import catalog from '../../catalog.json'
-import {guestOrigin, isFramed, isGuest, mainOrigin} from '../../lib/guest'
+import {focusGuest, guestOrigin, isFramed, isGuest, mainOrigin} from '../../lib/guest'
 import {decodeShare} from '../../lib/shareCodec'
 import {fetchGitHubSong} from '../../lib/githubSource'
 import {parseSongPath, songPath, type SongSource} from '../../lib/songLinks'
@@ -62,6 +62,7 @@ export default function SharedView() {
     function receive(event: MessageEvent) {
       if (!iframe.current || event.source !== iframe.current.contentWindow || event.origin !== guestOrigin()) return
       if (event.data?.type === '128:title' && typeof event.data.title === 'string') {
+        if (location.pathname.startsWith('/p/')) focusGuest(iframe.current)
         document.title = event.data.title.slice(0, 160) + ' · 128.computer'
       }
     }

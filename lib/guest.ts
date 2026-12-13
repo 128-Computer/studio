@@ -38,5 +38,14 @@ export function guestUrlFor(pathAndHash: string): string | null {
 // A guest page inside 128.computer's sandbox frame. It talks to the page around
 // it only by these messages, and only to the main origin.
 export const isFramed = () => typeof window !== 'undefined' && window.parent !== window
+
+// Put native keyboard events (including the gesture that starts audio) in
+// the player. Preserve any focus change during loading or on an embedding site.
+export function focusGuest(frame: HTMLIFrameElement | null, previousLink?: Element | null) {
+  if (isFramed()) return
+  const active = document.activeElement
+  if (active === document.body || active === previousLink) frame?.focus({preventScroll: true})
+}
+
 export type FrameMessage = {type: '128:song', code: string, title: string} | {type: '128:sidebar'}
 export function tellParent(m: FrameMessage) { if (isFramed()) parent.postMessage(m, mainOrigin()) }

@@ -83,6 +83,7 @@ const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k))
 const write = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 
 // Library songs live at /s/<slug>; songs kept in this browser at /my/<name>.
+const browsePath = (filter: string) => filter === 'plugins' || filter === 'sounds' ? '/' + filter : '/'
 const posKey = id => '128.pos.' + id
 // The agent addresses an active file as fs:<slug>. Browser state must also
 // identify the folder, or Archive/song.js can inherit Projects/song.js.
@@ -351,7 +352,9 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     setError(null)
     setDiskChanged(false)
     setEvaluated(null)
-    if (push) history.pushState(null, '', songUrl(next))
+    // The outer page owns a shared link's history. Pushing the temporary
+    // guest draft here would erase Forward when Back reopens the frame.
+    if (push && !isGuest()) history.pushState(null, '', songUrl(next))
     const draft = read(draftKey(key), null)
     const source = draft?.code ?? text
     const conflict = folder.isFolderId(next) && draft?.base != null && draft.base !== text && source !== text
@@ -385,13 +388,13 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     setHomeQuery('')
   }
   useEffect(() => {
-    if (slug || detail) return
-    const want = browse === 'plugins' || browse === 'sounds' ? '/' + browse : '/'
+    if (slug || sandbox || detail) return
+    const want = browsePath(browse)
     const here = location.pathname.replace(/\/+$/, '') || '/'
     if (here !== want && (here === '/' || /^\/(plugins|sounds)(\/|$)/.test(here))) history.replaceState(history.state, '', want)
-  }, [browse, slug, detail])
+  }, [browse, slug, sandbox, detail])
   const archive = useRef<import('./SongPages').ArchivePosition | null>(null)
-  const home = useCallback((push = true) => {
+  const home = useCallback((push = true, filter = 'all') => {
     ++loadId.current
     ++cueId.current
     engine.stop()
@@ -405,9 +408,15 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     setError(null)
     setSelected(null)
     setSandbox(null)
-    if (push) history.pushState(null, '', '/')
+    if (push) history.pushState(null, '', browsePath(filter))
     document.title = '128.computer'
   }, [])
+  function browseFromSidebar(filter: string) {
+    if (matchMedia(NARROW).matches) setSidebar(false)
+    filterProjects(filter)
+    // A shared song has no local slug. Close it and push the destination once.
+    if (slug || sandbox) home(true, filter)
+  }
   const openSandbox = useCallback((src: string) => { home(false); setSandbox(src) }, [home])
 
   // A sidebar folder switch must never leave the previous file editable
@@ -1000,7 +1009,9 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   const showTerminal = useCallback(on => { setTerminal(on); if (on) setTermFocus(n => n + 1) }, [])
   const {share, exportAs} = useExport(code, slug, meta, !!current, tracks.length, disk, sharedSource.current)
   const downloadSong = () => exportAs('js')
-  useStudioShortcuts({slug, cued, cue, downloadSong, setAutomation, selected, view, terminal, meta, tracks, songs, setSheet, setSidebar, setView, setSelected, showTerminal, open, run, save, toggleLoop, say, codeRef, actions})
+  // The surrounding studio owns the visible sidebar for a shared song.
+  const toggleSidebar = () => framed ? tellParent({type: '128:sidebar'}) : setSidebar(v => !v)
+  useStudioShortcuts({slug, cued, cue, downloadSong, setAutomation, selected, view, terminal, meta, tracks, songs, setSheet, toggleSidebar, setView, setSelected, showTerminal, open, run, save, toggleLoop, say, codeRef, actions})
 
   // A resolved evaluation can precede React's commit. Acknowledge each agent
   // edit only after the new file, error and save callback are visible together.
@@ -1104,10 +1115,10 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   return <StudioSession report={collaboration.setRemote} onGain={(who,track,percent) => feedback(code,code,who,{track,percent})} song={sandbox || guest || framed ? null : slug} project={storageId} title={meta.title || slug}>
     <SongTransfers copy={copySong} guest={guest}><div className={'window' + (!booted ? ' prePaint' : sidebar ? '' : ' noSidebar') + (dock ? ' soundsOpen' : '') + (framed ? ' framed' : '')}>
     <StudioMetadata song={current} browse={browse} detail={!!detail} privateSong={!!slug && !current}/>
-    <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={filterProjects} onHome={() => { if (matchMedia(NARROW).matches) setSidebar(false); if (slug) home() }} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>
+    <Sidebar projects={projects} homeQuery={query} mine={mine} onNew={() => setSheet('new')} slug={slug} cued={cued} playing={eng.playing} onOpen={s => { if (matchMedia(NARROW).matches) setSidebar(false); if (s !== slug) open(s) }} onSounds={toggleSounds} {...listProps} onStickers={() => setSheet(s => s === 'stickers' ? null : 'stickers')} onSettings={() => setSheet('settings')} filter={browse} onFilter={browseFromSidebar} onOpenGitHub={f => openOwnSong(f, open)} guest={guest}/>
     {sidebar && <div className="drawerScrim" onClick={() => setSidebar(false)} aria-hidden="true"/>}
     {opening && !sandbox && !slug && !error && <div className="openingCover">Opening song…</div>}
-    {sandbox ? <SandboxFrame src={sandbox} onKeep={s => bring(s.code, s.title, {shared: true, keep: true})} onLeave={() => home()} onSidebar={() => setSidebar(v => !v)}/>
+    {sandbox ? <SandboxFrame src={sandbox} onKeep={s => bring(s.code, s.title, {shared: true, keep: true})} onLeave={() => home()} onSidebar={toggleSidebar}/>
     : framed && !slug ? <div className="main"><div className="surface welcomeSurface"><div className="loading"><div><div className="spinner"/>Loading song…</div></div></div></div>
     : !slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} loadingCue={!!cued && (previewSource === null || eng.starting)} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
     <PluginRackProvider code={code} setCode={setCode} onLive={onLive} tracks={tracks} evaluated={evaluated != null}>
@@ -1117,7 +1128,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
         if (folder.getState().name === name && slug === slugRef.current) await openFromList(id)
       }} code={code} librarySong={!!current} original={original} onOriginal={() => openFromList(original.slug)}
         onTour={() => setTour(0)} agentOpen={agentOpen} setAgentOpen={setAgentOpen} notesLabel={notesLabel} onNotes={() => setNoteSong(current)} meta={meta} edited={edited} dirty={dirty} eng={eng} view={view} setView={setView}
-        onSidebar={() => framed ? tellParent({type: '128:sidebar'}) : setSidebar(v => !v)} onRun={() => run()} onRevert={revert} onSave={save}
+        onSidebar={toggleSidebar} onRun={() => run()} onRevert={revert} onSave={save}
         onHistory={isLocal(slug) || folder.isFolderId(slug) ? () => setSheet('history') : null} canSave={canSave} saveTo={folder.isFolderId(slug) ? folderState.name : null}
         onLoop={toggleLoop} onBpm={setBpm} onExport={id => id === 'zip' ? setProject('export') : id === 'video' ? setSheet('video') : id === 'github' ? setSheet('github') : id === 'community' ? setSheet('community') : exportAs(id)} onMeta={editMeta} titleEdit={titleEdit} onDuplicate={() => duplicateSong({slug, title: meta.title})} onShare={() => { share(); track('share_link') }} agent={(agent?.via === 'remote' ? diskAgent : agent) ?? (agentLive?.song ? null : agentLive)} slug={slug} dock={dock} onDock={toggleDock}/>
       <div className="surface">

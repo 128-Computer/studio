@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 let browser
 try {
   browser = await chromium.launch({channel: 'chrome', args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required']})
+  await checkSharedKeyboard(browser)
   const context = await browser.newContext({viewport: {width: 1366, height: 850}})
   const page = await context.newPage()
   page.setDefaultTimeout(25000)
@@ -1547,4 +1548,55 @@ try {
 } finally {
   await browser?.close()
   if (server.listening) server.close()
+}
+
+async function checkSharedKeyboard(browser) {
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}})
+  const id = 'abc123'.repeat(5)
+  const song = '// @title Guest song\n// @bpm 120\n// @bars 16\nsetcpm(30)\nlead: note("c3*4").s("sine")\n'
+  const headers = {'access-control-allow-origin': '*'}
+  await page.addInitScript(() => localStorage.setItem('128.tourSeen', 'true'))
+  await page.route('https://api.github.com/gists/' + id, route =>
+    route.fulfill({json: {files: {song: {filename: 'song.js', content: song}}}, headers}))
+  for (const host of ['strudel.b-cdn.net', 'raw.githubusercontent.com']) {
+    await page.route('https://' + host + '/**', route => route.fulfill({json: {}, headers}))
+  }
+  const remix = url + '/r/' + id
+  const studio = page.frameLocator('.sandboxFrame')
+  const ready = async () => {
+    await studio.locator('.toolbar .play:enabled').waitFor()
+    await page.waitForFunction(() => document.activeElement?.matches('.sandboxFrame'))
+  }
+  await page.goto(remix)
+  await ready()
+  await page.keyboard.press('Control+2')
+  await studio.locator('.viewPane[data-pane="mix"]').waitFor()
+  await page.keyboard.press('Control+0')
+  await page.locator('.window.noSidebar').waitFor()
+  await page.keyboard.press('Control+0')
+  await page.locator('.sidebar .brandRow').waitFor()
+  await page.keyboard.press('Space')
+  await studio.locator('.toolbar .play[aria-label="Pause"]').waitFor()
+  await page.keyboard.press('Space')
+  await studio.locator('.toolbar .play[aria-label="Play"]').waitFor()
+  await page.locator('.sidebar a[href="/plugins"]').click()
+  await page.waitForURL(url + '/plugins')
+  await page.locator('.sandboxFrame').waitFor({state: 'detached'})
+  await page.goBack()
+  await ready()
+  await page.goForward()
+  await page.waitForURL(url + '/plugins')
+  await page.goBack()
+  await ready()
+  await page.locator('.brandRow').click()
+  await page.waitForURL(url + '/')
+  await page.locator('.sandboxFrame').waitFor({state: 'detached'})
+  await page.goto(url + '/p/' + id)
+  const player = page.frameLocator('iframe[title="Shared song"]')
+  await player.getByRole('button', {name: 'Play', exact: true}).waitFor()
+  await page.waitForFunction(() => document.activeElement?.tagName === 'IFRAME')
+  await page.keyboard.press('Space')
+  await player.getByRole('button', {name: 'Pause', exact: true}).waitFor()
+  await page.close()
+  console.log('Shared remix navigation, sidebar, view and playback shortcuts passed')
 }

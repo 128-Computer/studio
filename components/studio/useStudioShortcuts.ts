@@ -11,12 +11,12 @@ type Setter<T> = React.Dispatch<React.SetStateAction<T>>
 type Shortcuts = {
   slug: string, cued: string, cue(slug: string): void, selected: string, view: string, terminal: boolean
   meta: Song, tracks: Track[], songs: LibrarySong[], codeRef: React.RefObject<string>
-  setAutomation: Setter<boolean>, setSheet: Setter<string>, setSidebar: Setter<boolean>, setView: Setter<string>, setSelected: Setter<string>
+  setAutomation: Setter<boolean>, setSheet: Setter<string>, toggleSidebar(): void, setView: Setter<string>, setSelected: Setter<string>
   showTerminal(on: boolean): void, open(slug: string): void, run(): void, save(): void, downloadSong(): void
   toggleLoop(): void, say(text: string): void, actions: {deleteTrack(track: Track): void}
 }
 
-export function useStudioShortcuts({slug, cued, cue, downloadSong, setAutomation, selected, view, terminal, meta, tracks, songs, setSheet, setSidebar, setView, setSelected, showTerminal, open, run, save, toggleLoop, say, codeRef, actions}: Shortcuts) {
+export function useStudioShortcuts({slug, cued, cue, downloadSong, setAutomation, selected, view, terminal, meta, tracks, songs, setSheet, toggleSidebar, setView, setSelected, showTerminal, open, run, save, toggleLoop, say, codeRef, actions}: Shortcuts) {
   useEffect(() => {
     if (slug) return bindPlaybackSpace(engine.toggle)
     if (cued) return bindPlaybackSpace(() => cue(cued))
@@ -28,7 +28,7 @@ export function useStudioShortcuts({slug, cued, cue, downloadSong, setAutomation
       if ((e.metaKey || e.ctrlKey) && e.key === ',') { e.preventDefault(); setSheet(v => v === 'settings' ? null : 'settings'); return }
       if (!slug) {
         if (e.key === '?' || (e.key === '/' && e.shiftKey)) setSheet('keys')
-        else if ((e.metaKey || e.ctrlKey) && e.key === '0') { e.preventDefault(); setSidebar(v => !v) }
+        else if ((e.metaKey || e.ctrlKey) && e.key === '0') { e.preventDefault(); toggleSidebar() }
         return
       }
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable
@@ -47,7 +47,7 @@ export function useStudioShortcuts({slug, cued, cue, downloadSong, setAutomation
       if (mod && e.key === '.') { e.preventDefault(); engine.stop(); return }
       if (mod && ['1', '2', '3'].includes(e.key)) { e.preventDefault(); setView(['visual', 'mix', 'code'][+e.key - 1]); return }
       if (mod && e.key === '4') { e.preventDefault(); if (view !== 'code') { setView('code'); showTerminal(true) } else showTerminal(!terminal); return }
-      if (mod && e.key === '0') { e.preventDefault(); setSidebar(v => !v); return }
+      if (mod && e.key === '0') { e.preventDefault(); toggleSidebar(); return }
       if (typing || mod || e.target.closest('[data-rack-dialog]')) return
       if (e.key === 'Enter' && e.target.closest('button, a, [role="button"], [data-rack-trigger]')) return
       if (e.altKey) {

@@ -16,7 +16,7 @@ import AccountButton from '../account/AccountButton'
 
 const GENRE_COLORS = ['#0a84ff', '#bf5af2', '#ff9f0a', '#30d158', '#ff375f', '#64d2ff', '#ffd60a', '#5e5ce6']
 
-export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onNew, slug, cued, playing, onOpen, onSounds, onStickers, onSettings, onHome, filter = 'all', onFilter, menuFor, renaming, onRename, onRenameEnd, onOpenGitHub = null, guest = false}) {
+export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onNew, slug, cued, playing, onOpen, onSounds, onStickers, onSettings, filter = 'all', onFilter, menuFor, renaming, onRename, onRenameEnd, onOpenGitHub = null, guest = false}) {
   const drag = useSongDrag()
   const menu = s => menuFor ? contextMenu(() => menuFor(s, 'sidebar'), {label: s.title}) : {}
   const [query, setQuery] = useState('')
@@ -32,7 +32,6 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
     <span className="songText"><b>{s.title}</b><span className="sub">{[s.genre, s.file].filter(Boolean).join(' · ')}</span></span>
     {s.slug === playingSlug && <span className="playingDot"><Icon name="wave2" size={14}/></span>}
   </NavLink>
-  const setFilter = f => { onFilter?.(f); onHome?.() }
   const {genres, recent, total, mine: personalSongs, folder: files, library: originals}: ReturnType<typeof browseProjects> = projects
   const q = slug ? query.trim().toLowerCase() : ''
   const shownMine = useMemo(() => searchSongs(personalSongs, q), [personalSongs, q])
@@ -45,24 +44,23 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
 
   return <aside className="sidebar" aria-label="Library">
     <div className="sideTop">
-      <a className="brandRow" href="/" onClick={e => { if (onHome && !e.metaKey) { e.preventDefault(); onHome() } }} title="All songs">
+      <NavLink className="brandRow" href="/" onOpen={() => onFilter('all')} title="All songs">
         <div className="brandMark">128</div>
         <div className="brandName">128<span>.computer</span></div>
-      </a>
+      </NavLink>
       <IconButton className="sideTopIcon" label="Stickers" placement="bottom" onPress={onStickers}><Icon name="sticker" size={16}/></IconButton>
     </div>
     {slug && <SearchField label="Search songs" value={query} onChange={setQuery}/>}
     <div className="sideScroll">
       <div className="sideHeading">Browse</div>
-      <Button variant="plain" className="sideRow" current={filter === 'all'} onPress={() => setFilter('all')}><span className="sideIcon"><Icon name="library" size={16}/></span>All Songs<span className="count">{total}</span></Button>
-      <Button variant="plain" className="sideRow" current={filter === 'recent'} onPress={() => setFilter('recent')}><span className="sideIcon"><Icon name="clock" size={16}/></span>Recently Added<span className="count">{recent}</span></Button>
-      <Button variant="plain" className="sideRow" current={filter === 'community'} onPress={() => setFilter('community')}><span className="sideIcon"><Icon name="disc" size={16}/></span>Community{community.index && <span className="count">{community.index.songs.length}</span>}</Button>
-      {(['plugins', 'sounds'] as const).map(f => <a key={f} className="sideRow" href={'/' + f} aria-current={filter === f ? 'true' : undefined}
-        onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); setFilter(f) }}>
-        <span className="sideIcon"><Icon name={f === 'plugins' ? 'plug' : 'wave2'} size={16}/></span>{f === 'plugins' ? 'Plugins' : 'Sounds'}</a>)}
+      <Button variant="plain" className="sideRow" current={filter === 'all'} onPress={() => onFilter('all')}><span className="sideIcon"><Icon name="library" size={16}/></span>All Songs<span className="count">{total}</span></Button>
+      <Button variant="plain" className="sideRow" current={filter === 'recent'} onPress={() => onFilter('recent')}><span className="sideIcon"><Icon name="clock" size={16}/></span>Recently Added<span className="count">{recent}</span></Button>
+      <Button variant="plain" className="sideRow" current={filter === 'community'} onPress={() => onFilter('community')}><span className="sideIcon"><Icon name="disc" size={16}/></span>Community{community.index && <span className="count">{community.index.songs.length}</span>}</Button>
+      {(['plugins', 'sounds'] as const).map(f => <NavLink key={f} className="sideRow" href={'/' + f} current={filter === f} onOpen={() => onFilter(f)}>
+        <span className="sideIcon"><Icon name={f === 'plugins' ? 'plug' : 'wave2'} size={16}/></span>{f === 'plugins' ? 'Plugins' : 'Sounds'}</NavLink>)}
       {genres.length > 0 && <>
         <div className="sideHeading">Genres</div>
-        {genres.map(([g, n], i) => <Button key={g} variant="plain" className="sideRow" current={filter === 'genre:' + g} onPress={() => setFilter(filter === 'genre:' + g ? 'all' : 'genre:' + g)}>
+        {genres.map(([g, n], i) => <Button key={g} variant="plain" className="sideRow" current={filter === 'genre:' + g} onPress={() => onFilter(filter === 'genre:' + g ? 'all' : 'genre:' + g)}>
           <span className="genreDot" style={{'--c': GENRE_COLORS[i % GENRE_COLORS.length]}}/>{g}<span className="count">{n}</span>
         </Button>)}
       </>}

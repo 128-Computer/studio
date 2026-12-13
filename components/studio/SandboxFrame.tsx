@@ -1,7 +1,7 @@
 'use client'
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {useEffect, useRef, useState} from 'react'
-import {guestOrigin, type FrameMessage} from '../../lib/guest'
+import {focusGuest, guestOrigin, type FrameMessage} from '../../lib/guest'
 import GuestBanner from './GuestBanner'
 
 // Someone else's song, run by the guest origin in a frame. This page keeps the
@@ -15,10 +15,17 @@ export default function SandboxFrame({src, onKeep, onLeave, onSidebar}: {src: st
   useEffect(() => {
     setSong(null)
     setLoaded(false)
+    // Back can leave the previous destination focused in the persistent sidebar.
+    const previousLink = document.activeElement?.closest('.sidebar .sideRow, .sidebar .brandRow')
+    let firstSong = true
     const late = setTimeout(() => setLoaded(true), 30000)
     const listen = (e: MessageEvent<FrameMessage>) => {
       if (e.origin !== guestOrigin() || e.source !== frame.current?.contentWindow) return
       if (e.data?.type === '128:song' && typeof e.data.code === 'string') {
+        if (firstSong) {
+          firstSong = false
+          focusGuest(frame.current, previousLink)
+        }
         setSong({code: e.data.code, title: String(e.data.title || '')})
         document.title = (e.data.title || 'Shared song') + ' · 128.computer'
       }
