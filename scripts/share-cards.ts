@@ -33,6 +33,13 @@ export async function prepareShareCards(root: string, out: string) {
   for (const sub of routes) await writeFile(join(dir, sub, '[...rest].ts'), "import {page} from '../_share.ts'\nexport const GET = page\nexport const HEAD = page\n")
   await writeFile(join(dir, 'share-card', '[...rest].ts'), "import {card} from '../_share.ts'\nexport const GET = card\nexport const HEAD = card\n")
 
+  // Redirects run before functions, so the static rewrites for these paths must go.
+  const redirects = await readFile(join(out, '_redirects'), 'utf8')
+  const served = (line: string) => routes.some(r => line.startsWith(`/${r}/* `))
+  for (const r of routes) assert.ok(redirects.split('\n').some(line => line.startsWith(`/${r}/* `)), `Expected a /${r}/* rewrite in _redirects`)
+  const kept = redirects.split('\n').filter(line => !served(line))
+  await writeFile(join(out, '_redirects'), kept.join('\n'))
+
   // Exercise the published modules without the network.
   const {page} = await import(pathToFileURL(resolve(dir, '_share.ts')).href)
   const home = await page(new Request('https://128.computer/gist/not-a-gist'))
