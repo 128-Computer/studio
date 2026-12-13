@@ -2,6 +2,7 @@
 // Build only the public tree for Spacefast. Keep local drafts and development routes out
 // of the deployment even if the main checkout changes during the build.
 import assert from 'node:assert/strict'
+import {prepareMcp} from './mcp.ts'
 import {execFileSync} from 'node:child_process'
 import {cp, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, symlink, utimes} from 'node:fs/promises'
 import {join, resolve} from 'node:path'
@@ -44,6 +45,7 @@ try {
   run('pnpm', ['run', 'gate'], root)
   await rm(join(source, 'pack-audio.build.tar.gz'))
   await rename(source, join(out, 'source'))
+  await prepareMcp(root, out)
   // The Freesound proxy always ships (it answers 503 until its key is set).
   // The GitHub token and account functions ship only once the GitHub App is configured.
   await cp(join(root, 'functions/api/freesound'), join(out, 'functions/api/freesound'), {recursive: true})

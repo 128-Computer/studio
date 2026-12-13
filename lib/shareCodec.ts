@@ -38,7 +38,12 @@ const shortTitle = (title: string) => String(title || 'Song').replace(/\s+/g, ' 
 export async function encodeShare(code: string, title: string, origin: string) {
   const raw = new TextEncoder().encode(code)
   if (raw.length > LIMIT) throw new Error('Song exceeds 500 KB')
-  const body = canDeflate() ? 's=' + b64url(await pipe(raw, new CompressionStream('deflate-raw'))) : 'r=' + b64url(raw)
+  // Some worker runtimes expose CompressionStream without raw DEFLATE.
+  let compressor: CompressionStream | undefined
+  if (canDeflate()) {
+    try { compressor = new CompressionStream('deflate-raw') } catch { /* use the portable encoding */ }
+  }
+  const body = compressor ? 's=' + b64url(await pipe(raw, compressor)) : 'r=' + b64url(raw)
   return `${origin}/#t=${encodeURIComponent(shortTitle(title))}&${body}`
 }
 

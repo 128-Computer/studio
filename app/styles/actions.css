@@ -127,3 +127,12 @@ body:has([data-studio-tour]) .stickerBoard { visibility: hidden; }
 .sharedCodeToggle svg { transition: rotate .15s; }
 .sharedCodeToggle[aria-expanded="true"] svg { rotate: 90deg; }
 .sharedCode { margin: 0; max-height: 260px; overflow: auto; padding: 10px 12px; border-radius: 9px; background: var(--code-bg); font: 11px/1.5 var(--mono); color: var(--label); white-space: pre; outline: none; scrollbar-width: thin; }
+
+.remoteConnector { display: flex; align-items: center; gap: 8px; margin-block: 10px; }
+.remoteConnector input { min-width: 0; flex: 1; font: 12px var(--mono); color: var(--label); background: var(--fill); border: 0; border-radius: 6px; padding: 7px; }
+.remoteConnector a { color: var(--accent-text); }
+.remoteConnector .button { flex: none; }
+@media (max-width: 440px) {
+  .remoteConnector { flex-wrap: wrap; }
+  .remoteConnector input { flex-basis: 100%; }
+}

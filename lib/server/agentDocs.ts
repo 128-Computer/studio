@@ -34,7 +34,8 @@ Bring your own agent: any agent that can use a browser or write a file can write
 
 - **Browser (any agent with a browser tool):** window.oneTwentyEight in the page: open the site with a browser tool and call \`window.oneTwentyEight.help()\`. It reads and writes the open song (\`song()\`, \`write(code)\`, \`create(code)\`, \`save()\`), plays and seeks, reports live levels per track (\`levels()\`), renders the song offline and returns loudness per bar (\`listen()\`), and lists sounds and plugins (\`sounds()\`, \`plugins()\`). Nothing to install.
 - **Folder mode (Chrome, Edge, Arc):** the person opens a folder on their computer in 128 Computer. Every \`<slug>.js\` in it is a song you write directly; 128 Computer plays each save live. \`samples/\` holds audio with a \`<name>.json\` sidecar (\`license\` required, SPDX or "own work"), \`plugins/<id>/\` holds plugins. In \`.128/\`: write \`agent.json\` ({who, song, track, note, status}) to show what you're doing, read \`studio.json\` for the open song, playhead, levels and the last error with line and column, and append commands (play, stop, seek <bar>, open <slug>, solo <track>, loop <from> <to>, share) to \`commands.jsonl\`. Details: ${SITE_URL}/guide#agent-folder
-- **Without a folder** (Safari, Firefox, phones): give the code to the person to paste into "Bring your song".
+- **Web chat**: use the public HTTPS MCP connector at https://128.computer/mcp with no sign-in. Start with get_started and return a preview_song guest link for shareable drafts. Discover the same JSON tools at https://128.computer/api/v1. Neither service can read your GitHub or computer.
+- **Without a connector or folder**: offer a JavaScript file to drop into the app.
 
 People who sign in with GitHub can also save songs to their own repositories from 128 Computer.
 

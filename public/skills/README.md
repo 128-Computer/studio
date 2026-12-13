@@ -62,12 +62,15 @@ To try the reply, choose **New song → Paste code**. Paste only the JavaScript,
 
 In the 128 Computer tab, call `oneTwentyEight.githubStatus()`. A connected account can save a commit with permission. A remembered login may need to reconnect. The file agent equivalent is `capabilities.github` in the connected folder’s `.128/studio.json`. Check the snapshot time. Neither check proves write access.
 
-Two optional tools are included. Review them first.
+## Connect a web chat
+Add `https://128.computer/mcp` as a remote MCP connector with no sign-in. Start with `get_started`. Search public sounds, plugins and reference songs, then use `preview_song` to turn a complete draft into a guest link. Only send material you can share. Anyone with the link can read the code. The connector has no access to your GitHub, browser, files or recordings. [Setup and API](https://128.computer/guide#remote-mcp).
 
-- **MCP** — configure a local stdio server with command `python3` and two arguments, the absolute path to [github-status.py](github-status.py) and the absolute path to the connected music folder. Call `github_status` with no arguments. It reads the last 128 Computer snapshot only.
+## Optional GitHub indicator
+
+
 - **Chrome** — in Manage Extensions, turn on Developer mode and choose Load unpacked. Select the extracted `skills/github-extension` folder. Open the extension on a 128.computer song tab for a read-only connection summary.
 
-Neither tool signs you in or sends your files anywhere. Only publish when the person asks you to.
+The extension reads connection status in the active tab. Only publish when the person asks you to.
 
 ## Export, watch and listen
 

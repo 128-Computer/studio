@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {handle} from '../functions/_mcp.ts'
+import {tools, type Music} from '../functions/_music.ts'
+import {encodeShare, decodeShare} from '../lib/shareCodec.ts'
+import {screen} from '../lib/song/screen.ts'
+
+const example = readFileSync('public/skills/first-light.js', 'utf8')
+const music: Music = {screen, encodeShare, catalog: {
+  example, packs: ['room-takes'],
+  songs: [{title: 'Example', slug: 'demo', code: example.repeat(20)}],
+  sounds: Array.from({length: 12}, (_, i) => ({name: 'hit' + i, pack: 'room-takes'})),
+  plugins: [{id: 'lofi', example: 'keys: note("c4").lofi()'}],
+  methods: [{name: 'lpf', aliases: ['cutoff']}],
+}}
+const endpoint = 'https://128.computer/mcp'
+const post = (body: unknown, headers = {}, api = false) => handle(new Request(endpoint, {
+  method: 'POST', headers: {'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers},
+  body: typeof body === 'string' ? body : JSON.stringify(body),
+}), music, api)
+const rpc = (method: string, params = {}, headers = {}) => post({jsonrpc: '2.0', method, id: 0, params}, headers)
+const call = async (name: string, args = {}) => (await (await rpc('tools/call', {name, arguments: args})).json()).result
+const v = '2026-07-28'
+const _meta = {'io.modelcontextprotocol/protocolVersion': v, 'io.modelcontextprotocol/clientInfo': {name: 'test', version: '1'}, 'io.modelcontextprotocol/clientCapabilities': {}}
+const modern = (method: string) => ({'mcp-method': method, 'mcp-protocol-version': v})
+
+test('MCP handshake, version negotiation and notifications need no session', async () => {
+  for (const version of ['2025-03-26', '2025-06-18', '2025-11-25', 'future']) {
+    const r = await rpc('initialize', {protocolVersion: version})
+    assert.equal(r.headers.get('set-cookie'), null)
+    assert.equal(r.headers.get('mcp-session-id'), null)
+    assert.equal(r.headers.get('cache-control'), 'no-store')
+    const b = await r.json()
+    assert.equal(b.id, 0)
+    assert.equal(b.result.protocolVersion, version === 'future' ? '2025-11-25' : version)
+  }
+  assert.equal((await post({jsonrpc: '2.0', method: 'notifications/initialized'})).status, 202)
+  assert.equal((await handle(new Request(endpoint), music)).status, 405)
+  assert.equal((await rpc('tools/list').then(r => r.json())).result.tools.length, 8)
+  assert.equal((await rpc('unknown').then(r => r.json())).error.code, -32601)
+})
+
+test('stateless discovery and modern method, tool and version headers', async () => {
+  const hello = await rpc('server/discover', {_meta}, modern('server/discover')).then(r => r.json())
+  assert.ok(hello.result.supportedVersions.includes(v))
+  const p = {_meta, name: 'get_started'}
+  const headers = {...modern('tools/call'), 'mcp-name': p.name}
+  const b = await rpc('tools/call', p, headers).then(r => r.json())
+  assert.equal(b.result.resultType, 'complete')
+  assert.equal(b.result.structuredContent.example, example)
+  for (const h of [modern('tools/call'), {...headers, 'mcp-method': 'ping'}, {...headers, 'mcp-name': 'read_song'}]) {
+    assert.equal((await rpc('tools/call', p, h).then(r => r.json())).error.code, -32020)
+  }
+  assert.equal((await rpc('tools/list', {}, {'mcp-protocol-version': '2099-01-01'})).status, 400)
+})
+
+test('bounded public reads, exact matching, no file paths or private methods', async () => {
+  for (const name of ['github_status', 'write', 'play', 'saveToGitHub', '__proto__']) {
+    assert.equal((await rpc('tools/call', {name}).then(r => r.json())).error.code, -32602)
+  }
+  const list = (await call('list_songs')).structuredContent
+  assert.equal(list.items[0].code, undefined)
+  assert.equal((await call('read_song', {slug: '../../private'})).isError, true)
+  const first = (await call('read_song', {slug: 'demo'})).structuredContent
+  const last = (await call('read_song', {slug: 'demo', offset: first.next})).structuredContent
+  assert.equal(first.code + last.code, example.repeat(20))
+  assert.equal(last.next, null)
+  assert.equal((await call('search_sounds', {query: 'room takes'})).structuredContent.next, 10)
+  assert.equal((await call('search_sounds', {offset: 10})).structuredContent.items.length, 2)
+  assert.equal((await call('search_reference', {query: 'cutoff'})).structuredContent.items[0].name, 'lpf')
+  assert.equal((await call('search_plugins', {query: 'lofi'})).structuredContent.total, 1)
+})
+
+test('guest drafts round-trip, stay out of the library, and never execute', async () => {
+  const code = example.replace('First light', 'Lumière 🌗 &keep=1')
+  const check = await call('check_song', {code})
+  assert.equal(check.structuredContent.tracks, 4)
+  assert.ok(check.structuredContent.ok)
+  const result = await call('preview_song', {code})
+  const link = new URL(result.structuredContent.url)
+  assert.equal(link.origin, 'https://play.128.computer')
+  assert.equal(link.search, '')
+  assert.equal(new URLSearchParams(link.hash.slice(1)).has('keep'), false)
+  assert.equal((await decodeShare(link.hash)).code, code)
+  assert.equal((await call('list_songs')).structuredContent.total, 1)
+  for (const bad of ['hello world', 'fetch("x"); s("bd")', '// @uses private-pack\nkick: s("bd")', 's("local:mine")', 'n'.repeat(48001)]) {
+    assert.ok((await call('preview_song', {code: bad})).isError)
+  }
+  assert.ok((await call('check_song', {code: 'throw Error("do not run"); fetch("x"); s("bd")'})).structuredContent.warnings.length)
+})
+
+test('rejects invalid origins, malformed inputs and oversized bodies', async () => {
+  assert.equal((await post('{}', {origin: 'https://not-128.computer'})).status, 403)
+  assert.equal((await post('{')).status, 400)
+  assert.equal((await post('[]')).status, 400)
+  assert.equal((await post('{}', {'content-type': 'text/plain'})).status, 415)
+  assert.equal((await post('x'.repeat(131073))).status, 413)
+  for (const args of [{query: 1}, {offset: -1}, {offset: 0.5}, {path: 'file'}, {constructor: 'a'}]) {
+    assert.ok((await call('search_sounds', args)).isError)
+  }
+})
+
+test('JSON API and connector expose the same operations and results', async () => {
+  const api = await handle(new Request('https://128.computer/api/v1'), music, true)
+  assert.deepEqual((await api.json()).tools, tools)
+  const result = await post({name: 'get_started'}, {}, true)
+  assert.deepEqual(await result.json(), (await call('get_started')).structuredContent)
+})

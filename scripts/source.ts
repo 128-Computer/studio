@@ -22,7 +22,7 @@ const selected = new Set([
   ...['visual', 'code', 'mix', 'mastering', 'bring'].map(name => 'public/guide/' + name + '.800w.webp'), 'scripts/images.ts',
   ...['producer', 'reference', 'samples', 'arrangement', 'mix', 'mastering', 'listen'].flatMap(name =>
     ['SKILL.md', 'agents/openai.yaml'].map(path => 'public/skills/strudel-' + name + '/' + path)),
-  'public/skills/github-status.py', 'public/skills/github-extension/manifest.json',
+  'public/skills/github-extension/manifest.json',
   'public/skills/github-extension/status.html', 'public/skills/github-extension/status.js',
   'public/skills/strudel-producer/references/memory.md', 'public/skills/strudel-reference/references/studies.md',
   'public/skills/strudel-listen/scripts/hear.py', 'public/skills/strudel-mix/scripts/study.py',
@@ -35,7 +35,7 @@ for (const line of git('ls-tree', '-r', '-z', revision).split('\0').filter(Boole
   tree.set(file, meta.split(' ')[0])
   if (/^(app|components|lib)\/[^.].*\.(tsx?|css)$/.test(file)
     || /^covers\/[\w-]+\/cover\.(json|jsx)$/.test(file)
-    || /^scripts\/(aliases\.ts|release\.ts|check-live\.ts|verify-export\.ts|catalog\.ts|source\.ts|d1-sqlite\.ts|import-pr\.ts|scene\.mjs|check-plugins\.mjs|render\.mjs|smoke(?:-devices|-discovery|-github|-server|-upstream)?\.mjs|strudel-url\.mjs)$/.test(file)
+    || /^scripts\/(aliases\.ts|mcp\.ts|release\.ts|check-live\.ts|verify-export\.ts|catalog\.ts|source\.ts|d1-sqlite\.ts|import-pr\.ts|scene\.mjs|check-plugins\.mjs|render\.mjs|smoke(?:-devices|-discovery|-github|-server|-upstream)?\.mjs|strudel-url\.mjs)$/.test(file)
     || /^functions\/[\w/.[\]-]+\.ts$/.test(file)
     || /^tests\/[\w-]+\.test\.ts$/.test(file)) selected.add(file)
 }

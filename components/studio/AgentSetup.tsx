@@ -4,6 +4,20 @@ import {Button, SegmentedControl} from '../ui'
 import {setupPrompt, type SetupMode} from '../../lib/productionPrompt'
 import AgentBrief from './AgentBrief'
 
+export function RemoteConnector() {
+  const [copied, setCopied] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
+  async function copyUrl() {
+    try { await navigator.clipboard.writeText(field.current.value); setCopied(true) }
+    catch { field.current?.select() }
+  }
+  return <div className="remoteConnector">
+    <input ref={field} value="https://128.computer/mcp" aria-label="Remote MCP URL" readOnly onFocus={e => e.target.select()}/>
+    <Button onPress={copyUrl}>{copied ? 'Copied' : 'Copy URL'}</Button>
+    <a href="/guide#remote-mcp" target="_blank" rel="noopener noreferrer">Setup</a>
+  </div>
+}
+
 export default function AgentSetup({folderAction, buttonClass}: {folderAction?: ReactNode, buttonClass?: string}) {
   const [choice, choose] = useState<SetupMode | null>(null)
   const [brief, setBrief] = useState('')
@@ -27,7 +41,8 @@ export default function AgentSetup({folderAction, buttonClass}: {folderAction?: 
     {mode === 'folder' && folderAction ? folderAction : <>
     <p>{mode === 'folder' ? 'Open the same music folder in 128 Computer and Codex or Claude Code. If you need help creating a folder, give your agent this setup prompt.'
       : mode === 'browser' ? 'Paste this into an agent that can use your Chrome tab. Give it access to 128 Computer when you’re ready.'
-      : 'Paste this into your chat app. Bring its code back here with New song → Paste code → Bring it in.'}</p>
+      : 'Add this connector to your chat app without signing in. Ask for a guest link to play your draft. Anyone with the link can read the song.'}</p>
+    {mode === 'chat' && <RemoteConnector/>}
     <AgentBrief newSong value={brief} onChange={v => { setBrief(v); notify('') }}/>
     <Button variant="primary" className={buttonClass} onPress={copy}>Copy setup prompt</Button>
     {notice && <p role="status">{notice}</p>}

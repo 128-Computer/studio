@@ -188,6 +188,10 @@ export function init() {
         }
       },
     })
+    // The guest review screen can request a meter while init awaits imports.
+    // Its controller belongs to the old context. Build the live graph lazily
+    // against the gesture context just installed by webaudioRepl.
+    webaudio.setSuperdoughAudioController(null)
     strudel.setTime(() => repl.scheduler.now())
     // Inject setcpm, hush and friends into the eval scope once.
     await repl.evaluate('silence', false)

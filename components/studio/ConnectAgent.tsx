@@ -3,6 +3,7 @@ import {useEffect, useRef, useState} from 'react'
 import {DialogTrigger, Dialog, Button as RACButton} from 'react-aria-components'
 import {toast} from 'sonner'
 import Icon from '../Icon'
+import {RemoteConnector} from './AgentSetup'
 import {productionPrompt} from '../../lib/productionPrompt'
 import HelpLink from '../docs/HelpLink'
 import {Popover, Button, Tooltip} from '../ui'
@@ -64,7 +65,7 @@ Keep everything in the song file and don't edit the app's code. Don't play audio
 
 ${docs}
 
-Write the whole song as one JavaScript file: comment metadata first (// @title, // @genre, // @bpm, // @key, // @bars, // @by <your name>, one // @section <bar> <Name> per section), then setcpm(<bpm>/4), then one paragraph per track with a // Name comment above a label like kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. If I supplied code, start from that version. If I gave no brief, ask what to change. Reply with the code in one block and I'll use New song → Paste code → Bring it in (or drop the .js file on 128 Computer).`
+Write the whole song as one JavaScript file: comment metadata first (// @title, // @genre, // @bpm, // @key, // @bars, // @by <your name>, one // @section <bar> <Name> per section), then setcpm(<bpm>/4), then one paragraph per track with a // Name comment above a label like kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. If I supplied code, start from that version. If I gave no brief, ask what to change. Use get_started and preview_song if you have the 128 Computer MCP connector and I approve sharing this draft by link. Otherwise reply with the code in one block and I'll use New song → Paste code → Bring it in (or drop the .js file on 128 Computer).`
 }
 
 export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, agent, onFolderCopy, placement = 'bottom end' as import('react-aria-components').PopoverProps['placement']}) {
@@ -90,7 +91,7 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
       : f.status === 'open' ? `Save a copy in ${f.name} for your agent to edit. The original stays here.`
         : 'Choose a dedicated music folder. You can then save a copy there for your agent to edit.'}] : []),
     {id: 'browser', label: 'Chrome', hint: 'Give this prompt to an agent with access to this tab.'},
-    {id: 'paste', label: 'Chat app', hint: 'Paste into chat, then bring the code back here.'},
+    {id: 'paste', label: 'Chat app', hint: 'Add this connector to your chat app for guest links. Copy prompt + code includes your song. Only share drafts others can read.'},
     ...(checkout ? [{id: 'checkout', label: 'This checkout', hint: 'Paste into the agent working in this checkout.'}] : []),
   ]
   const preferred = folderOk ? 'folder' : checkout ? 'checkout' : 'paste'
@@ -146,6 +147,7 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
         {!needsFile && <textarea className="connectRequest" aria-label="What should your AI make or change?" rows={2} value={brief}
           onChange={e => setBrief(e.target.value)} placeholder="Keep the drums. Give the piano more space."/>}
         <p>{current.hint}</p>
+        {current.id === 'paste' && <RemoteConnector/>}
         {inFolder && (f.status === 'open'
           ? !folderSong ? <Button variant="primary" isDisabled={copying} onPress={makeCopy}>Save and open folder copy</Button> : <details className="connectPath">
             <summary>{f.path.trim() || f.name}</summary>

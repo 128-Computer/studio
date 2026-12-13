@@ -163,7 +163,12 @@ export default async function Guide() {
       <p>For a browser or folder song, open <b>More → Version history</b>. Name a take before a big change, preview earlier versions from any bar and restore one or save a copy. 128 Computer groups rapid edits and keeps the last 30 automatic versions plus named checkpoints. They contain song code only and stay out of shared links and project ZIPs.</p>
       <h3 id="agent-browser">Chrome · Work in this tab</h3>
       <p>Give a browser agent access to your 128 Computer tab. Ask it to make a separate draft. Check <b>Your songs</b> for the result.</p>
-      <h3 id="agent-chat">Chat app · Trade code</h3>
+      <h3 id="remote-mcp">Connect Claude or another web chat</h3>
+      <p>In Claude, open <b>Customize → Connectors → Add → Custom → Web</b>. Name it <b>128 Computer</b>, enter <code>https://128.computer/mcp</code> and choose <b>No sign in</b>. Other MCP clients can use the same URL with Streamable HTTP.</p>
+      <p>Try “Use 128 Computer to make an eight-bar house track with a soft piano. Find a sound, check the draft and give me a preview link.” Open the link, review the code and press Play. Ask for a revised link to hear another take.</p>
+      <p>The connector sees the public library and what you send it. It cannot read your folder, GitHub, open song or recordings. The service processes draft code without saving it. Your chat may keep it. Anyone with the link can read the song. For long songs, ask for a JavaScript file and drop it into 128 Computer.</p>
+      <p>Building an integration? <a href="https://128.computer/api/v1">Get the tool list and argument schemas</a>. POST JSON to the same URL with <code>{'{"name":"search_sounds","arguments":{"query":"piano"}}'}</code>. No key required.</p>
+      <h3 id="agent-chat">Chat without a connector</h3>
       <p>Use this when your AI can only reply in chat. <a href="#bring">Paste its code into 128 Computer</a>. For the next pass, send back the current code and a bar number.</p>
       <Shot name="agent">Open the sparkle button and describe your change. With <b>Chat app</b> selected, <b>Copy prompt + code</b> includes your current draft. You decide where to paste it.</Shot>
 
@@ -210,7 +215,7 @@ export default async function Guide() {
 
       <h3>Check GitHub from your agent</h3>
       <p>In the 128 Computer tab, call <code>oneTwentyEight.githubStatus()</code>. A folder agent can read <code>capabilities.github</code> in <code>.128/studio.json</code>. A remembered login may need to reconnect. Always confirm where to save before committing.</p>
-      <p>The <a href="/128-skills.zip" download>skills download</a> includes a read-only Chrome extension and a local MCP tool. See <a href="/skills/README.md">setup instructions</a>. Neither tool publishes songs.</p>
+      <p>The <a href="/128-skills.zip" download>skills download</a> includes an optional read-only Chrome extension. See <a href="/skills/README.md">setup instructions</a>. The extension cannot publish songs.</p>
 
       <h2 id="contribute">Contribute</h2>
       <p>The plugins, sound packs and songs in 128 Computer are open source, and so is 128 Computer. Open a pull request on GitHub and a maintainer reviews it before it ships.</p>

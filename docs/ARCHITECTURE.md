@@ -41,6 +41,10 @@ Songs and approved plugins execute with the page’s authority. Parsing, suspici
 
 Songs from other people never run on the main origin. Shared links, `/gh/` and `/gist/` links and community picks open in the guest window (`play.128.computer`, or `127.0.0.1` when the main site is on `localhost`). It is the same app on a separate origin, so it can't read the GitHub sign-in, accounts, browser songs or a connected folder; GitHub and folders are switched off there, and the GitHub functions refuse its origin. `lib/guest.ts` decides where a song opens. To keep a guest song, copy its code and paste it into a new song in your own 128 Computer.
 
+## Remote music tools
+
+The anonymous MCP endpoint at `/mcp` and the JSON API at `/api/v1` share `functions/_music.ts`. Both are stateless. `scripts/mcp.ts` packages the verified public catalog into the release, with no user files or per-call network lookups. Only the guest player evaluates drafts after review. See `/guide#remote-mcp` for setup.
+
 ## Checks and releases
 
 1. `pnpm check` runs both TypeScript configurations, Node tests for editing and agent contracts, and catalog checks. The test suite uses an isolated temporary folder.
