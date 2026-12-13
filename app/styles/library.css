@@ -16,6 +16,7 @@
   .welcomeBar, .welcomeTitle { gap: 6px; }
   .welcomeActions { gap: 3px; }
   .welcomeActions .quiet svg { display: none; }
+  .welcomeHead .welcomeStickers { display: none; }
   .welcomeHead .welcomeBar .button { padding-inline: 6px; }
 }
 @container library-head (width < 660px) {
@@ -24,13 +25,14 @@
   .welcomeHead p { margin-top: 10px; }
   .welcomeActions :is(.welcomeNew, .primary) { margin-left: auto; }
   .welcomeActions .welcomeNew + .primary { margin-left: 0; }
+  .welcomeHead .welcomeStickers { display: none; }
 }
 .welcomeTools { display: flex; align-items: center; gap: 10px; }
 .welcomeTools .welcomeSearch { flex: 1; margin: 22px 0 18px; max-width: 280px; }
-.welcomeStickers { margin-left: auto; padding-right: 10px; display: flex; gap: 6px; }
+.welcomeStickers { display: flex; align-items: center; gap: 4px; margin-right: 6px; }
 .welcomeStickers:empty { display: none; }
 .welcomeStickers .placedSticker { position: relative; }
-.welcomeStickers .sticker { width: 52px; height: 52px; }
+.welcomeStickers .sticker { width: 40px; height: 40px; }
 .welcomeGrid { margin-bottom: 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 22px 18px; }
 .coverLarge {
   aspect-ratio: 4 / 5; border-radius: 10px; padding: 11px 12px 12px; display: flex; flex-direction: column;
@@ -102,9 +104,6 @@
   .folderPicker { flex: none; padding-inline: 4px; gap: 2px; }
   .folderPicker span { display: none; }
   .libraryView button { padding-inline: 8px; }
-}
-@container library-tools (width < 360px) {
-  .welcomeTools .welcomeStickers { display: none; }
 }
 
 .projectList { container: projects / inline-size; margin: -6px 0 26px; }

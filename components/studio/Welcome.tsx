@@ -111,6 +111,7 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
           <Button variant="quiet" className="tourStart" onPress={onTour}>Tour</Button>
         </div>
         <div className="welcomeActions">
+          <div className="welcomeStickers"/>
           <Button variant="quiet" href="/guide">Guide</Button>
           <Button variant="quiet" href="/about">About</Button>
           <Button variant="quiet" href={CONTRIBUTE_URL} target="_blank" rel="noopener noreferrer" tooltip="How to contribute, on GitHub"><Icon name="github" size={14}/>Contribute</Button>
@@ -137,7 +138,6 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
           {id: 'table', label: 'Table view', tooltip: 'Table view', hideLabel: true, icon: <Icon name="rows" size={17}/>},
         ]}/>
       {dir.supported && <div className="folderDestination" {...(dir.status === 'open' ? drag.target(dir.name, 'picker') : {})}><FolderPicker dir={dir} folderMenu={folderMenu}/></div>}
-      <div className="welcomeStickers"/>
     </div>
     {dir.status === 'open' && connected.page.total > 0 && collection(connected, 'folder', dir.name)}
     {personal.page.total > 0 && collection(personal, 'your songs', 'Your songs', true)}

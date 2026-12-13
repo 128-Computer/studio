@@ -21,17 +21,19 @@ function SoundRow({bank, sound, active, play, stop}: {
   return <li className={css.row}>
     <button className={css.play} aria-label={(playing ? 'Stop ' : 'Play ') + name}
       aria-pressed={playing} onClick={() => playing ? stop() : play(files[index])}>
-      <Icon name={playing ? 'stop' : 'play'} size={16}/>
+      <Icon name={playing ? 'stop' : 'play'} size={13}/>
     </button>
     <div className={css.instrument}>
       <strong>{short}</strong>
       <small>{role}{seconds != null && ' · ' + seconds + 's'}</small>
     </div>
-    {files.length > 1 && <select aria-label={name + (notes ? ' note' : ' variant')} value={index}
-      onChange={e => { if (playing) stop(); setIndex(Number(e.target.value)) }}>
-      {files.map((_, i) => <option key={i} value={i}>{notes?.[i] ?? 'Take ' + (i + 1)}</option>)}
-    </select>}
-    <code>{call}</code>
+    <div className={css.variant}>
+      {files.length > 1 && <select className={css.select} aria-label={name + (notes ? ' note' : ' variant')} value={index}
+        onChange={e => { if (playing) stop(); setIndex(Number(e.target.value)) }}>
+        {files.map((_, i) => <option key={i} value={i}>{notes?.[i] ?? 'Take ' + (i + 1)}</option>)}
+      </select>}
+    </div>
+    <code className={css.call}>{call}</code>
     <CopyCode key={call} name={name} code={bank.uses + '\n' + call}/>
   </li>
 }
@@ -89,21 +91,21 @@ export default function SoundList({banks, single = false}: {banks: Bank[], singl
   }).filter(g => g.matches.length)
   return <>
     <div className={css.tools}>
-      <SearchField label="Search sounds" value={query} onChange={value => { stop(); setQuery(value) }}/>
-      {!single && <select aria-label="Sound pack" value={pack} onChange={e => { stop(); setPack(e.target.value) }}>
+      <SearchField className={css.search} label="Search sounds" value={query} onChange={value => { stop(); setQuery(value) }}/>
+      {!single && <select className={css.select} aria-label="Sound pack" value={pack} onChange={e => { stop(); setPack(e.target.value) }}>
         <option value="">All packs</option>
         {banks.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
       </select>}
-      <select aria-label="Sound role" value={role} onChange={e => { stop(); setRole(e.target.value) }}>
+      <select className={css.select} aria-label="Sound role" value={role} onChange={e => { stop(); setRole(e.target.value) }}>
         <option value="">All roles</option>
         {roles.map(r => <option key={r} value={r}>{r}</option>)}
       </select>
-      {error && <p role="alert">{error}</p>}
+      {error && <p className={css.note} role="alert">{error}</p>}
     </div>
-    {!groups.length && <p role="status">No sounds match. <button onClick={() => { setPack(''); setQuery(''); setRole('') }}>Clear filters</button></p>}
-    {groups.map(({bank, matches}) => <section key={bank.id}>
-      <h2>{single ? 'Samples' : <a href={'/sounds/' + bank.id}>{bank.name} →</a>} <small>{matches.length}</small></h2>
-      <ul>{matches.map(s => <SoundRow key={s.name} bank={bank} sound={s} active={active} play={play} stop={stop}/>)}</ul>
+    {!groups.length && <p className={css.note} role="status">No sounds match. <button className={css.textButton} onClick={() => { setPack(''); setQuery(''); setRole('') }}>Clear filters</button></p>}
+    {groups.map(({bank, matches}) => <section key={bank.id} className={css.pack}>
+      <h2 className={css.packHead}>{single ? 'Samples' : <a href={'/sounds/' + bank.id}>{bank.name}<Icon name="chevronDown" size={13}/></a>}<small>{matches.length} {matches.length === 1 ? 'sound' : 'sounds'}</small></h2>
+      <ul className={css.list}>{matches.map(s => <SoundRow key={s.name} bank={bank} sound={s} active={active} play={play} stop={stop}/>)}</ul>
     </section>)}
   </>
 }

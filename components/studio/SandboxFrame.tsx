@@ -9,10 +9,13 @@ import GuestBanner from './GuestBanner'
 export default function SandboxFrame({src, onKeep, onLeave, onSidebar}: {src: string, onKeep: (song: {code: string, title: string}) => void, onLeave: () => void, onSidebar: () => void}) {
   const frame = useRef<HTMLIFrameElement>(null)
   const [song, setSong] = useState<{code: string, title: string} | null>(null)
+  const [loaded, setLoaded] = useState(false)
   const toggle = useRef(onSidebar)
   toggle.current = onSidebar
   useEffect(() => {
     setSong(null)
+    setLoaded(false)
+    const late = setTimeout(() => setLoaded(true), 30000)
     const listen = (e: MessageEvent<FrameMessage>) => {
       if (e.origin !== guestOrigin() || e.source !== frame.current?.contentWindow) return
       if (e.data?.type === '128:song' && typeof e.data.code === 'string') {
@@ -22,12 +25,15 @@ export default function SandboxFrame({src, onKeep, onLeave, onSidebar}: {src: st
       if (e.data?.type === '128:sidebar') toggle.current()
     }
     addEventListener('message', listen)
-    return () => removeEventListener('message', listen)
+    return () => { clearTimeout(late); removeEventListener('message', listen) }
   }, [src])
   return <div className="main sandboxMain">
     <GuestBanner onKeep={song?.code ? () => onKeep(song) : null} onLeave={onLeave}/>
-    <iframe ref={frame} key={src} src={src} aria-label="Shared song, in a sandbox" className="sandboxFrame"
-      allow="autoplay; clipboard-write; fullscreen"
-      sandbox="allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox allow-modals allow-forms"/>
+    <div className="sandboxStage">
+      <iframe ref={frame} key={src} src={src} aria-label="Shared song, in a sandbox" className="sandboxFrame" onLoad={() => setLoaded(true)}
+        allow="autoplay; clipboard-write; fullscreen"
+        sandbox="allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox allow-modals allow-forms"/>
+      {!loaded && !song && <div className="openingCover sandboxWait">Opening song…</div>}
+    </div>
   </div>
 }

@@ -23,10 +23,10 @@ const SEED = [
   {id: 's3', name: 'drummer', x: .71, y: .03, tilt: -6, size: 82},
 ]
 const SEED_NARROW = [{id: 'n1', name: 'drummer', x: .74, y: .78, tilt: -8, size: 64}]
-// Recognize untouched defaults from existing boards. Custom placements keep their coordinates.
+// Default stickers left near the top belong in the header slot; ones moved down the page keep their place.
 const defaults = [...SEED, ...SEED_NARROW]
 function isDefault(s: Placed) {
-  return !s.pin && defaults.some(d => d.id === s.id && d.x === s.x && d.y === s.y)
+  return !s.pin && defaults.some(d => d.id === s.id && (d.x === s.x && d.y === s.y || s.y < .12))
 }
 const narrow = () => matchMedia('(max-width: 760px)').matches
 const sizeOf = (s: {size?: number}) => narrow() ? 64 : s.size ?? 88

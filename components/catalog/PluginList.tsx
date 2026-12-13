@@ -24,7 +24,7 @@ export default function PluginList({plugins, folder}: {plugins: Plugin[], folder
     <div className={css.tools}>
       <SegmentedControl className="segmented" label="Plugin type" value={role} onChange={setRole}
         items={PLUGIN_ROLES}/>
-      <SearchField label="Search plugins" value={query} onChange={setQuery}/>
+      <SearchField className={css.search} label="Search plugins" value={query} onChange={setQuery}/>
     </div>
     {local.length > 0 && <section className={css.folder} aria-label="Folder plugins">
       <h3>{folder.name}</h3>
@@ -37,14 +37,14 @@ export default function PluginList({plugins, folder}: {plugins: Plugin[], folder
         </div>)}
       </div>
     </section>}
-    <div className={css.grid}>
+    <div className={css.grid + ' ' + css.cards}>
       {shown.map((p, i) => <a key={p.id} href={'/plugins/' + p.id}>
         {p.preview && <Img className={css.thumb} src={p.preview.src} srcSet={p.preview.srcSet} sizes={GRID_SIZES}
           width={p.preview.width} height={p.preview.height} style={{aspectRatio: '3 / 1'}} priority={i < 2}/>}
-        <h2>{p.name} <span aria-hidden="true">→</span></h2>
+        <h2>{p.name}</h2>
         <p>{p.description}</p>
       </a>)}
     </div>
-    {!local.length && !shown.length && <p role="status">No plugins match. <button onClick={() => setQuery('')}>Clear search</button></p>}
+    {!local.length && !shown.length && <p className={css.note} role="status">No plugins match. <button className={css.textButton} onClick={() => setQuery('')}>Clear search</button></p>}
   </>
 }

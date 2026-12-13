@@ -21,6 +21,6 @@ export default function CopyCode({code, name}: {code: string, name?: string}) {
     }
   }
   return <button className={css.copy} onClick={copy} aria-label={name ? 'Copy code for ' + name : undefined}>
-    {status ? <b aria-hidden="true">✓</b> : <Icon name="copy" size={16}/>}<span aria-live="polite">{status || 'Copy code'}</span>
+    {status ? <b aria-hidden="true">✓</b> : <Icon name="copy" size={13}/>}<span aria-live="polite">{status || 'Copy code'}</span>
   </button>
 }
