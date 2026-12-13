@@ -33,7 +33,7 @@ for (const line of git('ls-tree', '-r', '-z', revision).split('\0').filter(Boole
   tree.set(file, meta.split(' ')[0])
   if (/^(app|components|lib)\/[^.].*\.(tsx?|css)$/.test(file)
     || /^covers\/[\w-]+\/cover\.(json|jsx)$/.test(file)
-    || /^scripts\/(aliases\.ts|release\.ts|check-live\.ts|verify-export\.ts|catalog\.ts|source\.ts|d1-sqlite\.ts|import-pr\.ts|render\.mjs|smoke(?:-devices|-discovery|-server|-upstream)?\.mjs|strudel-url\.mjs)$/.test(file)
+    || /^scripts\/(aliases\.ts|release\.ts|check-live\.ts|verify-export\.ts|catalog\.ts|source\.ts|d1-sqlite\.ts|import-pr\.ts|check-plugins\.mjs|render\.mjs|smoke(?:-devices|-discovery|-server|-upstream)?\.mjs|strudel-url\.mjs)$/.test(file)
     || /^functions\/[\w/.[\]-]+\.ts$/.test(file)
     || /^tests\/[\w-]+\.test\.ts$/.test(file)) selected.add(file)
 }

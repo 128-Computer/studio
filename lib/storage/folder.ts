@@ -925,6 +925,26 @@ function syncPlugins() {
   for (const p of H.plugins.values()) if (plugins.pluginState(p.manifest.id) === 'pending') askPlugin(p)
 }
 
+// The files of plugins/<id>/ that the library accepts, for a pull request.
+export async function pluginFiles(id: string, accept: RegExp) {
+  need()
+  const root = await dir('plugins', false)
+  const top = root && await root.getDirectoryHandle(id).catch(() => null)
+  if (!top) throw new Error(`plugins/${id} is no longer in the folder`)
+  const out: {path: string, content: string | Blob}[] = []
+  const walk = async (h: FileSystemDirectoryHandle, base: string) => {
+    for await (const [name, e] of h.entries()) {
+      const path = base + name
+      if (e.kind === 'directory') { if (base === '' && name === 'art') await walk(e as FileSystemDirectoryHandle, 'art/'); continue }
+      if (!accept.test(path)) continue
+      const f = await (e as FileSystemFileHandle).getFile()
+      out.push({path, content: /\.(webp|png)$/.test(path) ? f : await f.text()})
+    }
+  }
+  await walk(top, '')
+  return out.sort((a, b) => a.path.localeCompare(b.path))
+}
+
 export function reviewFolderPlugin(id: string) {
   const p = H.plugins.get(id)
   if (!p || plugins.pluginState(id) === 'allowed') return

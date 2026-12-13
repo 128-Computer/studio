@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {mapPath, remapPatch} from '../scripts/import-pr.ts'
+import {addedPlugins, mapPath, remapPatch, withPlugins} from '../scripts/import-pr.ts'
 
 test('studio paths map one to one, but never .github or escapes', () => {
   assert.equal(mapPath('studio', 'components/studio/Studio.tsx'), 'components/studio/Studio.tsx')
@@ -31,4 +31,14 @@ test('library pull requests map songs, plugins and pack manifests back', () => {
   assert.equal(mapPath('library', 'README.md'), 'export/library/README.md')
   assert.equal(mapPath('library', 'songs/_draft.js'), null)
   assert.equal(mapPath('library', 'lib/engine.ts'), null)
+})
+
+test('a new library plugin is added to the catalog, once and in order', () => {
+  const diff = '--- /dev/null\n+++ b/plugins/wobble/plugin.json\n@@ -0,0 +1 @@\n+{}\n--- a/plugins/tape/index.js\n+++ b/plugins/tape/index.js\n'
+  assert.deepEqual(addedPlugins(diff), ['wobble'])
+  const catalog = '{\n  "songs": ["a"],\n  "plugins": ["lofi", "tape"]\n}\n'
+  const out = withPlugins(catalog, ['wobble'])!
+  assert.deepEqual(JSON.parse(out).plugins, ['lofi', 'tape', 'wobble'])
+  assert.match(out, /"songs": \["a"\]/)
+  assert.equal(withPlugins(out, ['wobble']), null)
 })

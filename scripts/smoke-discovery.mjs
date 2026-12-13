@@ -58,6 +58,15 @@ try {
     }
   })
   assert.deepEqual(checks, {missing: [], help: true, docs: true, plugins: true, preset: true, sounds: true, skills: true})
+  const demo = await page.evaluate(async () => {
+    const before = studio.song().code
+    const examples = JSON.parse(await studio.docs('plugins'))
+    const wet = await studio.pluginDemo('glacier', {render: true})
+    const dry = await studio.pluginDemo('glacier', {bypass: true, render: true})
+    return examples.every(p => p.demo?.code && studio.plugins().some(m => m.id === p.id && m.demo?.code === p.demo.code))
+      && await window.peak(wet.wav) > .001 && await window.peak(dry.wav) > .001 && before === studio.song().code
+  })
+  assert.ok(demo, 'plugin examples and isolated processed sample renders')
   await assert.rejects(page.evaluate(() => studio.preview('not_a_real_key')), /exact key/)
   await assert.rejects(page.evaluate(() => studio.preview('gm_piano', {note: 999})), /MIDI note/)
   // The exported edition must resolve without consulting a local recording session.

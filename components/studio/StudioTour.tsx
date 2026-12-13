@@ -15,13 +15,13 @@ const steps = [
   {at: '.soundsPanel[aria-label="Sounds"] .soundsPanelHead', sticker: 'headphones', title: 'Find a sound',
     body: 'Search by instrument. Press Play to preview a sound. The plus adds it as a new track.'},
   {at: '.pluginsPanel .soundsPanelHead', sticker: 'cassette', title: 'Shape it with plugins',
-    body: 'Try Tape for warmth or Big Room for space. Add effects to the selected track in the order you want to hear them.'},
+    body: 'Try a demo to hear what a plugin does. Add effects to the selected track in the order you want to hear them.'},
   {at: '.connectButton', sticker: 'computer', title: 'Best with your AI',
     body: 'Your agent can write the parts, try sounds and revise the mix together. Give it a reference and one change to make. You decide what stays.'},
 ]
-type Props = {song: boolean, hasTracks: boolean, step: number, setStep: (s: number) => void, start: () => void}
+type Props = {onLesson: () => void, song: boolean, hasTracks: boolean, step: number, setStep: (s: number) => void, start: () => void}
 
-export default function StudioTour({song, hasTracks, step, setStep, start}: Props) {
+export default function StudioTour({onLesson, song, hasTracks, step, setStep, start}: Props) {
   const item = steps[step - 1]
   const home = song ? '.connectButton' : '.tourStart'
   const anchor = item?.at ?? home
@@ -32,6 +32,7 @@ export default function StudioTour({song, hasTracks, step, setStep, start}: Prop
       <h2>Start with a sound you love</h2>
       <p>Give your AI a reference track and tell it what you like. It can write the music while you listen and edit here.</p>
       <Button className={styles.cta} variant="primary" onPress={() => setStep(6)}>Set up my agent</Button>
+      <Button className={styles.cta} onPress={onLesson}>Try a guided song</Button>
       <footer>
         <Button variant="quiet" onPress={close}>Skip</Button>
         <Button variant="quiet" href="/guide" target="_blank" rel="noopener">Guide</Button>

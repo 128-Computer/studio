@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'server-only'
 import {sampleMap, publicSamples} from '../server/packFiles'
+import {pluginDemo} from './pluginDemo'
 import {pluginDocumentation, validatePlugin} from './manifest'
 import {readPluginManual} from '../server/pluginManual'
 import catalog from '../../catalog.json'
@@ -118,7 +119,7 @@ export async function pluginManifests() {
       await stat(path.join(PLUGIN_DIR, id, 'index.js'))
       const published = catalog.plugins.includes(id)
       const manual = published ? (await readPluginManual(m))?.manual : undefined
-      out.push({...m, id, manual, ...pluginDocumentation(m, published),
+      out.push({...m, id, manual, demo: published ? pluginDemo(m) : undefined, ...pluginDocumentation(m, published),
         uses: `// @uses ${id}@${m.version ?? '1'}`})
     } catch (error) { if (!dev) throw error; console.warn(error) }
   }

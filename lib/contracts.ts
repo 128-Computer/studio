@@ -45,5 +45,6 @@ export type RenderOptions = {
   capture?: 'post' | 'pre'
   onChunk?: (data: Float32Array) => void, onProgress?: (done: number, total: number) => void
 }
+type InstrumentVoice = {node: AudioNode, end?: number, cleanup?: () => void, stop?: (at: number) => void}
 export type Instrument = (ctx: BaseAudioContext, time: number, voice: Voice & {midi: number, freq: number}) =>
-  {node: AudioNode, end?: number, cleanup?: () => void, stop?: (at: number) => void}
+  InstrumentVoice | Promise<InstrumentVoice>

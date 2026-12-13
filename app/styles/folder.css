@@ -101,6 +101,7 @@
 .pluginThumb { pointer-events: none; border-radius: 4px; overflow: hidden; }
 .pluginRowText { display: flex; flex-direction: column; gap: 3px; }
 .pluginRowText b { font-weight: 600; }
+.pluginRowText .pluginTry { float: right; color: var(--accent-text); }
 .pluginRowText span { font-size: 11.5px; color: var(--label-2); line-height: 1.35; }
 .pluginRowText small { font-size: 11px; color: var(--accent-text); }
 .pluginAdd { align-self: flex-start; }
@@ -119,3 +120,4 @@
 .songProgress:hover i::after, .songProgress.dragging i::after, .songProgress:focus-visible i::after { scale: 1; }
 .bpmField:not(:focus) { cursor: ns-resize; caret-color: transparent; }
 html.bpmDragging, html.bpmDragging * { cursor: ns-resize !important; user-select: none; }
+.pluginRowText .pluginSubmit { align-self: flex-start; margin-top: 4px; color: var(--accent-text); }

@@ -55,7 +55,7 @@ export function derived(webaudio, key, source, make) {
 export const yieldToMain = () => new Promise(r => setTimeout(r, 0))
 
 export function bufferSound(webaudio, name, {key, source, make}) {
-  window.sound(name, (ctx, t, v) => {
+  window.sound(name, async (ctx, t, v) => {
     const job = derived(webaudio, key(v), source(v), make)
     const out = new GainNode(ctx, {gain: 0})
     const end = t + (v.duration ?? .5) + (v.release ?? .1)
@@ -74,8 +74,13 @@ export function bufferSound(webaudio, name, {key, source, make}) {
       src.start(at, ((v.begin ?? 0) * buffer.duration + (at - t) * (v.speed ?? 1)) % buffer.duration)
       src.stop(end)
     }
+    // The offline clock can finish before a stretched sample is ready.
     if (job.buffer) start(job.buffer)
-    else job.done.then(start)
+    else if (ctx instanceof OfflineAudioContext) {
+      const buffer = await job.done
+      if (!buffer) throw Error('Could not prepare ' + name)
+      start(buffer)
+    } else job.done.then(start)
     return {node: out, end, stop: at => { try { src?.stop(at) } catch {} }}
   })
 }

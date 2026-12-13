@@ -3,7 +3,8 @@
 import {useEffect, useMemo, useState} from 'react'
 import Icon from '../Icon'
 import HelpLink from '../docs/HelpLink'
-import {IconButton, Button, SearchField, Img, SegmentedControl} from '../ui'
+import {IconButton, Button, SearchField, Img, SegmentedControl, contextMenu} from '../ui'
+import PluginSubmitSheet from '../github/PluginSubmitSheet'
 import PluginReview from './PluginReview'
 import PluginHelp from './PluginHelp'
 import PluginFace from './Face'
@@ -31,8 +32,9 @@ function Thumb({m, priority}) {
   </div>
 }
 
-export default function PluginsPanel({onClose, code = '', selected, onAdd}) {
+export default function PluginsPanel({onDemo, onClose, code = '', selected, onAdd}) {
   const [list, setList] = useState([])
+  const [submitting, setSubmitting] = useState(null)
   const folder = useFolder()
   // Only use validated metadata here. Folder JSON cannot supply a native
   // effect, a remote thumbnail or a face that runs while browsing.
@@ -64,13 +66,17 @@ export default function PluginsPanel({onClose, code = '', selected, onAdd}) {
     const fn = !locked && choices[0]
     const used = usedOn(p)
     return <div key={p.id} className="pluginRow" draggable={!!fn}
-      onDragStart={e => fn && drag(e, p, fn)} onDragEnd={undrag}>
+      onDragStart={e => fn && drag(e, p, fn)} onDragEnd={undrag}
+      {...(fromDisk ? contextMenu(() => [{label: 'Submit to the library…', onAction: () => setSubmitting(p)}], {label: p.name}) : {})}>
       {!fromDisk && <Thumb m={p} priority={i < 3}/>}
       <div className="pluginRowText">
-        <b>{p.name} <PluginHelp plugin={p}/></b>
+        <b>{p.name} <PluginHelp plugin={p}/>
+          {!fromDisk && p.demo && <Button small variant="quiet" className="pluginTry" onPress={() => onDemo(p.id)}>Try demo</Button>}
+        </b>
         <small>{[...new Set(choices.map(f => isInstrument(p, f) ? 'Instrument' : 'Effect'))].join(' · ')}</small>
         {p.description && <span>{p.description}</span>}
         {fromDisk && <code>{fn ? pluginCall(p, fn) : `// @uses ${p.id}`}</code>}
+        {fromDisk && <Button small variant="quiet" className="pluginSubmit" onPress={() => setSubmitting(p)}>Submit to the library…</Button>}
         {used.length > 0 && <small>On {used.join(', ')}</small>}
       </div>
       {locked && <PluginReview plugin={p} onReview={reviewFolderPlugin}/>}
@@ -111,6 +117,7 @@ export default function PluginsPanel({onClose, code = '', selected, onAdd}) {
         })}
       </section>}
     </div>
+    {submitting && <PluginSubmitSheet plugin={submitting} onClose={() => setSubmitting(null)}/>}
   </aside>
 }
 

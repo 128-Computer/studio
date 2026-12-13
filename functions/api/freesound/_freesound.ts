@@ -160,7 +160,10 @@ async function upstream(fetcher: Fetch, url: string, key: string) {
 
 export async function handle(request: Request, env: Env, fetcher: Fetch = fetch): Promise<Response> {
   if (request.method !== 'GET') return json({error: 'method'}, 405, {allow: 'GET'})
-  if (!originAllowed(request, env)) return json({error: 'origin'}, 403)
+  if (!originAllowed(request, env)) return json({
+    error: 'origin',
+    message: 'Freesound requires a studio page. Use await window.studio.freesound(query) in the studio. For the public studio catalog, fetch /sounds.json.',
+  }, 403)
   const key = env.FREESOUND_API_KEY?.trim()
   if (!key) return json({error: 'not configured'}, 503)
   const url = new URL(request.url)

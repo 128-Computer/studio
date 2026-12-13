@@ -84,7 +84,7 @@ const filePrompt = (file, origin) => `Write a song for 128.computer, a studio fo
 
 First read ${origin}/llms.txt and the song format it links to, and look at one or two songs in the same folder. Then write the song into that file: comment metadata (// @title, // @genre, // @bpm, // @key, // @bars, // @section <bar> <Name>), setcpm(<bpm>/4), then one labelled track per instrument with a // Name comment above it. Build it up in steps and save after each one so I can listen along.`
 
-export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, onProject, onTour = null}) {
+export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, onProject, onLesson, onTour = null}) {
   const [copied, setCopied] = useState(false)
   const [brief, setBrief] = useState('')
   const changeBrief = (value: string) => { setBrief(value); setCopied(false) }
@@ -106,7 +106,7 @@ export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, 
           <Button onPress={onStarter}>Start with a beat</Button>
           <Button variant="quiet" onPress={onShowCode}>Write it myself</Button>
         </div>
-        {onTour && <p className="emptySongTour">New here? <button type="button" onClick={onTour}>Take the tour</button> with a demo song.</p>}
+        {onTour && <p className="emptySongTour"><button type="button" onClick={onLesson}>Try a guided song</button> or <button type="button" onClick={onTour}>Take the tour</button></p>}
       </div>
       <div className="emptySongAgent">
         <div><b>The prompt</b><span>Works with Claude Code, Codex or any agent that can edit files.</span></div>
@@ -129,7 +129,7 @@ export function EmptySong({slug, onDisk, folder, onCode, onStarter, onShowCode, 
         <Button onPress={onStarter}>Start with a beat</Button>
         <Button variant="quiet" onPress={onShowCode}>Write it myself</Button>
       </div>
-      {onTour && <p className="emptySongTour">New here? <button type="button" onClick={onTour}>Take the tour</button> with a demo song.</p>}
+      {onTour && <p className="emptySongTour"><button type="button" onClick={onLesson}>Try a guided song</button> or <button type="button" onClick={onTour}>Take the tour</button></p>}
     </div>
     <div className="emptySongAgent">
       <div><b>Writing with an agent?</b><span>Give it this, then paste what it writes back. Or point it at <a href="/llms.txt" target="_blank">/llms.txt</a>, and see <a href="/guide#agents">the guide for agents</a>.</span></div>

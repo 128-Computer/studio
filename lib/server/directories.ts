@@ -6,11 +6,11 @@ import catalog from '../../catalog.json'
 import {packManifests, pluginManifests, sampleMap} from '../extensions/soundIndex'
 import {sampleFiles} from './packFiles'
 import {pluginPreview} from './pluginPreview'
-import type {PluginManifest} from '../contracts'
+import type {PluginManifest, PluginExample} from '../contracts'
 
 // Keep local and folder extensions out of these public permalinks, even in dev.
 export const publishedPlugins = cache(async () => {
-  const plugins: (PluginManifest & {uses: string, docsUrl?: string, manual?: string})[] = await pluginManifests()
+  const plugins: (PluginManifest & {demo?: PluginExample, uses: string, docsUrl?: string, manual?: string})[] = await pluginManifests()
   return Promise.all(plugins.filter(p => catalog.plugins.includes(p.id)).map(async p => ({...p, preview: await pluginPreview(p.id)})))
 })
 export const publishedPacks = cache(() => packManifests({includePrivate: false}))

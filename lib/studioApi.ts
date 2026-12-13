@@ -13,6 +13,7 @@ import {availablePlugins, makeDiscovery} from './studioDiscovery'
 import {getSoundIndex} from './extensions/sounds'
 import catalog from '../catalog.json'
 import {pluginDocumentation, pluginMethods} from './extensions/manifest'
+import {pluginDemo, type DemoOptions} from './extensions/pluginDemo'
 import {pluginCall} from './extensions/pluginEdits'
 import type {Song} from './contracts'
 import {NATIVE_EFFECTS} from './extensions/nativeEffects'
@@ -82,6 +83,8 @@ Songs are Strudel code. Read the contract first: await studio.docs() (or ${typeo
                                   duration and preview (the HQ MP3 on cdn.freesound.org). Nothing plays.
   await studio.addFreesound(id) → adds a credit comment and samples({fs_<name>: '<preview>'}) to the song's
                                   setup and returns {name, call, credit}. Then play it with s("fs_<name>").
+  await studio.pluginDemo(id, {params, bypass, render}?) → {title, hint, fn, effect, code} for a bundled plugin.
+                                  render:true adds a silent offline WAV Blob as wav. No song edits.
   studio.plugins()              → calls, instrument and effect method names, parameter help, tags, docsUrl and examples
   await studio.docs('plugin:sixty') → one plugin's manifest, examples and any bundled Markdown manual
   await studio.docs(topic?)     → the guide as text: 'all' (default), 'sounds', 'plugins', 'covers'
@@ -311,12 +314,18 @@ function makeStudio(get: () => StudioBridge) {
       return rows.filter(r => !q || `${r.name} ${r.bank ?? ''} ${r.role ?? ''} ${r.source ?? ''}`.toLowerCase().includes(q)).slice(0, 200)
         .map(r => ({call: r.call ?? `s("${r.name}")`, name: r.name, bank: r.bank, role: r.role, source: r.source, credit: r.credit, license: r.license, url: r.url}))
     },
+    pluginDemo: async (id: string, options: DemoOptions & {render?: boolean} = {}) => {
+      const m = availablePlugins().find(p => !p.folder && p.id === id && catalog.plugins.includes(id))
+      const demo = m && pluginDemo(m, options)
+      if (!demo) throw Error('No bundled demo for ' + id)
+      return options.render ? {...demo, wav: await renderWav(demo.code, {tail: .5})} : demo
+    },
     plugins: () => availablePlugins().map(m => {
       return {id: m.id, name: m.name, description: m.description, tags: m.tags, docs: m.docs,
         ...pluginDocumentation(m, catalog.plugins.includes(m.id)), homepage: m.homepage,
         instruments: pluginMethods(m, 'instrument'), effects: pluginMethods(m, 'effect'),
         calls: (m.provides?.functions ?? []).map(f => pluginCall(m, f)), sounds: m.provides?.sounds ?? [],
-        params: m.params}
+        demo: !m.folder && catalog.plugins.includes(m.id) ? pluginDemo(m) : undefined, params: m.params}
     }),
     docs: async (topic = 'all') => {
       if (topic === 'strudel' || topic.startsWith('strudel:')) {

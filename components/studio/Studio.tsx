@@ -25,6 +25,7 @@ import MixView from '../mixer/MixView'
 import {addSoundTrack, swapTrackSound} from '../../lib/song/soundEdits'
 import {addFreesound} from '../../lib/song/freesoundEdits'
 import {bundledPlugins} from '../../lib/extensions/pluginCatalog'
+import {appendDemo} from '../../lib/extensions/pluginDemo'
 import {addPluginToTrack, instrumentTrack, isInstrument} from '../../lib/extensions/pluginEdits'
 import {installAudioDrop} from '../../lib/storage/userSamples'
 import {useSettings} from '../../lib/storage/settings'
@@ -67,6 +68,7 @@ const SoundsSheet = dynamic(() => import('./SoundsSheet'))
 const ShortcutsSheet = dynamic(() => import('./ShortcutsSheet'))
 const SoundsPanel = dynamic(() => import('../sounds/SoundsPanel'))
 const Settings = dynamic(() => import('./Settings'))
+const DemoSheet = dynamic(() => import('../plugins/DemoSheet'))
 const PluginsPanel = dynamic(() => import('../plugins/PluginsPanel'))
 
 const draftKey = slug => '128.draft.' + slug
@@ -124,6 +126,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   const [eng, setEng] = useState(engine.getState())
   const [status, setStatus] = useState('')
   const [tour, setTour] = useState(-1)
+  const [demoId, setDemoId] = useState('')
   // Only preview panels and tracks. Never rewrite the user's layout for a tour.
   const exploring = tour >= 1 && tour <= 5
   const view = exploring ? 'visual' : preferredView
@@ -248,8 +251,11 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     syncSidebar()
     phone.addEventListener('change', syncSidebar)
     setBooted(true)
-    const preview = new URLSearchParams(location.search).get('tour') === '1'
-    if (!location.hash && window.top === window && (preview || !read('128.tourSeen', false))) {
+    const params = new URLSearchParams(location.search)
+    const preview = params.get('tour') === '1'
+    const demo = params.get('lesson') === '1' ? 'lesson' : params.get('demo')
+    if (window.top === window && !location.hash && demo && (demo === 'lesson' || bundledPlugins().some(p => p.id === demo))) setDemoId(demo)
+    else if (!location.hash && window.top === window && (preview || !read('128.tourSeen', false))) {
       setTour(0)
       write('128.tourSeen', true)
     }
@@ -853,6 +859,34 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
   const current = songs.find(s => s.slug === slug)
   const original = meta.remix && meta.remix !== slug ? songs.find(s => s.slug === meta.remix) : null
   const notesLabel = current?.hasLinerNotes ? 'Liner notes' : current && canSave ? 'Add liner notes' : null
+  const tryDemo = (id: string) => {
+    if (cued) stopCue()
+    else if (eng.playing || eng.starting) engine.pause()
+    setTour(-1)
+    setDemoId(id)
+  }
+  const closeDemo = () => {
+    setDemoId('')
+    const url = new URL(location.href)
+    url.searchParams.delete('demo')
+    url.searchParams.delete('lesson')
+    if (url.href !== location.href)
+      history.replaceState(history.state, '', url)
+  }
+  const addDemo = demoId !== 'lesson' && !!slug && (slug !== 'demo' || !!tracks.length)
+  const keepDemo = async (text: string) => {
+    if (addDemo) {
+      const part = appendDemo(codeRef.current, text)
+      if (!await applyCode(part.code, {done: 'Added demo track', undo: true})) return
+      setSelected(part.id)
+    } else {
+      const id = createLocal(text)
+      closeDemo()
+      await open(id, {text})
+      return
+    }
+    closeDemo()
+  }
   const closeSheet = useCallback(() => setSheet(null), [])
   const showTerminal = useCallback(on => { setTerminal(on); if (on) setTermFocus(n => n + 1) }, [])
   const {share, exportAs} = useExport(code, slug, meta, !!current, tracks.length, disk)
@@ -964,7 +998,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
         {error && <div className="banner error"><pre>{String(error.message ?? error)}</pre><span className="grow"/>{edited && <Button variant="quiet" onPress={revert}>Revert</Button>}</div>}
         {diskChanged && <div className="banner"><span>This song changed on disk while you had unsaved edits.</span><span className="grow"/><Button variant="quiet" onPress={() => resolveDisk(true)}>Keep mine</Button><Button onPress={() => resolveDisk(false)}>Load disk version</Button></div>}
         {!code && !error ? <div className="loading"><div><div className="spinner"/>Loading {current?.title ?? 'song'}…</div></div>
-          : tracks.length === 0 && !error && (view === 'visual' || view === 'mix') ? <EmptySong key={slug} onTour={() => setTour(0)} onProject={importProject} slug={slug} onDisk={(canSave && !isLocal(slug)) || folder.isFolderId(slug)} folder={folder.isFolderId(slug) ? folderState : null} onCode={t => bring(t)} onStarter={() => { const next = code.trimEnd() + '\n\n' + STARTER; setCode(next); run(next) }} onShowCode={() => setView('code')}/>
+          : tracks.length === 0 && !error && (view === 'visual' || view === 'mix') ? <EmptySong key={slug} onLesson={() => tryDemo('lesson')} onTour={() => setTour(0)} onProject={importProject} slug={slug} onDisk={(canSave && !isLocal(slug)) || folder.isFolderId(slug)} folder={folder.isFolderId(slug) ? folderState : null} onCode={t => bring(t)} onStarter={() => { const next = code.trimEnd() + '\n\n' + STARTER; setCode(next); run(next) }} onShowCode={() => setView('code')}/>
           // Before booting, every view is rendered and CSS shows the saved one.
           : (booted ? [view] : ['visual', 'mix', 'code']).map(v => <div key={v} className="viewPane" data-pane={v}>{v === 'visual' ? <VisualView tourTrack={tour === 2 ? tourTrack?.id : null} meta={meta} analysis={analysis} automation={automation} setAutomation={setAutomation} tracks={tracks} eng={eng} evaluated={evaluated} selected={tourTrack?.id ?? selected} onSelect={setSelected}
               code={code} setCode={setCode} live={live} onRun={() => run()} onLive={onLive} slug={slug} edit={edit} cursor={cursor} actions={actions}/>
@@ -1000,7 +1034,7 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
     <PluginWindows song={slug}/>
     </PluginRackProvider>}
     {dock === 'sounds' && <SoundsPanel actions={actions} onClose={() => toggleSounds(false)} onManage={() => setSheet('sounds')}/>}
-    {dock === 'plugins' && <PluginsPanel onClose={() => toggleDock('plugins', false)} code={code} selected={tourTrack?.id ?? selected} onAdd={actions.addPlugin}/>}
+    {dock === 'plugins' && <PluginsPanel onDemo={tryDemo} onClose={() => toggleDock('plugins', false)} code={code} selected={tourTrack?.id ?? selected} onAdd={actions.addPlugin}/>}
     {noteSong && <LinerNotes key={noteSong.slug} song={noteSong} playing={eng.playing && noteSong.slug === (slug || cued)} canEdit={canSave} onClose={closeNotes}
       onSaved={() => setSongs(list => list.map(s => s.slug === noteSong.slug ? {...s, hasLinerNotes: true} : s))}
       onBar={bar => {
@@ -1010,7 +1044,8 @@ export default function Studio({songs: initialSongs, initialSlug, initialCode, i
         else if (posReady.current === slug) engine.seek(bar - 1)
         else notesSeek.current = {id: loadId.current, bar}
       }}/>}
-    {tour >= 0 && !sheet && !shared && !noteSong && <StudioTour song={!!slug} hasTracks={!!tracks.length} step={tour} setStep={setTour}
+    {demoId && <DemoSheet id={demoId} add={addDemo} onClose={closeDemo} onKeep={keepDemo}/>}
+    {tour >= 0 && !sheet && !shared && !noteSong && <StudioTour onLesson={() => tryDemo('lesson')} song={!!slug} hasTracks={!!tracks.length} step={tour} setStep={setTour}
       start={() => {
         if (!tracks.length) {
           const demo = songs.find(s => s.slug === 'iron-bend') ?? songs[0]

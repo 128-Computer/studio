@@ -7,6 +7,7 @@
 //   node scripts/import-pr.ts close <monorepo PR>  close the public PR after a merge
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
+import {readFileSync, writeFileSync} from 'node:fs'
 
 export const sources = {studio: '128-Computer/studio', skills: '128-Computer/skills', library: '128-Computer/library'} as const
 type Source = keyof typeof sources
@@ -49,6 +50,19 @@ export function remapPatch(source: Source, patch: string): {patch: string, refus
   return {patch: out, refused: [...new Set(refused)]}
 }
 
+// A plugin added in a library pull request is listed when the import merges.
+export function addedPlugins(patch: string): string[] {
+  const ids = [...patch.matchAll(/^\+\+\+ b\/plugins\/([a-z0-9][a-z0-9-]*)\/plugin\.json$/gm)].map(m => m[1])
+  return [...new Set(ids)]
+}
+export function withPlugins(catalog: string, ids: string[]): string | null {
+  const c = JSON.parse(catalog)
+  const fresh = ids.filter(id => !c.plugins.includes(id))
+  if (!fresh.length) return null
+  c.plugins = [...c.plugins, ...fresh].sort()
+  return catalog.replace(/"plugins":\s*\[[^\]]*\]/, '"plugins": ' + JSON.stringify(c.plugins).replaceAll(',', ', '))
+}
+
 async function api(path: string, init: RequestInit & {accept?: string} = {}) {
   const token = process.env.EXPORT_TOKEN
   assert.ok(token, 'EXPORT_TOKEN is not set')
@@ -88,6 +102,8 @@ async function importOne(source: Source, n: number) {
     await comment(repo, n, 'Thanks! This doesn’t apply cleanly to the latest code. Rebasing on `main` usually fixes it; a maintainer will also take a look.')
     return console.log(`${repo}#${n}: does not apply`)
   }
+  const listed = withPlugins(readFileSync('catalog.json', 'utf8'), addedPlugins(patch))
+  if (listed) { writeFileSync('catalog.json', listed); git('add', 'catalog.json') }
   const login = pr.user.login as string
   const author = `${login} <${pr.user.id}+${login}@users.noreply.github.com>`
   const title = String(pr.title).slice(0, 200)

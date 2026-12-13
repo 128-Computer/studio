@@ -95,9 +95,10 @@ export function readChecks(body: unknown): CheckState {
   return {state, runs}
 }
 
-export async function checkStatus(sha: string) {
+type Repo = {owner: string, repo: string}
+export async function checkStatus(sha: string, target: Repo = COMMUNITY) {
   if (!isSha(sha)) throw new Error('Bad commit.')
-  return readChecks((await request(`/repos/${COMMUNITY.owner}/${COMMUNITY.repo}/commits/${sha}/check-runs?per_page=20`)).json)
+  return readChecks((await request(`/repos/${target.owner}/${target.repo}/commits/${sha}/check-runs?per_page=20`)).json)
 }
 
 const notInstalled = (fork: {owner: string, repo: string}) => Object.assign(
@@ -105,10 +106,12 @@ const notInstalled = (fork: {owner: string, repo: string}) => Object.assign(
 
 export type Submitted = {pr: {number: number, url: string}, sha: string, fork: {owner: string, repo: string}, branch: string, studioLink: string}
 
-export async function submitToCommunity({login, title, by, slug, files, samples = 0}: {login: string, title: string, by: string, slug: string, files: RepoFile[], samples?: number},
+// Fork the target to the person's account (or reuse their fork), commit the
+// files on a new branch, and open a pull request back to the target.
+export async function forkAndOpen({target, login, branch, files, title, body, studioPath}: {target: Repo, login: string, branch: string, files: RepoFile[], title: string, body: (studioLink: string) => string, studioPath: string},
   {sleep = (ms: number) => new Promise(r => setTimeout(r, ms)), tries = 6} = {}): Promise<Submitted> {
   if (!OWNER.test(login)) throw new Error('Sign in with GitHub first.')
-  const fork = readFork((await request(`/repos/${COMMUNITY.owner}/${COMMUNITY.repo}/forks`, {method: 'POST', body: {default_branch_only: true}})).json, login)
+  const fork = readFork((await request(`/repos/${target.owner}/${target.repo}/forks`, {method: 'POST', body: {default_branch_only: true}})).json, login)
   const ref = `/repos/${enc(fork.owner)}/${enc(fork.repo)}/git/ref/heads/${BASE}`
   // A new fork takes a few seconds to appear; one the app can't see never does.
   let ready = null
@@ -120,7 +123,7 @@ export async function submitToCommunity({login, title, by, slug, files, samples 
   if (!ready) throw notInstalled(fork)
   await request(`/repos/${enc(fork.owner)}/${enc(fork.repo)}/merge-upstream`, {method: 'POST', body: {branch: BASE}, allow: [403, 404, 409, 422]})
   const head = readRef((await request(ref)).json)
-  const branch = `song/${slug}-${Math.random().toString(36).slice(2, 6)}`
+  branch = `${branch}-${Math.random().toString(36).slice(2, 6)}`
   const made = await request(`/repos/${enc(fork.owner)}/${enc(fork.repo)}/git/refs`, {method: 'POST', body: {ref: 'refs/heads/' + branch, sha: head}, allow: [403, 404]})
   if (made.status !== 201 && made.status !== 200) throw notInstalled(fork)
   let saved
@@ -130,8 +133,12 @@ export async function submitToCommunity({login, title, by, slug, files, samples 
     if (e?.code === 'not-installed') throw notInstalled(fork)
     throw e
   }
-  const studioLink = githubLink(fork.owner, fork.repo, branch, `songs/${slug}/song.js`)
-  const pr = await openPullRequest({owner: COMMUNITY.owner, repo: COMMUNITY.repo, title: `Add ${title}`, head: `${fork.owner}:${branch}`, base: BASE,
-    body: prBody({title, by, studioLink, samples})})
+  const studioLink = githubLink(fork.owner, fork.repo, branch, studioPath)
+  const pr = await openPullRequest({owner: target.owner, repo: target.repo, title: `Add ${title}`, head: `${fork.owner}:${branch}`, base: BASE, body: body(studioLink)})
   return {pr, sha: saved.sha, fork, branch, studioLink}
+}
+
+export function submitToCommunity({login, title, by, slug, files, samples = 0}: {login: string, title: string, by: string, slug: string, files: RepoFile[], samples?: number}, opts?: {sleep?: (ms: number) => Promise<unknown>, tries?: number}) {
+  return forkAndOpen({target: COMMUNITY, login, branch: `song/${slug}`, files, title, studioPath: `songs/${slug}/song.js`,
+    body: studioLink => prBody({title, by, studioLink, samples})}, opts)
 }

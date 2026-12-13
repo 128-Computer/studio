@@ -38,6 +38,10 @@ People who sign in with GitHub can also save songs to their own repositories fro
 
 Run \`await studio.ready()\` before \`studio.methods("filter")\`, \`studio.describe("lpf")\` and \`studio.instruments("electric guitar")\`. Folder agents can append \`capabilities\` to the command log to discover the same searches.
 
+For Freesound, open [the studio](${SITE_URL}/s/demo) and call \`await window.studio.freesound("vinyl crackle", {pageSize: 5})\` in the page. Read \`results\` without opening a panel, playing audio or changing a song. The Freesound proxy requires a studio page. HTTP-only agents can search the [public studio catalog](${SITE_URL}/sounds.json) locally.
+
+Try the [guided song](${SITE_URL}/s/demo?lesson=1) or inspect each bundled plugin’s two-bar demo in [plugins.json](${SITE_URL}/plugins.json). In the studio, \`await studio.pluginDemo('bigroom', {render: true})\` returns code and a WAV Blob without playing or editing.
+
 ## Docs
 
 - [Strudel reference](${SITE_URL}/strudel-reference.json) with installed versions, parameters, aliases, examples and live routing

@@ -31,6 +31,7 @@ export default async function PluginPage({params}: Props) {
     {p.preview && <Img className={css.face} src={p.preview.src} srcSet={p.preview.srcSet} sizes="(max-width: 784px) calc(100vw - 32px), 720px"
       width={p.preview.width} height={p.preview.height} alt={p.name + ' control panel'} priority/>}
     <p>{p.description}</p>
+    {p.demo && <a className="button" href={'/s/demo?demo=' + p.id}>Try demo</a>}
     {(p.docs || p.homepage) && <div className={css.actions}>
       {p.docs && <a href={p.manual ? '#manual' : p.docsUrl}>Manual →</a>}
       {p.homepage && p.homepage !== p.docsUrl && <a href={p.homepage}>Homepage →</a>}

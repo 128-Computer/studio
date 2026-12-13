@@ -1,10 +1,18 @@
 'use client'
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {useEffect, useState} from 'react'
+import dynamic from 'next/dynamic'
+
+const DemoPlayer = dynamic(() => import('../../components/plugins/DemoPlayer'))
 
 export default function RenderTarget() {
+  const [demo, setDemo] = useState('')
   const [status, setStatus] = useState('Loading…')
   useEffect(() => {
+    if (window.frameElement && location.hash.startsWith('#demo=')) {
+      setDemo(location.hash.slice(6))
+      return
+    }
     import('../../lib/audio/render').then(({renderSong}) => {
       window.render128 = async ({slug, code, pcm = true, ...opts}) => {
         code ??= await fetch('/songs/' + slug + '.js', {cache: 'no-store'}).then(r => {
@@ -31,5 +39,6 @@ export default function RenderTarget() {
       if (parent !== window) parent.postMessage('128-render-ready', location.origin)
     })
   }, [])
+  if (demo) return <DemoPlayer id={demo}/>
   return <main style={{font: '13px -apple-system, system-ui', padding: 24, color: 'var(--label)'}}>128.computer render target · {status}</main>
 }

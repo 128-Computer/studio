@@ -78,6 +78,7 @@ export default async function Guide() {
       <div className="guideActions">
         <a className="button primary" href="#agent">Set up my agent</a>
         <a className="button" href="/?tour=1">Take the tour</a>
+        <a className="button" href="/s/demo?lesson=1">Try a guided song</a>
         <a href="/studio-tour.mp4">Watch the guide · 0:38</a>
       </div>
       <Shot name="visual">The screenshots show an earlier project, Vesper. Follow the same controls in Iron Bend. Tap any screenshot to enlarge it.</Shot>
@@ -192,7 +193,7 @@ export default async function Guide() {
       <h2 id="contribute">Contribute</h2>
       <p>The plugins, sound packs and songs in the studio are open source, and so is the studio. Open a pull request on GitHub and a maintainer reviews it before it ships.</p>
       <ul>
-        <li><b>A plugin</b>: add a folder under <code>plugins/</code> in <a href="https://github.com/128-Computer/library">128-Computer/library</a>. <a href="https://github.com/128-Computer/studio/blob/main/docs/EXTENSIONS.md">Extension authoring</a> walks through a complete plugin with its controls, face and examples.</li>
+        <li><b>A plugin</b>: make it in your songs folder, then right-click it in the studio and choose <b>Submit to the library…</b>. Or add a folder under <code>plugins/</code> in <a href="https://github.com/128-Computer/library">128-Computer/library</a> by hand, following <a href="https://github.com/128-Computer/library/blob/main/CONTRIBUTING.md">its guide</a>. <a href="https://github.com/128-Computer/studio/blob/main/docs/EXTENSIONS.md">Extension authoring</a> walks through a complete plugin with its controls, face and examples.</li>
         <li><b>A sound pack</b>: add a folder under <code>packs/</code> in the library with its <code>pack.json</code>, giving its credit, licence and sources. Say in the pull request where the audio can be downloaded.</li>
         <li><b>A song</b>: open a pull request to <a href="https://github.com/128-Computer/community">128-Computer/community</a> to be listed on the <a href="/community">community page</a>.</li>
         <li><b>Skills and the studio</b>: improve the agent skills in <a href="https://github.com/128-Computer/skills">128-Computer/skills</a>, or fix and build the studio in <a href="https://github.com/128-Computer/studio">128-Computer/studio</a>.</li>
