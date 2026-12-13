@@ -7,12 +7,12 @@ export const CONTRIBUTE_URL = 'https://github.com/128-Computer/studio/blob/main/
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://128.computer').replace(/\/$/, '')
 
 const SITE_NAME = '128.computer'
-export const SITE_DESCRIPTION = 'A free studio where you and your AI write music as code. Play, mix and remix songs in the browser, then let your agent rewrite them.'
+export const SITE_DESCRIPTION = 'Tell your AI what you want to hear. It writes the code so you can play, mix, and remix every track in your browser for free.'
 
 // A page's openGraph and alternates replace the layout's, so every page
 // repeats the shared image and the llms.txt link.
 export const PREVIEW_SIZE = {width: 1200, height: 630}
-const IMAGE = {url: '/opengraph-image.png', ...PREVIEW_SIZE, alt: '128.computer: write music with AI, in code. Bring your own agent.'}
+const IMAGE = {url: '/opengraph-image.png?v=616264e8', ...PREVIEW_SIZE, alt: '128 Computer with a smiling computer, a drummer, and a four-beat pattern.'}
 
 export function songImage(song: {slug: string, title: string}) {
   return {url: SITE_URL + '/og/' + song.slug + '.png', ...PREVIEW_SIZE, alt: song.title + ' — cover art on 128.computer'}
@@ -20,16 +20,18 @@ export function songImage(song: {slug: string, title: string}) {
 
 export function pageMeta({title = '', description = SITE_DESCRIPTION, path = '/', type = 'website', image = IMAGE}) {
   const full = title ? `${title} · ${SITE_NAME}` : SITE_NAME
+  // Messages displays the domain below the caption.
+  const caption = path === '/' && title ? title : full
   return {
     title: full,
     description,
     alternates: {canonical: path, types: {'text/markdown': [{url: '/llms.txt', title: 'llms.txt'}]}},
-    openGraph: {title: full, description, url: path, siteName: SITE_NAME, type, locale: 'en_US', images: [image]},
-    twitter: {card: 'summary_large_image', title: full, description, images: [image]},
+    openGraph: {title: caption, description, url: path, siteName: SITE_NAME, type, locale: 'en_US', images: [image]},
+    twitter: {card: 'summary_large_image', title: caption, description, images: [image]},
   }
 }
 
-export const homeMeta = pageMeta({title: 'Write music with AI, in code'})
+export const homeMeta = pageMeta({title: 'Make songs with code and AI'})
 
 const describe = (s: LibrarySong) => s.description ? `${s.description} ${s.genre ? s.genre + ', ' : ''}${s.bpm} BPM${s.key ? `, ${s.key}` : ''}${s.by ? `, by ${s.by}` : ''}. Play, mix and remix it on 128.computer.` : `${s.title}${s.genre ? `, ${s.genre}` : ''} at ${s.bpm} BPM${s.key ? ` in ${s.key}` : ''}${s.by ? `, by ${s.by}` : ''}. Written in code: play it, mix it and rewrite it with your AI on 128.computer.`
 

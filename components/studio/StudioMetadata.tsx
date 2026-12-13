@@ -29,7 +29,7 @@ export default function StudioMetadata({song, browse, detail, privateSong}: {
     update('og:url', url)
     update('og:type', meta.openGraph.type)
     for (const kind of ['og', 'twitter']) {
-      update(kind + ':title', meta.title)
+      update(kind + ':title', kind === 'og' ? meta.openGraph.title : meta.twitter.title)
       update(kind + ':description', meta.description)
       update(kind + ':image', new URL(image.url, SITE_URL).href)
       update(kind + ':image:alt', image.alt)

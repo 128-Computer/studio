@@ -133,6 +133,20 @@ exact(covers.styles.map(s => s.id), (await readdir('covers', {withFileTypes: tru
 assert.ok(covers.styles.some(s => s.id === covers.default))
 exact([...files].filter(f => /^s\/[^/]+\/llms\.txt$/.test(f)), catalog.songs.map(s => 's/' + s + '/llms.txt'))
 exact(await readdir(join(out, 'og')), catalog.songs.map(slug => slug + '.png'))
+// Rich previews need a useful caption and image in the initial response, before JS.
+const homeHead = (await read('index.html')).split('</head>')[0]
+const art = await readFile(join(out, 'opengraph-image.png'))
+const version = createHash('sha256').update(art).digest('hex').slice(0, 8)
+assert.deepEqual([art.readUInt32BE(16), art.readUInt32BE(20)], [1200, 630])
+for (const key of ['property="og:', 'name="twitter:']) {
+  const values = (name: string) => homeHead.split('<meta ' + key + name + '" content="').slice(1).map(s => s.split('"')[0])
+  assert.deepEqual(values('title'), ['Make songs with code and AI'])
+  assert.equal(values('image').length, 1)
+  const image = new URL(values('image')[0])
+  assert.equal(image.pathname + image.search, '/opengraph-image.png?v=' + version)
+  assert.deepEqual(values('image:alt'), [(await readFile('app/opengraph-image.alt.txt', 'utf8')).trim()])
+}
+assert.ok(files.has('apple-icon.png') && homeHead.includes('rel="apple-touch-icon"'))
 const previews = new Set<string>()
 const index = await read('llms.txt')
 for (const slug of catalog.songs) {

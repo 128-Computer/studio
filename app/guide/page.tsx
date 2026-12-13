@@ -4,7 +4,7 @@ import {PAGES, Shot} from './parts'
 import './guide.css'
 
 export const metadata = pageMeta({
-  title: 'How to make Strudel music with an AI agent',
+  title: 'How to make songs with code and AI',
   description: 'How to use 128.computer: play songs written in code, mix and edit them, bring your own from strudel.cc or GitHub, add your own sounds, and write with an agent. With a technical section for agents.',
   path: '/guide',
 })
@@ -18,7 +18,7 @@ const follow = `(()=>{const m=${JSON.stringify(MOVED)},id=decodeURIComponent(loc
 export default async function Guide() {
   const songs = await listSongs()
   const jsonLd = {
-    '@context': 'https://schema.org', '@type': 'TechArticle', headline: 'How to make Strudel music with an AI agent',
+    '@context': 'https://schema.org', '@type': 'TechArticle', headline: 'How to make songs with code and AI',
     url: SITE_URL + '/guide', description: metadata.description, image: SITE_URL + '/guide/visual.png',
     about: {'@type': 'WebApplication', name: '128.computer', url: SITE_URL},
     hasPart: PAGES.map(p => ({'@type': 'TechArticle', headline: p.title, url: SITE_URL + '/guide/' + p.slug})),
@@ -37,7 +37,7 @@ export default async function Guide() {
     </header>
 
     <article className="aboutBody">
-      <p className="lede">Your whole song is code. The beat, notes, instruments and effects live in one Strudel file. Tell your agent what you want to hear, then play its edits here and fine-tune them yourself.</p>
+      <p className="lede">Your whole song is code. The beat, notes, instruments and effects live in one text file. Tell your AI what you want to hear, then play its edits here and fine-tune them yourself.</p>
       <div className="guideActions">
         <a className="button primary" href="/guide/agent">Set up my agent</a>
         <a className="button" href="/?tour=1">Take the tour</a>

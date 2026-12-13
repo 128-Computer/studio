@@ -55,6 +55,37 @@ test('only one browser can claim a request, credentials are separate and the lin
   assert.equal((await db.prepare('SELECT payload FROM studio_sessions').first()).payload,null)
 })
 
+test('large clips and source cross bounded SQL bindings, expire and clear on replacement or disconnect', async t => {
+  const {db,browser} = fixture(t)
+  const {url,session} = await connect(db,'measure')
+  const {writer} = await browser({action:'allow',approval:url.split('=')[1]})
+  const count = async () => (await db.prepare('SELECT COUNT(*) AS n FROM studio_parts').first<{n:number}>()).n
+  const {job} = await browser({action:'poll',writer})
+  const wav = Buffer.alloc(220544,3).toString('base64')
+  await db.exec("CREATE TRIGGER fail_part BEFORE INSERT ON studio_parts WHEN NEW.part_no=2 BEGIN SELECT RAISE(ABORT,'part unavailable'); END")
+  assert.equal((await browser({action:'finish',writer,job,result:{wav}})).status,'unavailable')
+  assert.equal(await count(),0)
+  assert.equal((await status(db,session)).status,'queued')
+  await db.exec('DROP TRIGGER fail_part')
+  assert.equal((await browser({action:'finish',writer,job,result:{wav}})).status,'ready')
+  assert.ok(await count() > 1)
+  assert.equal((await status(db,session)).result.wav,wav)
+  assert.ok((await db.prepare('SELECT MAX(length(ciphertext)) AS n FROM studio_parts').first<{n:number}>()).n <= 40000)
+  const code = '/'.repeat(47500)
+  await enqueue(db,session,{action:'propose_edit',code})
+  const request = await browser({action:'poll',writer})
+  assert.equal(request.operation.code,code)
+  assert.equal(await count(),2)
+  await browser({action:'finish',writer,job:request.job,result:{code}})
+  assert.equal((await status(db,session)).result.code,code)
+  assert.equal(await count(),2)
+  await browser({action:'disconnect',writer})
+  assert.equal(await count(),0)
+  await db.exec("INSERT INTO studio_parts VALUES ('old',0,'unreachable',0)")
+  await connect(db,'idle')
+  assert.equal(await count(),0)
+})
+
 test('MCP transports encrypted jobs and WAV results, scopes arguments, rejects stale and overlapping operations', async t => {
   const {db,browser,tool} = fixture(t)
   const {url,session} = (await tool('connect_studio',{})).structuredContent

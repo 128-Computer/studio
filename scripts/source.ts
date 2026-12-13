@@ -15,7 +15,7 @@ const selected = new Set([
   'docs/ARCHITECTURE.md', 'docs/EXTENSIONS.md', 'docs/screenshot.jpg', 'songs/README.md', 'songs/_example-web-audio.js',
   'catalog.json', 'next.config.mjs', 'package.json', 'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.core.json',
   'lib/agent-guide.md', 'lib/solar.json',
-  'public/stage-scenes.webp', 'public/studio-tour.jpg', 'public/studio-tour.mp4', 'public/studio-tour.vtt', 'public/producer.txt', 'public/_headers', 'public/_redirects', 'public/provider-icons-license.txt', 'app/icon.svg', 'app/opengraph-image.png', 'app/opengraph-image.alt.txt',
+  'public/stage-scenes.webp', 'public/studio-tour.jpg', 'public/studio-tour.mp4', 'public/studio-tour.vtt', 'public/producer.txt', 'public/_headers', 'public/_redirects', 'public/provider-icons-license.txt', 'app/icon.svg', 'app/apple-icon.png', 'app/opengraph-image.png', 'app/opengraph-image.alt.txt',
   'scripts/package-skills.py', 'public/skills/manifest.json',
   'public/AGENTS.md', 'public/SKILL.md', 'public/128-skills.zip', 'public/skills/README.md', 'public/skills/first-light.js',
   ...['visual', 'code', 'mix', 'mastering', 'plugins', 'sounds', 'setup', 'folder', 'agent', 'bring', 'share', 'stage', 'phone'].flatMap(name => ['png', 'webp'].map(ext => 'public/guide/' + name + '.' + ext)),
@@ -35,7 +35,7 @@ for (const line of git('ls-tree', '-r', '-z', revision).split('\0').filter(Boole
   tree.set(file, meta.split(' ')[0])
   if (/^(app|components|lib)\/[^.].*\.(tsx?|css)$/.test(file)
     || /^covers\/[\w-]+\/cover\.(json|jsx)$/.test(file)
-    || /^scripts\/(aliases\.ts|mcp\.ts|share-cards\.ts|release\.ts|check-live\.ts|verify-export\.ts|catalog\.ts|source\.ts|d1-sqlite\.ts|import-pr\.ts|scene\.mjs|check-plugins\.mjs|render\.mjs|smoke(?:-devices|-discovery|-github|-server|-studio|-upstream)?\.mjs|strudel-url\.mjs)$/.test(file)
+    || /^scripts\/(aliases\.ts|mcp\.ts|share-cards\.ts|keep-static\.ts|release\.ts|check-live\.ts|verify-export\.ts|catalog\.ts|source\.ts|d1-sqlite\.ts|import-pr\.ts|scene\.mjs|check-plugins\.mjs|render\.mjs|smoke(?:-devices|-discovery|-github|-server|-studio|-upstream)?\.mjs|strudel-url\.mjs)$/.test(file)
     || /^functions\/[\w/.[\]-]+\.ts$/.test(file)
     || /^tests\/[\w-]+\.test\.ts$/.test(file)) selected.add(file)
 }

@@ -37,8 +37,52 @@ async function seal(token: string, job: string, value: unknown) {
   return btoa(String.fromCharCode(...iv) + text)
 }
 
-async function unseal(token: string, row: Row) {
-  const bytes = Uint8Array.from(atob(row.payload), c => c.charCodeAt(0))
+// Spacefast rejected single large SQL bindings in production. Keep the common
+// case inline. Publish a short reference only after every ciphertext part is
+// written, so a failed upload never makes a partial result readable.
+const partSize = 40_000
+const partTable = `CREATE TABLE IF NOT EXISTS studio_parts (
+  batch_id VARCHAR(32) NOT NULL, part_no INT NOT NULL, ciphertext TEXT NOT NULL,
+  expires BIGINT NOT NULL, PRIMARY KEY (batch_id, part_no)
+)`
+async function discard(db: StudioDB, payload: string | null) {
+  if (payload?.startsWith('@'))
+    await db.prepare('DELETE FROM studio_parts WHERE batch_id = ?').bind(payload.slice(1,33)).run()
+}
+
+async function stage(db: StudioDB, ciphertext: string, expires: number) {
+  if (ciphertext.length <= partSize) return ciphertext
+  const batch = id(), count = Math.ceil(ciphertext.length / partSize)
+  const ref = '@' + batch + ':' + count
+  // An hour-long session can predate the release that added this table.
+  await db.prepare(partTable).run()
+  try {
+    for (let i = 0; i < count; i++) {
+      const part = ciphertext.slice(i * partSize, (i + 1) * partSize)
+      await db.prepare('INSERT INTO studio_parts (batch_id, part_no, ciphertext, expires) VALUES (?, ?, ?, ?)')
+        .bind(batch, i, part, expires).run()
+    }
+    return ref
+  } catch (error) {
+    await discard(db, ref)
+    throw error
+  }
+}
+
+async function unseal(db: StudioDB, token: string, row: Row) {
+  let payload = row.payload
+  if (payload.startsWith('@')) {
+    const batch = payload.slice(1,33), count = Number(payload.slice(34))
+    if (!Number.isInteger(count) || count < 2 || count > 18) throw Error('Invalid payload size')
+    payload = ''
+    for (let i = 0; i < count; i++) {
+      const part = await db.prepare('SELECT ciphertext FROM studio_parts WHERE batch_id = ? AND part_no = ? AND expires > ?')
+        .bind(batch, i, Date.now()).first<{ciphertext:string}>()
+      if (!part) throw Error('Missing payload')
+      payload += part.ciphertext
+    }
+  }
+  const bytes = Uint8Array.from(atob(payload), c => c.charCodeAt(0))
   const additionalData = new TextEncoder().encode(row.job)
   const data = await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytes.subarray(0, 12), additionalData}, await cipher(token), bytes.subarray(12))
   return JSON.parse(new TextDecoder().decode(data))
@@ -50,6 +94,8 @@ async function prepare(db: StudioDB) {
     phase VARCHAR(16) NOT NULL, initial VARCHAR(12) NOT NULL, expires BIGINT NOT NULL,
     job VARCHAR(32) NOT NULL, payload MEDIUMTEXT, last_job BIGINT NOT NULL
   )`).run()
+  await db.prepare(partTable).run()
+  await db.prepare('DELETE FROM studio_parts WHERE expires <= ?').bind(Date.now()).run()
   await db.prepare('DELETE FROM studio_sessions WHERE expires <= ?').bind(Date.now()).run()
 }
 
@@ -59,9 +105,10 @@ async function lookup(db: StudioDB, kind: 'approval'|'receipt'|'writer', token: 
     .bind(await hash(token), Date.now()).first<Row>()
 }
 
-async function close(db: StudioDB, kind: 'receipt'|'writer', token: string) {
+async function close(db: StudioDB, kind: 'receipt'|'writer', token: string, row: Row) {
   await db.prepare("UPDATE studio_sessions SET phase = 'closed', payload = NULL WHERE " + kind + " = ? AND phase <> 'declined'")
     .bind(await hash(token)).run()
+  await discard(db, row.payload)
   return {status: 'closed'}
 }
 
@@ -85,20 +132,25 @@ export async function status(db: StudioDB, session: string) {
   const row = await lookup(db, 'receipt', session)
   if (!row) return {status: 'expired'}
   if (row.phase !== 'ready') return {status: row.phase}
-  return {status: 'ready', job: row.job, result: await unseal(session, row)}
+  return {status: 'ready', job: row.job, result: await unseal(db, session, row)}
 }
 
 export async function enqueue(db: StudioDB, session: string, op: Operation) {
   const row = await lookup(db, 'receipt', session)
   if (!row) return {status: 'expired'}
-  if (op.action === 'disconnect') return close(db, 'receipt', session)
+  if (op.action === 'disconnect') return close(db, 'receipt', session, row)
   if (row.phase !== 'idle' && row.phase !== 'ready') return {status: row.phase, accepted: false}
   const job = id(), now = Date.now()
+  const payload = await stage(db, await seal(session, job, op), row.expires)
   await db.prepare(`UPDATE studio_sessions SET job = ?, phase = 'queued', payload = ?, last_job = ?
     WHERE receipt = ? AND job = ? AND phase = ? AND expires > ? AND last_job <= ?`)
-    .bind(job, await seal(session, job, op), now, await hash(session), row.job, row.phase, now, now - 1000).run()
+    .bind(job, payload, now, await hash(session), row.job, row.phase, now, now - 1000).run()
   const current = await lookup(db, 'receipt', session)
-  if (current?.job !== job) return {accepted: false, status: current?.phase ?? 'expired', retryAfterSeconds: 2}
+  if (current?.job !== job || current.phase === 'closed') {
+    await discard(db, payload)
+    return {accepted: false, status: current?.phase ?? 'expired', retryAfterSeconds: 2}
+  }
+  await discard(db, row.payload)
   return {accepted: true, job, status: current.phase, next: 'Check studio_status after a few seconds. The browser may need approval.'}
 }
 
@@ -136,15 +188,24 @@ export async function browserSession(request: Request, db: StudioDB) {
     const row = await lookup(db, 'writer', writer)
     if (!row) return reply('expired', 410)
     if (action === 'disconnect') {
-      await close(db, 'writer', writer)
+      await close(db, 'writer', writer, row)
       return reply('closed')
     }
     if (action === 'poll') return reply(row.phase, 200, row.phase === 'queued'
-      ? {job: row.job, operation: await unseal(writer, row)} : {})
+      ? {job: row.job, operation: await unseal(db, writer, row)} : {})
     if (action !== 'finish' || row.phase !== 'queued' || job !== row.job || !result || typeof result !== 'object')
       return reply('stale', 409)
+    const payload = await stage(db, await seal(writer, row.job, result), row.expires)
     await db.prepare("UPDATE studio_sessions SET phase = 'ready', payload = ? WHERE writer = ? AND job = ? AND phase = 'queued' AND expires > ?")
-      .bind(await seal(writer, row.job, result), await hash(writer), job, Date.now()).run()
+      .bind(payload, await hash(writer), job, Date.now()).run()
+    if (payload.startsWith('@')) {
+      const current = await lookup(db, 'writer', writer)
+      if (current?.payload !== payload) {
+        await discard(db, payload)
+        return reply('stale', 409)
+      }
+    }
+    await discard(db, row.payload)
     return reply('ready')
   } catch { return reply('unavailable', 503) }
 }

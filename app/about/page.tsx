@@ -4,7 +4,7 @@ import {DONATE_URL, SITE_URL, SOURCE_URL, pageMeta} from '../../lib/site'
 import ListeningRoom from './ListeningRoom'
 import styles from './about.module.css'
 
-const title = 'About the open-source Strudel music studio'
+const title = 'About the open-source music studio'
 const description = 'Hear how a train in Queens became the beat in Iron Bend. Learn how people and coding agents write, play and remix songs together in 128.computer.'
 export const metadata = pageMeta({title, description, path: '/about'})
 
