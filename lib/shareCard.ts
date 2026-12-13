@@ -297,6 +297,14 @@ async function fetchSong(src: GitHubSource, fetcher: typeof fetch) {
     const parts = src.path.split('/')
     return readMeta(code, (parts.at(-1) === 'song.js' && parts.length > 1 ? parts.at(-2) : parts.at(-1).replace(/\.js$/, '')).replace(/[-_]+/g, ' '), src.owner)
   }
+  // The API limits callers by address, and workers share theirs. The gist page's
+  // redirect names the owner, and the raw host serves the file without that limit.
+  const named = await fetcher(`https://gist.github.com/${src.id}`, {headers, redirect: 'manual'}).catch(() => null)
+  const owner = /^https:\/\/gist\.github\.com\/([\w-]{1,39})\/[0-9a-f]+\/?$/i.exec(named?.headers.get('location') ?? '')?.[1]
+  if (owner) {
+    const raw = await fetcher(`https://gist.githubusercontent.com/${owner}/${src.id}/raw${src.file ? '/' + encodeURIComponent(src.file) : ''}`, {headers})
+    if (raw.ok) return readMeta((await raw.text()).slice(0, LIMIT), (src.file ?? 'untitled').replace(/\.js$/, '').replace(/[-_]+/g, ' '), owner)
+  }
   const res = await fetcher(`https://api.github.com/gists/${src.id}`, {headers: {...headers, accept: 'application/vnd.github+json'}})
   if (!res.ok) throw new Error('GitHub answered ' + res.status)
   const gist = await res.json() as {owner?: {login?: string}, files?: Record<string, {filename: string, content?: string}>}

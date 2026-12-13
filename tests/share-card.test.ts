@@ -30,6 +30,8 @@ test('gist and repo links get their song card, and failures fall back to the sit
   const asked: string[] = []
   const fetcher = (async (url: string) => {
     asked.push(url)
+    if (url === 'https://gist.github.com/abcdefabcdefabcdefab') return new Response(null, {status: 302, headers: {location: 'https://gist.github.com/maker/abcdefabcdefabcdefab'}})
+    if (url === 'https://gist.githubusercontent.com/maker/abcdefabcdefabcdefab/raw') return new Response('// @title Raw route\n// @bpm 100\n')
     if (url.includes('/gists/0123456789abcdef0123')) return Response.json({owner: {login: 'someone'}, files: {'a.js': {filename: 'a.js', content: SONG}}})
     if (url.startsWith('https://raw.githubusercontent.com/o/r/main/songs/first-light/song.js')) return new Response('// @title First light\n// @bpm 128\n')
     return new Response('no', {status: 404})
@@ -42,6 +44,9 @@ test('gist and repo links get their song card, and failures fall back to the sit
   assert.ok(html.includes('og:image" content="https://128.computer/share-card/gist/0123456789abcdef0123.png"'))
   assert.match(gist.headers.get('content-security-policy'), /frame-ancestors 'self' https:\/\/128\.computer/)
 
+  const raw = await (await page(new Request('https://128.computer/gist/abcdefabcdefabcdefab'))).text()
+  assert.ok(raw.includes('og:title" content="Raw route"') && raw.includes('By maker.'))
+
   const repo = await page(new Request('https://128.computer/gh/o/r/main/songs/first-light/song.js'))
   assert.ok((await repo.text()).includes('og:title" content="First light"'))
 
@@ -53,5 +58,5 @@ test('gist and repo links get their song card, and failures fall back to the sit
   const missing = await card(new Request('https://128.computer/share-card/gist/ffffffffffffffffffff.png'))
   assert.equal(missing.status, 302)
   assert.equal(missing.headers.get('location'), 'https://128.computer/opengraph-image.png')
-  assert.ok(asked.every(u => u.startsWith('https://api.github.com/gists/') || u.startsWith('https://raw.githubusercontent.com/')))
+  assert.ok(asked.every(u => /^https:\/\/(api\.github\.com\/gists\/|raw\.githubusercontent\.com\/|gist\.github\.com\/|gist\.githubusercontent\.com\/)/.test(u)))
 })
