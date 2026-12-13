@@ -48,7 +48,7 @@ setcpm(120/4)
 lead: note("a3 c4").s("sine").quiet(.1)
 ```
 
-Review the code and enable the folder plugin when prompted. Changing either file requires approval again. In the studio tab, call `await studio.listen()` and check both bars for audio. In a checkout, add a reviewed plugin to `catalog.json` before building. Run `pnpm check:catalog` to diagnose invalid ids, missing files and parameter bounds.
+The Studio Plugins sidebar lists folder plugins under the connected folder’s name. Review the code and enable the plugin when prompted. Use **Review** to reopen the prompt. Once enabled, drag an effect onto a track or add it to the selected track. A bundled plugin takes precedence over a folder copy with the same ID. Changing either file requires approval again. In the studio tab, call `await studio.listen()` and check both bars for audio. In a checkout, add a reviewed plugin to `catalog.json` before building. Run `pnpm check:catalog` to diagnose invalid ids, missing files and parameter bounds.
 
 The setup API also exposes `sound` for instruments, `worklet` for DSP, `effect` for per-voice processing and `register` for Pattern functions. See [LoFi](../plugins/lofi/index.js) for a chain and [Fold Synth](../plugins/fold-synth/index.js) for an instrument. A bundled plugin can supply `face.jsx` and `art/`. The typed manifest lives in `lib/contracts.ts` and the loader in `lib/extensions/plugins.ts`.
 
@@ -74,7 +74,7 @@ The **?** link in the plugin browser, rack and floating window opens the manual.
 
 ## Animate a cover with the sticker engine
 
-The still cover stays in `covers/<style>/cover.jsx`. A trusted checkout can add a playback overlay in `covers/<style>/motion/<art>.jsx`. The `art` parameter of `@cover` selects the file, defaulting to the song slug. For example, `// @cover artwork forest {art: 'bent-nickel'}` uses [Bent Nickel's scene](../covers/artwork/motion/bent-nickel.jsx) when present.
+The still cover stays in `covers/<style>/cover.jsx`. A trusted checkout can add a playback overlay in `covers/<style>/motion/<art>.jsx`. The `art` parameter of `@cover` selects the file, defaulting to the song slug. For example, `// @cover artwork paper {art: 'iron-bend'}` uses [Iron Bend's scene](../covers/artwork/motion/iron-bend.jsx).
 
 Return SVG in the 400 × 500 cover coordinates. Register each moving part with `reg`. The same name can control multiple elements, like the ink and outline of a sticker. This example lights a star just above the saxophone on a horn attack.
 
@@ -102,7 +102,7 @@ export function react(parts, kind, count, detail, hit) {
 
 ### Photographic covers
 
-[Hours Apart](../covers/artwork/motion/hours-apart.jsx) uses a second photograph behind the curtains. [Vesper](../covers/artwork/motion/vesper.jsx) uses just the print. Both export a scene and a reaction from [film](../components/motion/film.tsx).
+[Iron Bend](../covers/artwork/motion/iron-bend.jsx) lays a second photograph of the elevated track over its print, and exports a scene and a reaction from [film](../components/motion/film.tsx).
 
 - Import the matching JPEG as `print`. An optional `plate` adds a second exposure from the motion directory.
 - Set `fps` for the stepped cadence, `cues` for the track labels and `curve` for the intensity at each one-based bar number. The shared playback clock interpolates between those points.

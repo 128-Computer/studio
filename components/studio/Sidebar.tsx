@@ -52,8 +52,9 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
       <Button variant="plain" className="sideRow" current={filter === 'all'} onPress={() => setFilter('all')}><span className="sideIcon"><Icon name="library" size={16}/></span>All Songs<span className="count">{total}</span></Button>
       <Button variant="plain" className="sideRow" current={filter === 'recent'} onPress={() => setFilter('recent')}><span className="sideIcon"><Icon name="clock" size={16}/></span>Recently Added<span className="count">{recent}</span></Button>
       <Button variant="plain" className="sideRow" current={filter === 'community'} onPress={() => setFilter('community')}><span className="sideIcon"><Icon name="disc" size={16}/></span>Community{community.index && <span className="count">{community.index.songs.length}</span>}</Button>
-      <Button variant="plain" className="sideRow" current={filter === 'plugins'} onPress={() => setFilter('plugins')}><span className="sideIcon"><Icon name="plug" size={16}/></span>Plugins</Button>
-      <Button variant="plain" className="sideRow" current={filter === 'sounds'} onPress={() => setFilter('sounds')}><span className="sideIcon"><Icon name="wave2" size={16}/></span>Sounds</Button>
+      {(['plugins', 'sounds'] as const).map(f => <a key={f} className="sideRow" href={'/' + f} aria-current={filter === f ? 'true' : undefined}
+        onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); setFilter(f) }}>
+        <span className="sideIcon"><Icon name={f === 'plugins' ? 'plug' : 'wave2'} size={16}/></span>{f === 'plugins' ? 'Plugins' : 'Sounds'}</a>)}
       {genres.length > 0 && <>
         <div className="sideHeading">Genres</div>
         {genres.map(([g, n], i) => <Button key={g} variant="plain" className="sideRow" current={filter === 'genre:' + g} onPress={() => setFilter(filter === 'genre:' + g ? 'all' : 'genre:' + g)}>

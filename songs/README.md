@@ -12,12 +12,12 @@ Files starting with `_` are hidden from the library. `_example-web-audio.js` is 
 4. Open `http://127.0.0.1:3128/s/<slug>` to see and hear it in the app.
 
 ```
-pnpm render vesper                    # whole song
-pnpm render vesper --from 49 --to 64  # bars 49–64 (1-based, inclusive)
-pnpm render vesper --tracks kick,bass # only some tracks
-pnpm render vesper --stems            # also one WAV per track in renders/<slug>/
-pnpm render vesper --balance          # also how loud each track is next to the others
-pnpm render vesper --json             # machine-readable report on stdout
+pnpm render iron-bend                    # whole song
+pnpm render iron-bend --from 49 --to 64  # bars 49–64 (1-based, inclusive)
+pnpm render iron-bend --tracks kick,bass # only some tracks
+pnpm render iron-bend --stems            # also one WAV per track in renders/<slug>/
+pnpm render iron-bend --balance          # also how loud each track is next to the others
+pnpm render iron-bend --json             # machine-readable report on stdout
 ```
 
 `renders/` is ignored by git. Renders keep going while the app is being edited: the render page ignores hot reload, and if it is reloaded anyway the render starts over by itself.
@@ -210,7 +210,7 @@ The studio checks the songs folder every second. When a song you're editing chan
 Say what you're doing, and see what the person is looking at, through the presence endpoint (dev server only):
 
 ```sh
-curl -s -X POST localhost:3128/api/presence -d '{"who":"GPT-6.3","song":"vesper","track":"bass","note":"tightening the low end"}'
+curl -s -X POST localhost:3128/api/presence -d '{"who":"GPT-6.3","song":"iron-bend","track":"bass","note":"tightening the low end"}'
 curl -s localhost:3128/api/presence   # {"person": {"song","track","view","playing","bar"}, "agent": {...}}
 curl -s -X POST localhost:3128/api/presence -d '{"clear":true}'   # done
 ```

@@ -4,7 +4,7 @@ import {foreign, readBody} from '../../../lib/server/sameOrigin'
 // agent can post what it's working on.
 //
 //   curl -s localhost:3128/api/presence
-//   curl -s -X POST localhost:3128/api/presence -d '{"who":"GPT-6.3","song":"vesper","track":"bass","note":"tightening the low end"}'
+//   curl -s -X POST localhost:3128/api/presence -d '{"who":"GPT-6.3","song":"iron-bend","track":"bass","note":"tightening the low end"}'
 const state = globalThis.__128presence ??= {person: null, agent: null}
 
 export async function GET(request: Request) {
