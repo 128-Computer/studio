@@ -33,9 +33,8 @@ Bring your own agent: any agent that can use a browser or write a file can write
 - **Browser (any agent with a browser tool):** window.studio in the page: open the site with a browser tool and call \`window.studio.help()\`. It reads and writes the open song (\`song()\`, \`write(code)\`, \`create(code)\`, \`save()\`), plays and seeks, reports live levels per track (\`levels()\`), renders the song offline and returns loudness per bar (\`listen()\`), and lists sounds and plugins (\`sounds()\`, \`plugins()\`). Nothing to install.
 - **Folder mode (Chrome, Edge, Arc):** the person opens a folder on their computer in the studio. Every \`<slug>.js\` in it is a song you write directly; the studio plays each save live. \`samples/\` holds audio with a \`<name>.json\` sidecar (\`license\` required, SPDX or "own work"), \`plugins/<id>/\` holds plugins. In \`.128/\`: write \`agent.json\` ({who, song, track, note, status}) to show what you're doing, read \`studio.json\` for the open song, playhead, levels and the last error with line and column, and append commands (play, stop, seek <bar>, open <slug>, solo <track>, loop <from> <to>, share) to \`commands.jsonl\`. Details: ${SITE_URL}/guide#agent-folder
 - **Without a folder** (Safari, Firefox, phones): give the code to the person to paste into "Bring your song".
-- **In a local checkout** (\`pnpm dev\`): write \`songs/<slug>.js\` and the studio follows your edits live.
 
-Optional accounts (cloud save, uploaded samples, community publishing) come later, behind an API that mirrors window.studio.
+People who sign in with GitHub can also save songs to their own repositories from the studio.
 
 ## Docs
 

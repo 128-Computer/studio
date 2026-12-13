@@ -279,6 +279,3 @@ Keep widgets few: one or two on the tracks worth tweaking, not on every line.
 - Use Strudel's seeded `rand` rather than `Math.random()` so takes repeat.
 - Don't play audio out loud to test. Render offline and read the report.
 
-### Coming {#agent-coming}
-
-Signing in with GitHub, so a person can keep songs in their own repository from the studio, with nothing stored by 128.computer. Until then, songs live in a folder (which can be a Git repository you push) or in the browser. No dates.

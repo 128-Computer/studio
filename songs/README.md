@@ -1,30 +1,24 @@
 # Writing songs for 128.computer
 
-A song is one JavaScript file in this folder: `songs/<slug>.js`. The app picks up a new or changed file within two seconds. Strudel is the main language, and a song can drop down to raw Web Audio whenever Strudel isn't enough. Nothing here should stop you making the music you hear in your head. If something does, describe it in an issue.
+A song is one JavaScript file, `<slug>.js`. In a connected folder the studio picks up each save within two seconds. Strudel is the main language, and a song can drop down to raw Web Audio whenever Strudel isn't enough. Nothing here should stop you making the music you hear in your head. If something does, describe it in an issue.
 
-Files starting with `_` are hidden from the library. `_example-web-audio.js` is a working example of everything below the Strudel basics.
+Files starting with `_` stay out of song lists. [`_example-web-audio.js`](https://github.com/128-Computer/studio/blob/main/songs/_example-web-audio.js) is a working example of everything below the Strudel basics.
 
 ## The loop
 
-1. Write or edit `songs/<slug>.js`.
-2. Render it: `pnpm render <slug>`. This writes `renders/<slug>.wav` and `renders/<slug>.json`, and prints loudness and peaks for each section. It renders through the same engine, effects and master stage as the browser, at roughly 5–25× real time.
-3. Check the [drum cues](#give-the-drummer-the-right-hits). Listen to the WAV, [check the balance by ear](#listen-for-sounds-that-jump-out) and read the report. Fix the mix. Repeat.
-4. Open `http://127.0.0.1:3128/s/<slug>` to see and hear it in the app.
+Work in the hosted studio at https://128.computer. Nothing needs installing.
 
-```
-pnpm render iron-bend                    # whole song
-pnpm render iron-bend --from 49 --to 64  # bars 49–64 (1-based, inclusive)
-pnpm render iron-bend --tracks kick,bass # only some tracks
-pnpm render iron-bend --stems            # also one WAV per track in renders/<slug>/
-pnpm render iron-bend --balance          # also how loud each track is next to the others
-pnpm render iron-bend --json             # machine-readable report on stdout
-```
+1. Write the song: save `<slug>.js` in the person's connected folder, or call `await studio.write(code)` (or `studio.create(code)` for a new draft) from their studio tab. Without either, hand them the file to paste into **New song → Paste code**.
+2. Measure it silently: `await studio.listen()` renders offline and reports loudness and peaks per bar and section. `await studio.audio('wav', {from: 49, to: 64, tracks: ['kick', 'bass']})` returns a WAV of chosen bars and tracks to listen to. Folder agents can append `listen <slug>` to `.128/commands.jsonl`.
+3. Check the [drum cues](#give-the-drummer-the-right-hits) with `await studio.drums()`, [check the balance by ear](#listen-for-sounds-that-jump-out) and read the report. Fix the mix. Repeat.
 
-`renders/` is ignored by git. Renders keep going while the app is being edited: the render page ignores hot reload, and if it is reloaded anyway the render starts over by itself.
+Bars are 1-based and inclusive. Renders use the same engine, effects and master stage as playback.
 
-**Where the peaks are.** Each section in the report has `peakBar` and `peakBarDb` (the bar with the loudest peak before the limiter, and its level in dBFS), `clippedBars` (how many bars went over full scale before the limiter) and `clippedBarNumbers` (which bars). The top level has `peakBar` and `clippedBarNumbers` for the whole render. Bar numbers are 1-based, like `--from`/`--to`, so `--from 37 --to 37` plays the hit. `preLimiterLufs` is the loudness before the limiter.
+**Working on the studio app itself?** In a checkout of [128-Computer/studio](https://github.com/128-Computer/studio), library songs live in `songs/`, `pnpm dev` follows edits live, and `pnpm render <slug>` (with `--from`, `--to`, `--tracks`, `--stems`, `--balance`, `--drums`, `--json`) writes `renders/<slug>.wav` and a JSON report from the command line.
 
-**Balance.** `--balance` renders each track again on its own (about one extra render per track, without WAVs) and adds `balance` to the report. For the whole render and each section, every track gets `notes` (onsets), `lufs` and `shortTermMax` before the limiter, `preLimiterPeakDb`, `share` (percent of the summed track energy) and `vsMedian` (LU above or below the median of the tracks playing there). `mixLufs` is the whole mix before the limiter. These are measurements, not rules: a kick or bass leading a drop can be exactly right. Two things are flagged, in `flags` and the terminal: `dominant` when the track with the most energy is 6 LU or more above the next one, or holds over half the energy (needs 3 or more tracks playing), and `inaudible` when a track plays notes but sits more than 25 LU below the mix, or is silent. A sparse hit such as a crash can show a high `lufs` (loudness while it sounds) with a small `share` (how much it adds over the section). Solo passes leave out sidechain ducking from other tracks, so a ducked track measures a little louder than it sounds in the mix. A full song takes about one extra render per track: 16 tracks of a 5-minute song added just under 2 minutes.
+**Where the peaks are.** Each section in the report has `peakBar` and `peakBarDb` (the bar with the loudest peak before the limiter, and its level in dBFS), `clippedBars` (how many bars went over full scale before the limiter) and `clippedBarNumbers` (which bars). The top level has `peakBar` and `clippedBarNumbers` for the whole render. Bar numbers are 1-based, so `studio.audio('wav', {from: 37, to: 37})` renders the hit. `preLimiterLufs` is the loudness before the limiter.
+
+**Balance.** The command-line `--balance` report renders each track again on its own (about one extra render per track, without WAVs) and adds `balance` to the report. For the whole render and each section, every track gets `notes` (onsets), `lufs` and `shortTermMax` before the limiter, `preLimiterPeakDb`, `share` (percent of the summed track energy) and `vsMedian` (LU above or below the median of the tracks playing there). `mixLufs` is the whole mix before the limiter. These are measurements, not rules: a kick or bass leading a drop can be exactly right. Two things are flagged, in `flags` and the terminal: `dominant` when the track with the most energy is 6 LU or more above the next one, or holds over half the energy (needs 3 or more tracks playing), and `inaudible` when a track plays notes but sits more than 25 LU below the mix, or is silent. A sparse hit such as a crash can show a high `lufs` (loudness while it sounds) with a small `share` (how much it adds over the section). Solo passes leave out sidechain ducking from other tracks, so a ducked track measures a little louder than it sounds in the mix. A full song takes about one extra render per track: 16 tracks of a 5-minute song added just under 2 minutes.
 
 ## Give the drummer the right hits
 
@@ -34,7 +28,7 @@ Check the busiest fill and one exposed bar. The drummer can infer familiar names
 - **Several hits inside a recording** — use `{drum: 'kick', drumSteps: ['kick', 'hat', 'snare', null]}` for four equal subdivisions of one note. Match step zero to `drum`. Use `null` for rests, up to 32 steps. Trim the grid when shortening the slice.
 - **A roll made from separate notes** — put `{drum: 'snare', drumRoll: i}` on each hit in the fill. Start `i` at zero, count up by one and reset at the next fill. This alternates hands. Keep the index in the score so seeking lands on the correct hand.
 
-`pnpm render <slug> --drums` shows tagged and inferred notes, extra strokes and the longest roll per track. Add `--from`, `--to` or `--tracks` to isolate a passage. Ordinary renders also print warnings. For a quick browser check without playback or rendering use `await studio.drums({from: 1, to: 8})` or `await studio.drums()` for the whole score. The JSON report and `await studio.listen()` both include `drums.flags`. Each warning names the track, sound, first affected bar and occurrence count.
+`await studio.drums()` shows tagged and inferred notes, extra strokes and the longest roll per track, without playback or rendering. Pass `{from: 1, to: 8}` to isolate a passage. `await studio.listen()` also includes `drums.flags`. Each warning names the track, sound, first affected bar and occurrence count.
 
 These are scheduled cues. Compare them with the attacks you hear inside the recording. The report can miss a drum behind an unfamiliar name or a valid tag on the wrong sound. Check any known drum track with zero recognized notes. Watch the busiest fill during muted playback if available.
 
@@ -100,7 +94,7 @@ Try the Afterhours kick with `// @uses afterhours` in the header and `kick: s("f
 
 **Master stage.** Every song, live or rendered, plays through a limiter (threshold -6 dB) and then a guard that caps the output at full scale. The limiter is a safety net. A good mix barely touches it.
 
-**Song master.** `master({...})` anywhere in the song adds a stereo mastering bus between the mix and the safety limiter. Live playback and `pnpm render` use the same bus:
+**Song master.** `master({...})` anywhere in the song adds a stereo mastering bus between the mix and the safety limiter. Live playback and renders use the same bus:
 
 ```
 mix -> fx (in order) -> gain -> soft clipper -> true-peak ceiling -> safety limiter -> guard -> out
@@ -154,7 +148,7 @@ A brief sound can dominate a quiet bar even when the song and section reports lo
 
 1. Decide what should hold attention in each passage. For background speech, start muted and bring it up until it adds character. If you find yourself following the words and losing the groove, pull it back.
 2. Listen quietly in stereo and mono. Start two bars before each reading and follow the delay out. Check hats, snares and leads again wherever the backing thins out. In False Paradise, check bars 16, 56 and 72 against the same sounds over the full beat.
-3. Compare the passage with and without the part at the same backing level. If unsure, use `--tracks` to render the part and the remaining tracks separately. Compare the loudest 400 ms of a phrase with the same instant in the backing. Use that to find trouble spots, then judge the full mix by ear.
+3. Compare the passage with and without the part at the same backing level. If unsure, render the part and the remaining tracks separately with `studio.audio('wav', {tracks: [...]})`. Compare the loudest 400 ms of a phrase with the same instant in the backing. Use that to find trouble spots, then judge the full mix by ear.
 4. Trim individual phrases or hits before their effects. Audition public and private sample choices separately. Recheck the complete render after any sample, arrangement or master change. Compare with the last good version at matched backing levels.
 
 ## Beyond Strudel: raw Web Audio
