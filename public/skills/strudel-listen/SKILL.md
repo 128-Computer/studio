@@ -9,8 +9,7 @@ Produce by ear. Send real audio into your model's native audio input and react t
 
 ## Get the audio
 
-- **Browser:** `await studio.audio('wav')` renders the open song offline. Pass the Blob to your host's audio input. If the tab can't hand over audio, use a WAV from the song's download menu.
-- **Local checkout:** `pnpm render <slug> --from 9 --to 24` renders bars to a file.
+- **Browser:** `await studio.audio('wav')` renders the open song offline; `await studio.audio('wav', {from: 9, to: 24})` renders just those bars. Pass the Blob to your host's audio input. If the tab can't hand over audio, use a WAV from the song's download menu.
 - **Any file:** `python3 scripts/hear.py FILE --start 30 --seconds 45` prints a base64 WAV (24 kHz mono by default) for hosts that take audio as data. Use `--channel stereo` when width or phase matters. In a Codex host, see [the helper](#codex-helper).
 - **Chat:** review attached recordings directly.
 

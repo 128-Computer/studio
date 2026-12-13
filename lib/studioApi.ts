@@ -64,7 +64,7 @@ Songs are Strudel code. Read the contract first: await studio.docs() (or ${typeo
   await studio.listen()         → offline render. preMaster gives raw peakDb and clippedBars (null if incomplete).
                                   peakDb, clipped, rmsDbPerBar and silentBars measure output after mastering.
                                   Includes drums.tracks and drums.flags for the animated drummer.
-  await studio.audio('mp3'|'wav') → rendered audio as a Blob, MP3 by default
+  await studio.audio('mp3'|'wav', {from, to, tracks}?) → rendered audio as a Blob, MP3 by default; bars (one-based, inclusive) and track labels render as wav
   studio.effects()              → built-in Strudel effects with calls for this song
   studio.sounds(query?)         → sounds you can call with s("…"), with their bank and source
   await studio.freesound(query, {duration, license, tag, sort, page, pageSize}?) → Freesound search through
@@ -264,10 +264,16 @@ function makeStudio(get: () => StudioBridge) {
       return {seconds: Math.round(frames / sampleRate * 10) / 10, peakDb: db(peak), clipped: peak >= 1,
         preMaster, drums, rmsDbPerBar: perBar, silentBars: perBar.flatMap((v, i) => v <= -60 ? [i + 1] : [])}
     },
-    audio: async (format: 'mp3' | 'wav' = 'mp3') => {
+    audio: async (format: 'mp3' | 'wav' = 'mp3', o: {from?: number, to?: number, tracks?: string[]} = {}) => {
       if (!get().slug) throw new Error('Open a song first')
       if (format !== 'mp3' && format !== 'wav') throw new Error('Choose mp3 or wav')
-      return (format === 'mp3' ? renderMp3 : renderWav)(get().codeNow())
+      const part = o.from != null || o.to != null || o.tracks != null
+      if (!part) return (format === 'mp3' ? renderMp3 : renderWav)(get().codeNow())
+      if (format !== 'wav') throw new Error('Bars and tracks render as wav')
+      const bar = (n: unknown) => Number.isInteger(n) && (n as number) >= 1
+      if (o.from != null && !bar(o.from) || o.to != null && !bar(o.to) || o.from != null && o.to != null && o.to < o.from) throw new Error('Use one-based bars with to ≥ from')
+      if (o.tracks != null && (!Array.isArray(o.tracks) || !o.tracks.every(t => typeof t === 'string'))) throw new Error('tracks is a list of track labels')
+      return renderWav(get().codeNow(), {...(o.from != null && {from: o.from - 1}), ...(o.to != null && {to: o.to}), ...(o.tracks && {tracks: o.tracks})})
     },
     effects: () => {
       const meta = parseMeta(get().codeNow())

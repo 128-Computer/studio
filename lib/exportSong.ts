@@ -14,7 +14,7 @@ export function downloadBlob(blob, name) {
 export const downloadCode = (code: string, slug: string, url?: string) => downloadBlob(new Blob([url ? withFrom(code, url) : code], {type: 'text/javascript'}), slug + '.js')
 
 export async function renderWav(code: string, {onProgress, ...options}: {
-  onProgress?: (fraction: number) => void, from?: number, to?: number, tail?: number, signal?: AbortSignal,
+  onProgress?: (fraction: number) => void, from?: number, to?: number, tail?: number, signal?: AbortSignal, tracks?: string[],
 } = {}) {
   const chunks: Blob[] = []
   const result = await renderInFrame(code, async samples => {

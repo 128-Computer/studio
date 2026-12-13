@@ -44,3 +44,10 @@
 html.songDropping::after { content: "Drop to bring in your song"; position: fixed; inset: 10px; z-index: 90; border-radius: 16px; border: 2px dashed var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, transparent); display: grid; place-items: center; font: 600 15px var(--font); color: var(--label); pointer-events: none; }
 @media (max-width: 760px) { .emptySongAgent { grid-template-columns: 1fr; } .emptySongAgent button { grid-column: 1; grid-row: 4; justify-self: start; } .welcomeSection + .welcomeGrid { margin-bottom: 22px; } }
+.newSongSheet > p { margin-bottom: 2px; }
+.newSongSheet .newSongFolder { margin-top: 12px; padding: 10px 10px 10px 12px; border-radius: 10px; background: var(--fill); gap: 10px; }
+.newSongSheet .newSongFolder svg { color: var(--label-2); }
+.newSongSheet .newSongDrop { flex-direction: column; justify-content: center; gap: 12px; padding: 22px 16px; text-align: center; }
+.newSongDropText { display: inline-flex; align-items: center; gap: 8px; }
+.newSongDropText code { font: 12px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--fill); }
+.newSongDropActions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }

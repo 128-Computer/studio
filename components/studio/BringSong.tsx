@@ -36,13 +36,13 @@ export function NewSongSheet({onClose, onCreate, onProject}) {
   const blank = () => onCreate(null, title.trim() || undefined)
   return <Sheet label="New song" className="newSongSheet" onClose={onClose}>
     <h2>New song</h2>
-    <p>Start an empty song and let your agent write it. You'll get a prompt to hand it, and you hear every save as it lands.</p>
+    <p>Start empty and hand it to your agent. You'll get a prompt to give it, and you hear every save as it lands.</p>
     <form className="newSongBlank" onSubmit={e => { e.preventDefault(); blank() }}>
       <input autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder="Title (optional)" aria-label="Title"/>
       <Button variant="primary" type="submit"><Icon name="plus" size={14}/>Create empty song</Button>
     </form>
     <FolderChoice/>
-    <div className="newSongOr"><span>or bring one you have</span></div>
+    <div className="newSongOr"><span>or bring a song you have</span></div>
     {bringing
       ? <>
         <textarea autoFocus value={text} onChange={e => setText(e.target.value)} spellCheck={false} placeholder={'// Paste your song here\n// @uses room-takes\n\nkick: s("step*4").bank("room_takes")'} aria-label="Song code"/>
@@ -54,10 +54,11 @@ export function NewSongSheet({onClose, onCreate, onProject}) {
         </div>
       </>
       : <div className="newSongDrop">
-        <Icon name="download" size={18}/>
-        <span>Drop a <code>.js</code> file or project ZIP here, or</span>
-        <Button variant="quiet" onPress={() => setBringing(true)}>Paste code</Button>
-        <Button variant="quiet" onPress={async () => { const f = await pickSongFile(onProject); if (f) onCreate(f.text, title.trim() || f.name) }}>Choose file…</Button>
+        <span className="newSongDropText"><Icon name="download" size={16}/>Drop a <code>.js</code> file or project ZIP here</span>
+        <span className="newSongDropActions">
+        <Button small onPress={() => setBringing(true)}><Icon name="copy" size={13}/>Paste code</Button>
+        <Button small onPress={async () => { const f = await pickSongFile(onProject); if (f) onCreate(f.text, title.trim() || f.name) }}>Choose file…</Button>
+        </span>
       </div>}
   </Sheet>
 }
@@ -70,8 +71,8 @@ function FolderChoice() {
   if (!f.supported || narrow) return null
   return <div className="newSongFolder">
     <Icon name="folder" size={15}/>
-    <span>Or keep songs as files in a folder on your computer, so your agent can write them directly.</span>
-    <Button variant="quiet" onPress={() => (f.status === 'prompt' ? reconnect() : pick()).catch(() => {})}>{f.status === 'prompt' ? `Reconnect ${f.name}` : 'Open a folder…'}</Button>
+    <span><b>Working with a coding agent?</b> Keep songs as files in a folder so it can write them directly.</span>
+    <Button small onPress={() => (f.status === 'prompt' ? reconnect() : pick()).catch(() => {})}>{f.status === 'prompt' ? `Reconnect ${f.name}` : 'Open a folder…'}</Button>
   </div>
 }
 

@@ -58,7 +58,6 @@ const check = await studio.checkConflict(c.findings[0].id)
 - **In a folder on the person's computer** (folder mode, the default where it works): in Chrome, Edge or Arc, the person clicks **Open a folder** and picks one, say `~/Music/128`. Every `<slug>.js` in it is a song, and you write those files directly. The studio is still the hosted site; nothing is uploaded. Ask your person for the folder's path. The file protocol is below.
 - **Through the person's browser:** if you control their Chrome, open the site and call `window.studio.help()` in the page. You can read and write the open song, create songs (they're kept in that browser), render and measure them, and list sounds, effects and plugins. Use JavaScript calls, not clicks.
 - **On the hosted site without a folder** (Safari, Firefox, phones) you can't write to the library. Write the song and give the code to your person. They choose **New song → Paste code → Bring it in** or drop the `.js` file on the studio, and it's kept in their browser at `/my/<name>`.
-- **In a local checkout** (`pnpm dev`, port 3128), a song is one file: `songs/<slug>.js`, where the slug is lowercase letters, digits and dashes. Files starting with `_` are hidden from the library. The song opens at `http://127.0.0.1:3128/s/<slug>`.
 
 ### Share a song through GitHub {#agent-share}
 
@@ -73,7 +72,7 @@ Nothing is uploaded to 128.computer. Only share or publish when your person asks
 
 
 
-In a studio checkout, add optional Markdown in `songs/<slug>.notes.md` beside a library song. The local editor also saves here through **More → Add liner notes**. Use paragraphs, headings, lists, bold text and links. Link a passage with `[Brake lights, bar 13](#bar-13)` using one-based bar numbers. Preserve other writers’ changes. Credit the actual recordings separately from musical references.
+Library songs can carry liner notes in Markdown, written in the studio through **More → Add liner notes**. Use paragraphs, headings, lists, bold text and links. Link a passage with `[Brake lights, bar 13](#bar-13)` using one-based bar numbers. Preserve other writers’ changes. Credit the actual recordings separately from musical references.
 
 The song card shows a book icon. Share `/s/<slug>#notes` or read the raw file at `/songs/<slug>.notes.md`. Only songs in the public catalog carry their notes into a release. Keep private drafts elsewhere.
 
@@ -97,7 +96,7 @@ In folder mode the folder is the whole interface between you and the studio. The
 
 Read the folder’s `AGENTS.md` and `README.md` if present. Studio supplies a short starting guide when a folder has no `AGENTS.md`. Reconnecting preserves local edits to that file.
 
-**Songs.** Write `<slug>.js` to create or change a song. The studio checks the folder several times a second, and when the open song changes it plays the new version without stopping, with the same edit toasts and cursor as a local checkout. Write a whole file at once (write a temp file in `.128/` and rename it, if you can). To delete, move the file into `.128/trash/` rather than removing it, so it can be restored. If you rename the open song's file, the studio follows it.
+**Songs.** Write `<slug>.js` to create or change a song. The studio checks the folder several times a second, and when the open song changes it plays the new version without stopping, showing who changed what with edit toasts and a cursor. Write a whole file at once (write a temp file in `.128/` and rename it, if you can). To delete, move the file into `.128/trash/` rather than removing it, so it can be restored. If you rename the open song's file, the studio follows it.
 
 **`.128/agent.json`**, written by you. Drives the agent cursor and the "connected" dot, the same as the presence endpoint. It fades 90 seconds after your last write; `"status": "done"` clears it.
 
@@ -116,7 +115,7 @@ Read the folder’s `AGENTS.md` and `README.md` if present. Studio supplies a sh
  "commands": {"offset": 52, "recent": [{"line": "seek 17", "ok": true, "result": "bar 17"}]}, "at": 1797050976296}
 ```
 
-`error` is null when the song runs. `line` and `column` are present when the error has a location. `levels` appears once the song has played; clipped bars went over full scale before the limiter, the same measure as `pnpm render`. `plugins` gives each folder plugin's state: allowed, pending (waiting for the person) or blocked.
+`error` is null when the song runs. `line` and `column` are present when the error has a location. `levels` appears once the song has played; clipped bars went over full scale before the limiter. `plugins` gives each folder plugin's state: allowed, pending (waiting for the person) or blocked.
 
 **`.128/commands.jsonl`**, appended by you, one command per line, as text or JSON:
 
@@ -241,41 +240,27 @@ Small one-off sounds can also live in the song itself with `sound()` and raw Web
 
 ### Working live {#agent-live}
 
-In folder mode, and when the studio is running locally, it watches the song files. When a file you're editing changes, it reloads the song, pulses the tracks you touched, highlights the new lines, shows an agent cursor on the track, and lists the edit ("Claude changed Bass · added Sparkle") using the name in `@by`. Save in small steps and it reads like someone working beside them. If the person has unsaved edits of their own, the studio asks before taking yours.
+In folder mode the studio watches the song files. When a file you're editing changes, it reloads the song, pulses the tracks you touched, highlights the new lines, shows an agent cursor on the track, and lists the edit ("Claude changed Bass · added Sparkle") using the name in `@by`. Save in small steps and it reads like someone working beside them. If the person has unsaved edits of their own, the studio asks before taking yours.
 
 ### Presence {#agent-presence}
 
-In folder mode, presence is `.128/agent.json` and `.128/studio.json` (above). In a local checkout, a small endpoint on the dev server does the same job, and both feed the same cursor:
-
-```sh
-# Say what you're working on (fades after 90 seconds without an update)
-curl -s -X POST localhost:3128/api/presence \
-  -d '{"who":"Claude","song":"night-bus","track":"bass","note":"tightening the low end"}'
-
-# See what the person has selected
-curl -s localhost:3128/api/presence
-# {"person":{"song","track","view","playing","bar"},"agent":{...}}
-
-# Done
-curl -s -X POST localhost:3128/api/presence -d '{"clear":true}'
-```
+In folder mode, presence is `.128/agent.json` and `.128/studio.json` (above). Both feed the same cursor.
 
 `track` is the label in the code (`bass:`). The person's selected track is a good hint for what they want you to work on next.
 
 ### Rendering and balance {#agent-render}
 
-In a local checkout you can hear your work without opening the browser:
+Render in the person's browser without playing anything out loud:
 
-```sh
-pnpm render night-bus                    # renders/night-bus.wav + .json
-pnpm render night-bus --from 17 --to 32  # bars 17–32
-pnpm render night-bus --stems            # one WAV per track
-pnpm render night-bus --balance          # loudness of each track next to the others
-pnpm render night-bus --drums           # track counts and longest roll
-pnpm render night-bus --json             # machine-readable report
+```js
+await studio.audio('wav')                                  // the whole song as a Blob
+await studio.audio('wav', {from: 17, to: 32})               // bars 17–32, one-based and inclusive
+await studio.audio('wav', {from: 17, to: 32, tracks: ['bass', 'kick']})  // only those tracks
+await studio.listen()                                       // loudness, peaks, clipped and silent bars
+await studio.drums({from: 1, to: 8})                        // drum counts and the longest roll
 ```
 
-The render uses the same engine, effects and master as the browser. The report gives loudness and peaks per section, the loudest bar, clipped bars, and with `--balance` each track's share of the mix, flagging tracks that dominate or can't be heard. Read it, listen, fix, repeat.
+The render uses the same engine, effects and master as the browser. Send the audio to your model's audio input, read the report, fix, repeat.
 
 ### Inline widgets {#agent-widgets}
 

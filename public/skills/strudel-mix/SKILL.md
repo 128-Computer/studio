@@ -13,13 +13,13 @@ First [hear the music natively](../strudel-listen/SKILL.md). Mark where your att
 
 ## Start in the web studio
 
-In **Mix**, solo the suspected part, then hear it with its nearest competitor. Clear solo and alternate the original and edit in the same full phrase. Use `await studio.listen()` for offline numbers and the [listening workflow](../strudel-listen/SKILL.md) for actual sound. No repository is needed. The renderer below is optional for a Studio source checkout.
+In **Mix**, solo the suspected part, then hear it with its nearest competitor. Clear solo and alternate the original and edit in the same full phrase. Use `await studio.listen()` for offline numbers and the [listening workflow](../strudel-listen/SKILL.md) for actual sound. No repository is needed. The render below gives exact bars and tracks.
 
 If the piano vanishes under a break, compare the first exposed chord and the first masked chord. Mute only the break. If the piano returns, move the conflicting hit or shorten the drum tail. If the attack was clear but chords blur, shorten piano release or reduce the room send before raising gain. Recheck in mono. A linear gain change from .30 to .24 is 20 log₁₀(.24/.30) ≈ −1.94 dB before processing. Measure the result separately.
 
 ## Isolate the cause
 
-Use the current Studio guides and official renderer. For example, from the checkout run `pnpm render SLUG --from 69 --to 88 --tracks keys --out /absolute/work/keys.wav`. Render the complementary track list over exactly the same bars and settings, then the full mix. Use `--stems` and `--balance` where appropriate. Check the renderer’s tail and path conventions. Use unchanged source gains and verify whether shared FX, limiter or solo routing affect comparisons. Avoid summing independently mastered tracks as if they were raw stems.
+Render with the studio. For example, `await studio.audio('wav', {from: 69, to: 88, tracks: ['keys']})`. Render the complementary track list over exactly the same bars, then the full mix. Use unchanged source gains and verify whether shared FX, limiter or solo routing affect comparisons. Avoid summing independently mastered tracks as if they were raw stems.
 
 Listen through the seam in full, together as the suspected pair, alone and with the suspect muted. A misleading instrument label is common. Recheck the busiest return and the sparsest entrance. Change one variable on a fixed backing, switch back, then judge full versions at matched loudness.
 
