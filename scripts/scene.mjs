@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Use the development server's actual scene loaders. No build or extra bundler.
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Repositories the person connected by installing the app, and the songs in
 // their folders. Everything GitHub returns is validated and capped. Short
 // caches live in sessionStorage; nothing here is secret.

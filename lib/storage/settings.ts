@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Studio preferences kept in this browser.
 import {useSyncExternalStore} from 'react'
 

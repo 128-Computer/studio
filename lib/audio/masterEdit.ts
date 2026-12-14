@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {findCalls, splitTop, NUM} from '../extensions/pluginParams.ts'
 import {MASTER_DEFAULTS} from './master.ts'
 import {modules, normalizeFX, type Master} from './masterFx.ts'

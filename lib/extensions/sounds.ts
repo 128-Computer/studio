@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 'use client'
 // The sound index for the browser: every callable sound as a flat row, built
 // from the registered sound map (instant) and the prebuilt /sounds.json

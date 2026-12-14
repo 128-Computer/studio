@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saving a song to a linked file without losing anyone's work. Before a write
 // it reads the file's blob on the branch head; if that isn't the blob this
 // browser last saved, it stops and reports a conflict. The commit then builds

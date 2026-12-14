@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Saving to the person's own GitHub repository without any server: build the
 // prefilled "new file" page on github.com and the /gh/ link that opens it.
 

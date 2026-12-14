@@ -98,6 +98,6 @@ docs/         architecture and extension authoring
 
 ## Licence
 
-The app is GPL-3.0-or-later. Strudel and superdough are AGPL-3.0-or-later and are used unmodified from npm, so a hosted copy must offer its source. Songs in the library are CC BY-SA 4.0. [SOURCES.md](SOURCES.md) credits every recording, and each pack's `pack.json` gives its licence.
+The studio and server functions are [AGPL-3.0-or-later](LICENSE), matching [Strudel](https://codeberg.org/uzu/strudel) and superdough (`AGPL-3.0-or-later`) and [Hydra](https://github.com/ojack/hydra-synth) (`AGPL-3.0`). Songs you make belong to you. Songs in the library are CC BY-SA 4.0, library plugins are GPL-3.0-or-later, and each sound pack's `pack.json` gives its licence; [SOURCES.md](SOURCES.md) credits every recording.
 
-Also used: Next.js, React and Sonner (MIT), React Aria (Apache-2.0), Solar icons by 480 Design (CC BY 4.0), and [lamejs](https://www.npmjs.com/package/@breezystack/lamejs) for MP3 export (LGPL-3.0). See [Strudel's source](https://codeberg.org/uzu/strudel) and the [AGPL text](LICENSES/AGPL-3.0.txt).
+Also used: Next.js, React, Sonner and json5 (MIT), React Aria (Apache-2.0), Mediabunny (MPL-2.0), Paho MQTT (EPL-1.0), Solar icons by 480 Design (CC BY 4.0), and [lamejs](https://www.npmjs.com/package/@breezystack/lamejs) for MP3 export (LGPL-3.0).

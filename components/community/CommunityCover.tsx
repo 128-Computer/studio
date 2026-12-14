@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import Cover from '../brand/Cover'
 import Img from '../ui/Img'
 import {coverUrl, type CommunitySong} from '../../lib/community'

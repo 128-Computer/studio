@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Capture before React Aria handles Space on the last focused button. Enter
 // still activates that button. Editors and controls with a local Space action
 // keep the keystroke, including when a song is playing behind a dialog.

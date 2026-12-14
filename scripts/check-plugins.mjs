@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Checks library plugins without running them. 128-Computer/library runs a copy
 // from .github/scripts on every pull request, from the base branch.
 //   node scripts/check-plugins.mjs <repo> --all

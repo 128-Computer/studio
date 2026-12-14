@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Tables for the account function. Functions have no migrations, so the
 // schema is created on first use. The SQL runs on MySQL (Spacefast) and
 // SQLite (local and tests): no upserts, no CREATE INDEX IF NOT EXISTS, epoch

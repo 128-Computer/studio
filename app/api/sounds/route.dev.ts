@@ -1,5 +1,5 @@
 import {foreign, readBody} from '../../../lib/server/sameOrigin'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Development only. Every sound a song can call, plus the person's own
 // sounds, which the open studio posts here (names only, never audio).
 //

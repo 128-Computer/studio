@@ -24,7 +24,7 @@
     "skills/first-light.js": "93bceab228bcac5367a77e70a9b71575f348e5ffcc8f34cee0ae58ed4466655b",
     "skills/github-extension/manifest.json": "48da34d4621eaa29caf3d4a043dca2d901e12c642b1f2b27debc319f36f8b38b",
     "skills/github-extension/status.html": "8ec450e62ae4d325564af7523251c6425351d24f92e468eb3b290d81fc6b1df0",
-    "skills/github-extension/status.js": "172e4af5f63d367bed0ff658ebacdac257ddd345ecefd3d3846d33433ec1efd7",
+    "skills/github-extension/status.js": "d9c66e02e91aae990343304d3070a86d1143eb9498df879e1397579401700e2a",
     "skills/strudel-arrangement/SKILL.md": "0d1aa0be47f09da4bc69be88a8139a3cbae9b1fbedd7edfbf9f8b43feee95289",
     "skills/strudel-arrangement/agents/openai.yaml": "b2ddaeb1f26680550015f35aa2def40d907acd08b39f68def275b5c10b5e6ca5",
     "skills/strudel-arrangement/scripts/score.cjs": "391a8bed312f467d683ef7dae4541921da5d318a7f3c0a61a3df9987a4d72482",
@@ -44,6 +44,6 @@
     "skills/strudel-reference/references/studies.md": "ba485ff5e9f37ca7d61f922063c650c42aed8a73a6585e619d5cad07827f382e",
     "skills/strudel-samples/SKILL.md": "21e69949ca4acc2b366ad990d404af6c423e5a8ce905c7cdb4112f910b8a875b",
     "skills/strudel-samples/agents/openai.yaml": "0eff7d896e72cc0450588de0d90ef5617b90e7a175d152ac87d574a892a0a13b",
-    "128-skills.zip": "b0e1314bb84158a79b812aff98653ee66246192c1b899d3f16f0f66d0aa216b5"
+    "128-skills.zip": "ca0688eeb3a87ecf75914569de64b7d05ea2575872085e0906206dd8dcfe7855"
   }
 }

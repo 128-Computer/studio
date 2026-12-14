@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // All offsets are UTF-16 indices in the last successful evaluation. No code is
 // evaluated in the projection window, including code from a connected folder.
 export type Strike = {track: string, at: number, duration: number, pitch?: number | null, locations: {start: number, end: number, origin?: 'call' | 'mini'}[]}

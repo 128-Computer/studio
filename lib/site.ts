@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type {LibrarySong} from './contracts'
 
 export const DONATE_URL = process.env.NEXT_PUBLIC_DONATE_URL || ''

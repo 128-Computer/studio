@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Links people paste instead of code: a song on strudel.cc, or a song file on
 // GitHub. A strudel.cc link carries the whole song in its hash, so it is decoded
 // here with no request; GitHub links open through the shared-song route.

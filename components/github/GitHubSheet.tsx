@@ -1,6 +1,6 @@
 'use client'
 import {playerLink} from '../../lib/songLinks'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Share → Save to GitHub. Without a server it opens GitHub's own "new file"
 // page with the song filled in, and the person presses Commit. With the
 // GitHub App switched on and connected, it commits directly.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // A two-plate handbill, folded through the middle of the photograph.
 import {scene} from '../../lib/scene'
 const list = (n, f) => Array.from({length: n}, (_,i) => f(i))

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readProject, suggestedSounds, writeProject, type PrivateSound} from '../lib/storage/project.ts'

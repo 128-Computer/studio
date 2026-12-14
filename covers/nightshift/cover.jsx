@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Nightshift. Two inks, printed in layers from the skyline to the wet road.
 import {scene} from '../../lib/scene'
 const series = (n, f) => Array.from({length:n}, (_,i)=>f(i))

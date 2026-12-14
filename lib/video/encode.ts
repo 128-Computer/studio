@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output, WebMOutputFormat, canEncodeAudio, canEncodeVideo} from 'mediabunny'
 import {createFilm, sizes, type Design, type Shape} from './art'
 import {motionFor} from '../../components/scenes/covers'

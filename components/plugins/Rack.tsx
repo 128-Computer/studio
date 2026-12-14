@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Share one rack per track across the arrangement, mixer, code cards and windows.
 import {createPortal} from 'react-dom'
 import {createContext, useContext, useLayoutEffect, useMemo, useRef, type ReactNode} from 'react'

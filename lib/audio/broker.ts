@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Session-only publisher. A song can address only the broker and topic that
 // the musician connected. No auto-connect, saved passwords or subscriptions.
 import {isGuest} from '../guest.ts'

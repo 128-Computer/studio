@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Open a song from one of the person's connected repositories. Only files in
 // repositories owned by the signed-in login with zero security warnings open
 // straight away; collaborator repos, sync conflicts and flagged code ask first.

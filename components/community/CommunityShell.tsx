@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Served for /community/<slug> pages that weren't built (public/_redirects).
 // Reads the slug from the address and the song from the live index.
 import {useEffect, useState} from 'react'

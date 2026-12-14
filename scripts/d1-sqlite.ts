@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // A D1-shaped database over Node's built-in SQLite, for running functions/
 // locally (scripts/functions-dev.mjs) and in tests. Spacefast gives workers
 // the same API backed by the Space's MySQL.

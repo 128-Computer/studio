@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Where to save and who is connected. Neither is secret, so both live in
 // localStorage. Tokens never do.
 import {parseRepo, type RepoTarget} from './links.ts'

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Songs linked to a file on GitHub, StackEdit style: song id → where it was
 // last saved and the blob it saved. Not secret, so it lives in localStorage.
 // A song is synced when the git blob SHA of its code matches the saved blob.

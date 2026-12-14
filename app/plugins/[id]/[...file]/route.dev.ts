@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Development only: serves a plugin's own artwork from plugins/<id>/.
 // Raster images and JSON only, never executable SVG or code.
 import {foreignPack} from '../../../../lib/server/sameOrigin'

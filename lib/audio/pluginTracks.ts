@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Voices end with the note. A track insert must keep its memory across rests.
 // Give each processed track a private Superdough orbit and return its output
 // to the requested mix orbit. The render and live schedulers use the same graph.

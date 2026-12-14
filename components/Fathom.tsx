@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import Script from 'next/script'
 import {usePathname} from 'next/navigation'
 import {useEffect, useRef, useState} from 'react'

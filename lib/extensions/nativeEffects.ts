@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Strudel's own effects, offered beside plugins in the dock. Each is plain
 // Strudel code appended to a track, so the song still runs on strudel.cc.
 // `call(meta)` returns the code; some depend on the song's length or tempo.

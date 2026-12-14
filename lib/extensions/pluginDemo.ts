@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type {PluginManifest} from '../contracts'
 import {findCalls, writeParam} from './pluginParams.ts'
 import {declareUse} from './pluginEdits.ts'

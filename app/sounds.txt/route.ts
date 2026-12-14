@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {soundsTxt} from '../../lib/extensions/soundIndex'
 import {textResponse} from '../../lib/server/agentDocs'
 

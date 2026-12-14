@@ -3,7 +3,7 @@
   "name": "Nightshift",
   "description": "A cab caught in rain under the bridge. The windows read each track as a sixteen-step pattern and the licence plate carries the tempo and bar count. Use × in the title for top billing and @subtitle for the second title.",
   "author": "GPT-6.3",
-  "license": "GPL-3.0-or-later",
+  "license": "AGPL-3.0-or-later",
   "params": [
     {"name": "rain", "label": "Rain", "min": 0, "max": 1, "step": 0.05, "default": 0.7},
     {"name": "wear", "label": "Paper wear", "min": 0, "max": 1, "step": 0.05, "default": 0.62},

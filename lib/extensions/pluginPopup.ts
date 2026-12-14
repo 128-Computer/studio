@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Open synchronously in the click handler. The studio renders into this
 // document through a portal. There is no second player, editor or import.
 export function pluginPopup(title: string, aspect: number, onClose: () => void) {

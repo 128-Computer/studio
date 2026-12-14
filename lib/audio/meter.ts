@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Peak meter ballistics on a dBFS scale: instant attack, a 13.3 dB/s fall
 // (IEC 60268-10 type I), a 1.5 s peak hold, and a clip latch at 0 dBFS.
 export const FLOOR = -60, CEIL = 6

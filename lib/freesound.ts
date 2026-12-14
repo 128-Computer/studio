@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Freesound search for the studio, through our /api/freesound function (the
 // key stays on the server).
 export type FreesoundSound = {

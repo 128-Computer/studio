@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Smooth ramps between arrangement cues without a change in velocity at a key.
 export function exposure(curve: [number, number][], bar: number) {
   if (!curve.length) return 0

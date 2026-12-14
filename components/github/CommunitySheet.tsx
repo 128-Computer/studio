@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Share → Submit to the community. Signed in, it forks 128-Computer/community,
 // adds songs/<slug>/ on a branch and opens a pull request, then shows the
 // checks. Anyone can suggest the song through the issue form instead.

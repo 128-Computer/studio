@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 export async function readJson(request: Request, maxBody: number) {
   if (!request.body) throw new SyntaxError()
   if (Number(request.headers.get('content-length')) > maxBody) throw new RangeError()

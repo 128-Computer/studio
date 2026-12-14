@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {scene} from '../../../lib/scene'
 import print from '../prints/iron-bend.jpg'
 import plate from './iron-bend.jpg'

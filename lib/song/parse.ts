@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // A song is a Strudel file: `// @key value` metadata at the top, one top-level
 // label per track. Pure, so the server and the browser parse it the same way.
 

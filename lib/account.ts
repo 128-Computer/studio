@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // The account behind "Sign in with GitHub". Signing in creates or updates a
 // profile through /api/account (functions/api/account). The profile, without
 // the email, is cached in localStorage so the menu shows at once; the token

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // What a cover style gets in `kit`: the brand's type and colour pairs, a
 // seeded random, title fitting, and the credit line. Covers are 400×500 SVG.
 import {DISPLAY, MONO, PAIRS, hash} from '../../lib/brand'

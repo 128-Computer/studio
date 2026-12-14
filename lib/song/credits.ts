@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Who made a song, from its header: `// @by Sam Rivera, Claude Opus 5.5
 // (arrangement), GPT-6.3 (Codex)`. Names are split on commas, "&", "+" and
 // " with "; a trailing (note) is the role or the tool. Known model names are

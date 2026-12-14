@@ -3,7 +3,7 @@
   "name": "Carbon",
   "description": "A torn photocopy of a shout. The track rhythms cut two barcodes around the byline. Section changes leave roller tracks in the ink. Separate the performer from the title with × and add a strip of tape with @subtitle.",
   "author": "GPT-6.3",
-  "license": "GPL-3.0-or-later",
+  "license": "AGPL-3.0-or-later",
   "params": [
     {"name":"slip","label":"Ink offset","min":0,"max":1,"step":0.05,"default":0.6},
     {"name":"wear","label":"Toner loss","min":0,"max":1,"step":0.05,"default":0.65},

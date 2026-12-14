@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {Slider, SliderThumb, SliderTrack} from 'react-aria-components'
 import type {Song} from '../../lib/contracts'
 import {formatTime, sectionAt} from '../../lib/song/parse'

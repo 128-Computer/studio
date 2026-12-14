@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type {Song} from '../../lib/contracts'
 import {memo} from 'react'
 import {motionFor} from '../scenes/covers'

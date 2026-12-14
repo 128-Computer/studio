@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {NUM} from './pluginParams.ts'
 
 // For the DSP side: the call's arguments as {name: value}. Values may be

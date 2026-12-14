@@ -3,7 +3,7 @@
   "name": "Blackthorn",
   "description": "A death’s-head moth in three inks. The tracks shape its wing bands, the beat cuts the halo, and the section changes mark the rim. An optional 16-step rail pattern lights the windows of an elevated train. A × separates two names.",
   "author": "GPT-6.3",
-  "license": "GPL-3.0-or-later",
+  "license": "AGPL-3.0-or-later",
   "params": [
     {"name": "spread", "label": "Wing span", "min": 0.72, "max": 1.04, "step": 0.01, "default": 1},
     {"name": "sun", "label": "Sun radius", "min": 0, "max": 140, "step": 1, "default": 113},

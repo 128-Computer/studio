@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import './globals.css'
 import ErrorPoster from '../components/brand/ErrorPoster'
 

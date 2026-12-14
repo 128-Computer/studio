@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {toast} from 'sonner'
 import {diffSongs, describe} from '../../lib/song/diff'

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {resolve, extname, sep} from 'node:path'

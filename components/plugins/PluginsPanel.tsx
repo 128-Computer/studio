@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {useEffect, useMemo, useState} from 'react'
 import Icon from '../Icon'
 import HelpLink from '../docs/HelpLink'

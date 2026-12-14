@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Code that leaves the site says where it's from: // @from <song page or site>.
 export function withFrom(code: string, url: string) {
   if (/^\/\/\s*@from\s/m.test(code)) return code

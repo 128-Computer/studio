@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Stateless transport. Only explicit studio connections use temporary storage.
 import {readJson} from './_request.ts'
 import {InputError, perform, record, tools, type Music} from './_music.ts'

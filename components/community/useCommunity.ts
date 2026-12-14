@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // The live index, read once per page so the sidebar, start screen and
 // community views share it. A merged song shows up without a rebuild.
 import {useEffect, useState} from 'react'

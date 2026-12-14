@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 export const DISPLAY = '"Avenir Next Condensed", "Helvetica Neue", "Arial Narrow", sans-serif'
 const DISPLAY_WEIGHT = 800

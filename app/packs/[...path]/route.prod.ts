@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
 import {packManifest, publicPackFiles, sampleMap} from '../../../lib/extensions/soundIndex'

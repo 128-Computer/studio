@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // One community song. Rendered at build time for songs in the index, and by
 // the fallback shell for songs merged since.
 import Markdown from '../docs/Markdown'

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {useEffect, useMemo} from 'react'
 import type {LibrarySong} from '../../lib/contracts'
 import {SITE_URL, homeMeta, songMeta, songSchema, pluginsMeta, soundsMeta} from '../../lib/site'

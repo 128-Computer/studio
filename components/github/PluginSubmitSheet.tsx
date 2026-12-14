@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // A folder plugin → Submit to the library. Signed in, it forks
 // 128-Computer/library, adds plugins/<id>/ on a branch and opens a pull
 // request, then shows the library's checks.

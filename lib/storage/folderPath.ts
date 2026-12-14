@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Ids and paths for songs in a connected folder. Kept free of browser APIs.
 export const PREFIX = 'fs:'
 export const isFolderId = (id: unknown): id is string => typeof id === 'string' && id.startsWith(PREFIX)

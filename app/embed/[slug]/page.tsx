@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {notFound} from 'next/navigation'
 import EmbedPlayer from '../../../components/EmbedPlayer'
 import {listSongs, readSong} from '../../../lib/server/library'

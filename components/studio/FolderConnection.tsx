@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {useState} from 'react'
 import {toast} from 'sonner'
 import {cancelPick, connectPicked, folderSlug} from '../../lib/storage/folder'

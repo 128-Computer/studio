@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // One song explained for agents, at /s/<slug>/llms.txt: what it is, how it's
 // built, where to play and fetch it, and how to work on it.
 import {parseMeta, splitTracks} from './parse.ts'

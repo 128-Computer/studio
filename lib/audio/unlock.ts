@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // iOS (every browser on iPhone) starts audio only from inside a tap, and the
 // silent switch mutes Web Audio unless the page asks for media playback. Make
 // and resume the context synchronously on the first gesture, play one silent

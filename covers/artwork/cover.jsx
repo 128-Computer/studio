@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Next serves each print as a cacheable, content-hashed asset. Only the
 // server component layer (the static share-card rasterizer) needs inline bytes.
 // Small and card covers use the WebP copies from `pnpm images` when present.

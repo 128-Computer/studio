@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Lightweight accounts behind /api/account. Signing in with GitHub keeps a
 // profile row: id, login, name, avatar, the email GitHub shares (shown to
 // admins only with opt-in), sign-in times and counts. Songs stay with the

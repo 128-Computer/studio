@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Assemble the remote handlers from the verified static export. No public
 // request can pick a filesystem path, contact a repository or fetch a URL.
 import {readFile, mkdir, writeFile, copyFile} from 'node:fs/promises'

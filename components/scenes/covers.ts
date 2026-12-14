@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {parseCover} from '../../lib/covers'
 import type {Motion} from '../../lib/scene'
 

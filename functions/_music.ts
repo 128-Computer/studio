@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Catalog operations have no user data. Mix checks use separate per-request capabilities.
 import {actions, connect, enqueue, status, type Operation, type StudioDB} from './_studio.ts'
 

@@ -3,7 +3,7 @@
   "name": "Score",
   "description": "The platform default. Each track is a lane of its rhythm, drawn by kind: circles for kicks, squares for snares, ticks for hats, bars for bass, long holds for pads, a line through the notes for leads. Tracks without a readable rhythm get a seeded pattern for their kind.",
   "author": "128.computer",
-  "license": "GPL-3.0-or-later",
+  "license": "AGPL-3.0-or-later",
   "params": [
     {"name": "lanes", "label": "Most lanes shown", "min": 3, "max": 14, "step": 1, "default": 10},
     {"name": "labels", "label": "Track names", "min": 0, "max": 1, "step": 1, "default": 1},

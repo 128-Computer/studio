@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {useEffect, useRef, useState, useSyncExternalStore} from 'react'
 import * as engine from '../../lib/audio/engine'
 import {bundledPlugins} from '../../lib/extensions/pluginCatalog'

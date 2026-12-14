@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // One row per short-lived connection, one outstanding operation. No identity,
 // filesystem access or code execution on the relay. An approval link, the agent
 // receipt and the browser credential each work on a different interface.

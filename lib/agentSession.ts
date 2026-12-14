@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Transport accepts a fixed vocabulary, never a property name on the Studio API.
 import type {Operation} from '../functions/_studio'
 import {getState, setMix, trackIds} from './audio/engine'

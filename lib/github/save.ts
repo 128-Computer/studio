@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // One entry point for the Share sheet and window.oneTwentyEight: commit directly when
 // one-click GitHub is connected, otherwise plan GitHub's own prefilled page.
 import type {PrivateSound} from '../storage/project.ts'

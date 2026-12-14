@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Where text sits in an editor. The editor is monospaced with fixed-height
 // lines, so an offset maps to x/y with arithmetic: no DOM reads per note.
 

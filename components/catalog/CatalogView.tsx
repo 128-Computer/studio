@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {useEffect, useState} from 'react'
 import type {Bank, Plugin} from '../../lib/server/directories'
 import {useFolder, reviewFolderPlugin} from '../../lib/storage/folder'

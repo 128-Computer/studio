@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Letter masks for the link preview cards (lib/shareCard.ts), drawn with sharp
 // in the same fonts and fallbacks as the library's preview images.
 import {deflateSync} from 'node:zlib'

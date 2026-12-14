@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {getTrackPattern, internals, scoreSnapshot} from './engine'
 import {drumReport} from '../stage/drumReport'
 import {COARSE, hitOf, silentHap} from '../stage/hits'

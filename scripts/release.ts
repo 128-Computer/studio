@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Build only the public tree for Spacefast. Keep local drafts and development routes out
 // of the deployment even if the main checkout changes during the build.
 import assert from 'node:assert/strict'

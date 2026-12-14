@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 'use client'
 import {useEffect, useRef, useState} from 'react'
 import {DURATIONS, LICENSES, FreesoundError, searchFreesound, licenseBadge, durationLabel, type FreesoundSound} from '../../lib/freesound'

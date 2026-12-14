@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Play one track (solo, looping its section) or a selection (engine.preview),
 // then put the mixer and transport back as they were: press again or Escape.
 import {useSyncExternalStore} from 'react'

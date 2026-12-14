@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // A plugin's static preview (public/plugin-faces/<id>.webp) with its size and
 // the right-sized copies from `pnpm images`, so pages can reserve its box.
 import 'server-only'

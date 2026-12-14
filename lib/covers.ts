@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Cover styles: covers/<id>/cover.json (name, params) and cover.jsx (an SVG
 // drawn from the song). A song picks one in its header:
 //   // @cover <style> [colours] {params}

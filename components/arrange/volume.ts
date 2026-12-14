@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // All positions are zero-based cycles internally. Song authors number bars from one.
 export type Point = [cycle: number, gain: number]
 export type Volume = {kind: 'curve' | 'events', points: Point[]}

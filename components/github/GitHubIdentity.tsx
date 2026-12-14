@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Who saves go to: the connected GitHub account (one-click), or the owner of
 // the repository the person chose (no-server). Usable in the Share sheet and
 // in the sidebar footer (compact).

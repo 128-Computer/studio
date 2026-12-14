@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Link previews for songs opened from GitHub (/gist/…, /gh/…). A static page
 // can't know the song, so a server function reads its header comments, never
 // running the code, and puts them in the page's preview tags. Workers can't run

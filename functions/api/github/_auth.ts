@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // The GitHub token exchange behind /api/github. Stateless: it swaps a code or
 // a refresh token for a user token. Tabs reuse the short-lived grant inside
 // the same encrypted HttpOnly cookie. No server-side token storage or logs.

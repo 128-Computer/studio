@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {resolve} from 'node:path'
 import {foreign, readBody} from '../../../lib/server/sameOrigin'
 import {saveNotes} from '../../../lib/server/linerNotes'

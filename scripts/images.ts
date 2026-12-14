@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Right-sized WebP copies of the site's raster images. Sources stay as they
 // are; copies are written next to them and skipped while newer than the
 // source. Run `pnpm images` after adding or changing one (--force redoes all).

@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // An image in a box that holds its final size before it loads. The box shows
 // a calm skeleton until the image is decoded, then the image fades in.
 // Cached images (already complete at hydration) show at once.

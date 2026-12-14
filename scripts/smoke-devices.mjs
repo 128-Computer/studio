@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Browser-level permission, route and packet checks with simulated devices.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'

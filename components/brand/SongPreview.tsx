@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type {LibrarySong} from '../../lib/contracts'
 import {DISPLAY, MONO} from '../../lib/brand'
 import {coverComponent} from '../../lib/covers'

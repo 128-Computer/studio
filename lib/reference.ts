@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // "Copy reference": a plain-text pointer to part of a song that can be pasted
 // into any AI chat. Right-click anything in the studio, or Cmd/Ctrl/Shift-click
 // several things first, then copy them together.

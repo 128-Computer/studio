@@ -1,6 +1,6 @@
 'use client'
 import {playerLink} from '../../lib/songLinks'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Save to GitHub when signed in: pick a connected repository and save. The
 // song remembers its file, so later saves update it. A file that changed on
 // GitHub since the last save is never overwritten without asking.

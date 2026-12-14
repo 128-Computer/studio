@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // oEmbed for each library song, at /oembed/<slug>.json. Song pages link here,
 // so sites that do oEmbed discovery turn a pasted song link into the player.
 import {listSongs, readSong} from '../../../lib/server/library'

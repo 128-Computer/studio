@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Whether the editor draws Strudel's inline widgets (slider faders, piano
 // rolls, scopes). Respect existing choices and show authored controls by default.
 import {useSyncExternalStore} from 'react'

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Submit a folder plugin to 128-Computer/library as a pull request from the
 // person's fork. The library's own check reads it, and a maintainer merges it.
 import {forkAndOpen} from './community.ts'

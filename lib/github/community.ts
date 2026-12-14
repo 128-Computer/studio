@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Submit a song to 128-Computer/community, open-authoring style: fork the
 // repository to the person's account (or reuse their fork), add
 // songs/<slug>/ on a new branch, and open a pull request with the template.

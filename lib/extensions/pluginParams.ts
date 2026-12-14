@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // A plugin's parameters live in the song as one call: `.tape({drive: .4, wow: .2})`
 // or `.tape(.4, .2)` (positional, in the manifest's order). These functions
 // find those calls, read their values and rewrite one value in place, keeping

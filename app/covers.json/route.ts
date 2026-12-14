@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Cover styles and colour pairs, for agents writing a song's // @cover line.
 import {PAIRS} from '../../lib/brand'
 

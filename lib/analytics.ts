@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // The pathname only. Never send an unlisted song ID, repository, or local filename.
 export function analyticsPath(pathname: string): string | null {
   const [, section, key] = pathname.split('/')

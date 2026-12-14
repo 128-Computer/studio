@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Boxes each sounding token in every visible editor, in the track's colour,
 // at the moment it's heard. Boxes are pooled elements moved with style
 // writes on one shared animation frame. Hover uses a CSS Custom Highlight.

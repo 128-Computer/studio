@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Expose the Strudel device signals without opening devices during evaluation.
 import {isGuest} from '../guest.ts'
 import {motionNames} from '../strudelReference.ts'

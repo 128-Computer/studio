@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Screen-print drawing for plugin faces, in the sticker pack's hand: keylines
 // inked twice, colour plates a hair off register, seeded wobble so a face
 // looks hand-made but draws the same every time.

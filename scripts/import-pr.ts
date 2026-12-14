@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Bring open pull requests from the public studio, skills and library repositories into
 // this repository as pull requests, with paths mapped back and the author kept.
 // The patch is only applied, never run. Usage:

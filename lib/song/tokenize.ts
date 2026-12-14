@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Highlighting that keeps the text identical, so offsets match hap locations.
 const KEYWORDS = new Set(['const', 'let', 'var', 'return', 'function', 'if', 'else', 'new', 'true', 'false', 'null', 'undefined', 'await', 'async'])
 const CODE = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\.)*`?)|(-?(?:\d+(?:\.\d+)?|\.\d+))|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g

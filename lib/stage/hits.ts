@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Classify by sample name first (track names like "floor" or "silk" say
 // little), then voices, then track name, then pitch.
 const DRUMS: [string, RegExp][] = [

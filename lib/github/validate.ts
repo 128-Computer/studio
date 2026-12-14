@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Everything read back from GitHub or the token function passes through here
 // first, so a surprising answer becomes an error instead of a bad link.
 

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Server functions that give /gist/… and /gh/… links the song's own preview
 // tags and card (lib/shareCard.ts), built from the verified static export.
 import assert from 'node:assert/strict'

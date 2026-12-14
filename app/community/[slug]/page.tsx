@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // A page per song in the index at build time, plus one fallback shell
 // (SHELL_SLUG) that public/_redirects serves for songs merged since. The
 // export needs at least one param, so the shell also keeps an empty or

@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // GitHub sends the person back here after they authorize the app.
 import {useEffect, useState} from 'react'
 import {handleCallback} from '../../lib/github/client'

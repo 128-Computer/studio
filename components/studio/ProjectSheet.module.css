@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
 .sheet h2 { margin: 0 0 6px; }
 .sheet p { margin: 6px 0 10px; color: var(--label-2); overflow-wrap: anywhere; }
 .sheet b, .sheet .summary { color: var(--label); }

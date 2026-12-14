@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {useState} from 'react'
 import type {Plugin} from '../../lib/server/directories'
 import type {PluginManifest} from '../../lib/contracts'

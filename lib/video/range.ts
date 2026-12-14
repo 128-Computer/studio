@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Both units use a zero-based start and an exclusive end. Only the bar
 // input displays the start as one-based, so bars 4–4 mean [3, 4).
 export type Range = {from: number, to: number}

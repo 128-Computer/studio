@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // One-click GitHub through a GitHub App. The person authorizes the app, the
 // token function at /api/github swaps the code for a short-lived user token
 // and seals the session in an HttpOnly cookie. JS keeps only a memory copy

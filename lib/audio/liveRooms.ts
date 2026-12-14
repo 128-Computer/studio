@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Superdough generates stereo noise out to 1.5 times the requested RT60.
 // With many active orbits these long convolutions can starve the audio thread.
 // Preserve the original early reflections, decay rate and stereo field.

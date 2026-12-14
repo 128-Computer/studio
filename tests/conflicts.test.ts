@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mapSourceTime, rankConflicts, scoreConflicts, sourceConflicts, type SourceHit, type Voice} from '../lib/song/conflicts.ts'

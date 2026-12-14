@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Every song has a real path: library songs at /s/<slug>, songs kept in this
 // browser at /my/<name>, songs in a connected folder at /local/<folder>/<file>.
 // The static host rewrites /my/* and /local/* to the studio (public/_redirects),

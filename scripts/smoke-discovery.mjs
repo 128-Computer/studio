@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Test the exported site in a disposable browser profile. The "folder" lives
 // entirely in that profile's private filesystem. No speakers or real devices.
 import assert from 'node:assert/strict'

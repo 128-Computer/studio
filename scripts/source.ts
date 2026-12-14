@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Create an archive from reviewed, tracked files. Never traverse a working
 // directory looking for extra media or include private Git history.
 import {execFileSync} from 'node:child_process'
@@ -11,7 +11,7 @@ const release = process.argv[2] === '--release'
 const revision = git('rev-parse', 'HEAD').trim()
 if (!release && git('status', '--porcelain', '--untracked-files=no').trim()) throw new Error('Commit tracked edits before archiving.')
 const selected = new Set([
-  '.github/workflows/ci.yml', '.github/dependabot.yml', '.gitignore', 'AGENTS.md', 'CLAUDE.md', 'LICENSE', 'LICENSES/AGPL-3.0.txt', 'README.md', 'CONTRIBUTING.md', 'SOURCES.md',
+  '.github/workflows/ci.yml', '.github/dependabot.yml', '.gitignore', 'AGENTS.md', 'CLAUDE.md', 'LICENSE', 'README.md', 'CONTRIBUTING.md', 'SOURCES.md',
   'docs/ARCHITECTURE.md', 'docs/EXTENSIONS.md', 'docs/screenshot.jpg', 'songs/README.md', 'songs/_example-web-audio.js',
   'catalog.json', 'next.config.mjs', 'package.json', 'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.core.json',
   'lib/agent-guide.md', 'lib/solar.json',

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Songs from other people run on a separate origin, the guest studio. It is the
 // same app, but the browser keeps it apart from 128.computer: it can't read the
 // GitHub sign-in, accounts, browser songs or a connected folder. The main

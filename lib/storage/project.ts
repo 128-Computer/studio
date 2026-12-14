@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {readZip, storeZip, type Entry} from './projectZip.ts'
 import {MAX_FILE, MAX_TOTAL} from './audioLimits.ts'
 

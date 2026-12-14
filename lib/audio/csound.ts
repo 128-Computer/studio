@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Csound runs as a file renderer in a worker. Only decoded PCM reaches
 // SuperDough, so solo, effects, the master and offline exports share one path.
 const url = 'https://cdn.jsdelivr.net/npm/@csound/browser@7.0.0/dist/csound.js'

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {hasLiveToken, isConnected} from './client.ts'
 import {ONE_CLICK} from './config.ts'
 import {linkFor} from './linked.ts'

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {listSongs} from '../lib/server/library'
 import catalog from '../catalog.json'
 import {SITE_URL} from '../lib/site'

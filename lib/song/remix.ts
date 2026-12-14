@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {setMetaField} from './edits.ts'
 import {withFrom} from './attribution.ts'
 import {parseMeta} from './parse.ts'

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Render a song to WAV through the real 128.computer engine and report how it
 // measures: loudness (ITU BS.1770 / EBU R128), peaks, and how hard the master
 // limiter had to work, for the whole song and per section.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {listSongs} from '../../lib/server/library'
 import {DONATE_URL, SITE_URL, SOURCE_URL, pageMeta} from '../../lib/site'
 import ListeningRoom from './ListeningRoom'
@@ -79,7 +79,7 @@ export default async function About() {
 
       <footer className={styles.row}>
         <h2>Credits</h2>
-        <p>Strudel and superdough by the Strudel contributors (AGPL-3.0). Solar icons by 480 Design (CC BY 4.0). You’ll find sample credits in the liner notes and sound packs.</p>
+        <p>128 Computer is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL v3</a>. Strudel and superdough by the Strudel contributors (AGPL-3.0). Hydra visuals by Olivia Jack and contributors (AGPL-3.0). Solar icons by 480 Design (CC BY 4.0). You’ll find sample credits in the liner notes and sound packs.</p>
       </footer>
     </article>
   </main>

@@ -3,7 +3,7 @@
   "name": "Editions",
   "description": "Fifteen illustrated record sleeves. Choose a printing plate, then adjust the paper wear. Each illustration has its own inks.",
   "author": "GPT-6.3",
-  "license": "GPL-3.0-or-later",
+  "license": "AGPL-3.0-or-later",
   "params": [
     {
       "name": "plate",

@@ -1,5 +1,5 @@
 import {runtime as G} from '../audio/hot.ts'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Sounds made by processing a sample's buffer (a stretch, a reverse, a
 // granular cloud). The plugin gives an async make(buffer, value) that returns
 // a new AudioBuffer; results are cached by key, work starts the first time a

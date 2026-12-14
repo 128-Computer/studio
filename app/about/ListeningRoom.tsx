@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {lazy, Suspense, useEffect, useRef, useState, type ReactNode} from 'react'
 import Cover from '../../components/brand/Cover'
 import Icon from '../../components/Icon'

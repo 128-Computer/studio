@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Score time is zero-based cycles. Reports use one-based 4/4 bars and beats.
 export type ScoreOptions = {
   from?: number, to?: number, tracks?: string[], withinMs?: number,

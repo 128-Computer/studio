@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Folder mode: songs as files in a folder on the person's computer, through
 // the File System Access API (Chrome, Edge, Arc). No server is involved, so
 // it works on the static site. Every <slug>.js in the folder is a song,

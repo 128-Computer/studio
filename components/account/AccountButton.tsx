@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Sign in with GitHub, or the signed-in person's menu: email updates,
 // privacy, delete, sign out. Renders nothing until the GitHub App is set up.
 import {useEffect, useId, useRef, useState} from 'react'

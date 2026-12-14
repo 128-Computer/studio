@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // What the caret is inside (a sound string, a method name), completions for
 // it, and where a dropped sound goes.
 import {getSoundIndex} from '../extensions/sounds'

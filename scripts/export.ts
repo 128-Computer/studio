@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Stage one public repository's tree from the files scripts/source.ts selects,
 // and write the Copybara config that pushes exactly that folder.
 // Usage: node scripts/export.ts <studio|library|skills> <work dir>

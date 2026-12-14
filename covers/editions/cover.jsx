@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Editions • original screen prints on the studio's 400 × 500 jacket.
 // Draw lettering as outlines so posters and small SVGs need no font files.
 import {scene} from '../../lib/scene'

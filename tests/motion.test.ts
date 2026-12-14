@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {play, ROT, spring, TX, TY} from '../components/motion/animate.ts'

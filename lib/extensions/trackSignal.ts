@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Windows showing the same track share one snapshot. FFT data is lazy.
 const snapshots = new WeakMap<AnalyserNode, ReturnType<typeof snapshot>>()
 function snapshot(a: AnalyserNode) {

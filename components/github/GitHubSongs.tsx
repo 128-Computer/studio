@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Sidebar: "From your GitHub", the .js songs in the folders of repositories
 // the person connected. Opening one makes a linked browser copy.
 import {useEffect, useMemo, useState} from 'react'

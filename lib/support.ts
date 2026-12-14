@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Use the bare, reusable Stripe link. Checkout Session URLs expire and can contain customer data.
 export function validateSupportUrl(value: string | undefined, {production}: {production: boolean}) {
   if (!value) return

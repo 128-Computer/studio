@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Transients inside a recording and short-passage stem comparisons. Pure
 // functions over Float32Arrays, so tests can feed controlled signals.
 

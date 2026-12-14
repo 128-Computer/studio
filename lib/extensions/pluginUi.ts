@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // The plugin UI side: which plugin calls sit on a track, their manifests and
 // faces, live meters for a track, undo for edits made on a face, and the set
 // of open plugin windows. The contract is in lib/agent-guide.md.

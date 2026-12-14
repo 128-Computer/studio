@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {pluginManifests} from '../../lib/extensions/soundIndex'
 import {pluginPreview} from '../../lib/server/pluginPreview'
 

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Keeps the script and style files of the last few releases online. A page
 // cached before a deploy, or a tab left open across one, still asks for its own
 // hashed files; without them it never starts.

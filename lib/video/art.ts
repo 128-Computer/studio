@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type {Song} from '../contracts'
 import {display, mono, pairFor, drawMark} from '../brand'
 import {createShow, SCENES} from '../stage/show'

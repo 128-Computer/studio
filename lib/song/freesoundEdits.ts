@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Add a Freesound preview to a song: a credit comment and a samples() line in
 // the setup, above the first track, so the song can play s("fs_<name>").
 import {splitTracks} from './parse.ts'

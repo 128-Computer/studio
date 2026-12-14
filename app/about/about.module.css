@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
 .page {
   --measure: 840px;
   --gutter: clamp(18px, 5vw, 40px);

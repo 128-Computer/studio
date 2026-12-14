@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {useEffect, useRef} from 'react'
 import type {Motion} from '../../lib/scene'
 import type {Song} from '../../lib/contracts'

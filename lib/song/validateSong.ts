@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Checks a song before it's brought in. Never runs the code.
 import {parseMeta, splitTracks} from './parse.ts'
 import {screen} from './screen.ts'

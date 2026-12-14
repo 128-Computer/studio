@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Online opt-in. Only run the exact reviewed official tunes. If a digest
 // changes, inspect the new examples before updating the pin. No song files,
 // device privileges, external outputs or listening profile are used.

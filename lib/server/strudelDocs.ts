@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Strudel contributor documentation, AGPL-3.0-or-later. Read only installed
 // modules so a static build needs neither network access nor an audio context.
 import {readdir, readFile, realpath} from 'node:fs/promises'

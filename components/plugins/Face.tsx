@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Hosts one plugin face: reads its params from the code, writes edits back
 // through setCode, runs one animation loop while it's on screen, and gives
 // it accessible controls (a real range input or button under every knob).

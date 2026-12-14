@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {readFile, readdir, realpath, stat} from 'node:fs/promises'
 import {join, resolve} from 'node:path'
 import {shortNames} from '../extensions/packs.ts'

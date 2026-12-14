@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // K-weighting filter (BS.1770) coefficients for any sample rate: a high
 // shelf, then a high pass. Same as scripts/render.mjs uses on the output.
 export function kWeight(fs: number) {

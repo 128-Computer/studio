@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Static hints only. Never execute a song or trust it based on these checks.
 const MAX = 500000
 const STRUDEL = /\b(s|sound|note|n|stack|cat|seq|arrange|samples|setcpm|setcps|chord|voicing)\s*\(|\$:|^\s*_?[a-zA-Z]\w*\s*:\s*\S/m

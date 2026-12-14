@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Blackthorn. All geometry is drawn in the cover kit's 400 × 500 viewBox.
 import {scene} from '../../lib/scene'
 const clamp = (n, lo, hi) => Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Instrument changes target the note source. Effect calls append to the chain.
 
 import {findCalls} from './pluginParams.ts'

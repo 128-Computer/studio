@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Compute the stage feed directly from the mastered audio. No second playback clock.
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 const size = 2048

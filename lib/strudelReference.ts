@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 export const drawNames = ['pianoroll', 'punchcard', 'spiral', 'scope', 'tscope', 'fscope', 'pitchwheel', 'spectrum', 'wordfall']
 export const motionNames: Record<string, string> = {}
 for (const [prefix, alias] of [['acceleration','acc'],['gravity','grav'],['rotation','rot'],['orientation','ori'],['absoluteOrientation','absOri']]) {

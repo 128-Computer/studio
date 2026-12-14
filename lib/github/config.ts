@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // One-click GitHub needs a GitHub App and the token function. Until both
 // public values are set at build time, only the no-server save is offered.
 import {isGuest} from '../guest.ts'

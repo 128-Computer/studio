@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Songs shared through GitHub: a file in a public repository, or a gist.
 //   /gh/<owner>/<repo>/<ref>/<path to .js>
 //   /gist/<id>  or  /gist/<owner>/<id>  (optionally /<file name>)

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Likely masking and percussion that steps on itself, from the score and from
 // measurements of the source recordings. Time is in cycles (one 4/4 bar each).
 // Nothing here renders audio or changes the song. Findings say where to listen,

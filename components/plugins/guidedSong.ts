@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {declareUse} from '../../lib/extensions/pluginEdits.ts'
 
 export const beat = 'kick: s("ahFloor ~ ~ ~ ahFloor ~ ~ ~")\n  .gain(.65)\nsnare: s("~ ~ ahSnap ~ ~ ~ ahSnap ~")\n  .gain(.45)'

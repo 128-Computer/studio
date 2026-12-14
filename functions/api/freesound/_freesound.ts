@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // A narrow proxy to Freesound APIv2 behind /api/freesound, so the studio can
 // search with our key without exposing it. Two calls only: text search and one
 // sound's details. Inputs are checked, replies are cut down to the fields the

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // A plugin's artwork, copied into the static build: plugins/<id>/art/*.
 import {readFile, readdir} from 'node:fs/promises'
 import path from 'node:path'

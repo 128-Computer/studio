@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import 'server-only'
 import catalog from '../../catalog.json'
 import {readdir, readFile, stat} from 'node:fs/promises'

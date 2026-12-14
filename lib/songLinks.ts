@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // A song's address is independent of how the recipient wants to open it.
 import {parseGitHubPath, sharedGitHubSource, studioPath, type GitHubSource} from './githubSource.ts'
 import {encodeShare} from './shareCodec.ts'

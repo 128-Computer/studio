@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type {LibrarySong, Song} from '../contracts'
 
 type SearchableSong = {file?: string} & Pick<Song, 'slug' | 'title' | 'genre' | 'key' | 'by' | 'bpm'>

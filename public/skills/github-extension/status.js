@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 const output = document.querySelector('#status')
 try {
   const [tab] = await chrome.tabs.query({active: true, currentWindow: true})

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {analyser} from '../video/signal.ts'
 
 // Inspect the unprocessed recording only. This never starts a voice or renders

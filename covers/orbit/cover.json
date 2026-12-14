@@ -3,7 +3,7 @@
   "name": "Orbit",
   "description": "Tracks as rings of a round sequencer, outermost first: a filled arc for every step that plays, a dot for every rest. The tempo sits in the middle.",
   "author": "128.computer",
-  "license": "GPL-3.0-or-later",
+  "license": "AGPL-3.0-or-later",
   "params": [
     {"name": "rings", "label": "Most rings", "min": 3, "max": 12, "step": 1, "default": 8},
     {"name": "turn", "label": "Rotation (turns)", "min": 0, "max": 1, "step": 0.01, "default": 0},

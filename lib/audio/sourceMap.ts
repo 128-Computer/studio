@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Strudel supplies offsets for literal mini-notation. Sample-based arrangements
 // often construct an event array, then play s('instrument') with a slot into
 // that array. Record the calls that actually appended each event, once at

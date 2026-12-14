@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {readFile, readdir} from 'node:fs/promises'
 import {readNotes} from '../lib/server/linerNotes.ts'
 import {publicSamples, regularFile, validId} from '../lib/server/packFiles.ts'

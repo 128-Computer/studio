@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import {useEffect, useRef, useState} from 'react'
 import Icon from '../../components/Icon'
 import {createShow, INITIAL_CONTROLS, PALETTES, SCENES} from '../../lib/stage/show'

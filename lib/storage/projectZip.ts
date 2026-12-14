@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // A deliberately narrow ZIP profile for Studio projects. Store already encoded
 // audio as Blob slices so a project never needs a song-sized ArrayBuffer.
 export type Entry = {path: string, blob: Blob}

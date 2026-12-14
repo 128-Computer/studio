@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Test the published Space against the prepared release in .release/site.
 // Usage: node scripts/check-live.ts [base URL]. While the Space is private,
 // set SPACEFAST_SHARE to a share link secret (sfl_...). Spacefast then serves

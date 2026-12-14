@@ -1,5 +1,5 @@
 'use client'
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Feeds the visuals window over a BroadcastChannel. Hits come from the
 // scheduler with the time they will sound, so visuals land on the beat.
 import type {Strike} from './score'

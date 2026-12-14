@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // This file runs on the server too. The caller supplies the native controls
 // or SVG primitives. Only the small screen layers subscribe to animation.
 import {createElement, Fragment, type ReactNode} from 'react'
