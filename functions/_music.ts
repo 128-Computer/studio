@@ -185,7 +185,7 @@ export async function perform(music: Music, name: string, input: unknown): Promi
         note: 'Links only. Verify the file and its samples are accessible to listeners.'}
     }
     case 'get_started': return {
-      entry: 'For people use guides.setup. For agents use guides.instructions. With MCP you have already started. Use create_song for a new browser draft, connect_studio for an open song or studio_status for an existing session. If a tool is missing, refresh the connector or ask the workspace admin to enable it.',
+      entry: 'For people use guides.setup. For agents use guides.instructions. If given only the homepage, ask what the person wants to hear. With a musical brief, start directly. Use create_song for a new browser draft, connect_studio for an open song or studio_status for an existing session. If create_song is missing, offer a .js file to drop on https://128.computer. Only use preview_song with permission for a shareable guest link. For live tools refresh the connector or ask the workspace admin to enable them.',
       guides: {setup: site + '/guide/agent', instructions: site + '/SKILL.md', start: site + '/guide', studio: site + '/guide/studio', connect: site + '/guide/agent#remote-mcp',
         github: site + '/guide/github#github-mcp', share: site + '/guide/songs#share', agents: site + '/guide/for-agents'},
       presence: 'Set who to your name on create_song or connect_studio. Use studio_request action presence for the selected track, view and one-based bar. When working on a track, send its label and a short note. Clear with status done. Never infer consent from a selection.',

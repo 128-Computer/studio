@@ -54,15 +54,14 @@ html[data-sidebar="0"] .window.prePaint .drawerScrim { display: none; }
 .newSongBlank .button { height: 32px; justify-content: center; }
 .newSongBlank input { flex: 1; min-width: 0; height: 32px; border-radius: 7px; border: 0; padding: 0 10px; font: 13px var(--font); color: var(--label); background: var(--fill); box-shadow: inset 0 0 0 1px var(--sep-strong); outline: none; }
 @media (max-width: 420px) {
-  .newSongBlank { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .newSongBlank { flex-wrap: wrap; }
   .newSongBlank input, .newSongBlank .button { height: 38px; }
   .newSongBlank input { font-size: 16px; }
 }
 .newSongBlank input:focus { box-shadow: inset 0 0 0 2px var(--accent); }
 .newSongOr { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; color: var(--label-3); font-size: 11.5px; }
 .newSongOr::before, .newSongOr::after { content: ""; flex: 1; height: 1px; background: var(--sep); }
-.newSongDrop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 18px 16px; border: 1.5px dashed var(--sep-strong); border-radius: 10px; color: var(--label-2); }
-html.songDropping .newSongDrop { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent-text); }
+html.songDropping .newSongImports { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent-text); }
 .window > section[aria-label*="otification"] { position: absolute; inset: auto 0 0 auto; width: 0; height: 0; }
 
 /* A song link shows a skeleton of the studio until the song or its sandbox

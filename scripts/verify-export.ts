@@ -36,6 +36,11 @@ for (const path of ['SKILL.md', 'producer.txt', 'skills/strudel-producer/SKILL.m
 assert.equal(await read('AGENTS.md'), await readFile('public/AGENTS.md', 'utf8'))
 const skills = await json('skills/manifest.json')
 assert.ok(!files.has('skills/github-status.py') && !Object.hasOwn(skills.sha256, 'skills/github-status.py'))
+// Check the actual static document as seen by an agent with no browser runtime.
+const homepage = (await read('index.html')).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+assert.match(homepage, /<link[^>]+type="text\/markdown"[^>]+href="[^"]*\/SKILL\.md"/)
+assert.match(homepage, /<a[^>]+href="\/SKILL\.md"[^>]*>128\.computer\/SKILL\.md<\/a>/)
+assert.ok((await read('SKILL.md')).slice(0, 700).includes('ask one musical question'))
 for (const path of ['guide/agent.html', 'AGENTS.md', 'llms.txt', 'skills/README.md']) {
   assert.ok((await read(path)).includes('create_song'), 'Missing new song workflow in ' + path)
   assert.ok((await read(path)).includes('https://128.computer/mcp'), 'Missing remote connector in ' + path)

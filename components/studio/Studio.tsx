@@ -137,6 +137,8 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
   const [eng, setEng] = useState(engine.getState())
   const [status, setStatus] = useState('')
   const [tour, setTour] = useState(-1)
+  const [watchIntro, setWatchIntro] = useState(false)
+  useEffect(() => { if (tour !== 0) setWatchIntro(false) }, [tour])
   const [demoId, setDemoId] = useState('')
   // Only preview panels and tracks. Never rewrite the user's layout for a tour.
   const exploring = tour >= 1 && tour <= 5
@@ -294,10 +296,7 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     const preview = params.get('tour') === '1'
     const demo = params.get('lesson') === '1' ? 'lesson' : params.get('demo')
     if (window.top === window && !location.hash && demo && (demo === 'lesson' || bundledPlugins().some(p => p.id === demo))) setDemoId(demo)
-    else if (!connecting.current && !location.hash && window.top === window && (preview || (!location.pathname.startsWith('/r/') && !parseGitHubPath(location.pathname) && !read('128.tourSeen', false)))) {
-      setTour(0)
-      write('128.tourSeen', true)
-    }
+    else if (preview && !connecting.current && !location.hash && window.top === window) setTour(0)
     return () => phone.removeEventListener('change', syncSidebar)
   }, [])
   useEffect(() => {
@@ -430,7 +429,8 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     if (matchMedia(NARROW).matches) setSidebar(false)
     filterProjects(filter)
     // A shared song has no local slug. Close it and push the destination once.
-    if (slug || sandbox) home(true, filter)
+    if (waiting?.setup) setWaiting(null)
+    if (slug || sandbox || waiting?.setup) home(true, filter)
   }
   const openSandbox = useCallback((src: string) => { home(false); setSandbox(src) }, [home])
 
@@ -467,18 +467,18 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled'
     for (let n = 1; n < 50; n++) {
       const slug = n === 1 ? base : `${base}-${n}`
-      const r = await fetch(`/api/songs?create&slug=${slug}`, {method: 'POST', body: BLANK(name)}).catch(() => null)
+      const r = await fetch(`/api/songs?create&slug=${slug}`, {method: 'POST', body}).catch(() => null)
       if (r?.status === 409) continue
       if (!r?.ok) break
       setSheet(null)
-      return openRef.current(slug, {text: BLANK(name)})
+      return openRef.current(slug, {text: body})
     }
     say("Couldn't create the song file")
   }, [say])
   // Everything brought in is checked first: errors stop it, risky code asks.
   // A shared link is someone else's code, so it always stops at a check first.
   const openGitHubRef = useRef<(src: GitHubSource) => void>(null)
-  const bring = useCallback(async (text: string, title?: string, {shared = false, from = '', community = false, keep = false, pasted = false} = {}) => {
+  const bring = useCallback(async (text: string, title?: string, {shared = false, from = '', community = false, keep = false, pasted = false, fresh = false} = {}) => {
     if (text == null) return place(null, title)
     // A pasted strudel.cc or GitHub link is someone else's song, so it opens in the sandbox.
     const link = !shared ? songLink(text) : null
@@ -494,7 +494,7 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     const source = !shared && copiedTemplate(text, songs, location.origin)
     if (source) text = remixCode(text, source, location.origin)
     const name = (shared ? v.summary.title : title?.trim()) || title?.trim() || v.summary.title
-    const go = () => { place(text, title, shared); toast.success(`Brought in ${name}`, {description: `${v.summary.tracks} tracks · ${v.summary.bpm} BPM`}) }
+    const go = () => { place(text, title, shared || fresh); toast.success(`Brought in ${name}`, {description: `${v.summary.tracks} tracks · ${v.summary.bpm} BPM`}) }
     if (shared && isGuest()) return go()
     if (shared) return setShared({title: name, summary: v.summary, warnings: v.warnings, code: text, go, from, community})
     if (pasted && !source && (v.warnings.length > 0 || folder.getState().status === 'open' || canSaveRef.current || isConnected())) {
@@ -581,7 +581,7 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     const want = folderFromLocation()
     if (folderState.status === 'open' && (!want || folder.folderSlug(folderState.name) === want)) return null
     const name = folderState.others.find(n => folder.folderSlug(n) === want) ?? (folderState.name && (!want || folder.folderSlug(folderState.name) === want) ? folderState.name : null)
-    return {song: folder.slugOf(own), folder: name ?? want ?? 'its folder', known: !!name, supported: folderState.supported,
+    return {setup: !!want && location.hash === '#setup', song: folder.slugOf(own), folder: name ?? want ?? 'its folder', known: !!name, supported: folderState.supported,
       connect: () => (name && name !== folderState.name ? folder.switchTo(name) : name ? folder.reconnect() : folder.pick()).catch(e => toast.error(String(e?.message ?? e)))}
   })()), [slug, folderState.status, folderState.name, folderState.others, folderState.supported])
   // A shared link (/#t=…&s=…, lib/share.ts) carries a whole song. Read it once,
@@ -1163,7 +1163,7 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     {opening && !sandbox && !slug && !error && <div className="openingCover">Opening song…</div>}
     {sandbox ? <SandboxFrame src={sandbox} onKeep={s => bring(s.code, s.title, {shared: true, keep: true})} onLeave={() => home()} onSidebar={toggleSidebar}/>
     : framed && !slug ? <div className="main"><div className="surface welcomeSurface"><div className="loading"><div><div className="spinner"/>Loading song…</div></div></div></div>
-    : !slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} loadingCue={!!cued && (previewSource === null || eng.starting)} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
+    : !slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onWatch={() => { setWatchIntro(true); setTour(0) }} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} loadingCue={!!cued && (previewSource === null || eng.starting)} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
     <PluginRackProvider code={code} setCode={setCode} onLive={onLive} tracks={tracks} evaluated={evaluated != null}>
     <div className="main">
       <Toolbar onFolderCopy={async name => {
@@ -1178,7 +1178,7 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
         {error && <div className="banner error"><pre>{String(error.message ?? error)}</pre><span className="grow"/>{edited && <Button variant="quiet" onPress={revert}>Revert</Button>}</div>}
         {diskChanged && <div className="banner"><span>{isLocal(slug) || !folder.isFolderId(slug) && !canSave ? 'This song changed in another tab.' : 'This song changed on disk while you had unsaved edits.'}</span><span className="grow"/><Button variant="quiet" onPress={() => resolveDisk(true)}>Keep mine</Button><Button onPress={() => resolveDisk(false)}>{isLocal(slug) || !folder.isFolderId(slug) && !canSave ? 'Load other version' : 'Load disk version'}</Button></div>}
         {!code && !error ? <div className="loading"><div><div className="spinner"/>Loading {current?.title ?? 'song'}…</div></div>
-          : tracks.length === 0 && !error && (view === 'visual' || view === 'mix') ? <EmptySong key={slug} onLesson={() => tryDemo('lesson')} onTour={() => setTour(0)} onProject={importProject} slug={slug} onDisk={(canSave && !isLocal(slug)) || folder.isFolderId(slug)} folder={folder.isFolderId(slug) ? folderState : null} onCode={t => bring(t)} onStarter={() => { const next = code.trimEnd() + '\n\n' + STARTER; setCode(next); run(next) }} onShowCode={() => setView('code')}/>
+          : tracks.length === 0 && !error && (view === 'visual' || view === 'mix') ? <EmptySong key={slug} onAgent={() => setAgentOpen(true)} onProject={importProject} folder={folder.isFolderId(slug) ? folderState : null} onCode={t => bring(t, undefined, {pasted: true})} onStarter={() => { const next = code.trimEnd() + '\n\n' + STARTER; setCode(next); run(next) }} onShowCode={() => setView('code')}/>
           // Before booting, every view is rendered and CSS shows the saved one.
           : (booted ? [view] : ['visual', 'mix', 'code']).map(v => <div key={v} className="viewPane" data-pane={v}>{v === 'visual' ? <VisualView tourTrack={tour === 2 ? tourTrack?.id : null} meta={meta} analysis={analysis} automation={automation} setAutomation={setAutomation} tracks={tracks} eng={eng} evaluated={evaluated} selected={tourTrack?.id ?? selected} onSelect={setSelected}
               code={code} setCode={setCode} live={live} onRun={() => run()} onLive={onLive} slug={slug} edit={edit} cursor={cursor} actions={actions}/>
@@ -1226,7 +1226,7 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
         else notesSeek.current = {id: loadId.current, bar}
       }}/>}
     {demoId && <DemoSheet id={demoId} add={addDemo} onClose={closeDemo} onKeep={keepDemo}/>}
-    {tour >= 0 && !sheet && !shared && !noteSong && <StudioTour onLesson={() => tryDemo('lesson')} song={!!slug} hasTracks={!!tracks.length} step={tour} setStep={setTour}
+    {tour >= 0 && !sheet && !shared && !noteSong && <StudioTour watchIntro={watchIntro} onAgent={() => { setTour(-1); setAgentOpen(true) }} onLesson={() => tryDemo('lesson')} song={!!slug} hasTracks={!!tracks.length} step={tour} setStep={setTour}
       pauseStudio={() => cued ? stopCue() : engine.pause()}
       newSong={() => { setTour(-1); setSheet('new') }}
       start={() => {
@@ -1257,13 +1257,18 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     {sheet === 'settings' && <Settings onClose={closeSheet} mine={mine}/>}
     {status && !slug && <div className="toast" role="status">{status}</div>}
     {folderPathSheet}
-    {folderState.pendingFolder && <FolderConnection {...folderState.pendingFolder}/>}
+    {folderState.pendingFolder && <FolderConnection {...folderState.pendingFolder} expectedFolder={waiting?.setup ? folderFromLocation() : null}/>}
     <ContextMenuHost/>
     <Toaster position="bottom-right" visibleToasts={3} gap={6}
       offset={{bottom: 'var(--notice-bottom)', right: 'var(--notice-right)'}}
       mobileOffset={{bottom: 'var(--notice-bottom)', left: 8, right: 8}}
       toastOptions={{unstyled: true, classNames: {toast: 'sToast', title: 'sTitle', description: 'sDesc', actionButton: 'sAction', cancelButton: 'sAction sCancel', error: 'sError', warning: 'sWarning', success: 'sSuccess'}}}/>
-    {sheet === 'new' && <NewSongSheet onProject={importProject} onClose={closeSheet} onCreate={(t, n) => { track('song_create'); return bring(t, n) }}/>}
+    {sheet === 'new' && <NewSongSheet onBeat={(title = 'First beat') => {
+      track('song_create')
+      const beat = BLANK(title) + STARTER
+      if (canSaveRef.current || folder.getState().status === 'open') return createOnDisk(title, beat)
+      return place(beat, title, true)
+    }} onProject={importProject} onClose={closeSheet} onCreate={(t, n) => { track('song_create'); return bring(t, n, {pasted: true, fresh: true}) }}/>}
     {shared && <SharedSongSheet shared={shared} folder={folderState.status === 'open' ? folderState.name : null} onCancel={() => setShared(null)}
       onBring={async ({disconnect = false} = {}) => { const s = shared; setShared(null); if (disconnect) await folder.close().catch(() => {}); s.go() }}/>}
     <StickerBoard home={!slug} tray={sheet === 'stickers'} onCloseTray={closeSheet} onOpenTray={() => setSheet('stickers')}/>

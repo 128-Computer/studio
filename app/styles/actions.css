@@ -163,3 +163,11 @@ body:has([data-studio-tour]) .stickerBoard { visibility: hidden; }
   .remoteConnector { flex-wrap: wrap; }
   .remoteConnector input { flex-basis: 100%; }
 }
+
+.agentLabel { display:none; }
+@container studio-bar (min-width: 1000px) {
+  .toolbar .toolGroup .connectButton { display:inline-flex; align-items:center; width:auto; padding-inline:6px; gap:4px; }
+  .agentLabel { display:inline; font:500 12px var(--font); }
+}
+.agentOptions summary { cursor:pointer; color:var(--accent-text); font-size:12px; }
+.agentOptions[open] summary { margin-bottom:8px; }

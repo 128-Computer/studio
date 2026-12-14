@@ -25,7 +25,10 @@ export function pageMeta({title = '', description = SITE_DESCRIPTION, path = '/'
   return {
     title: full,
     description,
-    alternates: {canonical: path, types: {'text/markdown': [{url: '/llms.txt', title: 'llms.txt'}]}},
+    alternates: {canonical: path, types: {'text/markdown': [
+      ...(path === '/' ? [{url: '/SKILL.md', title: 'Start here to make a song with your AI'}] : []),
+      {url: '/llms.txt', title: 'llms.txt'},
+    ]}},
     openGraph: {title: caption, description, url: path, siteName: SITE_NAME, type, locale: 'en_US', images: [image]},
     twitter: {card: 'summary_large_image', title: caption, description, images: [image]},
   }

@@ -96,11 +96,11 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
     {id: 'browser', label: 'Chrome', hint: 'Give this prompt to an agent with access to this tab.'},
     {id: 'remote', label: 'Chat with MCP', hint: session?.connected
       ? 'Return to the same chat to keep working. Ask it to check a specific bar or propose an edit.'
-      : 'Add this URL to your chat app once. Ask it to connect to 128 Computer, then open its link to approve this song.'},
+      : 'Paste the prompt into your connected chat. Open its link to approve this song.'},
     {id: 'paste', label: 'Chat without MCP', hint: 'Copy prompt + code shares this song with your chat. Only share code you trust.'},
     ...(checkout ? [{id: 'checkout', label: 'This checkout', hint: 'Paste into the agent working in this checkout.'}] : []),
   ]
-  const preferred = folderOk ? 'folder' : checkout ? 'checkout' : 'remote'
+  const preferred = session?.connected ? 'remote' : folderOk && (folderSong || f.status === 'open') ? 'folder' : checkout ? 'checkout' : 'remote'
   const current = modes.find(m => m.id === mode) ?? modes.find(m => m.id === preferred)!
   const inFolder = current.id === 'folder'
   const needsFile = inFolder && (!folderSong || f.status !== 'open')
@@ -112,7 +112,7 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
     ].join('\n\n')
     if (current.id === 'remote') return [
       'Use the 128 Computer connector. Start with get_started for the guide and tools. For this existing song call connect_studio with your display name and show me only the approval link. Keep the session key private. After I confirm, check studio_status and use studio_request on the approved song. If I ask to save with GitHub, check for a separate GitHub connector and confirm the destination and changes before writing.',
-      brief.trim() || 'Check my mix for clipping.',
+      brief.trim() || 'Check this song for clipping and suggest one change.',
     ].join('\n\n')
     const setup = inFolder ? folderText({origin, meta, slug, dir: f.path.trim(), name: f.name})
       : current.id === 'browser' ? browserText({origin, meta, slug})
@@ -165,6 +165,7 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
           <rect x="2" y="3" width="20" height="15" rx="3.5"/><path d="M8 21h8m-4-3v3"/>
           <path d={state === 'ask' ? 'M12 7v4m0 3v.05' : state === 'off' ? 'M7 10h3m4 0h3' : 'M8 8v1.6M16 8v1.6M9 13q3 2.6 6 0'}/>
         </svg>
+        <span className="agentLabel">Agent</span>
         {message && !open && <span className="agentSpeech" key={hint} role="status">{hint}</span>}
       </RACButton>
     </Tooltip>
@@ -184,12 +185,12 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
         {live && <div className="connectStatus" role="status"><i aria-hidden="true"/>
           <span><b>{agent.who || 'An agent'}</b> {agent.via === 'tab' ? 'in another tab' : 'is active'}{agent.note ? <> · {agent.note}</> : null}</span></div>}
         {!needsFile && <textarea className="connectRequest" aria-label="What should your AI make or change?" rows={2} value={brief}
-          onChange={e => setBrief(e.target.value)} placeholder="Keep the drums. Give the piano more space."/>}
+          onChange={e => setBrief(e.target.value)} placeholder={current.id === 'remote' && !session?.connected ? "Check this song for clipping and suggest one change." : "Keep the drums. Give the piano more space."}/>}
         <p>{current.hint}</p>
-        {current.id === 'remote' && <>
-          {!session?.connected && <RemoteConnector/>}
-          <a className="connectGithubGuide" href="/guide/github#github-mcp" target="_blank" rel="noopener noreferrer">Save and share with GitHub MCP ↗</a>
-        </>}
+        {current.id === 'remote' && !session?.connected && <details className="agentOptions">
+          <summary>Connect ChatGPT or Claude</summary>
+          <RemoteConnector/>
+        </details>}
         {inFolder && (f.status === 'open'
           ? !folderSong ? <Button variant="primary" isDisabled={copying} onPress={makeCopy}>Save and open folder copy</Button> : <details className="connectPath">
             <summary>{f.path.trim() || f.name}</summary>
@@ -202,6 +203,9 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
             {preview ? 'Hide prompt' : 'Preview'}</Button>
           <Button variant="primary" onPress={copy}><Icon name="copy" size={14}/>{includeCode ? 'Copy prompt + code' : 'Copy prompt'}</Button>
         </footer>}
+        {current.id === 'remote' && !session?.connected && folderOk && f.status !== 'open' &&
+          <Button variant="quiet" onPress={() => { setMode('folder'); openFolder() }}><Icon name="folder" size={14}/>Choose a folder…</Button>}
+        {session?.connected && <a className="connectGithubGuide" href="/guide/github#github-mcp" target="_blank" rel="noopener noreferrer">Save and share with GitHub MCP ↗</a>}
         {!needsFile && preview && <textarea ref={previewField} className="connectBlock" aria-label="Full prompt" readOnly spellCheck={false} value={prompt()}/>}
       </Dialog>
     </Popover>

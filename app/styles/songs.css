@@ -29,28 +29,14 @@
 .emptySongDrop p { margin: 0 0 8px; color: var(--label-2); font-size: 13px; }
 .emptySongDrop code, .emptySongDrop kbd { font: 11.5px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--fill-2); }
 .emptySongActions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.emptySongTour { margin: 12px 0 0; font-size: 12px; color: var(--label-2); }
-.emptySongTour button { border: 0; padding: 0; background: none; font: inherit; color: var(--accent-text); cursor: pointer; }
-.emptySongTour button:hover { text-decoration: underline; }
-.emptySongAgent { width: min(560px, 100%); display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--fill); }
-.emptySongAgent div { display: flex; flex-direction: column; font-size: 12px; color: var(--label-2); }
-.emptySongAgent b { color: var(--label); font-size: 13px; }
-.emptySong .connectBrief { width: 100%; text-align: left; grid-column: 1 / -1; }
-.emptySongAgent pre { grid-column: 1 / -1; overflow-wrap: anywhere; margin: 0; max-height: 92px; overflow: auto; font: 11px/1.5 var(--mono); color: var(--label-2); white-space: pre-wrap; }
-.emptySongAgent button { grid-column: 2; grid-row: 1; }
 .toast { position: fixed; left: 50%; bottom: 28px; translate: -50% 0; z-index: 80; display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-radius: 12px;
   font-size: 12.5px; color: var(--label); background: var(--elevated); box-shadow: var(--shadow-pop), 0 0 0 .5px var(--sep-strong); animation: rise .25s cubic-bezier(.3, 1.3, .5, 1); }
 .linkButton { border: 0; background: none; padding: 0; margin-left: 6px; color: var(--accent-text); font: inherit; font-weight: 600; cursor: pointer; }
 html.songDropping::after { content: "Drop to bring in your song"; position: fixed; inset: 10px; z-index: 90; border-radius: 16px; border: 2px dashed var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, transparent); display: grid; place-items: center; font: 600 15px var(--font); color: var(--label); pointer-events: none; }
-@media (max-width: 760px) { .emptySongAgent { grid-template-columns: 1fr; } .emptySongAgent button { grid-column: 1; grid-row: 4; justify-self: start; } .welcomeSection + .welcomeGrid { margin-bottom: 22px; } }
 .newSongSheet > p { margin-bottom: 2px; }
 .newSongSheet .newSongFolder { margin-top: 12px; padding: 10px 10px 10px 12px; border-radius: 10px; background: var(--fill); gap: 10px; }
 .newSongSheet .newSongFolder svg { color: var(--label-2); }
-.newSongSheet .newSongDrop { flex-direction: column; justify-content: center; gap: 12px; padding: 22px 16px; text-align: center; }
-.newSongDropText { display: inline-flex; align-items: center; gap: 8px; }
-.newSongDropText code { font: 12px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--fill); }
-.newSongDropActions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 
 /* Empty song: one field for code or a link, the other ways in as quiet links,
    and the agent prompt folded into one line until it's wanted. */
@@ -58,13 +44,20 @@ html.songDropping::after { content: "Drop to bring in your song"; position: fixe
 .emptySongInput textarea { flex: 1; min-width: 0; min-height: 34px; max-height: 160px; field-sizing: content; resize: none; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--sep-strong); background: var(--fill); color: var(--label); font: 12px/1.4 var(--mono); text-align: left; }
 .emptySongInput textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
 .emptySongInput textarea::placeholder { color: var(--label-3); font-family: var(--font); font-size: 13px; }
-.emptySongMore { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; font-size: 12.5px; color: var(--label-3); }
-.emptySongMore button { border: 0; padding: 0; background: none; font: inherit; color: var(--label-2); cursor: pointer; }
-.emptySongMore button:hover { color: var(--label); text-decoration: underline; }
-.emptySongAgent .emptySongAgentToggle { grid-column: 1; grid-row: 1; justify-self: stretch; display: flex; flex-direction: column; gap: 1px; border: 0; padding: 0; background: none; text-align: left; font: inherit; font-size: 12px; color: var(--label-2); cursor: pointer; }
-.emptySongAgent .emptySongAgentToggle b { display: inline-flex; align-items: center; gap: 4px; }
-.emptySongAgent .emptySongAgentToggle svg { transition: transform .15s; transform: rotate(-90deg); }
-.emptySongAgent.open .emptySongAgentToggle svg { transform: none; }
-.emptySongAgent .emptySongCopy { grid-column: 2; grid-row: 1; }
-.emptySongRefs { grid-column: 1 / -1; font-size: 11.5px; color: var(--label-3); }
-@media (max-width: 760px) { .emptySongAgent .emptySongCopy { grid-column: 2; grid-row: 1; justify-self: end; } .emptySongAgent { grid-template-columns: 1fr auto; } }
+
+.newSongImports { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:10px 0 4px; }
+.newSongImports span { font-size:12px; color:var(--label-2); }
+.newSongSheet .newSongBlank { flex-wrap:wrap; }
+.newSongSheet .newSongBlank input { flex-basis:150px; }
+.newSongSheet .newSongBlank .button, .newSongImports .button { height:32px; justify-content:center; }
+.newSongSheet .newSongFolder { margin-top:14px; }
+.emptySongActions { margin-bottom:10px; }
+@media (max-width:560px) {
+  .newSongSheet .newSongBlank input { flex-basis:100%; font-size:16px; height:38px; }
+  .newSongSheet .newSongBlank .button, .newSongImports .button { height:38px; flex:1 0 auto; }
+  .newSongImports span { display:none; }
+}
+
+.newSongAI { margin-top:16px; border-top:1px solid var(--sep); padding-top:14px; }
+.newSongAI summary { color:var(--accent-text); cursor:pointer; font-weight:500; }
+.newSongAI form { margin-bottom:0; }

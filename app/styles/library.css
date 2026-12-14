@@ -32,6 +32,8 @@
 .welcomeStickers { display: flex; align-items: center; gap: 4px; margin-right: 6px; }
 .welcomeStickers:empty { display: none; }
 .welcomeStickers .placedSticker { position: relative; }
+/* Keep the remove target clear of the drag handle in the middle. */
+.welcomeStickers .placedSticker .stickerRemove { top: -5px; right: -8px; }
 .welcomeStickers .sticker { width: 40px; height: 40px; }
 .welcomeGrid { margin-bottom: 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 22px 18px; }
 .coverLarge {
@@ -194,3 +196,32 @@
 .songDestinations [data-song-drop="over"] { background: var(--accent); color: var(--on-accent); }
 .folderDestination { min-width: 0; display: flex; }
 .folderDestination:not([data-song-drop]) { display: contents; }
+
+@container library-head (width < 660px) {
+  .welcomeHead[data-starting] .welcomeTitle { gap:6px; }
+  .welcomeHead[data-starting] .welcomeTitle .quiet { padding-inline:4px; }
+  .welcomeHead[data-starting] .welcomeActions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .welcomeHead[data-starting] .welcomeActions .button { grid-column:auto; margin:0; justify-content:center; }
+}
+.agentStart { display:grid; grid-template-columns:minmax(0, 600px) minmax(208px, 264px); gap:clamp(22px,4cqw,52px); align-items:center; margin-top:24px; }
+.agentStart h2 { font-size:19px; line-height:1.25; margin:0; letter-spacing:-.3px; }
+.agentStart p { max-width:60ch; line-height:1.5; }
+.agentStart form { margin:14px 0 0; }
+.watchIntro { display:flex; align-items:flex-end; padding:10px; width:100%; aspect-ratio:16/9; background:linear-gradient(transparent 54%,#0009), url(/studio-tour.jpg) center/cover; border:0; border-radius:10px; box-shadow:inset 0 0 0 1px var(--sep); cursor:pointer; }
+.watchIntro span { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; background:#101012; color:white; font:600 12px/1.25 var(--font); border-radius:16px; }
+.watchIntro:hover span { background:var(--accent); }
+.watchIntro:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@container library-head (width < 670px) {
+  .agentStart { grid-template-columns:minmax(0,1fr); margin-top:18px; gap:6px; }
+  .watchIntro { width:fit-content; aspect-ratio:auto; background:none; padding:0; box-shadow:none; }
+  .watchIntro span { padding:7px 0; color:var(--accent-text); background:none; }
+  .watchIntro:hover span { background:none; text-decoration:underline; }
+}
+
+.setupSong section > .sticker { margin-inline:auto; }
+.setupSong section { margin:auto; max-width:420px; min-width:0; overflow-wrap:anywhere; text-align:center; }
+.setupSong h1 { margin:16px 0 10px; font-size:24px; letter-spacing:-.4px; }
+.setupSong p { color:var(--label-2); line-height:1.5; margin:8px 0; text-wrap:pretty; }
+.setupSong b { color:var(--label); }
+.setupSong section > div:last-child { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:20px; }
+.setupSong .button { max-width:100%; height:auto; min-height:34px; white-space:normal; }

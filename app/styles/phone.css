@@ -64,7 +64,6 @@
   .welcomeActions .primary { padding-inline: 12px; }
   .welcomeTools .welcomeSearch { max-width: none; margin: 14px 0; }
   .welcomeStickers .placedSticker .sticker { width: 40px; height: 40px; }
-  .welcomeStickers .stickerRemove { top: -5px; right: -8px; }
   .welcomeStickers .placedSticker:not(:last-child) { display: none; }
   .welcomeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
   .coverTitle { font-size: 24px; }

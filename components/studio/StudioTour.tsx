@@ -5,7 +5,7 @@ import {Button, Popover} from '../ui'
 import {Sticker} from '../stickers/Stickers'
 import ProviderMark from '../brand/ProviderMark'
 import {useFolder} from '../../lib/storage/folder'
-import AgentSetup from './AgentSetup'
+import SongBrief from './SongBrief'
 import styles from './StudioTour.module.css'
 
 const steps = [
@@ -20,32 +20,29 @@ const steps = [
   {at: '.connectButton', sticker: 'computer', title: 'Best with your AI',
     body: 'Ask your AI to edit the song file. Try “Keep the drums and give the chorus a warmer bass line.” Listen, then tell it what to change.'},
 ]
-type Props = {onLesson: () => void, song: boolean, hasTracks: boolean, step: number, setStep: (s: number) => void, start: () => void, newSong: () => void, pauseStudio: () => void}
+type Props = {watchIntro: boolean, onAgent: () => void, onLesson: () => void, song: boolean, hasTracks: boolean, step: number, setStep: (s: number) => void, start: () => void, newSong: () => void, pauseStudio: () => void}
 
-export default function StudioTour({onLesson, song, hasTracks, step, setStep, start, newSong, pauseStudio}: Props) {
-  const folder = useFolder()
+export default function StudioTour({watchIntro, onAgent, onLesson, song, hasTracks, step, setStep, start, newSong, pauseStudio}: Props) {
+  const ask = () => song ? onAgent() : setStep(6)
   const item = steps[step - 1]
   const home = song ? '.connectButton' : '.tourStart'
   const anchor = item?.at ?? home
   const close = () => setStep(-1)
   return <Tip key={step + anchor} anchor={anchor} home={home} step={step} close={close}>
     {step === 0 ? <>
-      <Film pauseStudio={pauseStudio}/>
-      <h2>Work in the same folder</h2>
-      <p>Your whole song is code. {folder.supported
-        ? 'Open your song folder in 128 Computer and in Codex or Claude Code. Ask your AI for a beat. 128 Computer reloads the file on each save.'
-        : 'Use desktop Chrome or Edge to share a music folder with your AI. You can also try a guided song right here.'}</p>
+      <Film pauseStudio={pauseStudio} watchIntro={watchIntro}/>
+      <h2>See how a song comes together</h2>
+      <p>See how a local folder connects your AI to the studio.</p>
       <div className={styles.actions}>
-        <Button variant="primary" onPress={folder.supported ? newSong : onLesson}>{folder.supported ? 'New song' : 'Try a guided song'}</Button>
-        <Button onPress={() => setStep(6)}>Set up my agent</Button>
-        {folder.supported && <Button onPress={onLesson}>Try a guided song</Button>}
+        <Button variant="primary" onPress={start}>{song && !hasTracks ? 'Tour a demo song' : 'Take the tour'} →</Button>
+        <Button onPress={ask}>Set up my agent</Button>
       </div>
       <footer>
         <Button variant="quiet" onPress={close}>Skip</Button>
-        <Button variant="quiet" href="/guide" target="_blank" rel="noopener">Guide</Button>
-        <Button variant="quiet" onPress={start}>{song && !hasTracks ? 'Tour a demo song' : 'Take the tour'} →</Button>
+        <Button variant="quiet" onPress={onLesson}>Try a guided song</Button>
+        <Button variant="quiet" onPress={newSong}>New song</Button>
       </footer>
-    </> : step === 6 ? <Setup newSong={newSong} close={close} back={() => setStep(0)}/> : <>
+    </> : step === 6 ? <Setup close={close} back={() => setStep(0)}/> : <>
       <header>
         <Sticker name={item.sticker} size={56} tilt={-7}/>
         <div><span className={styles.stepCount}>Tour · {step} of {steps.length}</span><h2>{item.title}</h2></div>
@@ -54,13 +51,13 @@ export default function StudioTour({onLesson, song, hasTracks, step, setStep, st
       <footer>
         <Button variant="quiet" onPress={close}>{step === steps.length ? 'Done' : 'Skip tour'}</Button>
         <Button variant="quiet" onPress={() => setStep(step - 1)}>Back</Button>
-        <Button variant="primary" onPress={() => setStep(step + 1)}>{step === steps.length ? 'Set up my agent' : 'Next'}</Button>
+        <Button variant="primary" onPress={step === steps.length ? ask : () => setStep(step + 1)}>{step === steps.length ? 'Set up my agent' : 'Next'}</Button>
       </footer>
     </>}
   </Tip>
 }
 
-function Film({pauseStudio}: {pauseStudio: () => void}) {
+function Film({pauseStudio, watchIntro}: Pick<Props, 'pauseStudio' | 'watchIntro'>) {
   const player = useRef<HTMLVideoElement>(null)
   const [state, setState] = useState<'ready' | 'watching' | 'ended' | 'failed'>('ready')
   const fail = () => setState('failed')
@@ -73,7 +70,7 @@ function Film({pauseStudio}: {pauseStudio: () => void}) {
   }
   return <>
     <div className={styles.film}>
-    <video ref={player} className={styles.video} poster="/studio-tour.jpg" playsInline preload="none"
+    <video ref={player} autoPlay={watchIntro} className={styles.video} poster="/studio-tour.jpg" playsInline preload="none"
       controls={state === 'watching'} onPlay={() => { pauseStudio(); setState('watching') }}
       onEnded={() => setState('ended')}
       onError={fail}
@@ -94,25 +91,20 @@ function Film({pauseStudio}: {pauseStudio: () => void}) {
   </>
 }
 
-function Setup({close, back, newSong}: {newSong: () => void, close: () => void, back: () => void}) {
+function Setup({close, back}: {close: () => void, back: () => void}) {
   const folder = useFolder()
   return <>
     <header>
       <Sticker name="computer" size={64} tilt={-6}/>
       <div>
-        <h2>Where does your AI work?</h2>
+        <h2>Bring your own AI</h2>
         <div className={styles.suggestion}>
           <ProviderMark maker="OpenAI"/>
           <span>Try <strong>GPT-6.3</strong> for your first song.</span>
         </div>
       </div>
     </header>
-    <AgentSetup buttonClass={styles.cta} folderAction={folder.supported ? <>
-      <p>{folder.status === 'open'
-        ? <>Create a song in <b>{folder.name}</b>. Open this folder in Codex or Claude Code and ask it to edit the song file.</>
-        : <>Choose <b>New song → Open a folder</b>. Use a dedicated music folder and open it in Codex or Claude Code too. Your agent edits the file and 128 Computer reloads it.</>}</p>
-      <Button variant="primary" className={styles.cta} onPress={newSong}>New song</Button>
-    </> : <p>For live file edits, open 128.computer in desktop Chrome or Edge. Choose <b>New song → Open a folder</b> and open the same folder in your agent. For a text-only assistant, choose Chat app.</p>}/>
+    <SongBrief folder={folder.status === 'open' ? folder.name : undefined}/>
     <footer><Button variant="quiet" onPress={back}>Back</Button><Button onPress={close}>Done</Button></footer>
   </>
 }

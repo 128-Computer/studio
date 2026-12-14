@@ -15,7 +15,7 @@ export function setupPrompt(mode: SetupMode, brief: string) {
   const task = {
     folder: 'Only use files on my computer, never a temporary cloud folder. Help me choose a dedicated music folder and create it if needed. Prepare samples/, plugins/ and .128/ inside it. Write a fresh .js song at the folder root. Follow https://128.computer/SKILL.md to open the /local/<folder>/<song>#setup link in Chrome or Edge. Guide me through Choose the folder or Open a folder and let me grant access. Check .128/studio.json for the expected folder, source and song before continuing. With the folder song open, append analyze followed by a newline to .128/commands.jsonl and inspect commands.recent in .128/studio.json before rendering. If capabilities.strudel is 1, use the folder commands capabilities, instruments, methods, describe and listen. Preserve every existing file. Only with my consent, keep musical preferences, reference notes and feedback in .128/preferences.md, .128/references.md and .128/feedback.md.',
     browser: 'Use the 128 Computer tab I authorize. If the browser tool permits page JavaScript, inspect window.oneTwentyEight.help(), await oneTwentyEight.docs() and await oneTwentyEight.docs("skills"). Run await oneTwentyEight.ready() before oneTwentyEight.methods("filter"), oneTwentyEight.describe("lpf") or oneTwentyEight.instruments("electric guitar"). Create a separate draft with oneTwentyEight.create(code). Check oneTwentyEight.song().error and await oneTwentyEight.analyze() before rendering. Review the flagged bars, then use await oneTwentyEight.listen() for levels and drums.flags. Use await oneTwentyEight.audio("wav") for a recording if the tool can transfer audio. If the tab is unavailable, offer the 128 Computer connector before suggesting manual transfer.',
-    chat: 'With the 128 Computer connector start with get_started, compose the complete song and call create_song with your display name. If create_song is missing, point me to https://128.computer/guide/agent#remote-mcp to refresh the connector. Use connect_studio only for an existing song. Show only the approval URL and keep session private. After I approve, use studio_status for the opening WAV and levels. Request another bar with studio_request action audio. If audio is unavailable use format summary and say what you could measure. Use propose_edit for revisions. Only use preview_song if I ask for a shareable guest link. For manual transfer only, return a single JavaScript code block I can paste into New song → Paste code → Bring it in. Include // @title, // @genre, // @bpm, // @key, // @bars and // @section 1 Intro. Use setcpm(bpm/4) with the numeric tempo. Give each instrument its own label, as in kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. Do not claim to have accessed my browser.',
+    chat: 'With the 128 Computer connector start with get_started, compose the complete song and call create_song with your display name. If create_song is missing, point me to https://128.computer/guide/agent#remote-mcp to refresh the connector. Use connect_studio only for an existing song. Show only the approval URL and keep session private. After I approve, use studio_status for the opening WAV and levels. Request another bar with studio_request action audio. If audio is unavailable use format summary and say what you could measure. Use propose_edit for revisions. Only use preview_song if I ask for a shareable guest link. For manual transfer provide a complete .js file. If you cannot attach it, return a single JavaScript code block I can paste into New song → Paste code → Bring it in. Include // @title, // @genre, // @bpm, // @key, // @bars and // @section 1 Intro. Use setcpm(bpm/4) with the numeric tempo. Give each instrument its own label, as in kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. Do not claim to have accessed my browser.',
   }[mode]
   return productionPrompt([
     `Help me get started on ${site} and make my first Strudel song. Work with the hosted site. No local server or repository is needed.`,
@@ -23,4 +23,18 @@ export function setupPrompt(mode: SetupMode, brief: string) {
     task,
     'If I have not described the music yet, ask for a reference and what I like about it. Keep my work private. Do not publish, play aloud or install software without asking.',
   ].join('\n\n'), brief)
+}
+
+// This handoff carries the idea, never the current song, session or an absolute path.
+export function firstSongPrompt(idea: string, folder?: string) {
+  return [
+    'Read https://128.computer/SKILL.md and make a new Strudel song.',
+    idea.trim() || 'Make an eight-bar house beat with soft piano at bar 3.',
+    folder
+      ? 'Use my connected music folder ' + JSON.stringify(folder) + '. If you cannot write there, tell me before using another location.'
+      : 'If you can write on my computer, use my music folder and open the #setup link. Otherwise use the 128 Computer connector (get_started, then create_song) if available.',
+    'Give me the next step to open it. Show only the approval link for a live session. Keep session keys private.',
+    folder ? '' : 'Without live access, attach one complete .js song for me to drop on https://128.computer. Use a code block only if you cannot attach a file.',
+    'Walk me through the first listen and one edit. Keep my originals intact. Do not publish or play aloud.',
+  ].filter(Boolean).join(' ')
 }

@@ -1,5 +1,5 @@
 'use client'
-import {useRef, useState, type ReactNode} from 'react'
+import {useRef, useState} from 'react'
 import {Button, SegmentedControl} from '../ui'
 import {setupPrompt, type SetupMode} from '../../lib/productionPrompt'
 import AgentBrief from './AgentBrief'
@@ -18,7 +18,7 @@ export function RemoteConnector() {
   </div>
 }
 
-export default function AgentSetup({folderAction, buttonClass}: {folderAction?: ReactNode, buttonClass?: string}) {
+export default function AgentSetup() {
   const [choice, choose] = useState<SetupMode | null>(null)
   const [brief, setBrief] = useState('')
   const [notice, notify] = useState('')
@@ -38,15 +38,13 @@ export default function AgentSetup({folderAction, buttonClass}: {folderAction?: 
     <SegmentedControl className="segmented connectModes" label="Where your agent runs" value={mode}
       onChange={v => { choose(v as SetupMode); notify('') }}
       items={[{id: 'folder', label: 'Folder'}, {id: 'browser', label: 'Chrome'}, {id: 'chat', label: 'Chat app'}]}/>
-    {mode === 'folder' && folderAction ? folderAction : <>
     <p>{mode === 'folder' ? 'Give this prompt to an agent that can edit files on your computer. When it opens the song link, choose the folder it created.'
       : mode === 'browser' ? 'Use this if your agent can run JavaScript in your 128 Computer tab. Grant access when you’re ready.'
       : 'Add the 128 Computer connector once. Open the link from your chat to review its song and choose whether to share audio. Without a connector you can bring in code manually.'}</p>
     {mode === 'chat' && <RemoteConnector/>}
     <AgentBrief newSong value={brief} onChange={v => { setBrief(v); notify('') }}/>
-    <Button variant="primary" className={buttonClass} onPress={copy}>Copy setup prompt</Button>
+    <Button variant="primary" onPress={copy}>Copy setup prompt</Button>
     {notice && <p role="status">{notice}</p>}
     <details ref={preview}><summary>See the prompt</summary><pre className="connectBlock" tabIndex={0}>{text}</pre></details>
-    </>}
   </>
 }

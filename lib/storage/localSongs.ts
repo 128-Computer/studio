@@ -44,11 +44,13 @@ setcpm(128/4)
 
 `
 
-export const STARTER = `// Kick
-kick: s("bd*4").gain(.9)
+export const STARTER = `await pack('afterhours')
+
+// Kick
+kick: s("floor*4").bank("afterhours").gain(.9)
 
 // Hats
-hats: s("~ hh ~ hh").gain(.35)
+hats: s("~ silk ~ silk").bank("afterhours").gain(.35)
 
 // Bass
 bass: note("<c2 c2 eb2 g1>").s("sawtooth").lpf(400).decay(.2).sustain(0)

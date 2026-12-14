@@ -17,17 +17,17 @@ const shots = {
   mastering: [1488, 1172, 'Master FX measuring bars 7–10 with the draft trimmed by 0.4 dB for playback'],
   plugins: [576, 798, 'Big Room in Plugins with the Add to Double skin button'],
   sounds: [576, 1188, 'The step sample from Room Takes selected in Sounds with Preview and Add track controls'],
-  setup: [824, 612, 'Folder setup for writing a song in a shared local music folder'],
-  folder: [824, 472, 'Connect Music Projects dialog with Create AGENTS.md unchecked'],
-  agent: [736, 376, 'Ask your AI in Chat app mode with a request to drop the kick for two bars'],
-  bring: [1240, 1000, 'New song with the First light code pasted above Bring it in'],
+  setup: [1240, 568, 'New song with a beat, empty file and folder options'],
+  folder: [824, 472, 'Folder connection dialog with Create AGENTS.md unchecked'],
+  agent: [736, 410, 'Ask your AI in Chat app mode with a request to drop the kick for two bars'],
+  bring: [1240, 812, 'New song with the First light code pasted above Bring it in'],
   share: [552, 656, 'Share menu with link, song, project, video and audio export options'],
   stage: [980, 550, 'Iron Bend playing in Visuals with Dunes selected and Code enabled'],
   phone: [780, 1440, 'Mix on a phone with the blue M button active on Double skin'],
 } as const
 
 const shotWidths: Partial<Record<keyof typeof shots, number>> = {
-  sounds: 288, plugins: 288, agent: 368, setup: 412, folder: 412, share: 276, phone: 300, mix: 520,
+  sounds: 288, plugins: 288, agent: 368, setup: 620, folder: 412, share: 276, phone: 300, mix: 520,
 }
 
 // The PNG stays the enlarge link and fallback; browsers load the WebP copies from `pnpm images`.

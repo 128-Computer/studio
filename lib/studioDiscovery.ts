@@ -25,7 +25,7 @@ export function pluginEntry(m: PluginManifest, name: string): Entry {
     example: pluginCall(m, name), uses: '// @uses ' + m.id}
 }
 
-const helpers = new Set([...extraGlobals, 'midin', 'midikeys', 'initHydra', 'H', 'all', 'each', 'slider', 'pack', 'packBase', 'master', 'worklet', 'sound', 'setcpm', 'setcps'])
+const helpers = new Set([...extraGlobals, 'midin', 'midikeys', 'initHydra', 'H', 'all', 'each', 'slider', 'pack', 'packBase', 'samples', 'master', 'worklet', 'sound', 'setcpm', 'setcps'])
 function entries({methods}: ReferenceFile) {
   const proto = G.strudel.Pattern.prototype
   const rows = new Map<string, Entry>()

@@ -71,3 +71,8 @@
 .guidePager a { display: grid; gap: 2px; text-decoration: none; color: var(--label); font-weight: 600; }
 .guidePager a.next { text-align: right; margin-left: auto; }
 .guidePager span { font: 500 11px var(--mono); color: var(--label-3); text-transform: uppercase; }
+
+.guideRoutes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:10px; }
+.guideExtra { border-top:1px solid var(--sep); padding:12px 0; }
+.guideExtra > summary { cursor:pointer; color:var(--accent-text); font-size:15px; font-weight:500; }
+.guideExtra[open] > summary { margin-bottom:12px; }

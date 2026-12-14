@@ -1,23 +1,16 @@
 # Make a song in 128 Computer
 
-This is the starting link for an agent. If you are setting up your own AI, use the [setup guide](https://128.computer/guide/agent).
-
-Use the person's brief and existing project first. For a new song, prefer a folder on **their computer** if you can write there. A temporary cloud filesystem does not count. Otherwise use the 128 Computer connector, or an authorized browser tab if you have one. Use manual transfer only when requested or when no live route works. Choose one route. Never create a second project just to connect.
-
-[Producer](skills/strudel-producer/SKILL.md) coordinates a new song or a broad revision. For a specific task, go straight to the relevant skill. Installation is optional. Online, resolve relative links against https://128.computer/SKILL.md. In the ZIP, open them alongside this file. In a permitted tab use `await oneTwentyEight.docs('skills')` for this page or `await oneTwentyEight.docs('mix')` for a specific skill.
-
-- [Listen](skills/strudel-listen/SKILL.md) — Send real audio to the model, compare at matched levels and record coverage.
-- [Reference](skills/strudel-reference/SKILL.md) — Time a recording and test a new musical idea.
-- [Samples](skills/strudel-samples/SKILL.md) — Find and audition takes over the same backing.
-- [Arrangement](skills/strudel-arrangement/SKILL.md) — Shape momentum and separate colliding parts.
-- [Mix](skills/strudel-mix/SKILL.md) — Isolate a buried instrument and check the return.
-- [Mastering](skills/strudel-mastering/SKILL.md) — Compare whole-song effects on the same take at matched loudness.
-
-[Picture guide](skills/README.md) · [Song format](https://128.computer/llms-full.txt) · [Download the whole library](https://128.computer/128-skills.zip)
-
 ## Start from a link
 
-If you only received this link, ask what the person wants to hear and offer an eight-bar example. For an existing song, read the current draft and preserve its location and credits. For a new song, guide the person through the first listen and one edit.
+If the person sends just https://128.computer or this page, ask one musical question. “What do you want to hear? Give me a mood, artist or sound, or say ‘surprise me’ for an eight-bar beat.” Wait for their direction before writing files. For a setup question, explain the next step. For people, see the [setup guide](https://128.computer/guide/agent).
+
+If they already described the music, start the draft. Skip the setup questionnaire. Use an existing song in place when they ask for an edit. Preserve originals and credits. Choose one route based on actual access, regardless of the name of the app.
+
+1. Can you write on their computer? Use their music folder. A cloud sandbox does not count.
+2. Otherwise use the connected 128 Computer tools, or an authorized studio tab if available.
+3. Without live tools, hand back a playable file. Never claim you connected, played or heard something you couldn't verify.
+
+Give them one next action at a time. After opening, name one musical moment to listen for and suggest one change. Keep work private unless they ask to share.
 
 **Local agent with file access**
 
@@ -29,15 +22,28 @@ If you only received this link, ask what the person wants to hear and offer an e
 
 **Remote chat with the 128 Computer connector**
 
-Call `get_started` first. For a new song, compose the complete draft and call `create_song`. For a song already open in the studio, call `connect_studio`. Include your display name in `who`. For an active session, continue with `studio_status` on the existing receipt. If a tool is missing, check the [connector setup and refresh steps](https://128.computer/guide/agent#remote-mcp) for https://128.computer/mcp. Never silently switch to a public preview.
+Call `get_started` first. For a new song, compose the complete draft and call `create_song` if available. If the client lacks that tool, offer a complete `.js` file. Only use `preview_song` for a shareable guest link with permission. Anyone with that link can read the song. A preview does not establish a live session. For a song already open in the studio, call `connect_studio`. Include your display name in `who`. For an active session, continue with `studio_status` on the existing receipt. If a tool is missing, check the [connector setup and refresh steps](https://128.computer/guide/agent#remote-mcp) for https://128.computer/mcp. Never silently switch to a public preview.
 
 Show only the five-minute approval URL. Keep the session key private. Ask the person to review, choose **Create and connect** for a new browser draft or **Allow for this song** for an open song, then keep the song tab open and return to chat. Check `studio_status` after approval. The new-song result includes levels and an optional WAV. Use `studio_request` for one action at a time and check status after each. Use `presence` for selection and cursor, `read_code` for the latest revision, `propose_edit` for reviewed changes and `audio` for specific bars. Respect opt-outs. If you cannot receive audio, request status with format `summary` and report only measurements. No GitHub connection is needed.
 
 **Authorized browser tab** — With access to the person's 128 Computer tab and permitted page JavaScript, call window.oneTwentyEight.help() and await oneTwentyEight.docs(). Inspect oneTwentyEight.song(). Use await oneTwentyEight.create(code) for a new draft, await oneTwentyEight.write(code) for an authorized revision, and await oneTwentyEight.listen() to inspect levels. Respect the person's browser tools and permissions. If page calls are unavailable, use the chat route.
 
-**Chat without live tools** — Offer the connector setup first. If the person prefers manual transfer, give them one complete Strudel JavaScript file in a code block. They can choose New song, Paste code, then Bring it in. To revise a browser-only song, ask for its source. Never claim that you changed a song through a URL alone.
+**Chat without live tools** — Provide one complete downloadable Strudel `.js` file when possible. Tell the person to drop it on https://128.computer or use **New song → Choose file…**. If attachments are unavailable, supply one complete code block for **New song → Paste code → Bring it in**. For live changes, offer [connector setup](https://128.computer/guide/agent#remote-mcp). Avoid starting a duplicate project after connecting.
 
 **First listen** — Tell the person to press Play, name a moment to listen for and suggest one concrete change they can request. For example, “At bar three the piano answers the bass. Select the piano and ask me to make its second phrase quieter.” Verify changes before reporting them.
+
+## Optional production skills
+
+[Producer](skills/strudel-producer/SKILL.md) coordinates a new song or a broad revision. For a specific task, go straight to the relevant skill. Installation is optional. Online, resolve relative links against https://128.computer/SKILL.md. In the ZIP, open them alongside this file. In a permitted tab use `await oneTwentyEight.docs('skills')` for this page or `await oneTwentyEight.docs('mix')` for a specific skill.
+
+- [Listen](skills/strudel-listen/SKILL.md) — Send real audio to the model, compare at matched levels and record coverage.
+- [Reference](skills/strudel-reference/SKILL.md) — Time a recording and test a new musical idea.
+- [Samples](skills/strudel-samples/SKILL.md) — Find and audition takes over the same backing.
+- [Arrangement](skills/strudel-arrangement/SKILL.md) — Shape momentum and separate colliding parts.
+- [Mix](skills/strudel-mix/SKILL.md) — Isolate a buried instrument and check the return.
+- [Mastering](skills/strudel-mastering/SKILL.md) — Compare whole-song effects on the same take at matched loudness.
+
+[Picture guide](skills/README.md) · [Song format](https://128.computer/llms-full.txt) · [Download the whole library](https://128.computer/128-skills.zip)
 
 Consult https://128.computer/llms-full.txt for song syntax and https://128.computer/sounds.txt for available samples. Find examples at https://128.computer/llms.txt. With MCP alone, use get_started, search_reference, search_sounds and read_song. Offline, use the example below. Work without a local checkout, installed skill or local server. Don't play audio aloud unless asked. Never upload private audio or publish a draft without permission.
 

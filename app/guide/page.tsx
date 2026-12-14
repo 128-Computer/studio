@@ -37,14 +37,12 @@ export default async function Guide() {
     </header>
 
     <article className="aboutBody">
-      <p className="lede">Your whole song is code. The beat, notes, instruments and effects live in one text file. Tell your AI what you want to hear, then play its edits here and fine-tune them yourself.</p>
+      <p className="lede">Bring your own AI or play a song and change it yourself. Each song is one editable Strudel file.</p>
       <div className="guideActions">
-        <a className="button primary" href="/guide/agent">Set up my agent</a>
-        <a className="button" href="/?tour=1">Take the tour</a>
+        <a className="button primary" href="/guide/agent">Make a song with AI</a>
         <a className="button" href="/s/demo?lesson=1">Try a guided song</a>
-        <a href="/studio-tour.mp4">Watch a song take shape · 0:44</a>
       </div>
-      <p>Give your AI <a href="/SKILL.md">128.computer/SKILL.md</a> and a musical idea. Using a remote chat? <a href="/guide/agent#remote-mcp">Connect Claude or ChatGPT with MCP</a>. Later, you can <a href="/guide/github#github-mcp">save a song with GitHub</a>.</p>
+      <p>Already have code? <a href="/guide/songs#bring">Open a Strudel file or link</a>.</p>
       <Shot name="visual">Iron Bend at bar 7. The yellow band marks the section on loop, <b>Underneath</b>. Select any screenshot to enlarge it.</Shot>
 
       <h2 id="start">Start in a minute</h2>
@@ -55,6 +53,8 @@ export default async function Guide() {
       </ol>
       <p>For the story behind a song, open <b>Liner notes</b> from the book icon or tap <b>Notes</b> on a phone. Section links jump straight to the music.</p>
 
+      <p><a href="/?tour=1">Take the studio tour</a> · <a href="/studio-tour.mp4">Watch the video (44 seconds)</a></p>
+      <p>You can also start in your AI chat. Send it https://128.computer and a song idea. If it can’t read the page, give it <a href="/SKILL.md">SKILL.md</a>. For help, see <a href="/guide/agent#remote-mcp">connect a chat</a> or <a href="/guide/github#github-mcp">save to GitHub</a>.</p>
       <nav className="guidePages" aria-label="Guide pages">
         {PAGES.map((p, i) => <a key={p.slug} href={'/guide/' + p.slug}>
           <span className="guidePageNumber">{String(i + 1).padStart(2, '0')}</span>
