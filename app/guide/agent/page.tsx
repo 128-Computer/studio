@@ -9,16 +9,15 @@ export const metadata = guideMeta('agent')
 export default async function Page() {
   return <GuidePage slug="agent">
     <article className="aboutBody">
-      <p className="lede" id="agent">In your AI chat, try “Use https://128.computer to make me a slow garage beat with a warm bass line.” Or copy a prompt with your own idea below.</p>
+      <p className="lede" id="agent">The smoothest way to make music is connecting a <b>local folder</b> with a desktop app or terminal (Claude Code, Codex, Cursor) so every save reloads live. Only using a <b>web chat</b> like Claude or ChatGPT? Copy a prompt, then <b>copy its code block and press <kbd>⌘V</kbd> anywhere on 128 Computer</b> (or drop a <code>.js</code> file), or add <b>MCP</b> once for live edits from the web.</p>
       <SongBrief guide/>
-      <p>If your AI can’t read the homepage, give it <a href="/SKILL.md">SKILL.md</a> directly. It should ask about the music, make a first draft and help you open it.</p>
-      <p>Already have a song? Open it and choose <b>Agent</b> (the computer beside Share). Ask for one change.</p>
-      <h2>What happens next?</h2>
+      <p>Paste the prompt above (or <a href="/SKILL.md">128.computer/SKILL.md</a>) into your AI. Already have a song open? Click <b>Agent</b> beside Share and choose <b>Folder</b>, <b>MCP</b> or <b>File / Paste</b>.</p>
+      <h2>Pick how your AI runs</h2>
       <nav aria-label="Connection help" className="guideRoutes">
-        <a href="#agent-folder-mode">My AI can edit local files</a>
-        <a href="#remote-mcp">My chat has a connector</a>
-        <a href="#agent-browser">My AI controls Chrome</a>
-        <a href="#agent-chat">I only have text chat</a>
+        <a href="#agent-folder-mode">Best · App or terminal + folder</a>
+        <a href="#agent-chat">Web chat · Paste (⌘V) or drop .js</a>
+        <a href="#remote-mcp">Web chat · Live MCP</a>
+        <a href="#agent-browser">Browser tab API</a>
       </nav>
       <h3 id="agent-folder-mode">Local folder</h3>
       <p><b>If your agent made the song,</b> open its link in desktop Chrome or Edge. Click <b>Choose the folder…</b>, select the folder your agent named and confirm <b>Connect folder</b>. When the song opens, press Play. Ask for one change and listen again after the file reloads.</p>
@@ -50,7 +49,7 @@ export default async function Page() {
       <p>On a shared workspace, check who will have access before adding a connector. If it’s already installed, select <b>128 Computer</b> in your chat’s tools.</p>
       </details>
       <details className="guideExtra"><summary>My chat can’t find a tool</summary>
-      <p><b>Missing a tool?</b> A new song needs <code>create_song</code>. An open song needs <code>connect_studio</code>. If either is missing, refresh the connector’s tools or ask your workspace admin to review and enable them. Start a new chat after the update. You can still use <a href="#agent-chat">manual transfer</a>.</p>
+      <p><b>Missing <code>create_song</code> or <code>connect_studio</code>?</b> Refresh the connector’s tools and make sure write actions (or Developer Mode in ChatGPT custom connectors) are enabled, or ask your workspace admin to allow them, then start a new chat. Until then, your chat can still send a code block you <a href="#agent-chat">paste with <kbd>⌘V</kbd></a>.</p>
       </details>
       <details className="guideExtra"><summary>Find the connector in the studio</summary>
       <Shot name="connector">For an open song, choose <b>Agent → Chat with MCP → Connect ChatGPT or Claude</b> to copy the URL.</Shot>
@@ -86,7 +85,7 @@ export default async function Page() {
       <p>Ready to keep a version? <a href="/guide/github#github-mcp">Save with GitHub MCP</a> or <a href="/guide/songs#share">export your project</a>. For integrations, <a href="/api/v1">browse the JSON API</a> and <a href="/guide/for-agents#agent-mcp">read the remote tool reference</a>.</p>
       </details>
       <h3 id="agent-chat">Chat without a connector</h3>
-      <p>Ask your AI for a complete <code>.js</code> song and drop the file on the library. If it can only send text, <a href="/guide/songs#bring">paste its code into 128 Computer</a>. For the next pass, send back the current code and a bar number.</p>
+      <p>Ask your AI for a Strudel song, click <b>Copy</b> on its code block, and press <kbd>⌘V</kbd> (<kbd>Ctrl+V</kbd>) anywhere on 128 Computer—or drop a <code>.js</code> file onto the library. For the next pass, click <b>Agent → File / Paste → Copy prompt + code</b>.</p>
       <Shot name="agent">Open the computer button beside Share and describe your change. With <b>Chat without MCP</b> selected, <b>Copy prompt + code</b> includes your current draft. You decide where to paste it.</Shot>
 
       <h2>More options</h2>

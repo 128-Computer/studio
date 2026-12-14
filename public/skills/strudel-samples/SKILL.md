@@ -15,7 +15,7 @@ Use [native listening](../strudel-listen/SKILL.md) throughout. Name the musical 
 
 ## Try a replacement in 128 Computer
 
-Search `oneTwentyEight.sounds('kick')` in an authorized browser session or look up the exact call and pack ID in https://128.computer/sounds.txt. In the UI use **Sounds**. Copy the listed call verbatim and add `// @uses <pack-id>` with the actual ID to the header for a pack. Reopen the draft to rule out a sound that only worked because another song loaded it first.
+Search `oneTwentyEight.sounds('kick')` in an authorized browser session or look up the exact call and pack ID in https://128.computer/sounds.txt. In the UI use **Sounds**. Copy the listed call verbatim and add `// @uses <pack-id>` with the actual ID to the header for a pack. Reopen the draft to rule out a sound that only worked because another song loaded it first. In a connected local folder, audio in `samples/<name>.wav` with a `samples/<name>.json` sidecar (`"license"` required) plays as `s("<name>")` (note suffixes like `_d5` or `_c4` stay distinct, while numeric variant suffixes like `_01` or `_2` group under `:<n>`); for standalone `.js` files dropped onto 128 Computer from web chat, stick to public packs, built-in synths/banks or Freesound preview URLs so every sound loads anywhere.
 
 For one-shots and textures beyond the packs, search Freesound: `await oneTwentyEight.freesound('vinyl crackle', {duration: '1-5'})`, then `await oneTwentyEight.addFreesound(id)` adds the sample and a credit line to the song. In the UI it's the **Freesound** tab in Sounds. Freesound previews (`https://cdn.freesound.org/previews/…`) also work in community songs.
 

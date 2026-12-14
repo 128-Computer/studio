@@ -93,6 +93,8 @@ try {
   await page.keyboard.press('Escape')
   await fresh.waitFor({state: 'hidden'})
   await page.locator('.welcome').waitFor()
+  assert.equal(await page.locator('.welcomeTools').count(), 0, 'Hide filter and view controls on an empty first visit')
+  assert.equal(await page.locator('.startWay').count(), 3)
   const homeIdea = page.locator('.agentStart input')
   await homeIdea.fill('An offbeat waltz')
   await page.locator('.watchIntro').click()
@@ -107,8 +109,8 @@ try {
   await beatPage.goto(url)
   await beatPage.waitForFunction(() => !!window.oneTwentyEight)
   await beatPage.locator('.welcomeNew').click()
-  await beatPage.getByRole('button', {name:'Create empty song'}).click()
-  await beatPage.locator('.emptySong').waitFor()
+  await beatPage.getByRole('button', {name:'Write Strudel'}).click()
+  await beatPage.locator('.codeView').waitFor()
   const blank = await beatPage.evaluate(() => oneTwentyEight.song().slug)
   await beatPage.locator('.sidebar').getByRole('button', {name:'New song',exact:true}).first().click()
   await beatPage.getByRole('dialog', {name:'New song'}).getByRole('button', {name:'Start with a beat'}).click()
@@ -136,6 +138,19 @@ try {
         meta.scrollWidth <= meta.clientWidth && (!duration || duration.scrollWidth <= duration.clientWidth)
     })), 'Song card captions must fit on two rows at ' + page.viewportSize().width + 'px')
   }
+  await checkCaptions()
+  // Two personal songs can share art. Only the playing song's thumbnail
+  // should animate, without turning the homepage into an open song.
+  await page.evaluate(() => {
+    const songs = ['one', 'two'].map(name => ['my-preview-' + name, {
+      created: 1, updated: 1,
+      code: "// @title Preview " + name + "\n// @genre Extra long progressive breakbeat genre for a narrow card\n// @cover artwork ultra {art: 'iron-bend'}\nlead: note('c3').s('sine')"
+    }])
+    localStorage.setItem('128.mysongs', JSON.stringify(Object.fromEntries(songs)))
+    dispatchEvent(new Event('128-mysongs'))
+  })
+  const previewRows = page.locator('.sidebar .songRow[href^="/my/preview-"]')
+  await page.locator('.songCardDetail').filter({hasText: 'Extra long progressive'}).first().waitFor()
   // Hold the score response so even a fast local preview has a loading phase.
   const previewURL = url + '/songs/tension-wire.js'
   const holdPreview = Promise.withResolvers()
@@ -158,19 +173,6 @@ try {
   } finally {
     holdPreview.resolve()
   }
-
-  // Two personal songs can share art. Only the playing song's thumbnail
-  // should animate, without turning the homepage into an open song.
-  await page.evaluate(() => {
-    const songs = ['one', 'two'].map(name => ['my-preview-' + name, {
-      created: 1, updated: 1,
-      code: "// @title Preview " + name + "\n// @genre Extra long progressive breakbeat genre for a narrow card\n// @cover artwork ultra {art: 'iron-bend'}\nlead: note('c3').s('sine')"
-    }])
-    localStorage.setItem('128.mysongs', JSON.stringify(Object.fromEntries(songs)))
-    dispatchEvent(new Event('128-mysongs'))
-  })
-  const previewRows = page.locator('.sidebar .songRow[href^="/my/preview-"]')
-  await page.locator('.songCardDetail').filter({hasText: 'Extra long progressive'}).first().waitFor()
   await checkCaptions()
   // The two layouts share a filter, row actions and preview transport.
   const tableMode = page.getByRole('radio', {name: 'Table view'})
@@ -240,6 +242,15 @@ try {
   assert.ok(libraryCount > 0)
   assert.equal(await libraryRows.count(), Math.min(24, libraryCount))
   assert.equal(await page.locator('.sidebar .songRow[href="/s/iron-bend"]').count(), 1)
+  // Load a personal song (then a multi-page archive) in this temporary browser profile only.
+  const seedArchive = count => page.evaluate(n => {
+    const songs = Array.from({length: n}, (_, i) => ['my-page-' + i, {
+      created: 1, updated: 1000 - i, code: '// @title Fixture ' + i + '\n// @bpm 120\n\nkick: s("bd")'
+    }])
+    if (n) localStorage.setItem('128.mysongs', JSON.stringify(Object.fromEntries(songs)))
+    else localStorage.removeItem('128.mysongs')
+    dispatchEvent(new Event('128-mysongs'))
+  }, count)
   const archiveSearch = page.getByRole('searchbox', {name: 'Filter songs'})
   // Introductory copy should never push the actions off the title row.
   for (const width of [1366, 1024]) {
@@ -265,13 +276,14 @@ try {
       const center = selector => box(selector).top + box(selector).height / 2
       return [
         center('.welcomeMenu') - center('.welcomeTitle h1'),
-        box('.welcomeHead p').left - box('.welcomeSearch').left,
+        box('.agentStart').left - box('.welcomeHead').left,
         center('.welcomeNew') - center('.welcomeActions .primary'),
         box('.welcomeActions .primary').right - box('.welcomeHead').right
       ]
     })
     assert.ok(layout.every(offset => Math.abs(offset) < 1), 'Library header at ' + width + 'px: ' + layout)
   }
+  await seedArchive(1)
   await page.setViewportSize({width: 909, height: 550})
   await page.locator('.window:not(.noSidebar)').waitFor()
   const desktopSearch = await searchStyle(archiveSearch)
@@ -288,15 +300,6 @@ try {
   assert.equal(await page.locator('.sidebar .songRow').count(), Math.min(24, hits))
   await archiveSearch.fill('')
   await page.setViewportSize({width: 1366, height: 850})
-  // Load a multi-page library in this temporary browser profile only.
-  const seedArchive = count => page.evaluate(n => {
-    const songs = Array.from({length: n}, (_, i) => ['my-page-' + i, {
-      created: 1, updated: 1000 - i, code: '// @title Fixture ' + i + '\n// @bpm 120\n\nkick: s("bd")'
-    }])
-    if (n) localStorage.setItem('128.mysongs', JSON.stringify(Object.fromEntries(songs)))
-    else localStorage.removeItem('128.mysongs')
-    dispatchEvent(new Event('128-mysongs'))
-  }, count)
   await seedArchive(97)
   await page.waitForFunction(() => oneTwentyEight.list().filter(s => s.slug.startsWith('my-page-')).length === 97)
   const cards = page.locator('.welcome .songCardRemove')
@@ -530,27 +533,25 @@ try {
   // Empty space does not take focus. Outside dismissal must work without blur.
   const agentDialog = page.getByRole('dialog', {name: 'Connect your agent'})
   const brief = agentDialog.getByLabel('What should your AI make or change?')
-  const agentMode = agentDialog.getByRole('combobox', {name: 'Where your agent runs'})
   const fullPrompt = agentDialog.getByLabel('Full prompt')
   await mockClipboard()
   const footer = await page.locator('.statusbar').boundingBox()
   await click('Connect your agent')
-  assert.equal(await agentMode.inputValue(), 'remote')
-  await agentDialog.getByRole('button', {name: 'Choose a folder…'}).waitFor()
-  await agentMode.selectOption('paste')
+  assert.equal(await agentDialog.getByRole('radio', {name: 'MCP'}).isChecked(), true)
+  await agentDialog.getByRole('radio', {name: 'File / Paste'}).click()
   await brief.fill('Keep the drums.')
   await agentDialog.getByRole('button', {name: 'Preview'}).click()
   await agentDialog.getByRole('button', {name: 'Copy prompt + code'}).click()
   assert.equal(await fullPrompt.inputValue(), await page.evaluate(() => window.copiedLink))
   assert.ok(await page.evaluate(() => window.copiedLink.endsWith(oneTwentyEight.song().code)))
-  await agentMode.selectOption('browser')
-  assert.match(await fullPrompt.inputValue(), /window\.oneTwentyEight\.help/)
-  assert.doesNotMatch(await fullPrompt.inputValue(), /Current song code/)
+  await agentDialog.getByRole('radio', {name: 'Folder'}).click()
+  await agentDialog.getByRole('button', {name: 'Choose a folder…'}).waitFor()
   await page.mouse.click(footer.x + 3, footer.y + footer.height / 2)
   await agentDialog.waitFor({state: 'detached'})
   await click('Connect your agent')
+  assert.equal(await agentDialog.getByRole('radio', {name: 'Folder'}).isChecked(), true)
+  await agentDialog.getByRole('radio', {name: 'File / Paste'}).click()
   assert.equal(await brief.inputValue(), 'Keep the drums.')
-  assert.equal(await agentMode.inputValue(), 'browser')
   assert.equal(await fullPrompt.count(), 0)
   await page.keyboard.press('Escape')
   await agentDialog.waitFor({state: 'detached'})
@@ -1157,7 +1158,7 @@ try {
   await page.evaluate(() => oneTwentyEight.open('fs:folder-test'))
   await mockClipboard()
   await click('Connect your agent')
-  assert.equal(await agentMode.inputValue(), 'folder')
+  assert.equal(await agentDialog.getByRole('radio', {name: 'Folder'}).isChecked(), true)
   await agentDialog.getByRole('button', {name: 'Copy prompt', exact: true}).click()
   assert.match(await page.evaluate(() => window.copiedLink), /Agent\/folder-test\.js/)
   await page.keyboard.press('Escape')
@@ -1407,6 +1408,7 @@ try {
   const connectAgent = handoffPage.getByRole('button', {name: 'Connect your agent'})
   const folderDialog = handoffPage.getByRole('dialog', {name: 'Connect your agent'})
   await connectAgent.click()
+  await folderDialog.getByRole('radio', {name: 'Folder'}).click()
   await folderDialog.getByRole('button', {name: 'Choose a folder…'}).click()
   await handoffPage.getByRole('button', {name: 'Connect folder', exact: true}).click()
   await handoffPage.locator('.sidebar').getByText('My Beats', {exact: true}).first().waitFor()
@@ -1507,9 +1509,7 @@ try {
   })
   await folders.evaluate(() => document.fonts.ready)
   const tools = folders.locator('.welcomeTools')
-  await tools.getByRole('radio', {name: 'Table view'}).click()
-  await folders.locator('.projectList').first().waitFor()
-  await tools.getByLabel('Open a folder…').click()
+  await folders.locator('.startWays').getByRole('button', {name: 'Open a folder…'}).click()
   const dialog = folders.getByRole('dialog', {name: 'Connect folder'})
   const guideOption = dialog.getByRole('checkbox', {name: 'Create AGENTS.md'})
   const confirmFolder = dialog.getByRole('button', {name: 'Connect folder'})
@@ -1519,6 +1519,8 @@ try {
   assert.equal(await dialog.locator('pre').textContent(), instructions)
   await guideOption.check()
   await confirmFolder.click()
+  await tools.getByRole('radio', {name: 'Table view'}).click()
+  await folders.locator('.projectList').first().waitFor()
   const openRow = async (name, title) => {
     await folders.locator('.projectList').getByLabel('Open ' + name + ' song', {exact: true}).click()
     await folders.waitForFunction(expected => oneTwentyEight.song().slug === 'fs:same' && oneTwentyEight.song().title === expected, title)

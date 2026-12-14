@@ -71,3 +71,15 @@ export function songLink(text: string): SongLink | null {
   if (/(^|\.)github(usercontent)?\.com$/.test(u.hostname)) return {kind: 'unsupported', message: 'Link to a .js or .strudel file in a public repository, or to a gist.'}
   return null
 }
+
+// Strip a single wrapping ```js ... ``` Markdown fence when pasted from chat.
+export function unwrapSongFence(text: string) {
+  const m = String(text ?? '').match(/^\s*```(?:js|javascript|strudel)?[ \t]*\r?\n([\s\S]*?)\r?\n```\s*$/i)
+  return m ? m[1] : text
+}
+
+// Does this text look like a Strudel song (vs. a URL or prose)?
+export const looksLikeSong = (text: string) => {
+  const body = unwrapSongFence(String(text ?? ''))
+  return body.length > 8 && /\b(s|sound|note|n|stack|arrange|samples|setcpm|setcps)\s*\(|\$:|^\s*[a-z_]\w*\s*:/m.test(body)
+}

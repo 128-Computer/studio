@@ -47,7 +47,7 @@ import {editorSource as parseGitHubPath} from '../../lib/songLinks'
 import {fetchGitHubSong, describe as describeGitHub, isCommunity, studioPath, type GitHubSource} from '../../lib/githubSource'
 import type {CommunitySong} from '../../lib/community'
 import {readShareHash, shareUrl} from '../../lib/share'
-import {LOCAL_SONGS_KEY, isLocal, getLocal, putLocal, removeLocal, listLocal, createLocal, BLANK, STARTER} from '../../lib/storage/localSongs'
+import {LOCAL_SONGS_KEY, isLocal, getLocal, putLocal, removeLocal, listLocal, createLocal, unwrapSongFence, BLANK, STARTER} from '../../lib/storage/localSongs'
 import {installSongDrop} from '../../lib/songDrop'
 import {copiedTemplate, remixCode} from '../../lib/song/remix'
 import {validateSong} from '../../lib/song/validateSong'
@@ -480,6 +480,7 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
   const openGitHubRef = useRef<(src: GitHubSource) => void>(null)
   const bring = useCallback(async (text: string, title?: string, {shared = false, from = '', community = false, keep = false, pasted = false, fresh = false} = {}) => {
     if (text == null) return place(null, title)
+    text = unwrapSongFence(text)
     // A pasted strudel.cc or GitHub link is someone else's song, so it opens in the sandbox.
     const link = !shared ? songLink(text) : null
     if (link?.kind === 'github') return openGitHubRef.current?.(link.source)
@@ -1163,7 +1164,7 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     {opening && !sandbox && !slug && !error && <div className="openingCover">Opening song…</div>}
     {sandbox ? <SandboxFrame src={sandbox} onKeep={s => bring(s.code, s.title, {shared: true, keep: true})} onLeave={() => home()} onSidebar={toggleSidebar}/>
     : framed && !slug ? <div className="main"><div className="surface welcomeSurface"><div className="loading"><div><div className="spinner"/>Loading song…</div></div></div></div>
-    : !slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onWatch={() => { setWatchIntro(true); setTour(0) }} onNotes={setNoteSong} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} loadingCue={!!cued && (previewSource === null || eng.starting)} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
+    : !slug ? <div className="main"><div className="surface welcomeSurface"><Welcome archive={archive} projects={projects} query={homeQuery} setQuery={setHomeQuery} waiting={waiting} onTour={() => setTour(0)} onWatch={() => { setWatchIntro(true); setTour(0) }} onNotes={setNoteSong} onProject={importProject} onCreate={(t, n) => { track('song_create'); return bring(t, n, {pasted: true, fresh: true}) }} onPaste={() => setSheet('paste')} songs={songs} mine={mine} filter={browse} detail={detail} catalog={catalog} onFilter={filterProjects} onNew={() => setSheet('new')} onRemove={removeMine} onOpen={open} onCommunity={openCommunity} onSidebar={() => setSidebar(v => !v)} cued={cued} loadingCue={!!cued && (previewSource === null || eng.starting)} eng={eng} onCue={cue} onStop={stopCue} {...listProps}/></div></div> :
     <PluginRackProvider code={code} setCode={setCode} onLive={onLive} tracks={tracks} evaluated={evaluated != null}>
     <div className="main">
       <Toolbar onFolderCopy={async name => {
@@ -1263,11 +1264,16 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
       offset={{bottom: 'var(--notice-bottom)', right: 'var(--notice-right)'}}
       mobileOffset={{bottom: 'var(--notice-bottom)', left: 8, right: 8}}
       toastOptions={{unstyled: true, classNames: {toast: 'sToast', title: 'sTitle', description: 'sDesc', actionButton: 'sAction', cancelButton: 'sAction sCancel', error: 'sError', warning: 'sWarning', success: 'sSuccess'}}}/>
-    {sheet === 'new' && <NewSongSheet onBeat={(title = 'First beat') => {
+    {(sheet === 'new' || sheet === 'paste') && <NewSongSheet initialPaste={sheet === 'paste'} onBeat={(title = 'First beat') => {
       track('song_create')
+      setView('visual')
       const beat = BLANK(title) + STARTER
       if (canSaveRef.current || folder.getState().status === 'open') return createOnDisk(title, beat)
       return place(beat, title, true)
+    }} onWriteCode={title => {
+      track('song_create')
+      setView('code')
+      return bring(null, title, {pasted: true, fresh: true})
     }} onProject={importProject} onClose={closeSheet} onCreate={(t, n) => { track('song_create'); return bring(t, n, {pasted: true, fresh: true}) }}/>}
     {shared && <SharedSongSheet shared={shared} folder={folderState.status === 'open' ? folderState.name : null} onCancel={() => setShared(null)}
       onBring={async ({disconnect = false} = {}) => { const s = shared; setShared(null); if (disconnect) await folder.close().catch(() => {}); s.go() }}/>}

@@ -19,7 +19,7 @@ export default function SongBrief({folder, guide = false, home = false}: {folder
   return <form className={styles.brief} onSubmit={e => {e.preventDefault(); void copy()}}>
     <label className={home ? styles.visuallyHidden : undefined} htmlFor={id}>What should your AI make?</label>
     <div className={styles.row}>
-      <input id={id} value={idea} placeholder="House beat, soft piano at bar 3" onChange={e => {setIdea(e.target.value); setResult('idle')}}/>
+      <input id={id} value={idea} placeholder={home ? 'Describe a beat, mood or artist…' : 'House beat, soft piano at bar 3'} onChange={e => {setIdea(e.target.value); setResult('idle')}}/>
       <Button variant="primary" type="submit"><Icon name="copy" size={14}/>{result === 'copied' ? 'Copied' : 'Copy prompt'}</Button>
     </div>
     <div className={styles.caption}>

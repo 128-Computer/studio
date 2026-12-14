@@ -91,7 +91,7 @@ try {
   assert.equal(take.length,220544)
   assert.equal(take.toString('ascii',0,4),'RIFF')
   await fresh.tab.locator('.connectButton').click()
-  assert.equal(await fresh.tab.getByLabel('Where your agent runs').inputValue(),'remote')
+  assert.equal(await fresh.tab.getByRole('radio', {name: 'MCP'}).isChecked(), true)
   assert.equal(await fresh.tab.getByLabel('Remote MCP URL').count(),0)
   const [file] = await Promise.all([fresh.tab.waitForEvent('download'),
     fresh.tab.getByRole('button',{name:'Download last clip'}).click()])

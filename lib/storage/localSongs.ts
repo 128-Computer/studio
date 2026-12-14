@@ -32,8 +32,7 @@ export function createLocal(code: string, title?: string) {
   return id
 }
 
-// Does this text look like a Strudel song (vs. a URL or prose)?
-export const looksLikeSong = text => text.length > 8 && /\b(s|sound|note|n|stack|arrange|samples|setcpm|setcps)\s*\(|\$:|^\s*[a-z_]\w*\s*:/m.test(text)
+export {looksLikeSong, unwrapSongFence} from '../songImport'
 
 export const BLANK = title => `// @title ${title}
 // @genre

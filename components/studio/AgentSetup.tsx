@@ -38,9 +38,9 @@ export default function AgentSetup() {
     <SegmentedControl className="segmented connectModes" label="Where your agent runs" value={mode}
       onChange={v => { choose(v as SetupMode); notify('') }}
       items={[{id: 'folder', label: 'Folder'}, {id: 'browser', label: 'Chrome'}, {id: 'chat', label: 'Chat app'}]}/>
-    <p>{mode === 'folder' ? 'Give this prompt to an agent that can edit files on your computer. When it opens the song link, choose the folder it created.'
-      : mode === 'browser' ? 'Use this if your agent can run JavaScript in your 128 Computer tab. Grant access when you’re ready.'
-      : 'Add the 128 Computer connector once. Open the link from your chat to review its song and choose whether to share audio. Without a connector you can bring in code manually.'}</p>
+    <p>{mode === 'folder' ? 'Best experience: give this prompt to a desktop app or terminal (Claude Code, Codex, Cursor) that edits files on your computer. When it opens the song link, choose that folder and every save reloads live.'
+      : mode === 'browser' ? 'Use this if your agent can run JavaScript directly in your 128 Computer tab. Grant access when you’re ready.'
+      : 'On Claude or ChatGPT on the web? Either drag a generated .js file straight onto 128 Computer with zero setup, or add https://128.computer/mcp once in connector settings for live edits and audio checks.'}</p>
     {mode === 'chat' && <RemoteConnector/>}
     <AgentBrief newSong value={brief} onChange={v => { setBrief(v); notify('') }}/>
     <Button variant="primary" onPress={copy}>Copy setup prompt</Button>

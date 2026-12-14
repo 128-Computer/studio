@@ -15,7 +15,7 @@ Produce by ear. Send real audio into your model's native audio input and react t
 
 - **Remote MCP** — After approval, check `studio_status` for the opening of a new song. For another passage, use `studio_request` with action `audio` and a one-based bar, then `studio_status`. A WAV covers up to five seconds. If your client cannot receive it, use `format: "summary"` for measurements and ask for an attached WAV if listening matters. Respect a declined audio request.
 - **Browser:** `await oneTwentyEight.audio('wav')` renders the open song offline; `await oneTwentyEight.audio('wav', {from: 9, to: 24})` renders just those bars. Pass the Blob to your host's audio input. If the tab can't hand over audio, use a WAV from the song's download menu.
-- **Any file:** `python3 scripts/hear.py FILE --start 30 --seconds 45` prints a base64 WAV (24 kHz mono by default) for hosts that take audio as data. Use `--channel stereo` when width or phase matters. In a Codex host, see [the helper](#codex-helper).
+- **Any file or connected folder:** `python3 scripts/hear.py FILE --start 30 --seconds 45` prints a base64 WAV (24 kHz mono by default) for hosts that take audio as data. Use `--channel stereo` when width or phase matters. In a connected music folder (`Open a folder…`), append `listen` to `.128/commands.jsonl` for level measurements of the open saved song, or hear a WAV exported from the folder/Share menu. In a Codex host, see [the helper](#codex-helper).
 - **Chat:** review attached recordings directly.
 
 Never send a private file to a third-party service without consent.

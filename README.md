@@ -39,7 +39,7 @@ bass: note("<c2 c2 eb2 g1>").s("sawtooth").lpf(400)
 
 ## For agents
 
-For people, start with [Set up your agent](https://128.computer/guide/agent). Give your agent [SKILL.md](https://128.computer/SKILL.md) and a musical idea. It can write a file in your music folder or use [remote MCP](https://128.computer/guide/agent#remote-mcp) to request approval for one browser song. With MCP, call `get_started`, then `create_song` for a new song or `connect_studio` for an open one.
+For people, start with [Set up your agent](https://128.computer/guide/agent). Give your agent [SKILL.md](https://128.computer/SKILL.md) and a musical idea. There are three ways to work together: (1) **best experience** — connect a local music folder and edit `<song>.js` from a desktop app or terminal (Claude Code, Codex, Cursor) for live reloads on every save; (2) **web chat, zero setup** — ask Claude or ChatGPT on the web for a `.js` file and drag it straight onto [128.computer](https://128.computer); or (3) **web chat, live MCP** — connect [remote MCP](https://128.computer/guide/agent#remote-mcp) (`https://128.computer/mcp`), call `get_started`, then `create_song` for a new song or `connect_studio` for an open one.
 
 Use [the technical reference](https://128.computer/guide/for-agents) for folder commands and `window.oneTwentyEight.help()` for an authorized browser tab. [llms.txt](https://128.computer/llms.txt) indexes songs and sounds. Installation is optional. For the [seven skills](https://github.com/128-Computer/skills), start with `strudel-producer` for a full song or choose a specialist for a specific edit.
 

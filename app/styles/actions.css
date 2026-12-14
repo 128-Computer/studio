@@ -83,7 +83,8 @@ body:has([data-studio-tour]) .stickerBoard { visibility: hidden; }
   text-overflow: ellipsis; animation: agentSpeech 4s both;
 }
 @keyframes agentSpeech { 0%,95% {opacity:1} 100% {opacity:0} }
-.agentApproval.sheet { overflow-wrap: anywhere; }
+.agentApproval.sheet { overflow-wrap: anywhere; max-height: min(88vh, 760px); }
+.agentCreate .connectBlock { max-height: min(22vh, 180px); }
 @media (min-width: 761px) { .agentApproval.sheet { width: 380px; } .agentCreate.sheet { width: min(540px, 90vw); } }
 .agentApproval h2 { font-size: 18px; letter-spacing: -.4px; }
 .agentApproval p { margin: 10px 0; line-height: 1.45; }
@@ -97,12 +98,12 @@ body:has([data-studio-tour]) .stickerBoard { visibility: hidden; }
 .agentSession b, .agentSession small { display: block; }
 .agentSession small { margin-top: 3px; color: var(--label-2); }
 
-.popover.connectPopover { width: min(368px, calc(100vw - 24px)); max-width: none; padding: 12px 14px 14px; }
+.popover.connectPopover { width: min(392px, calc(100vw - 24px)); max-width: none; padding: 12px 14px 14px; }
 .connectDialog { outline: none; display: flex; flex-direction: column; gap: 10px; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
 .connectDialog header, .connectDialog footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .connectDialog h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 650; }
-.connectDialog select { height: 28px; padding: 0 5px; border: none; border-radius: 6px; background: var(--fill); color: var(--label); font: 500 12px var(--font); cursor: pointer; }
-.connectDialog select:hover { background: var(--fill-2); }
+.connectTabs { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.connectTabs button { justify-content: center; font-size: 12px; }
 .connectRequest { resize: vertical; min-height: 58px; max-height: 30vh; padding: 9px 10px; border: 1px solid var(--sep-strong); border-radius: 7px; background: var(--fill); color: var(--label); font: 13px/1.45 var(--font); }
 .connectRequest::placeholder, .connectDialog p, .connectPath summary { color: color-mix(in srgb, var(--label) 78%, transparent); }
 .connectDialog p, .connectPath summary { margin: 0; font-size: 12px; line-height: 1.45; }

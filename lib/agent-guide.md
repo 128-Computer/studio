@@ -2,7 +2,15 @@ This is the technical reference for songs, folder commands, the browser API and 
 
 ### Start here {#agent-start}
 
-Send your AI {{SITE}} and a musical idea. Agents start with [SKILL.md]({{SITE}}/SKILL.md). If given just a link, ask what the person wants to hear. Keep an existing song in its current project. For a new song, use the person's [local folder]({{SITE}}/guide/for-agents#agent-folder) if you have access to their files. Write the first draft and open its `/local/<folder>/<song>#setup` link. Otherwise use [remote MCP]({{SITE}}/guide/for-agents#agent-mcp) or an authorized tab. A desktop chat may still need MCP. GitHub is optional.
+Send your AI {{SITE}} and a musical idea. Agents start with [SKILL.md]({{SITE}}/SKILL.md). Keep an existing song in its current project.
+
+There are **three ways** an agent and a person work together in 128 Computer:
+
+1. **Local folder (best experience — desktop app or terminal like Claude Code, Codex or Cursor):** Write `<slug>.js` directly in the person's dedicated [music folder]({{SITE}}/guide/for-agents#agent-folder) on their computer (never a cloud sandbox) and open `/local/<folder>/<slug>#setup` (or ask them to click **Open a folder…** in Chrome, Edge or Arc). Every save reloads live while they listen.
+2. **Web chat · Paste (`⌘V` / `Ctrl+V`) or drop a `.js` file (zero setup):** In Claude or ChatGPT on the web without live write tools, output one complete 8–16 bar Strudel ```js code block directly in chat (never boot a Python/Code Interpreter VM just to write a file!) so the person can click **Copy** and press **`⌘V` (`Ctrl+V`) anywhere on {{SITE}}** (or drop a `.js` file / use **New song → Paste code → Bring it in**).
+3. **Web chat · Live MCP (`https://128.computer/mcp`):** Add the public [remote MCP]({{SITE}}/guide/for-agents#agent-mcp) connector once in Claude or ChatGPT settings (no sign-in), then call `get_started` followed by `create_song` or `connect_studio`.
+
+For a quick first beat or short prompt, respond in seconds with an 8–16 bar groove and one `slider(...)` without paginating every doc first. If you have neither local file access nor `create_song` available, orient the person in **three short one-line bullets** naming those three options (gently recommending a desktop app or terminal with a local folder as the best live workflow while giving plain web-chat instructions). If given only a link, ask one question about what they want to hear; if they already gave a musical idea without live tools, output the complete ```js draft immediately alongside those three bullets. GitHub is optional.
 
 If your browser tool can call JavaScript, start with `window.oneTwentyEight.help()`. Use `oneTwentyEight.list()`, `await oneTwentyEight.open(slug)` and `oneTwentyEight.song()` to read the current file before you edit. Use `await oneTwentyEight.remix()` to copy the open library song into the connected folder or this browser before editing. Keep `// @remix <original-slug>`, `@from` and the original credits. Use `await oneTwentyEight.create(code)` for a new browser song. `await oneTwentyEight.write(code)` replaces the whole draft and returns tracks or an error. Check `await oneTwentyEight.listen()` for peak, RMS per bar and silent bars without playing aloud. Then use `await oneTwentyEight.save()` if the person wants to keep the change. The browser transport uses zero-based positions. File commands count from one. Use `oneTwentyEight.effects()`, `oneTwentyEight.sounds('kick')`, `oneTwentyEight.plugins()` and `await oneTwentyEight.docs()` to discover the available sounds and syntax. Only play aloud when asked.
 
@@ -86,10 +94,10 @@ const check = await oneTwentyEight.checkConflict(c.findings[0].id)
 
 ### Where a song goes {#agent-where}
 
-- **In a folder on the person's computer** (folder mode, the default where it works): in Chrome, Edge or Arc, the person clicks **Open a folder** and picks one, say `~/Music/128`. Every `<slug>.js` in it is a song, and you write those files directly. 128 Computer is still the hosted site; nothing is uploaded. Ask your person for the folder's path. The file protocol is below.
-- **Through the person's browser:** if you control their Chrome, open the site and call `window.oneTwentyEight.help()` in the page. You can read and write the open song, create songs (they're kept in that browser), render and measure them, and list sounds, effects and plugins. Use JavaScript calls, not clicks.
-- **Remote chat** can create a browser song with `create_song` after approval.
-- **Manual transfer** is for a chat without live tools or when the person asks for code. They choose **New song → Paste code → Bring it in** or drop the `.js` file on 128 Computer, and it's kept in their browser at `/my/<name>`.
+- **1. Local folder on the person's computer** (best experience with Claude Code, Codex, Cursor or a terminal): in Chrome, Edge or Arc, the person clicks **Open a folder…** and picks one, say `~/Music/128` (or opens your `/local/<folder>/<song>#setup` link). Every `<slug>.js` in it is a song you edit directly, and 128 Computer reloads each save live with nothing uploaded. Ask your person for the folder's path if needed. The file protocol is below.
+- **2. Web chat · Drop a `.js` file** (zero setup in any chat app without live tools): generate a complete `.js` file for the person to drag onto 128 Computer (or paste via **New song → Paste code → Bring it in**), and it's kept in their browser at `/my/<name>`.
+- **3. Web chat · Live MCP** (`https://128.computer/mcp`): a web chat with the connector enabled can create a browser song via `create_song` or pair with an open song via `connect_studio` after one-click approval.
+- **Through the person's browser (`window.oneTwentyEight`):** if you control their Chrome tab, open the site and call `window.oneTwentyEight.help()` in the page to read and write the open song, create songs, render and measure them silently, and list sounds, effects and plugins. Use JavaScript calls, not clicks.
 
 ### Share a song through GitHub {#agent-share}
 
