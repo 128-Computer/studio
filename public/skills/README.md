@@ -50,13 +50,13 @@ Select a dedicated music folder. **Create AGENTS.md** is optional. Preview the i
 
 ![Connect Music Projects dialog with Create AGENTS.md unchecked](../guide/folder.png)
 
-Name your song and choose **Start with a beat** or **Write Strudel**. Open the same folder in Codex, Claude Code or Cursor. Ask it to edit the new file by name. 128 Computer reloads the song on save.
+Name your song and choose **Start with a beat** or **Write code**. Open the same folder in Codex, Claude Code or Cursor. Ask it to edit the new file by name. 128 Computer reloads the song on save.
 
-For any web chat without MCP, open **Agent** beside Share and choose **File / Paste**. Ask for one change, such as “Drop the kick for bars 7 and 8. Bring it back on bar 9.” **Copy prompt + code** includes the current song. Review it before sharing, then drag the `.js` file your AI generates straight onto 128 Computer (or paste it via **New song → Paste code**).
+For any web chat without MCP, open **Agent** beside Share and choose **Copy & paste**. Ask for one change, such as “Drop the kick for bars 7 and 8. Bring it back on bar 9.” **Copy with song** includes the current song. Review it before sharing, then paste what your AI writes right back onto 128 Computer (`⌘V` / `Ctrl+V`, or **New song → Paste AI reply → Open song**).
 
 ![Ask your AI in Chat app mode with a request to drop the kick for two bars](../guide/agent.png)
 
-To try the reply, choose **New song → Paste code**. Paste only the JavaScript, review it and choose **Bring it in**. Here’s how that looks with [First light](first-light.js).
+To try the reply, press **`⌘V` (`Ctrl+V`)** on 128 Computer or choose **New song → Paste AI reply**, paste the AI’s reply and choose **Open song**. Here’s how that looks with [First light](first-light.js).
 
 ![New song with the First light code pasted above Bring it in](../guide/bring.png)
 
@@ -65,7 +65,7 @@ To try the reply, choose **New song → Paste code**. Paste only the JavaScript,
 In the 128 Computer tab, call `oneTwentyEight.githubStatus()`. A connected account can save a commit with permission. A remembered login may need to reconnect. The file agent equivalent is `capabilities.github` in the connected folder’s `.128/studio.json`. Check the snapshot time. Neither check proves write access.
 
 ## Connect a web chat
-Open **Agent → MCP**. Add `https://128.computer/mcp` to Claude or ChatGPT as a remote MCP connector without sign-in. See the [setup guide](https://128.computer/guide/agent#remote-mcp). If `create_song` is missing, refresh the connector tools or ask a workspace admin to enable it. For a new song, ask your agent to start with `get_started`, write the song and call `create_song`. Open its one-time link, review the code and choose **Create and connect**. Keep the tab open and tell your agent to check `studio_status` for the opening clip. Ask for `studio_request` action `audio` at a specific bar to compare edits. If the chat cannot receive audio, retry status with `format` set to `summary` for levels. Use `preview_song` for a shareable guest preview. Anyone with a preview link can read the code.
+Open **Agent → Live chat**. Add `https://128.computer/mcp` to Claude or ChatGPT as a remote MCP connector without sign-in. See the [setup guide](https://128.computer/guide/agent#remote-mcp). If `create_song` is missing, refresh the connector tools or ask a workspace admin to enable it. For a new song, ask your agent to start with `get_started`, write the song and call `create_song`. Open its one-time link, review the code and choose **Create and connect**. Keep the tab open and tell your agent to check `studio_status` for the opening clip. Ask for `studio_request` action `audio` at a specific bar to compare edits. If the chat cannot receive audio, retry status with `format` set to `summary` for levels. Use `preview_song` for a shareable guest preview. Anyone with a preview link can read the code.
 
 ![Agent with Connect ChatGPT or Claude expanded](../guide/connector.png)
 

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {firstSongPrompt, productionPrompt, setupPrompt} from '../lib/productionPrompt.ts'
+import {chatLaunchUrls, firstSongPrompt, productionPrompt, setupPrompt} from '../lib/productionPrompt.ts'
 import {looksLikeSong, unwrapSongFence} from '../lib/songImport.ts'
 
 test('the musical brief travels with the setup and native audio guidance', () => {
@@ -21,7 +21,7 @@ test('hosted setup needs neither a checkout nor a locally installed skill', () =
   }
   assert.match(setupPrompt('folder', ''), /Open a folder/)
   assert.match(setupPrompt('browser', ''), /oneTwentyEight\.create/)
-  assert.match(setupPrompt('chat', ''), /Paste code/)
+  assert.match(setupPrompt('chat', ''), /Paste AI reply/)
   assert.match(setupPrompt('chat', ''), /create_song.*studio_status.*WAV.*propose_edit/s)
 })
 
@@ -32,9 +32,9 @@ test('a first song starts fast in one pass via MCP, /api/v1, local folder or ins
   assert.match(first, /api\/v1/)
   assert.match(first, /eight-bar/)
   assert.match(first, /#setup/)
-  assert.match(first, /```js song code block/)
+  assert.match(first, /```js song block/)
   assert.match(first, /never boot a Python/)
-  assert.match(first, /3 ways we can connect/)
+  assert.match(first, /paste it back into 128 Computer/)
   assert.match(first, /Claude Code, Codex or Cursor/)
   assert.match(first, /get_started, then create_song/)
   assert.doesNotMatch(first, /preview_song|connect_studio/)
@@ -44,8 +44,41 @@ test('a first song starts fast in one pass via MCP, /api/v1, local folder or ins
   assert.doesNotMatch(connected, /create_song/)
 })
 
-test('pasting a fenced Markdown code block unwraps cleanly for instant Cmd+V import', () => {
+test('pasting a fenced Markdown block or an entire AI chat reply extracts the song cleanly', () => {
   const fenced = '```js\n// @title Window Seat\nsetcpm(78/4)\nkick: s("bd")\n```\n'
   assert.ok(looksLikeSong(fenced))
   assert.equal(unwrapSongFence(fenced), '// @title Window Seat\nsetcpm(78/4)\nkick: s("bd")')
+
+  const fullReply = [
+    'Made "Window Seat" — a warm 78 BPM lo-fi groove.',
+    '',
+    '```js',
+    '// @title Window Seat',
+    '// @bpm 78',
+    'setcpm(78/4)',
+    'kick: s("bd*2")',
+    'keys: note("c4 e4 g4 b4").s("piano")',
+    '```',
+    '',
+    'Try one edit:',
+    '```js',
+    'kick: s("bd")',
+    '```',
+    'Copy this reply back into 128 Computer to listen.',
+  ].join('\n')
+  assert.ok(looksLikeSong(fullReply))
+  assert.equal(
+    unwrapSongFence(fullReply),
+    '// @title Window Seat\n// @bpm 78\nsetcpm(78/4)\nkick: s("bd*2")\nkeys: note("c4 e4 g4 b4").s("piano")',
+  )
+})
+
+test('Claude and ChatGPT deep links encode the full prompt within browser URL budgets', () => {
+  const prompt = firstSongPrompt('uk garage 2-step with warm electric piano')
+  const {claude, chatgpt} = chatLaunchUrls(prompt)
+  assert.equal(new URL(claude).origin + new URL(claude).pathname, 'https://claude.ai/new')
+  assert.equal(new URL(claude).searchParams.get('q'), prompt)
+  assert.equal(new URL(chatgpt).origin + new URL(chatgpt).pathname, 'https://chatgpt.com/')
+  assert.equal(new URL(chatgpt).searchParams.get('q'), prompt)
+  assert.ok(claude.length < 2000 && chatgpt.length < 2000)
 })

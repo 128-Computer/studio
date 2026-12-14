@@ -13,7 +13,7 @@ import {formatTime, formatBar, sectionAt} from '../../lib/song/parse'
 import {Sticker, Drummer} from '../stickers/Stickers'
 import {CONTRIBUTE_URL, DONATE_URL} from '../../lib/site'
 import {pickSongFile} from '../../lib/songDrop'
-import SongBrief from './SongBrief'
+import SongBrief, {type ReplyTarget} from './SongBrief'
 import {NewSongTile} from './BringSong'
 import {Button, IconButton, InlineEdit, NavLink, Popover, Tooltip, contextMenu, SearchField, SegmentedControl, MenuButton} from '../ui'
 import {toast} from 'sonner'
@@ -85,17 +85,8 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
     previousFolder.current = dir.name
   }, [dir.name, cued, playingSong, onStop])
 
-  const [mcpCopied, setMcpCopied] = useState(false)
+  const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null)
   const showTools = !starting || table || !!query.trim() || total > 8
-  async function copyMcpUrl() {
-    try {
-      await navigator.clipboard.writeText('https://128.computer/mcp')
-      setMcpCopied(true)
-      toast.success('Copied https://128.computer/mcp')
-    } catch {
-      toast.error('Copy https://128.computer/mcp from Setup guide')
-    }
-  }
   async function openStartFolder() {
     try {
       if (dir.status === 'prompt') await folder.reconnect()
@@ -160,35 +151,39 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
             playing={latest.slug === cued && eng.playing} onPress={() => onCue(latest.slug)}/>}
         </div>
       </div>
-      {!starting && <p>{catalog === 'plugins' ? <>Try an instrument or effect. Open a plugin, press play, and adjust the controls to hear what changes. Made one? <a href="/guide/github#contribute">Add it to the library</a>.</> : catalog === 'sounds' ? <>Press play to preview a sound. Copy its code into your song to use it. Have recordings to share? <a href="/guide/github#contribute">Contribute a pack</a>.</> : community ? <>Hear what people are making with code and AI. You can read each song’s code before you play it. <a href="/community#how">How we pick songs</a>.</> : filter === 'all' ? <>Open a project or start a new song with your AI.</> : <>{count} of {total} songs. <button className="linkButton" onClick={() => onFilter?.('all')}>Show all</button></>}</p>}
+      <p>{starting ? 'Describe what you want to hear—your AI writes the song, and you play, mix and shape it here.' : catalog === 'plugins' ? <>Try an instrument or effect. Open a plugin, press play, and adjust the controls to hear what changes. Made one? <a href="/guide/github#contribute">Add it to the library</a>.</> : catalog === 'sounds' ? <>Press play to preview a sound. Copy its code into your song to use it. Have recordings to share? <a href="/guide/github#contribute">Contribute a pack</a>.</> : community ? <>Hear what people are making with code and AI. You can read each song’s code before you play it. <a href="/community#how">How we pick songs</a>.</> : filter === 'all' ? <>Open a project or start a new song with your AI.</> : <>{count} of {total} songs. <button className="linkButton" onClick={() => onFilter?.('all')}>Show all</button></>}</p>
       {starting && <div className="agentStart">
-        <SongBrief home/>
-        <div className="startWays" aria-label="Three ways to work with an agent">
-          <div className="startWay">
-            <h3>Local folder <span className="wayBadge">Best</span></h3>
-            <p>Using an app or terminal (Claude Code, Codex, Cursor)? Connect a folder so every save reloads live.</p>
+        <SongBrief
+          home
+          replyTarget={replyTarget}
+          onAsked={who => setReplyTarget(who)}
+          onCloseReply={() => setReplyTarget(null)}
+          onCreate={onCreate}
+          onProject={onProject}
+        />
+        <div className="startWays" aria-label="Other ways to start">
+          <div className="startFolderRow">
+            <div className="startFolderText">
+              <span className="wayBadge">Best</span>
+              <p><b>Have Claude Code, Codex or Cursor on your computer?</b> Connect a folder so every change your AI saves plays here live.</p>
+            </div>
             <div className="startWayActions">
               {dir.supported
                 ? <Button small onPress={openStartFolder}><Icon name="folder" size={13}/>{dir.status === 'prompt' ? 'Reconnect ' + dir.name : 'Open a folder…'}</Button>
-                : <span className="startWayNote">Use desktop Chrome or Edge</span>}
+                : <span className="startWayNote">Use desktop Chrome or Edge for folders</span>}
               <button type="button" className="watchIntro" onClick={onWatch} aria-label="Watch the 44-second local folder walkthrough">0:44 demo</button>
             </div>
           </div>
-          <div className="startWay">
-            <h3>Web chat · Paste or drop</h3>
-            <p>On Claude or ChatGPT web? Copy its code block and press <kbd>⌘V</kbd> anywhere here, or drop a .js file.</p>
-            <div className="startWayActions">
-              <Button small onPress={onPaste}><Icon name="copy" size={12}/>Paste code</Button>
-              <Button small variant="quiet" onPress={async () => { const f = await pickSongFile(onProject); if (f) onCreate?.(f.text, f.name) }}>Choose .js…</Button>
-            </div>
-          </div>
-          <div className="startWay">
-            <h3>Web chat · Live MCP</h3>
-            <p>Want live edits from web chat? Add 128.computer/mcp once in Claude or ChatGPT settings (no sign-in).</p>
-            <div className="startWayActions">
-              <Button small onPress={copyMcpUrl}><Icon name="copy" size={12}/>{mcpCopied ? 'Copied URL' : 'Copy MCP URL'}</Button>
-              <a href="/guide/agent#remote-mcp">How to add</a>
-            </div>
+          <div className="startMetaRow">
+            {!replyTarget && <>
+              <button type="button" className="startWayLink" onClick={() => setReplyTarget('any')}>
+                Already have an AI reply or song file?
+              </button>
+              <span aria-hidden="true">·</span>
+            </>}
+            <a href="/guide/agent#remote-mcp">Connect Claude or ChatGPT live</a>
+            <span aria-hidden="true">·</span>
+            <span>For agents: <a href="/SKILL.md" type="text/markdown" target="_blank" rel="noopener">128.computer/SKILL.md</a></span>
           </div>
         </div>
       </div>}

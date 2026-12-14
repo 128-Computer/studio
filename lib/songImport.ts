@@ -72,14 +72,25 @@ export function songLink(text: string): SongLink | null {
   return null
 }
 
-// Strip a single wrapping ```js ... ``` Markdown fence when pasted from chat.
+const SONG_BODY = /\b(s|sound|note|n|stack|arrange|samples|setcpm|setcps)\s*\(|\$:|^\s*[a-z_]\w*\s*:/m
+
+// Strip a wrapping ```js ... ``` fence, or pull the song block out of a full AI chat reply.
 export function unwrapSongFence(text: string) {
-  const m = String(text ?? '').match(/^\s*```(?:js|javascript|strudel)?[ \t]*\r?\n([\s\S]*?)\r?\n```\s*$/i)
-  return m ? m[1] : text
+  const raw = String(text ?? '')
+  const exact = raw.match(/^\s*```(?:js|javascript|strudel)?[ \t]*\r?\n([\s\S]*?)\r?\n```\s*$/i)
+  if (exact) return exact[1]
+  const blocks = [...raw.matchAll(/(?:^|\r?\n)[ \t]*```(?:js|javascript|strudel)?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```(?=\r?\n|$)/gi)]
+    .map(m => m[1])
+    .filter(b => b.length > 8 && SONG_BODY.test(b))
+  if (!blocks.length) return raw
+  return blocks.sort((a, b) => {
+    const score = (s: string) => (/^\/\/\s*@title\b/m.test(s) ? 100000 : 0) + (/\bsetcp[ms]\s*\(/.test(s) ? 50000 : 0) + s.length
+    return score(b) - score(a)
+  })[0]
 }
 
 // Does this text look like a Strudel song (vs. a URL or prose)?
 export const looksLikeSong = (text: string) => {
   const body = unwrapSongFence(String(text ?? ''))
-  return body.length > 8 && /\b(s|sound|note|n|stack|arrange|samples|setcpm|setcps)\s*\(|\$:|^\s*[a-z_]\w*\s*:/m.test(body)
+  return body.length > 8 && SONG_BODY.test(body)
 }

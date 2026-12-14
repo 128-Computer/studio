@@ -4,8 +4,9 @@ import {useContext, useEffect, useRef, useState} from 'react'
 import {DialogTrigger, Dialog, Button as RACButton} from 'react-aria-components'
 import {toast} from 'sonner'
 import Icon from '../Icon'
+import ProviderMark from '../brand/ProviderMark'
 import {RemoteConnector} from './AgentSetup'
-import {productionPrompt} from '../../lib/productionPrompt'
+import {chatLaunchUrls, productionPrompt} from '../../lib/productionPrompt'
 import HelpLink from '../docs/HelpLink'
 import {Popover, Button, Tooltip, SegmentedControl} from '../ui'
 import {isLocal} from '../../lib/storage/localSongs'
@@ -66,7 +67,7 @@ Keep everything in the song file and don't edit the app's code. Don't play audio
 
 ${docs}
 
-Write the whole song as one JavaScript file: comment metadata first (// @title, // @genre, // @bpm, // @key, // @bars, // @by <your name>, one // @section <bar> <Name> per section), then setcpm(<bpm>/4), then one paragraph per track with a // Name comment above a label like kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. Stick to public packs and built-in sounds so every sound loads cleanly. If I supplied code, start from that version. If I gave no brief, ask what to change. Attach the complete .js file so I can drag it straight onto 128 Computer (or return a single JavaScript code block for New song → Paste code → Bring it in).`
+Write the whole song as one JavaScript file: comment metadata first (// @title, // @genre, // @bpm, // @key, // @bars, // @by <your name>, one // @section <bar> <Name> per section), then setcpm(<bpm>/4), then one paragraph per track with a // Name comment above a label like kick: s("step*4").bank("room_takes") with // @uses room-takes in the header. Stick to public packs and built-in sounds so every sound loads cleanly. If I supplied code, start from that version. If I gave no brief, ask what to change. Attach the complete .js file so I can drag it straight onto 128 Computer (or return a single JavaScript code block for New song → Paste AI reply → Open song).`
 }
 
 export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, agent, onFolderCopy, placement = 'bottom end' as import('react-aria-components').PopoverProps['placement']}) {
@@ -93,14 +94,14 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
       ? [{id: 'checkout', label: 'Checkout', hint: 'Paste into Claude Code or Codex working in this checkout.'}]
       : folderOk
         ? [{id: 'folder', label: 'Folder', hint: folderSong
-          ? `Best with an app or terminal: open ${f.name} in Claude Code or Codex and every save to ${folder.slugOf(slug)}.js reloads live.`
-          : f.status === 'open' ? `Best with an app or terminal: save a copy in ${f.name} so Claude Code or Codex can edit it live.`
-            : 'Best experience if you use an app or terminal (Claude Code, Codex, Cursor): connect a local folder for live reloads.'}]
+          ? `Best with Claude Code, Codex or Cursor: open ${f.name} and every save to ${folder.slugOf(slug)}.js plays here live.`
+          : f.status === 'open' ? `Save a copy in ${f.name} so Claude Code, Codex or Cursor can edit it live while you listen.`
+            : 'Have Claude Code, Codex or Cursor on your computer? Connect a folder so every save updates live.'}]
         : []),
-    {id: 'remote', label: 'MCP', hint: session?.connected
-      ? 'Return to your connected web chat to check a bar or propose an edit.'
-      : 'Using Claude or ChatGPT on the web? Add 128.computer/mcp once in settings (no sign-in), paste the prompt, and open its approval link.'},
-    {id: 'paste', label: 'File / Paste', hint: 'On any web chat without MCP: copy prompt + code, ask for a change, and drag its .js file back onto 128 Computer.'},
+    {id: 'remote', label: 'Live chat', hint: session?.connected
+      ? 'Return to your connected chat to check a bar or suggest an edit.'
+      : 'Connect Claude or ChatGPT once with 128.computer/mcp (no sign-in) so your AI can listen and propose edits here—or use Copy & paste for no setup.'},
+    {id: 'paste', label: 'Copy & paste', hint: 'Works in any AI chat with no setup: copies your request with this song so you can paste back what your AI writes (⌘V).'},
   ]
   const preferred = session?.connected ? 'remote' : checkout ? 'checkout' : folderOk && (folderSong || f.status === 'open') ? 'folder' : 'remote'
   const current = modes.find(m => m.id === mode) ?? modes.find(m => m.id === preferred)!
@@ -196,11 +197,18 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
               placeholder={`~/Music/${f.name}`} spellCheck={false}/>
           </details>
           : <Button variant="primary" onPress={openFolder}><Icon name="folder" size={14}/>{f.status === 'prompt' ? `Reconnect ${f.name}` : 'Choose a folder…'}</Button>)}
-        {!needsFile && <footer>
-          <Button variant="quiet" aria-expanded={preview} onPress={() => setPreview(!preview)}>
-            {preview ? 'Hide prompt' : 'Preview'}</Button>
-          <Button variant="primary" onPress={copy}><Icon name="copy" size={14}/>{includeCode ? 'Copy prompt + code' : 'Copy prompt'}</Button>
-        </footer>}
+        {!needsFile && (() => {
+          const urls = current.id === 'remote' && !session?.connected ? chatLaunchUrls(prompt()) : null
+          return <footer>
+            <Button variant="quiet" aria-expanded={preview} onPress={() => setPreview(!preview)}>
+              {preview ? 'Hide prompt' : 'Preview'}</Button>
+            <span className="connectFooterRight">
+              {urls && <a className="connectLaunch" href={urls.claude} target="_blank" rel="noopener noreferrer" aria-label="Open prompt in Claude"><ProviderMark maker="Anthropic"/>Claude ↗</a>}
+              {urls && <a className="connectLaunch" href={urls.chatgpt} target="_blank" rel="noopener noreferrer" aria-label="Open prompt in ChatGPT"><ProviderMark maker="OpenAI"/>ChatGPT ↗</a>}
+              <Button variant="primary" onPress={copy}><Icon name="copy" size={14}/>{includeCode ? 'Copy with song' : 'Copy prompt'}</Button>
+            </span>
+          </footer>
+        })()}
         {session?.connected && <a className="connectGithubGuide" href="/guide/github#github-mcp" target="_blank" rel="noopener noreferrer">Save and share with GitHub MCP ↗</a>}
         {!needsFile && preview && <textarea ref={previewField} className="connectBlock" aria-label="Full prompt" readOnly spellCheck={false} value={prompt()}/>}
       </Dialog>

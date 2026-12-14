@@ -1,8 +1,8 @@
 {
   "version": 1,
   "sha256": {
-    "AGENTS.md": "89ddfd4e7fc9af2fdf25a8ce8ef25fbb822cb5154895dfd0aff038d12c718db1",
-    "SKILL.md": "1de44ed6dd1bf803ff8b58cdba571c70b45be41c74c7c7a9755f9ba58346c5c5",
+    "AGENTS.md": "cd6e339cf041715b13c634346c2a07539b3d899a0bd8b169184c06a3a4a29cdf",
+    "SKILL.md": "4fb3cc00edc919713f16587e710be7ab36d8f1a5bc74dd7e2e62b0f9df11e33b",
     "guide/agent.png": "bdb8e94aa79de72d5c64d79e92629452a2aca0d3a34bddbc748c306bf65628ae",
     "guide/approval.png": "300075510cbc24c92cb615b634c75944f8c1bb502da98f15f0e35b2f12beb4a6",
     "guide/bring.png": "7880eb30b407076a1c22c376e7e87c38b2fb145359d5d708fa0f6be9ff13ca36",
@@ -20,7 +20,7 @@
     "guide/sounds.png": "79b5fe4dcb3228870bafb4c4e8931abbcd84b2dfb852d9a3067db9b5cd7db759",
     "guide/stage.png": "99cd5688ecf12e8cfdfdf4dbd7c04c070ec6885e5dfb101efbb4a2d9624ebe51",
     "guide/visual.png": "55fc8b51396e67e1b79317d8467e8d374e37d87d00170991a879dc548bc6eaf6",
-    "skills/README.md": "1f6998c156c6de7474308bd379217189ea25f6a27236662cf5e17bbe31ce4595",
+    "skills/README.md": "8bf5395a83ac1791ae85e1085555f2611cbfaa81f365fd29bf5cc386fb031ab7",
     "skills/first-light.js": "93bceab228bcac5367a77e70a9b71575f348e5ffcc8f34cee0ae58ed4466655b",
     "skills/github-extension/manifest.json": "48da34d4621eaa29caf3d4a043dca2d901e12c642b1f2b27debc319f36f8b38b",
     "skills/github-extension/status.html": "8ec450e62ae4d325564af7523251c6425351d24f92e468eb3b290d81fc6b1df0",
@@ -44,6 +44,6 @@
     "skills/strudel-reference/references/studies.md": "ba485ff5e9f37ca7d61f922063c650c42aed8a73a6585e619d5cad07827f382e",
     "skills/strudel-samples/SKILL.md": "21e69949ca4acc2b366ad990d404af6c423e5a8ce905c7cdb4112f910b8a875b",
     "skills/strudel-samples/agents/openai.yaml": "0eff7d896e72cc0450588de0d90ef5617b90e7a175d152ac87d574a892a0a13b",
-    "128-skills.zip": "facb80e1543f99cfe2bfafe9501c6a972cbc8de5925855d1785030435c706f46"
+    "128-skills.zip": "b0e1314bb84158a79b812aff98653ee66246192c1b899d3f16f0f66d0aa216b5"
   }
 }

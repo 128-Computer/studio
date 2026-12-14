@@ -9,14 +9,14 @@ export const metadata = guideMeta('agent')
 export default async function Page() {
   return <GuidePage slug="agent">
     <article className="aboutBody">
-      <p className="lede" id="agent">The smoothest way to make music is connecting a <b>local folder</b> with a desktop app or terminal (Claude Code, Codex, Cursor) so every save reloads live. Only using a <b>web chat</b> like Claude or ChatGPT? Copy a prompt, then <b>copy its code block and press <kbd>⌘V</kbd> anywhere on 128 Computer</b> (or drop a <code>.js</code> file), or add <b>MCP</b> once for live edits from the web.</p>
+      <p className="lede" id="agent">Describe what you want to hear and let your AI write the song. In your browser, click <b>Ask Claude</b> or <b>Ask ChatGPT</b> below, then paste back what your AI writes (or press <kbd>⌘V</kbd> anywhere on 128 Computer). Using a desktop app or terminal (Claude Code, Codex, Cursor)? Connect a <b>local folder</b> so every save plays live.</p>
       <SongBrief guide/>
-      <p>Paste the prompt above (or <a href="/SKILL.md">128.computer/SKILL.md</a>) into your AI. Already have a song open? Click <b>Agent</b> beside Share and choose <b>Folder</b>, <b>MCP</b> or <b>File / Paste</b>.</p>
+      <p>Already have a song open? Click <b>Agent</b> beside Share and choose <b>Folder</b>, <b>Live chat</b> or <b>Copy &amp; paste</b>.</p>
       <h2>Pick how your AI runs</h2>
       <nav aria-label="Connection help" className="guideRoutes">
         <a href="#agent-folder-mode">Best · App or terminal + folder</a>
-        <a href="#agent-chat">Web chat · Paste (⌘V) or drop .js</a>
-        <a href="#remote-mcp">Web chat · Live MCP</a>
+        <a href="#agent-chat">Web chat · Ask &amp; paste reply</a>
+        <a href="#remote-mcp">Web chat · Live connection (MCP)</a>
         <a href="#agent-browser">Browser tab API</a>
       </nav>
       <h3 id="agent-folder-mode">Local folder</h3>
@@ -52,7 +52,7 @@ export default async function Page() {
       <p><b>Missing <code>create_song</code> or <code>connect_studio</code>?</b> Refresh the connector’s tools and make sure write actions (or Developer Mode in ChatGPT custom connectors) are enabled, or ask your workspace admin to allow them, then start a new chat. Until then, your chat can still send a code block you <a href="#agent-chat">paste with <kbd>⌘V</kbd></a>.</p>
       </details>
       <details className="guideExtra"><summary>Find the connector in the studio</summary>
-      <Shot name="connector">For an open song, choose <b>Agent → Chat with MCP → Connect ChatGPT or Claude</b> to copy the URL.</Shot>
+      <Shot name="connector">For an open song, choose <b>Agent → Live chat</b> to copy the connector URL.</Shot>
       </details>
       <details className="guideExtra"><summary>Make a first song and check the audio</summary>
       <p>Start in chat. You don’t need an open song, a folder or a GitHub account.</p>
@@ -85,8 +85,8 @@ export default async function Page() {
       <p>Ready to keep a version? <a href="/guide/github#github-mcp">Save with GitHub MCP</a> or <a href="/guide/songs#share">export your project</a>. For integrations, <a href="/api/v1">browse the JSON API</a> and <a href="/guide/for-agents#agent-mcp">read the remote tool reference</a>.</p>
       </details>
       <h3 id="agent-chat">Chat without a connector</h3>
-      <p>Ask your AI for a Strudel song, click <b>Copy</b> on its code block, and press <kbd>⌘V</kbd> (<kbd>Ctrl+V</kbd>) anywhere on 128 Computer—or drop a <code>.js</code> file onto the library. For the next pass, click <b>Agent → File / Paste → Copy prompt + code</b>.</p>
-      <Shot name="agent">Open the computer button beside Share and describe your change. With <b>Chat without MCP</b> selected, <b>Copy prompt + code</b> includes your current draft. You decide where to paste it.</Shot>
+      <p>Click <b>Ask Claude</b> or <b>Ask ChatGPT</b> (or copy the prompt into any AI), then paste what your AI writes back into 128 Computer—or press <kbd>⌘V</kbd> (<kbd>Ctrl+V</kbd>) anywhere on the page. For the next pass on an open song, click <b>Agent → Copy &amp; paste → Copy with song</b>.</p>
+      <Shot name="agent">Open the computer button beside Share and describe your change. With <b>Copy &amp; paste</b> selected, <b>Copy with song</b> includes your current draft. You decide where to paste it.</Shot>
 
       <h2>More options</h2>
       <details className="guideExtra" id="custom-prompt"><summary>Get instructions for a specific setup</summary>

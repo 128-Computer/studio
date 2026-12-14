@@ -104,7 +104,7 @@ Both endpoints expose the exact same 13 account-free tools (`GET https://128.com
 ### 3. Plain web chat · Paste (`⌘V`) or drop `.js`
 
 1. When neither MCP nor HTTP to `/api/v1` is available, output one complete ```js code block directly in chat (never boot a Python/Code Interpreter VM just to write a file; only emit a downloadable Strudel `.js` artifact if your UI renders it natively with zero sandbox startup).
-2. Tell the person: click **Copy** on the code block and press **`⌘V` (`Ctrl+V`) anywhere on https://128.computer** (or use **New song → Paste code**, or drag a `.js` file onto the page).
+2. Tell the person: copy this reply and paste it back into 128 Computer (or press **`⌘V` (`Ctrl+V`) anywhere on https://128.computer**, or use **New song → Paste AI reply → Open song**).
 3. Remind them in one line that connecting a **local folder** (Claude Code / Codex) or **MCP** (`https://128.computer/mcp`) upgrades any song to one-click live edits without losing work.
 
 ### Browser-controlling agents (`window.oneTwentyEight`)
