@@ -50,6 +50,9 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
       </NavLink>
       <IconButton className="sideTopIcon" label="Stickers" placement="bottom" onPress={onStickers}><Icon name="sticker" size={16}/></IconButton>
     </div>
+    {!guest && <div className="sideCreateWrap">
+      <Button className="sideCreate" onPress={onNew}><Icon name="plus" size={14}/>New song</Button>
+    </div>}
     {slug && <SearchField label="Search songs" value={query} onChange={setQuery}/>}
     <div className="sideScroll">
       <div className="sideHeading">Browse</div>
@@ -86,7 +89,6 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
           {s.slug === playingSlug && <span className="playingDot"><Icon name="wave2" size={14}/></span>}
         </NavLink>)}
         <SongPages page={personal} label="your songs in sidebar"/>
-        {!mine.length && dir.status !== 'open' && <Button variant="plain" className="sideRow sideNew" onPress={onNew}><span className="sideIcon"><Icon name="plus" size={15}/></span>New song</Button>}
       </div>
       {dir.supported && !narrow && dir.others?.map(name => <div key={name} {...drag.target(name)}>
         <Button variant="plain" className="sideRow sideNew" {...folderMenu(name)} tooltip={`Switch to ${name}`} placement="right"

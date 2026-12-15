@@ -48,6 +48,7 @@ export async function prepareMcp(root: string, out: string) {
   for (const [file, dest] of [
     ['functions/_request.ts', '_request.ts'], ['functions/_studio.ts', '_studio.ts'],
     ['functions/api/studio.ts', 'api/studio.ts'],
+    ['functions/_mcpApp.ts', '_mcpApp.ts'],
     ['functions/_music.ts', '_music.ts'], ['functions/_mcp.ts', '_mcp.ts'],
     ['lib/shareCodec.ts', '_codec.ts'], ['lib/song/screen.ts', '_screen.ts'],
   ]) await copyFile(join(root, file), join(dir, dest))
@@ -78,7 +79,19 @@ export async function prepareMcp(root: string, out: string) {
   assert.equal(link.origin, 'https://play.128.computer')
   assert.equal((await decodeShare(link.hash))?.code, data.example)
   const api = await import(pathToFileURL(resolve(dir, 'api/v1.ts')).href)
-  assert.equal((await (await api.GET(new Request('https://128.computer/api/v1'))).json()).tools.length, 13)
+  assert.equal((await (await api.GET(new Request('https://128.computer/api/v1'))).json()).tools.length, 14)
+  const uiList = await route.POST(new Request('https://128.computer/mcp', {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({jsonrpc: '2.0', id: 10, method: 'resources/list', params: {}}),
+  }))
+  assert.equal((await uiList.json()).result.resources[0].uri, 'ui://128-computer/mini-studio-v1.html')
+  const uiRead = await route.POST(new Request('https://128.computer/mcp', {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({jsonrpc: '2.0', id: 11, method: 'resources/read', params: {uri: 'ui://128-computer/mini-studio-v1.html'}}),
+  }))
+  const uiContent = (await uiRead.json()).result.contents[0]
+  assert.equal(uiContent.mimeType, 'text/html;profile=mcp-app')
+  assert.ok(uiContent.text.includes('https://play.128.computer'))
 
   // Verify that all three generated entry points share the deployment DB.
   const studio = await import(pathToFileURL(resolve(dir, 'api/studio.ts')).href)

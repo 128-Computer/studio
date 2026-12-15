@@ -81,10 +81,9 @@
 }
 
 @container library-head (width < 560px) {
-  .welcomeHead .welcomeActions { display: grid; grid-template-columns: repeat(4, auto); gap: 5px; }
+  .welcomeHead .welcomeActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .welcomeHead .welcomeActions .button { justify-content: center; margin: 0; padding-inline: 0; }
   .welcomeActions :is(.primary, .welcomeNew) { grid-column: 1 / -1; }
-  .welcomeActions .welcomeNew:has(+ .primary), .welcomeActions .welcomeNew + .primary { grid-column: span 2; }
 }
 @container library-head (width < 320px) {
   .welcomeActions .quiet svg { display: none; }
@@ -200,7 +199,7 @@
 @container library-head (width < 660px) {
   .welcomeHead[data-starting] .welcomeTitle { gap:6px; }
   .welcomeHead[data-starting] .welcomeTitle .quiet { padding-inline:4px; }
-  .welcomeHead[data-starting] .welcomeActions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .welcomeHead[data-starting] .welcomeActions { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
   .welcomeHead[data-starting] .welcomeActions .button { grid-column:auto; margin:0; justify-content:center; }
 }
 .agentStart { margin: 14px 0 22px; padding: 14px 16px 13px; border-radius: 12px; background: var(--fill); border: 1px solid var(--sep); display: grid; gap: 12px; }

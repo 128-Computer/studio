@@ -11,10 +11,7 @@ import type {parseMeta} from '../../lib/song/parse'
 import Icon from '../Icon'
 import {formatTime, formatBar, sectionAt} from '../../lib/song/parse'
 import {Sticker, Drummer} from '../stickers/Stickers'
-import {CONTRIBUTE_URL, DONATE_URL} from '../../lib/site'
-import {pickSongFile} from '../../lib/songDrop'
 import SongBrief, {type ReplyTarget} from './SongBrief'
-import {NewSongTile} from './BringSong'
 import {Button, IconButton, InlineEdit, NavLink, Popover, Tooltip, contextMenu, SearchField, SegmentedControl, MenuButton} from '../ui'
 import {toast} from 'sonner'
 import {setSetting, useSettings} from '../../lib/storage/settings'
@@ -53,7 +50,7 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
   const drag = useSongDrag()
   const dir = folder.useFolder()
   const table = useSettings().libraryView === 'table'
-  const {latest, count, total} = projects
+  const {count, total} = projects
   const originals = useMemo(() => new Map<string, string>(all.map(s => [s.slug, s.title])), [all])
   const community = filter === 'community'
   const catalog = filter === 'plugins' || filter === 'sounds' ? filter : null
@@ -107,9 +104,8 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
         ? <SongTable {...list} songs={page.items} label={name} sort={position.sort} onSort={onSort} playing={eng.playing}
             originals={originals} details={s => <SongDetails s={s} onNotes={onNotes}/>}/>
         : <div className="welcomeGrid">
-          {local && !query.trim() && filter === 'all' && <NewSongTile onClick={onNew}/>}
           {page.items.map(s => <Card key={s.slug} s={s} original={originals.get(s.remix)} eng={eng} onNotes={onNotes} onRemove={local ? onRemove : undefined} {...list}/>)}
-          {!page.total && <div className="empty welcomeEmpty"><Sticker name="headphones" size={88} tilt={-8}/><p>{query.trim() ? 'No songs match “' + query + '”.' : 'No songs in this view.'}</p></div>}
+          {!page.total && <div className="empty welcomeEmpty"><Sticker name="headphones" size={88} tilt={-8}/><p>{query.trim() ? 'No songs match “' + query + '”.' : group === connected ? `No songs in ${name} yet.` : 'No songs in this view.'}</p>{!query.trim() && group === connected && <Button variant="primary" onPress={onNew}><Icon name="plus" size={13}/>New song</Button>}</div>}
         </div>}
     </>
     return group === library ? contents : <div className="songCollection" {...drag.target(local ? null : dir.name, 'collection')}>{contents}</div>
@@ -141,14 +137,11 @@ export default function Welcome({folderMenu, archive, projects, query, setQuery,
         </div>
         <div className="welcomeActions">
           <div className="welcomeStickers"/>
-          {!starting && <Button variant="quiet" href="/guide">Guide</Button>}
           {!starting && <>
-          <Button variant="quiet" href="/about">About</Button>
-          <Button variant="quiet" href={CONTRIBUTE_URL} target="_blank" rel="noopener noreferrer" tooltip="How to contribute, on GitHub"><Icon name="github" size={14}/>Contribute</Button>
-          <Button variant="quiet" href={DONATE_URL || '/about#support'} target={DONATE_URL ? '_blank' : undefined} rel="noopener noreferrer" tooltip={DONATE_URL ? 'Leave a one-time tip on Stripe' : undefined}><Icon name="heart" size={14}/>Tip jar</Button></>}
-          {(table || !personal.page.total || !!query.trim() || filter !== 'all') && <Button className="welcomeNew" onPress={onNew}><Icon name="plus" size={13}/>New song</Button>}
-          {latest && !community && !catalog && <PreviewButton variant="newest" loading={latest.slug === cued && loadingCue}
-            playing={latest.slug === cued && eng.playing} onPress={() => onCue(latest.slug)}/>}
+            <Button variant="quiet" href="/guide">Guide</Button>
+            <Button variant="quiet" href="/about">About</Button>
+          </>}
+          <Button variant="primary" className="welcomeNew" onPress={onNew}><Icon name="plus" size={13}/>New song</Button>
         </div>
       </div>
       <p>{starting ? 'Describe what you want to hear—your AI writes the song, and you play, mix and shape it here.' : catalog === 'plugins' ? <>Try an instrument or effect. Open a plugin, press play, and adjust the controls to hear what changes. Made one? <a href="/guide/github#contribute">Add it to the library</a>.</> : catalog === 'sounds' ? <>Press play to preview a sound. Copy its code into your song to use it. Have recordings to share? <a href="/guide/github#contribute">Contribute a pack</a>.</> : community ? <>Hear what people are making with code and AI. You can read each song’s code before you play it. <a href="/community#how">How we pick songs</a>.</> : filter === 'all' ? <>Open a project or start a new song with your AI.</> : <>{count} of {total} songs. <button className="linkButton" onClick={() => onFilter?.('all')}>Show all</button></>}</p>

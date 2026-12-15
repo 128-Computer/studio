@@ -39,7 +39,29 @@ test('MCP handshake, version negotiation and notifications need no session', asy
   }
   assert.equal((await post({jsonrpc: '2.0', method: 'notifications/initialized'})).status, 202)
   assert.equal((await handle(new Request(endpoint), music)).status, 405)
-  assert.equal((await rpc('tools/list').then(r => r.json())).result.tools.length, 13)
+  const listed = (await rpc('tools/list').then(r => r.json())).result.tools
+  assert.equal(listed.length, 14)
+  for (const uiTool of ['create_song', 'preview_song', 'show_song']) {
+    const entry = listed.find(t => t.name === uiTool)
+    assert.equal(entry?._meta?.ui?.resourceUri, 'ui://128-computer/mini-studio-v1.html')
+    assert.equal(entry?._meta?.['openai/outputTemplate'], 'ui://128-computer/mini-studio-v1.html')
+  }
+  const resources = (await rpc('resources/list').then(r => r.json())).result.resources
+  assert.equal(resources.length, 1)
+  assert.equal(resources[0].uri, 'ui://128-computer/mini-studio-v1.html')
+  assert.equal(resources[0].mimeType, 'text/html;profile=mcp-app')
+  const readRes = (await rpc('resources/read', {uri: 'ui://128-computer/mini-studio-v1.html'}).then(r => r.json())).result.contents[0]
+  assert.equal(readRes.mimeType, 'text/html;profile=mcp-app')
+  assert.ok(readRes.text.includes('ui/initialize'))
+  assert.ok(readRes.text.includes('https://play.128.computer'))
+  assert.deepEqual(readRes._meta.ui.csp.frameDomains, ['https://play.128.computer'])
+  assert.equal((await rpc('resources/read', {uri: 'ui://128-computer/missing.html'}).then(r => r.json())).error.code, -32002)
+  const shown = (await call('show_song', {slug: 'demo'})).structuredContent
+  assert.equal(shown.slug, 'demo')
+  assert.ok(shown.previewUrl.startsWith('https://play.128.computer/'))
+  assert.ok(shown.code.includes('First light'))
+  const starterShown = (await call('show_song', {})).structuredContent
+  assert.ok(starterShown.code.includes('First light'))
   assert.equal((await rpc('unknown').then(r => r.json())).error.code, -32601)
 })
 
