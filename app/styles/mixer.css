@@ -1,8 +1,8 @@
-.mixer { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; scrollbar-width: thin; scrollbar-color: var(--fill-3) transparent; }
-.strips { display: flex; gap: 6px; padding: 16px 16px 8px; flex: 1; min-height: 420px; }
+.mixer { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; scrollbar-width: thin; scrollbar-color: var(--fill-3) transparent; }
+.strips { display: flex; align-items: stretch; gap: 8px; padding: 14px 16px 10px; flex: 1 0 auto; min-height: 496px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--fill-3) transparent; }
 .strip {
-  width: 74px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px;
-  padding: 10px 6px 10px; border-radius: 12px;
+  width: 86px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 10px 7px 10px; border-radius: 12px;
   background: var(--fill); box-shadow: inset 0 0 0 .5px var(--sep);
 }
 .strip.selected { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 6%, var(--fill)); }
@@ -48,7 +48,7 @@
 .strip[data-limit="1"] .limitLed { color: var(--orange); }
 .strip[data-limit="1"] .limitLed i { background: var(--orange); }
 .dbValue { font-size: 11px; color: var(--label-2); font-variant-numeric: tabular-nums; }
-.stripLabel { display: flex; align-items: center; justify-content: center; gap: 2px; width: calc(100% + 6px); height: 22px; flex: none; }
+.stripLabel { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 22px; flex: none; }
 .strip > .stripName { height: 22px; line-height: 22px; flex: none; }
-.stripName { font-size: 11px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mixNote { margin: 0; padding: 4px 20px 14px; font-size: 11px; color: var(--label-3); }
+.stripName { min-width: 0; font-size: 11px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mixNote { margin: 0; padding: 4px 16px 14px; font-size: 11px; line-height: 1.45; color: var(--label-3); max-width: 100%; text-wrap: pretty; flex: none; }

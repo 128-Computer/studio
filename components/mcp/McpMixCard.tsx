@@ -1,6 +1,6 @@
 'use client'
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import dynamic from 'next/dynamic'
 import {Toaster} from 'sonner'
 import {useWindows} from '../../lib/extensions/pluginUi'
@@ -18,6 +18,7 @@ const MasterSheet = dynamic(() => import('../mixer/MasterSheet'))
 export default function McpMixCard() {
   const s = useMcpSong()
   const [masterOpen, setMasterOpen] = useState(false)
+  const bodyRef = useRef<HTMLDivElement>(null)
   const pluginWindows = useWindows()
 
   const analysis = useTrackAnalysis({
@@ -30,8 +31,32 @@ export default function McpMixCard() {
   })
 
   useEffect(() => {
-    s.reportHeight(masterOpen || pluginWindows.length > 0 ? 620 : 540)
-  }, [masterOpen, pluginWindows.length, s.reportHeight])
+    const el = bodyRef.current
+    const minH = masterOpen || pluginWindows.length > 0 ? 640 : 580
+    if (!el || typeof ResizeObserver === 'undefined') {
+      s.reportHeight(minH)
+      return
+    }
+    const measure = () => {
+      const strips = el.querySelector('.strips') as HTMLElement | null
+      const note = el.querySelector('.mixNote') as HTMLElement | null
+      const bannerH = (el.querySelector('.banner') as HTMLElement | null)?.offsetHeight ?? 0
+      const stripsH = strips ? (parseFloat(getComputedStyle(strips).minHeight) || 496) : 496
+      const noteH = note?.offsetHeight ?? 38
+      const contentH = stripsH + noteH + bannerH + 50
+      s.reportHeight(Math.min(680, Math.max(minH, Math.ceil(contentH))))
+    }
+    measure()
+    let raf = 0
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(measure)
+    })
+    ro.observe(el)
+    const note = el.querySelector('.mixNote')
+    if (note) ro.observe(note)
+    return () => { cancelAnimationFrame(raf); ro.disconnect() }
+  }, [masterOpen, pluginWindows.length, s.error, s.reportHeight])
 
   return (
     <div className={styles.card} data-theme={s.theme} data-mcp-card="mix">
@@ -47,7 +72,7 @@ export default function McpMixCard() {
             onRevert={s.revert}
             onOpen={() => void s.openInStudio()}
           />
-          <div className={styles.mixBody}>
+          <div ref={bodyRef} className={styles.mixBody}>
             {s.error && (
               <div className="banner error">
                 <pre>{String(s.error.message ?? s.error)}</pre>

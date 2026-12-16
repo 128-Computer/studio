@@ -46,7 +46,7 @@ test('MCP handshake, version negotiation and notifications need no session', asy
     ['preview_song', 'ui://128-computer/song-v1.html'],
     ['show_song', 'ui://128-computer/song-v1.html'],
     ['show_plugin', 'ui://128-computer/plugin-v1.html'],
-    ['show_mix', 'ui://128-computer/mix-v1.html'],
+    ['show_mix', 'ui://128-computer/mix-v2.html'],
   ] as const) {
     const entry = listed.find(t => t.name === uiTool)
     assert.equal(entry?._meta?.ui?.resourceUri, uri)
@@ -58,7 +58,7 @@ test('MCP handshake, version negotiation and notifications need no session', asy
   assert.deepEqual(resources.map(r => r.uri), [
     'ui://128-computer/song-v1.html',
     'ui://128-computer/plugin-v1.html',
-    'ui://128-computer/mix-v1.html',
+    'ui://128-computer/mix-v2.html',
   ])
   const readRes = (await rpc('resources/read', {uri: 'ui://128-computer/song-v1.html'}).then(r => r.json())).result.contents[0]
   assert.equal(readRes.mimeType, 'text/html;profile=mcp-app')
@@ -66,6 +66,7 @@ test('MCP handshake, version negotiation and notifications need no session', asy
   assert.ok(readRes.text.includes('https://play.128.computer'))
   assert.deepEqual(readRes._meta.ui.csp.frameDomains, ['https://play.128.computer'])
   assert.ok((await rpc('resources/read', {uri: 'ui://128-computer/plugin-v1.html'}).then(r => r.json())).result.contents[0].text.includes('/mcp-plugin'))
+  assert.ok((await rpc('resources/read', {uri: 'ui://128-computer/mix-v2.html'}).then(r => r.json())).result.contents[0].text.includes('/mcp-mix'))
   assert.ok((await rpc('resources/read', {uri: 'ui://128-computer/mix-v1.html'}).then(r => r.json())).result.contents[0].text.includes('/mcp-mix'))
   assert.equal((await rpc('resources/read', {uri: 'ui://128-computer/studio-v2.html'}).then(r => r.json())).result.contents[0].mimeType, 'text/html;profile=mcp-app')
   assert.equal((await rpc('resources/read', {uri: 'ui://128-computer/mini-studio-v1.html'}).then(r => r.json())).result.contents[0].mimeType, 'text/html;profile=mcp-app')

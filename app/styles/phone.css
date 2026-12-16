@@ -78,8 +78,8 @@
   .shortcutGroups { grid-template-columns: 1fr; }
   .placedSticker .sticker { width: 64px; height: 64px; }
 
-  /* Mixer: strips scroll sideways */
-  .strips { padding: 12px; min-height: 360px; }
+  /* Mixer: strips scroll sideways without compressing strip controls vertically */
+  .strips { padding: 12px; min-height: 492px; }
 }
 
 @media (max-width: 350px) {

@@ -3,11 +3,12 @@
 // isolated on https://play.128.computer:
 //   1. Song Card   (ui://128-computer/song-v1.html   -> /mcp-studio)
 //   2. Plugin Card (ui://128-computer/plugin-v1.html -> /mcp-plugin)
-//   3. Mix Card    (ui://128-computer/mix-v1.html    -> /mcp-mix)
+//   3. Mix Card    (ui://128-computer/mix-v2.html    -> /mcp-mix)
 
 export const SONG_APP_URI = 'ui://128-computer/song-v1.html'
 export const PLUGIN_APP_URI = 'ui://128-computer/plugin-v1.html'
-export const MIX_APP_URI = 'ui://128-computer/mix-v1.html'
+export const MIX_APP_URI = 'ui://128-computer/mix-v2.html'
+export const LEGACY_MIX_URIS = new Set(['ui://128-computer/mix-v1.html'])
 
 export const LEGACY_SONG_URIS = new Set([
   'ui://128-computer/studio-v2.html',
@@ -62,7 +63,7 @@ export type McpCardKind = 'song' | 'plugin' | 'mix'
 const CARD_ROUTES: Record<McpCardKind, {route: string, height: number, title: string}> = {
   song: {route: '/mcp-studio', height: 570, title: '128 Computer Song'},
   plugin: {route: '/mcp-plugin', height: 420, title: '128 Computer Plugin Patch'},
-  mix: {route: '/mcp-mix', height: 540, title: '128 Computer Mixer'},
+  mix: {route: '/mcp-mix', height: 604, title: '128 Computer Mixer'},
 }
 
 export function buildMcpCardHtml(
@@ -407,7 +408,7 @@ export function readMcpResource(uri: string) {
   if (uri === PLUGIN_APP_URI) {
     return {uri, mimeType: MCP_APP_MIME, text: PLUGIN_APP_HTML, _meta: MCP_APP_RESOURCE_META}
   }
-  if (uri === MIX_APP_URI) {
+  if (uri === MIX_APP_URI || LEGACY_MIX_URIS.has(uri)) {
     return {uri, mimeType: MCP_APP_MIME, text: MIX_APP_HTML, _meta: MCP_APP_RESOURCE_META}
   }
   return null

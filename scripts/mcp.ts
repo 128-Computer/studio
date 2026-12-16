@@ -89,7 +89,7 @@ export async function prepareMcp(root: string, out: string) {
   assert.deepEqual(listedResources.map((r: {uri: string}) => r.uri), [
     'ui://128-computer/song-v1.html',
     'ui://128-computer/plugin-v1.html',
-    'ui://128-computer/mix-v1.html',
+    'ui://128-computer/mix-v2.html',
   ])
   const uiRead = await route.POST(new Request('https://128.computer/mcp', {
     method: 'POST', headers: {'content-type': 'application/json'},
