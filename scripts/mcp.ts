@@ -84,10 +84,10 @@ export async function prepareMcp(root: string, out: string) {
     method: 'POST', headers: {'content-type': 'application/json'},
     body: JSON.stringify({jsonrpc: '2.0', id: 10, method: 'resources/list', params: {}}),
   }))
-  assert.equal((await uiList.json()).result.resources[0].uri, 'ui://128-computer/mini-studio-v1.html')
+  assert.equal((await uiList.json()).result.resources[0].uri, 'ui://128-computer/studio-v2.html')
   const uiRead = await route.POST(new Request('https://128.computer/mcp', {
     method: 'POST', headers: {'content-type': 'application/json'},
-    body: JSON.stringify({jsonrpc: '2.0', id: 11, method: 'resources/read', params: {uri: 'ui://128-computer/mini-studio-v1.html'}}),
+    body: JSON.stringify({jsonrpc: '2.0', id: 11, method: 'resources/read', params: {uri: 'ui://128-computer/studio-v2.html'}}),
   }))
   const uiContent = (await uiRead.json()).result.contents[0]
   assert.equal(uiContent.mimeType, 'text/html;profile=mcp-app')

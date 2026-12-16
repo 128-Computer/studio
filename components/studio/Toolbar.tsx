@@ -17,7 +17,7 @@ const EXPORTS = [{id: 'link', label: 'Copy listening link'}, {id: 'remix-link', 
   {id: 'copy', label: 'Copy code'}, {id: 'js', label: 'Download song (.js)', shortcut: DOWNLOAD_SHORTCUT}, {id: 'zip', label: 'Export project (.zip)…'}, {id: 'github', label: 'Save to GitHub…'}, {id: 'community', label: 'Submit to the community…'}, {id: 'video', label: 'Export video…'}, {id: 'mp3', label: 'Download MP3'}, {id: 'wav', label: 'Download WAV'}]
 import {VIEWS} from './views'
 
-export default function Toolbar({onFolderCopy, code, librarySong, original, onOriginal, onTour, agentOpen, setAgentOpen, notesLabel, onNotes, meta, edited, dirty, eng, view, setView, onSidebar, onRun, onRevert, onHistory, onSave, canSave, onLoop, onBpm, onExport, onShare, agent, slug, onMeta, titleEdit, onDuplicate, saveTo, dock, onDock}) {
+export default function Toolbar({onFolderCopy, code, librarySong, original, onOriginal, onTour, agentOpen, setAgentOpen, notesLabel, onNotes, meta, edited, dirty, eng, view, setView, onSidebar, onRun, onRevert, onHistory, onSave, canSave, onLoop, onBpm, onExport, onShare, agent, slug, onMeta, titleEdit, onDuplicate, saveTo, dock, onDock, views = VIEWS, mcpOpenStudio}: any) {
   const time = useRef(null), bar = useRef(null), section = useRef(null), scope = useRef(null)
   const [bpm, setBpm] = useState(meta.bpm)
   const [stale, setStale] = useState(false)
@@ -122,7 +122,7 @@ export default function Toolbar({onFolderCopy, code, librarySong, original, onOr
   }, [meta, eng.playing])
 
   return <header className="toolbar">
-    <IconButton label="Toggle library" tooltip="Show or hide the library" shortcut="⌘0" onPress={onSidebar}><Icon name="sidebar"/></IconButton>
+    {!mcpOpenStudio && <IconButton label="Toggle library" tooltip="Show or hide the library" shortcut="⌘0" onPress={onSidebar}><Icon name="sidebar"/></IconButton>}
     <TitleBlock librarySong={librarySong} original={original} onOriginal={onOriginal} meta={meta} edited={edited} onMeta={onMeta} titleEdit={titleEdit} onDuplicate={onDuplicate} onExport={onExport}/>
     <div className="grow"/>
     <div className="glass" role="group" aria-label="Transport">
@@ -147,10 +147,12 @@ export default function Toolbar({onFolderCopy, code, librarySong, original, onOr
     <span className={'toolbarDrummer' + (eng.playing ? ' on' : '')}><Drummer size={40}/></span>
     <div className="grow"/>
     <SegmentedControl label="View" value={view} onChange={setView}
-      items={VIEWS.map(([id, icon, label], i) => ({id, label, icon: <Icon name={icon} size={15}/>, tooltip: label, shortcut: `⌘ ${i + 1}`}))}/>
+      items={views.map(([id, icon, label], i) => ({id, label, icon: <Icon name={icon} size={15}/>, tooltip: label, shortcut: `⌘ ${i + 1}`}))}/>
     <div className="saveSlot">
       {stale
         ? <Button variant="primary" onPress={onRun} tooltip="Evaluate the code" shortcut="⌘ ↵"><Icon name="run" size={15}/><span>Update</span></Button>
+        : mcpOpenStudio
+        ? (edited ? <Button variant="quiet" onPress={onRevert} tooltip="Reset edits"><Icon name="revert" size={15}/><span>Reset</span></Button> : null)
         : librarySong && !edited
         ? <Button onPress={onDuplicate} tooltip="Make your own copy with credit to the original"><Icon name="remix" size={15}/><span>Remix</span></Button>
         : <Button onPress={onSave} isDisabled={!edited} tooltip={!edited ? 'No unsaved changes' : saveTo ? `Save to ${saveTo}/` : canSave ? 'Save to songs/' : 'Download the song file'} shortcut="⌘ S"><Icon name={canSave || saveTo ? 'save' : 'download'} size={15}/><span>{edited ? 'Save' : 'Saved'}</span></Button>}
@@ -159,16 +161,22 @@ export default function Toolbar({onFolderCopy, code, librarySong, original, onOr
       <ToggleButton label="Sounds" tooltip="Sounds" isSelected={dock === 'sounds'} onChange={() => onDock?.('sounds')}><Icon name="wave2" size={17}/></ToggleButton>
       <ToggleButton label="Plugins" tooltip="Plugins" isSelected={dock === 'plugins'} onChange={() => onDock?.('plugins')}><Icon name="plug" size={17}/></ToggleButton>
     </div>
-    <div className="toolGroup" role="group" aria-label="Song">
-      <ConnectAgent onFolderCopy={onFolderCopy} key={slug} code={code} open={agentOpen} setOpen={setAgentOpen} meta={meta} slug={slug} canSave={canSave} agent={agent}/>
-      <MenuButton label="Share" tooltip="Share, download or copy this song" className="iconButton" placement="bottom end" onAction={onExport} items={EXPORTS}>
-        <Icon name="export" size={17}/>
-      </MenuButton>
-      <MenuButton label="More" tooltip="More song options" className="iconButton moreButton" placement="bottom end"
-        onAction={id => id === 'remix' ? onDuplicate() : id === 'tour' ? onTour() : id === 'notes' ? onNotes() : id === 'stage' ? openStage() : id === 'history' ? onHistory() : id === 'revert' ? onRevert() : onExport(id)}
-        items={[...(librarySong && edited ? [{id: 'remix', label: 'Remix'}] : []), {id: 'tour', label: 'Tour'}, ...(notesLabel ? [{id: 'notes', label: notesLabel}] : []), ...(onHistory ? [{id: 'history', label: 'Version history'}] : []), {id: 'revert', label: 'Revert to saved', isDisabled: !edited}, {id: 'poster', label: 'Set poster…'}, ...(narrow ? [] : [{id: 'stage', label: 'Open visuals window', shortcut: 'V'}])]}>
-        <Icon name="more" size={18}/>
-      </MenuButton>
-    </div>
+    {mcpOpenStudio ? (
+      <Button className="mcpOpenStudio" aria-label="Open in 128.computer" onPress={mcpOpenStudio} tooltip="Open this song in the full 128.computer studio">
+        <span>Open ↗</span>
+      </Button>
+    ) : (
+      <div className="toolGroup" role="group" aria-label="Song">
+        <ConnectAgent onFolderCopy={onFolderCopy} key={slug} code={code} open={agentOpen} setOpen={setAgentOpen} meta={meta} slug={slug} canSave={canSave} agent={agent}/>
+        <MenuButton label="Share" tooltip="Share, download or copy this song" className="iconButton" placement="bottom end" onAction={onExport} items={EXPORTS}>
+          <Icon name="export" size={17}/>
+        </MenuButton>
+        <MenuButton label="More" tooltip="More song options" className="iconButton moreButton" placement="bottom end"
+          onAction={id => id === 'remix' ? onDuplicate() : id === 'tour' ? onTour() : id === 'notes' ? onNotes() : id === 'stage' ? openStage() : id === 'history' ? onHistory() : id === 'revert' ? onRevert() : onExport(id)}
+          items={[...(librarySong && edited ? [{id: 'remix', label: 'Remix'}] : []), {id: 'tour', label: 'Tour'}, ...(notesLabel ? [{id: 'notes', label: notesLabel}] : []), ...(onHistory ? [{id: 'history', label: 'Version history'}] : []), {id: 'revert', label: 'Revert to saved', isDisabled: !edited}, {id: 'poster', label: 'Set poster…'}, ...(narrow ? [] : [{id: 'stage', label: 'Open visuals window', shortcut: 'V'}])]}>
+          <Icon name="more" size={18}/>
+        </MenuButton>
+      </div>
+    )}
   </header>
 }

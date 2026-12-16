@@ -4,7 +4,8 @@
 // Mini Studio running on https://play.128.computer/mcp-studio, with an inline
 // fallback view for offline or frame-restricted clients.
 
-export const MINI_STUDIO_URI = 'ui://128-computer/mini-studio-v1.html'
+export const MINI_STUDIO_URI = 'ui://128-computer/studio-v2.html'
+export const LEGACY_MINI_STUDIO_URI = 'ui://128-computer/mini-studio-v1.html'
 export const MINI_STUDIO_MIME = 'text/html;profile=mcp-app'
 
 export const MINI_STUDIO_CSP = {
@@ -78,8 +79,14 @@ export function buildMiniStudioHtml(studioOrigin = 'https://play.128.computer'):
     overflow: hidden;
   }
   #studioFrame {
-    display: block; width: 100%; height: 420px; border: 0;
+    display: block; width: 100%; height: 620px; border: 0;
     border-radius: 13px; background: transparent;
+  }
+  html[data-display="fullscreen"], html[data-display="fullscreen"] body {
+    height: 100%;
+  }
+  html[data-display="fullscreen"] #studioFrame {
+    height: 100vh; border-radius: 0;
   }
   #studioFrame[hidden] { display: none; }
   #fallback {
@@ -181,6 +188,9 @@ function reportSize(h) {
 
 function applyContext(ctx) {
   if (!ctx || typeof ctx !== 'object') return;
+  if (ctx.displayMode === 'fullscreen' || ctx.displayMode === 'inline' || ctx.displayMode === 'pip') {
+    document.documentElement.dataset.display = ctx.displayMode;
+  }
   if (ctx.theme === 'light' || ctx.theme === 'dark') {
     hostTheme = ctx.theme;
     document.documentElement.dataset.theme = ctx.theme;

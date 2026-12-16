@@ -1,18 +1,45 @@
 'use client'
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// Embedded 128.computer Studio for MCP Apps (ChatGPT, Claude, Antigravity, VS Code),
+// running isolated on play.128.computer/mcp-studio and sharing the real Studio views:
+// Toolbar, PluginRackProvider + PluginWindows, VisualView, MixView, CodeView,
+// PluginsPanel and SoundsPanel.
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import dynamic from 'next/dynamic'
+import {Toaster, toast} from 'sonner'
 import * as engine from '../../lib/audio/engine'
-import {onFrame} from '../../lib/audio/frame'
-import {HUE} from '../../lib/colors'
 import {isGuest} from '../../lib/guest'
 import {shareUrl} from '../../lib/share'
-import {formatBar, formatTime, lineOf, parseMeta, sectionAt, songFacts, splitTracks} from '../../lib/song/parse'
+import {lineOf, parseMeta, splitTracks} from '../../lib/song/parse'
 import {validateSong} from '../../lib/song/validateSong'
-import {allUses, bundledPlugins} from '../../lib/extensions/pluginCatalog'
-import {addPluginToTrack} from '../../lib/extensions/pluginEdits'
-import LiveCover from '../brand/LiveCover'
-import Icon from '../Icon'
+import {setMetaField, renameSection, renameTrack, duplicateTrack, deleteTrack, parses} from '../../lib/song/edits'
+import {addSoundTrack, swapTrackSound} from '../../lib/song/soundEdits'
+import {addFreesound} from '../../lib/song/freesoundEdits'
+import {bundledPlugins} from '../../lib/extensions/pluginCatalog'
+import {appendDemo} from '../../lib/extensions/pluginDemo'
+import {addPluginToTrack, instrumentTrack, isInstrument} from '../../lib/extensions/pluginEdits'
+import {useWindows} from '../../lib/extensions/pluginUi'
+import {setReferenceSource} from '../../lib/reference'
+import {downloadCode} from '../../lib/exportSong'
+import {useTrackAnalysis} from '../arrange/useTrackAnalysis'
+import VisualView from '../arrange/VisualView'
+import MixView from '../mixer/MixView'
+import CodeView from '../code/CodeView'
+import {PluginRackProvider, PluginWindows} from '../plugins/Rack'
+import {SongTransfers} from '../studio/SongDrag'
+import Toolbar from '../studio/Toolbar'
+import {VIEWS} from '../studio/views'
+import {ComposerCredit} from '../brand/ProviderMark'
+import {Button, ContextMenuHost} from '../ui'
 import styles from './MiniStudio.module.css'
+
+const MasterSheet = dynamic(() => import('../mixer/MasterSheet'))
+const SoundsSheet = dynamic(() => import('../studio/SoundsSheet'))
+const SoundsPanel = dynamic(() => import('../sounds/SoundsPanel'))
+const PluginsPanel = dynamic(() => import('../plugins/PluginsPanel'))
+const DemoSheet = dynamic(() => import('../plugins/DemoSheet'))
+
+const MCP_VIEWS = [['split', 'rows', 'Split'], ...VIEWS]
 
 const STARTER_FALLBACK = `// @title First Light
 // @genre House
@@ -43,46 +70,6 @@ chords: note("<[a3,c4,e4,g4] [f3,a3,c4,e4] [d3,f3,a3,c4] [e3,g3,b3,d4]>")
 bass: note("<a1 f1 d1 e1>").s("sine").lpf(190).gain(.64)
 `
 
-type SliderDef = {
-  index: number
-  label: string
-  value: number
-  min: number
-  max: number
-  step: number
-  start: number
-  end: number
-}
-
-function parseSliders(code: string): SliderDef[] {
-  const out: SliderDef[] = []
-  const re = /(?:(?:const|let|var)\s+([A-Za-z_]\w*)\s*=\s*)?\bslider\(\s*(-?\d+(?:\.\d+)?)\s*(?:,\s*(-?\d+(?:\.\d+)?)\s*(?:,\s*(-?\d+(?:\.\d+)?)\s*(?:,\s*(-?\d+(?:\.\d+)?)\s*)?)?)?\)/g
-  let idx = 0
-  for (const m of code.matchAll(re)) {
-    const full = m[0]
-    const callOffset = full.indexOf('slider(')
-    const start = (m.index ?? 0) + callOffset
-    const end = (m.index ?? 0) + full.length
-    const value = Number(m[2])
-    const min = m[3] != null ? Number(m[3]) : 0
-    const max = m[4] != null ? Number(m[4]) : Math.max(1, value * 2)
-    const step = m[5] != null ? Number(m[5]) : (max - min <= 2 ? 0.01 : 1)
-    if (!Number.isFinite(value) || !Number.isFinite(min) || !Number.isFinite(max)) continue
-    out.push({
-      index: idx,
-      label: m[1] ? m[1].replace(/_/g, ' ') : `Macro ${idx + 1}`,
-      value,
-      min,
-      max,
-      step,
-      start,
-      end,
-    })
-    idx++
-  }
-  return out
-}
-
 function canRunUntrusted() {
   if (typeof location === 'undefined') return false
   if (isGuest() || location.origin === 'null' || location.hostname === 'play.128.computer') return true
@@ -90,44 +77,42 @@ function canRunUntrusted() {
 }
 
 export default function MiniStudio() {
+  const [slug, setSlug] = useState('mcp-song-1')
   const [initialCode, setInitialCode] = useState(STARTER_FALLBACK)
-  const [code, setCode] = useState(STARTER_FALLBACK)
-  const [draft, setDraft] = useState(STARTER_FALLBACK)
+  const [code, setCodeState] = useState(STARTER_FALLBACK)
+  const [evaluated, setEvaluated] = useState<string | null>(null)
+  const [error, setError] = useState<any>(null)
+  const [status, setStatus] = useState('')
+  const [view, setView] = useState<'split' | 'visual' | 'mix' | 'code'>('split')
+  const [splitHeight, setSplitHeight] = useState(232)
+  const [draggingSplit, setDraggingSplit] = useState(false)
+  const [automation, setAutomation] = useState(false)
+  const [terminal, setTerminal] = useState(false)
+  const [selected, setSelectedState] = useState<string | null>(null)
+  const [dock, setDock] = useState<'sounds' | 'plugins' | null>(null)
+  const [sheet, setSheet] = useState<'master' | 'sounds' | null>(null)
+  const [demoId, setDemoId] = useState('')
   const [approvalUrl, setApprovalUrl] = useState<string | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
   const [canMessage, setCanMessage] = useState(false)
-  const [viewMode, setViewMode] = useState<'split' | 'tracks' | 'code'>('split')
-  const [selected, setSelected] = useState<string | null>(null)
   const [eng, setEng] = useState(engine.getState())
-  const [phase, setPhase] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
-  const [error, setError] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
 
-  const rootRef = useRef<HTMLDivElement>(null)
-  const editorRef = useRef<HTMLTextAreaElement>(null)
-  const clockRef = useRef<HTMLSpanElement>(null)
-  const meterRefs = useRef<Record<string, HTMLDivElement | null>>({})
-  const laneRefs = useRef<Record<string, HTMLDivElement | null>>({})
-  const loadedCodeRef = useRef<string>('')
-  const sliderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const codeRef = useRef(code)
+  codeRef.current = code
+  const seqRef = useRef(1)
+  const liveTimer = useRef(0)
+  const statusTimer = useRef(0)
+  const lastError = useRef<any>(null)
+  const pluginWindows = useWindows()
 
-  const meta = useMemo(() => parseMeta(code, 'untitled'), [code])
-  const tracks = useMemo(() => splitTracks(code), [code])
-  const facts = useMemo(() => songFacts(code), [code])
-  const sliders = useMemo(() => parseSliders(code), [code])
-  const plugins = useMemo(() => bundledPlugins(), [])
-  const pluginById = useMemo(() => new Map(plugins.map(p => [p.id, p])), [plugins])
-  const uses = useMemo(() => allUses(code), [code])
-  const activePlugins = useMemo(() => uses.map(u => pluginById.get(u.id)).filter(Boolean), [uses, pluginById])
-  const activePacks = useMemo(() => uses.filter(u => !pluginById.has(u.id)).map(u => u.id), [uses, pluginById])
-  const effectChoices = useMemo(
-    () => plugins.filter(p => (p.provides?.functions?.length ?? 0) > 0 && !(p.instruments?.length)),
-    [plugins],
-  )
-
-  const edited = code !== initialCode || draft !== initialCode
-  const dirty = draft !== code
+  const setCode = useCallback((next: string | ((prev: string) => string)) => {
+    setCodeState(prev => {
+      const resolved = typeof next === 'function' ? next(prev) : next
+      codeRef.current = resolved
+      return resolved
+    })
+  }, [])
 
   const postParent = useCallback((payload: Record<string, unknown>) => {
     if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
@@ -135,63 +120,93 @@ export default function MiniStudio() {
     }
   }, [])
 
-  // Override studio full-window body styles so Mini Studio sizes & themes cleanly inside MCP iframes
+  // Sync host theme onto <html> so all 128.computer CSS tokens (--window, --content, --code-bg, etc.) match
   useEffect(() => {
     if (typeof document === 'undefined') return
     document.documentElement.dataset.theme = theme
-    document.documentElement.style.height = 'auto'
-    document.body.style.height = 'auto'
-    document.body.style.overflow = 'visible'
-    document.body.style.background = 'transparent'
+    document.documentElement.dataset.sidebar = '0'
   }, [theme])
 
-  // Auto-resize observer for seamless inline MCP App height
+  // Report ideal inline frame height based on active view and open panels/plugin windows
   useEffect(() => {
-    const el = rootRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    let frame = 0
-    const ro = new ResizeObserver(() => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const h = Math.ceil(el.getBoundingClientRect().height)
-        if (h > 0) postParent({type: '128:mcp-resize', height: h})
-      })
-    })
-    ro.observe(el)
-    return () => { cancelAnimationFrame(frame); ro.disconnect() }
-  }, [postParent])
+    const hasOverlay = Boolean(dock || sheet || demoId || pluginWindows.length > 0)
+    const base = view === 'split' ? 620 : view === 'mix' ? 580 : 520
+    const height = hasOverlay ? Math.max(base, 650) : base
+    postParent({type: '128:mcp-resize', height})
+  }, [view, dock, sheet, demoId, pluginWindows.length, postParent])
 
-  useEffect(() => engine.subscribe(() => setEng(engine.getState())), [])
-
-  const loadIntoEngine = useCallback(async (source: string, autoStart = false) => {
-    if (!canRunUntrusted()) {
-      setError('Audio preview runs on play.128.computer.')
-      setPhase('error')
-      return false
-    }
-    const check = await validateSong(source, 'mini-studio')
-    if (!check.ok) {
-      setError(check.errors.join('\n'))
-      setPhase('error')
-      return false
-    }
-    setError(null)
-    setPhase('loading')
-    try {
-      const parsed = parseMeta(source, 'untitled')
-      await engine.load(source, {bars: parsed.bars || 16})
-      loadedCodeRef.current = source
-      setPhase('ready')
-      if (autoStart && !engine.getState().playing) await engine.play()
-      return true
-    } catch (e) {
-      setError(String((e as Error)?.message ?? e))
-      setPhase('error')
-      return false
-    }
+  useEffect(() => engine.subscribe((_, s) => setEng(s)), [])
+  useEffect(() => () => {
+    clearTimeout(liveTimer.current)
+    clearTimeout(statusTimer.current)
   }, [])
 
-  // Receive song + host context from the outer ui://128-computer/mini-studio-v1.html MCP App bridge
+  const say = useCallback((msg: string) => {
+    setStatus(msg)
+    clearTimeout(statusTimer.current)
+    statusTimer.current = window.setTimeout(() => setStatus(''), 4000)
+  }, [])
+
+  const meta = useMemo(() => parseMeta(code || '', slug), [code, slug])
+  const tracks = useMemo(() => splitTracks(code || ''), [code])
+  useEffect(() => {
+    return setReferenceSource(() => ({
+      title: meta.title || 'Song',
+      slug,
+      bpm: meta.bpm,
+      key: meta.key,
+      genre: meta.genre,
+      bars: meta.bars,
+      by: meta.by,
+      code,
+      tracks,
+    }))
+  }, [meta, slug, code, tracks])
+  const analysis = useTrackAnalysis({
+    slug,
+    code,
+    meta,
+    tracks,
+    evaluated,
+    enabled: view !== 'code',
+  })
+
+  const dirty = evaluated != null && code !== evaluated
+  const edited = code !== initialCode
+  const live = !dirty && !error
+
+  const run = useCallback(async (source = codeRef.current, quiet = false) => {
+    if (!canRunUntrusted()) {
+      setError('Audio preview runs on play.128.computer.')
+      return false
+    }
+    const check = await validateSong(source, slug)
+    if (!check.ok) {
+      setError(check.errors.join('\n'))
+      return false
+    }
+    try {
+      const m = parseMeta(source, slug)
+      const r = await engine.load(source, {bars: m.bars})
+      if (r?.stale) return true
+      lastError.current = null
+      setEvaluated(source)
+      setError(null)
+      if (!quiet) say('Updated · ' + engine.trackIds().length + ' tracks')
+      return true
+    } catch (e) {
+      lastError.current = e
+      setError(e)
+      return false
+    }
+  }, [slug, say])
+
+  // Evaluate initial fallback song on mount so VisualView clips & PluginRack are ready immediately
+  useEffect(() => {
+    void run(codeRef.current, true)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Receive song + host context from the outer ui://128-computer/studio-v2.html MCP App bridge
   useEffect(() => {
     async function onMessage(e: MessageEvent) {
       if (e.source !== window.parent || !e.data || typeof e.data !== 'object') return
@@ -203,419 +218,496 @@ export default function MiniStudio() {
       if (msg.type === '128:mcp-init') {
         if (msg.theme === 'light' || msg.theme === 'dark') setTheme(msg.theme)
         if (typeof msg.canMessage === 'boolean') setCanMessage(msg.canMessage)
-        const nextCode = typeof msg.code === 'string' && msg.code.trim() ? msg.code : null
         if (typeof msg.approvalUrl === 'string') setApprovalUrl(msg.approvalUrl)
         if (typeof msg.previewUrl === 'string') setPreviewUrl(msg.previewUrl)
-        if (nextCode) {
-          const check = await validateSong(nextCode, 'mcp-song')
+        const nextCode = typeof msg.code === 'string' && msg.code.trim() ? msg.code : null
+        if (nextCode && nextCode !== initialCode) {
+          const nextSlug = 'mcp-song-' + (++seqRef.current)
+          if (engine.getState().playing) engine.stop()
+          setSlug(nextSlug)
+          setInitialCode(nextCode)
+          codeRef.current = nextCode
+          setCodeState(nextCode)
+          setEvaluated(null)
+          setSelectedState(null)
+          const check = await validateSong(nextCode, nextSlug)
           if (!check.ok) {
             setError(check.errors.join('\n'))
-            setInitialCode(nextCode)
-            setCode(nextCode)
-            setDraft(nextCode)
-            setPhase('error')
             return
           }
-          setError(null)
-          setInitialCode(nextCode)
-          setCode(nextCode)
-          setDraft(nextCode)
-          loadedCodeRef.current = ''
-          if (engine.getState().playing) engine.stop()
-          setPhase('idle')
+          await run(nextCode, true)
         }
       }
     }
     window.addEventListener('message', onMessage)
     postParent({type: '128:mcp-ready'})
     return () => window.removeEventListener('message', onMessage)
-  }, [postParent])
+  }, [initialCode, postParent, run])
 
-  // Live 60fps meter + playhead animation while playing
-  useEffect(() => {
-    if (!eng.playing) return
-    const bars = meta.bars || 16
-    const bpm = meta.bpm || 120
-    return onFrame(() => {
-      const pos = engine.position()
-      if (clockRef.current) {
-        clockRef.current.textContent = `Bar ${formatBar(pos % bars)} · ${formatTime((pos % bars) * 240 / bpm)}`
-      }
-      const p = String(Math.max(0, Math.min(1, (pos % bars) / bars)))
-      for (const [id, lane] of Object.entries(laneRefs.current)) {
-        if (lane) {
-          lane.style.setProperty('--playhead', p)
-          lane.style.setProperty('--playing-alpha', '1')
-        }
-        const meter = meterRefs.current[id]
-        if (meter) {
-          const [l, r] = engine.trackPeaks(id)
-          const pct = Math.round(18 + Math.min(1, Math.sqrt(Math.max(l, r)) * 1.55) * 82)
-          meter.style.setProperty('--level', pct + '%')
-        }
-      }
-    })
-  }, [eng.playing, meta.bars, meta.bpm])
+  const onLive = useCallback(() => {
+    clearTimeout(liveTimer.current)
+    liveTimer.current = window.setTimeout(() => { void run(codeRef.current, true) }, 90)
+  }, [run])
 
-  async function togglePlay() {
-    if (phase === 'loading') return
-    const target = dirty ? draft : code
-    if (dirty) setCode(draft)
-    if (loadedCodeRef.current !== target || phase === 'idle' || phase === 'error') {
-      await loadIntoEngine(target, true)
-      return
+  const applyCode = useCallback(async (next: string, {done, undo}: {done?: string, undo?: boolean} = {}) => {
+    const prev = codeRef.current
+    if (next === prev) return true
+    if (!(await parses(next))) {
+      toast.error("That edit would break the code, so it wasn't made")
+      return false
     }
-    engine.toggle()
-  }
-
-  async function runDraft() {
-    const check = await validateSong(draft, 'edit')
-    if (!check.ok) {
-      setError(check.errors.join('\n'))
-      return
+    codeRef.current = next
+    setCodeState(next)
+    if (!(await run(next, true))) {
+      codeRef.current = prev
+      setCodeState(prev)
+      void run(prev, true)
+      toast.error('That edit stopped the song from running, so it was undone')
+      return false
     }
-    setError(null)
-    setCode(draft)
-    if (eng.playing || loadedCodeRef.current) {
-      await loadIntoEngine(draft, eng.playing)
+    if (done) {
+      toast(done, undo ? {action: {label: 'Undo', onClick: () => {
+        codeRef.current = prev
+        setCodeState(prev)
+        void run(prev, true)
+      }}} : undefined)
     }
-  }
+    return true
+  }, [run])
 
-  function onSliderChange(s: SliderDef, rawVal: number) {
-    const decimals = (String(s.step).split('.')[1] ?? '').length
-    const formatted = decimals > 0 ? rawVal.toFixed(decimals) : String(Math.round(rawVal))
-    const call = code.slice(s.start, s.end)
-    const updatedCall = call.replace(/^slider\(\s*-?\d+(?:\.\d+)?/, `slider(${formatted}`)
-    const next = code.slice(0, s.start) + updatedCall + code.slice(s.end)
+  const editMeta = useCallback((key: string, value: string) => applyCode(setMetaField(codeRef.current, key, value)), [applyCode])
+
+  const setBpm = useCallback((bpm: number) => {
+    const value = Math.max(40, Math.min(220, Math.round(bpm)))
+    let next = codeRef.current.replace(/setcpm\(\s*[\d.]+\s*\/\s*4\s*\)/, `setcpm(${value}/4)`)
+    next = next.replace(/^(\/\/\s*@bpm\s+)[\d.]+/m, `$1${value}`)
+    if (next === codeRef.current) next = `setcpm(${value}/4)\n` + codeRef.current
     setCode(next)
-    setDraft(next)
-    if (eng.playing || loadedCodeRef.current) {
-      if (sliderTimerRef.current) clearTimeout(sliderTimerRef.current)
-      sliderTimerRef.current = setTimeout(() => { void loadIntoEngine(next, eng.playing) }, 70)
-    }
-  }
+    void run(next, true)
+  }, [setCode, run])
 
-  function selectTrack(id: string) {
-    setSelected(id)
-    const t = tracks.find(x => x.id === id)
+  const toggleLoop = useCallback(() => {
+    const s = engine.getState()
+    if (s.loop) { engine.setLoop(null); return }
+    const pos = engine.position()
+    const secs = meta.sections
+    if (!secs.length) {
+      engine.setLoop([0, meta.bars || 4])
+      return
+    }
+    let i = 0
+    secs.forEach((x, k) => { if (x.bar <= pos) i = k })
+    const end = secs[i + 1]?.bar ?? meta.bars
+    engine.setLoop([secs[i].bar, end])
+    say('Looping ' + secs[i].name)
+  }, [meta, say])
+
+  const revert = useCallback(() => {
+    codeRef.current = initialCode
+    setCodeState(initialCode)
+    void run(initialCode, false)
+  }, [initialCode, run])
+
+  const onSelect = useCallback((id: string | null) => {
+    setSelectedState(id)
+    if (!id) return
+    const t = splitTracks(codeRef.current).find(x => x.id === id)
     if (!t) return
-    const startLine = lineOf(code, t.start)
-    const endLine = lineOf(code, t.end)
+    const currentMeta = parseMeta(codeRef.current, slug)
+    const startLine = lineOf(codeRef.current, t.start)
+    const endLine = lineOf(codeRef.current, t.end)
     postParent({
       type: '128:mcp-context',
       track: t.name,
       trackId: t.id,
-      title: meta.title,
-      bpm: meta.bpm,
+      title: currentMeta.title,
+      bpm: currentMeta.bpm,
       lines: `${startLine}–${endLine}`,
-      snippet: code.slice(t.start, t.end).trim().slice(0, 600),
+      snippet: codeRef.current.slice(t.start, t.end).trim().slice(0, 600),
     })
-    if (editorRef.current && viewMode !== 'tracks') {
-      editorRef.current.focus({preventScroll: true})
-      editorRef.current.setSelectionRange(t.start, Math.min(t.end, draft.length))
-      editorRef.current.scrollTop = Math.max(0, (startLine - 2) * 18)
-    }
-  }
+  }, [postParent, slug])
 
-  async function addEffect(pluginId: string) {
-    if (!pluginId) return
-    const manifest = pluginById.get(pluginId)
-    const targetTrack = tracks.find(t => t.id === selected) ?? tracks[0]
-    if (!manifest || !targetTrack) return
-    const fn = manifest.provides?.functions?.[0]
-    const next = addPluginToTrack(code, targetTrack, manifest, fn, meta, plugins)
-    if (!next || next === code) return
-    setCode(next)
-    setDraft(next)
-    if (eng.playing || loadedCodeRef.current) await loadIntoEngine(next, eng.playing)
-  }
-
-  async function openInFullStudio() {
-    const activeCode = dirty ? draft : code
-    let url = !edited && approvalUrl ? approvalUrl : !edited && previewUrl ? previewUrl : ''
-    if (!url) url = await shareUrl(activeCode, meta.title || 'Song', 'https://128.computer')
-    postParent({type: '128:mcp-open', url})
-  }
-
-  const anySolo = Object.values(eng.mix ?? {}).some(m => m?.solo)
-  const activeSection = sectionAt(meta, eng.playing ? engine.position() % (meta.bars || 16) : 0)
-  const selectedTrack = tracks.find(t => t.id === selected) ?? tracks[0]
-  const totalClock = formatTime((meta.bars || 16) * 240 / (meta.bpm || 120))
-
-  function trackPlugins(start: number, end: number) {
-    const slice = code.slice(start, end)
-    const hits: string[] = []
-    for (const p of plugins) {
-      const fns = p.provides?.functions ?? []
-      const snds = p.provides?.sounds ?? []
-      if (fns.some(fn => new RegExp(`\\.${fn}\\s*\\(`).test(slice)) || snds.some(sn => slice.includes(sn))) {
-        hits.push(p.name || p.id)
+  const actions = useMemo(() => ({
+    renameTrack: (t: any, name: string) => applyCode(renameTrack(codeRef.current, t, name)),
+    addSound: async (sound: any) => {
+      const r = addSoundTrack(codeRef.current, sound)
+      if (await applyCode(r.code, {done: `Added ${sound.name} as a track`, undo: true})) onSelect(r.id)
+    },
+    addFreesound: async (sound: any) => {
+      const r = addFreesound(codeRef.current, sound)
+      if (!r.added) { toast(`${sound.name} is already in this song as ${r.call}`); return r.name }
+      if (!await applyCode(r.code, {done: `Added ${sound.name}. Play it with ${r.call}`, undo: true})) return null
+      return r.name
+    },
+    swapSound: async (id: string, sound: any) => {
+      const t = splitTracks(codeRef.current).find(x => x.id === id)
+      const next = t && swapTrackSound(codeRef.current, t, sound)
+      if (!next) { toast(`${t?.name ?? id} plays more than one sound, so swap it in the code.`); return }
+      await applyCode(next, {done: `${t.name} now plays ${sound.name}`, undo: true})
+    },
+    duplicateTrack: async (t: any) => {
+      const d = duplicateTrack(codeRef.current, t)
+      if (await applyCode(d.code, {done: `Duplicated ${t.name}`, undo: true})) onSelect(d.id)
+    },
+    deleteTrack: async (t: any) => {
+      if (await applyCode(deleteTrack(codeRef.current, t), {done: `Deleted ${t.name}`, undo: true})) {
+        setSelectedState(s => s === t.id ? null : s)
       }
+    },
+    addPlugin: async (id: string | null, manifest: any, fn?: string) => {
+      const curTracks = splitTracks(codeRef.current)
+      if (!id && isInstrument(manifest, fn)) {
+        const part = instrumentTrack(codeRef.current, manifest, fn, curTracks.map(t => t.id))
+        if (await applyCode(part.code, {done: 'Created ' + manifest.name + ' track', undo: true})) onSelect(part.id)
+        return
+      }
+      const targetId = id || selected || curTracks[0]?.id
+      const t = curTracks.find(x => x.id === targetId)
+      const next = t && addPluginToTrack(
+        codeRef.current,
+        t,
+        manifest,
+        fn,
+        parseMeta(codeRef.current),
+        [...bundledPlugins(), ...engine.loadedPlugins().map(p => p.manifest).filter(Boolean)],
+      )
+      if (!next) return say('Choose a layer in the rack or edit this source in code.')
+      if (next === codeRef.current) return say(manifest.name + ' is already on this track.')
+      if (await applyCode(next, {done: `Added ${manifest.name} to ${t.name}`, undo: true})) onSelect(t.id)
+    },
+    renameSection: (bar: number, name: string) => applyCode(renameSection(codeRef.current, bar, name)),
+    playFrom: (bar: number) => { engine.seek(bar); void engine.play() },
+    loop: (from: number, to: number, name: string) => { engine.setLoop([from, to]); say('Looping ' + name) },
+  }), [applyCode, onSelect, say, selected])
+
+  const openInFullStudio = useCallback(async () => {
+    const activeCode = codeRef.current
+    let targetUrl = !edited && approvalUrl ? approvalUrl : !edited && previewUrl ? previewUrl : ''
+    if (!targetUrl) targetUrl = await shareUrl(activeCode, meta.title || 'Song', 'https://128.computer')
+    postParent({type: '128:mcp-open', url: targetUrl})
+  }, [edited, approvalUrl, previewUrl, meta.title, postParent])
+
+  const toggleDock = useCallback((panel: 'sounds' | 'plugins', force?: boolean) => {
+    setDock(cur => force === false ? (cur === panel ? null : cur) : force === true ? panel : cur === panel ? null : panel)
+  }, [])
+
+  const onExport = useCallback((kind: string) => {
+    if (kind === 'copy') {
+      navigator.clipboard?.writeText(codeRef.current).then(() => say('Copied code')).catch(() => {})
+      return
     }
-    return hits.slice(0, 3)
+    if (kind === 'js') {
+      downloadCode(codeRef.current, meta.title || 'song')
+      return
+    }
+    void openInFullStudio()
+  }, [meta.title, openInFullStudio, say])
+
+  const api = useMemo(() => ({
+    meta,
+    tracks,
+    songs: [],
+    code,
+    slug,
+    open: async () => {},
+    run: () => run(),
+    revert,
+    save: openInFullStudio,
+    setBpm,
+    toggleLoop,
+    say,
+    copy: () => navigator.clipboard.writeText(codeRef.current),
+  }), [meta, tracks, code, slug, run, revert, openInFullStudio, setBpm, toggleLoop, say])
+
+  function startSplitDrag(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.button !== 0) return
+    e.preventDefault()
+    const y0 = e.clientY
+    const h0 = splitHeight
+    setDraggingSplit(true)
+    const move = (ev: PointerEvent) => {
+      setSplitHeight(Math.max(136, Math.min(390, Math.round(h0 + (ev.clientY - y0)))))
+    }
+    const up = () => {
+      setDraggingSplit(false)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
   }
 
-  return <div ref={rootRef} className={styles.shell} data-theme={theme} data-mcp-studio="ready">
-    <header className={styles.head}>
-      <div className={styles.coverWrap}>
-        <LiveCover song={meta} playing={eng.playing}/>
-      </div>
-      <div className={styles.titleCol}>
-        <div className={styles.titleRow}>
-          <strong title={meta.title}>{meta.title || 'Untitled'}</strong>
-          {edited && <span className={styles.editedBadge}>Edited</span>}
-        </div>
-        <div className={styles.metaLine}>
-          {[meta.genre, `${meta.bpm} BPM`, meta.key, `${meta.bars} bars`, meta.by && `by ${meta.by}`].filter(Boolean).join(' · ')}
-        </div>
-      </div>
-      <div className={styles.transport}>
-        <button type="button" className={styles.playBtn} onClick={() => void togglePlay()} disabled={phase === 'loading'}>
-          {phase === 'loading'
-            ? <><i className={styles.spin} aria-hidden="true"/>Loading</>
-            : <><Icon name={eng.playing ? 'pause' : 'play'} size={13}/>{eng.playing ? 'Pause' : 'Play'}</>}
-        </button>
-        {eng.playing && <button type="button" className={styles.iconBtn} title="Stop" aria-label="Stop" onClick={() => engine.stop()}>
-          <Icon name="stop" size={13}/>
-        </button>}
-        <span ref={clockRef} className={styles.clock}>
-          Bar 001.1 · 0:00 / {totalClock}
-        </span>
-        <button type="button" className={styles.openStudioBtn} onClick={() => void openInFullStudio()}>
-          Open in 128.computer ↗
-        </button>
-      </div>
-    </header>
+  const selectedTrack = tracks.find(t => t.id === selected) ?? null
 
-    <div className={styles.subbar}>
-      <div className={styles.sections} role="group" aria-label="Song sections">
-        {meta.sections.map(s => (
-          <button
-            key={`${s.bar}-${s.name}`}
-            type="button"
-            className={styles.sectionPill}
-            data-active={activeSection?.bar === s.bar}
-            onClick={() => { if (loadedCodeRef.current) engine.seek(s.bar) }}
-            title={`Jump to bar ${s.bar + 1}`}
-          >
-            {s.name} · {s.bar + 1}
-          </button>
-        ))}
-      </div>
-      <div className={styles.viewModes} role="group" aria-label="Mini studio view">
-        {([['split', 'Tracks + Code'], ['tracks', 'Tracks'], ['code', 'Code']] as const).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className={styles.viewMode}
-            aria-pressed={viewMode === id}
-            onClick={() => setViewMode(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
-
-    {(activePlugins.length > 0 || activePacks.length > 0 || sliders.length > 0 || tracks.length > 0) && (
-      <div className={styles.rack} aria-label="Plugins and macro controls">
-        <div className={styles.rackRow}>
-          <span className={styles.rackLabel}>Plugins &amp; Sounds</span>
-          {activePlugins.map(p => (
-            <span key={p.id} className={`${styles.chip} ${styles.chipPlugin}`} title={p.description}>
-              <Icon name="plug" size={11}/>{p.name}
-            </span>
-          ))}
-          {activePacks.map(id => (
-            <span key={id} className={styles.chip}>
-              <Icon name="wave2" size={11}/>{id}
-            </span>
-          ))}
-          {activePlugins.length === 0 && activePacks.length === 0 && (
-            <span className={styles.chip}>Built-in synths &amp; drums</span>
-          )}
-          {selectedTrack && effectChoices.length > 0 && (
-            <select
-              aria-label={`Add effect plugin to ${selectedTrack.name}`}
-              className={styles.addFxSelect}
-              value=""
-              onChange={e => { void addEffect(e.target.value); e.target.value = '' }}
-            >
-              <option value="">+ Effect on {selectedTrack.name}…</option>
-              {effectChoices.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          )}
-        </div>
-        {sliders.length > 0 && (
-          <div className={styles.sliders}>
-            {sliders.map(s => (
-              <label key={s.index} className={styles.sliderItem}>
-                <span>{s.label}</span>
-                <input
-                  type="range"
-                  min={s.min}
-                  max={s.max}
-                  step={s.step}
-                  value={s.value}
-                  onChange={e => onSliderChange(s, Number(e.target.value))}
-                />
-                <code>{s.value}</code>
-              </label>
-            ))}
-          </div>
-        )}
-      </div>
-    )}
-
-    {viewMode !== 'code' && (
-      <div className={styles.tracks} role="list" aria-label="Tracks">
-        {tracks.map((t, idx) => {
-          const fact = facts.tracks[idx]
-          const color = HUE[t.hue as keyof typeof HUE] || '#0a84ff'
-          const mix = eng.mix?.[t.id]
-          const isSolo = !!mix?.solo
-          const isMuted = !!mix?.mute || t.muted
-          const dim = isMuted || (anySolo && !isSolo)
-          const fx = trackPlugins(t.start, t.end)
-          const gainPct = Math.round((mix?.gain ?? 1) * 100)
-          return (
-            <div
-              key={t.id}
-              role="listitem"
-              data-track-id={t.id}
-              data-selected={selected === t.id}
-              data-dim={dim}
-              className={styles.trackRow}
-              style={{'--track-color': color} as React.CSSProperties}
-              onClick={() => selectTrack(t.id)}
-            >
-              <div className={styles.trackIdentity}>
-                <div className={styles.meterBar} aria-hidden="true">
-                  <div ref={el => { meterRefs.current[t.id] = el }} className={styles.meterFill}/>
+  return (
+    <div className={styles.mcpRoot} data-theme={theme} data-mcp-studio="ready">
+      <SongTransfers copy={() => {}} guest={true}>
+      <div className={'window noSidebar framed' + (dock ? ' soundsOpen' : '')}>
+        <div className="sidebar" aria-hidden="true"/>
+        <PluginRackProvider code={code} setCode={setCode} onLive={onLive} tracks={tracks} evaluated={evaluated != null}>
+          <div className="main">
+            <Toolbar
+              code={code}
+              librarySong={false}
+              original={null}
+              onOriginal={() => {}}
+              onTour={() => {}}
+              agentOpen={false}
+              setAgentOpen={() => {}}
+              notesLabel={null}
+              onNotes={() => {}}
+              meta={meta}
+              edited={edited}
+              dirty={dirty}
+              eng={eng}
+              view={view}
+              setView={setView}
+              onSidebar={() => {}}
+              onRun={() => void run()}
+              onRevert={revert}
+              onSave={openInFullStudio}
+              onHistory={null}
+              canSave={false}
+              saveTo={null}
+              onLoop={toggleLoop}
+              onBpm={setBpm}
+              onExport={onExport}
+              onMeta={editMeta}
+              titleEdit={true}
+              onDuplicate={openInFullStudio}
+              onShare={openInFullStudio}
+              agent={null}
+              slug={slug}
+              dock={dock}
+              onDock={toggleDock}
+              views={MCP_VIEWS}
+              mcpOpenStudio={openInFullStudio}
+            />
+            <div className="surface">
+              {error && (
+                <div className="banner error">
+                  <pre>{String(error.message ?? error)}</pre>
+                  <span className="grow"/>
+                  {edited && <Button variant="quiet" onPress={revert}>Revert</Button>}
                 </div>
-                <div className={styles.trackText}>
-                  <span className={styles.trackName}>{t.name}</span>
-                  <div className={styles.trackTags}>
-                    {fx.map(name => <span key={name} className={`${styles.trackTag} ${styles.trackTagFx}`}>{name}</span>)}
-                    {(fact?.sounds ?? []).slice(0, 3).map(s => <span key={s} className={styles.trackTag}>{s}</span>)}
+              )}
+              {view === 'split' ? (
+                <div className={styles.splitWrap}>
+                  <div className={styles.splitTop} style={{height: splitHeight}}>
+                    <VisualView
+                      tourTrack={null}
+                      meta={meta}
+                      analysis={analysis}
+                      automation={automation}
+                      setAutomation={setAutomation}
+                      tracks={tracks}
+                      eng={eng}
+                      evaluated={evaluated}
+                      selected={selected}
+                      onSelect={onSelect}
+                      code={code}
+                      setCode={setCode}
+                      live={live}
+                      onRun={() => void run()}
+                      onLive={onLive}
+                      slug={slug}
+                      edit={null}
+                      cursor={null}
+                      actions={actions}
+                    />
+                  </div>
+                  <div
+                    role="separator"
+                    aria-orientation="horizontal"
+                    aria-label="Resize arrangement and code panes"
+                    data-dragging={draggingSplit}
+                    className={styles.splitHandle}
+                    onPointerDown={startSplitDrag}
+                  />
+                  <div className={styles.splitBottom}>
+                    <CodeView
+                      flash={null}
+                      code={code}
+                      setCode={setCode}
+                      tracks={tracks}
+                      actions={actions}
+                      live={live}
+                      eng={eng}
+                      selected={selected}
+                      onSelect={onSelect}
+                      onRun={() => void run()}
+                      onLive={onLive}
+                      terminal={terminal}
+                      onTerminal={setTerminal}
+                      terminalFocus={0}
+                      api={api}
+                    />
                   </div>
                 </div>
-              </div>
-
-              <div ref={el => { laneRefs.current[t.id] = el }} className={styles.patternLane} aria-hidden="true">
-                {[...(fact?.steps ?? '1000100010001000')].map((on, stepIdx) => (
-                  <i key={stepIdx} className={styles.stepTick} data-on={on === '1'}/>
-                ))}
-                <span className={styles.lanePlayhead}/>
-              </div>
-
-              <div className={styles.trackControls} onClick={e => e.stopPropagation()}>
-                <button
-                  type="button"
-                  className={styles.smBtn}
-                  data-solo={isSolo}
-                  aria-pressed={isSolo}
-                  title={isSolo ? `Unsolo ${t.name}` : `Solo ${t.name}`}
-                  onClick={() => engine.setMix(t.id, {solo: !isSolo})}
-                >
-                  S
-                </button>
-                <button
-                  type="button"
-                  className={styles.smBtn}
-                  data-mute={!!mix?.mute}
-                  aria-pressed={!!mix?.mute}
-                  title={mix?.mute ? `Unmute ${t.name}` : `Mute ${t.name}`}
-                  onClick={() => engine.setMix(t.id, {mute: !mix?.mute})}
-                >
-                  M
-                </button>
-                <input
-                  type="range"
-                  aria-label={`${t.name} volume`}
-                  className={styles.gainInput}
-                  min={0}
-                  max={130}
-                  value={gainPct}
-                  onChange={e => engine.setMix(t.id, {gain: Number(e.target.value) / 100})}
-                />
-              </div>
+              ) : view === 'visual' ? (
+                <div className="viewPane" data-pane="visual">
+                  <VisualView
+                    tourTrack={null}
+                    meta={meta}
+                    analysis={analysis}
+                    automation={automation}
+                    setAutomation={setAutomation}
+                    tracks={tracks}
+                    eng={eng}
+                    evaluated={evaluated}
+                    selected={selected}
+                    onSelect={onSelect}
+                    code={code}
+                    setCode={setCode}
+                    live={live}
+                    onRun={() => void run()}
+                    onLive={onLive}
+                    slug={slug}
+                    edit={null}
+                    cursor={null}
+                    actions={actions}
+                  />
+                </div>
+              ) : view === 'mix' ? (
+                <div className="viewPane" data-pane="mix">
+                  <MixView
+                    onMaster={async () => {
+                      if ((live && evaluated === code) || await run(code)) setSheet('master')
+                    }}
+                    analysis={analysis}
+                    tracks={tracks}
+                    eng={eng}
+                    code={code}
+                    evaluated={evaluated}
+                    selected={selected}
+                    onSelect={onSelect}
+                    actions={actions}
+                  />
+                </div>
+              ) : (
+                <div className="viewPane" data-pane="code">
+                  <CodeView
+                    flash={null}
+                    code={code}
+                    setCode={setCode}
+                    tracks={tracks}
+                    actions={actions}
+                    live={live}
+                    eng={eng}
+                    selected={selected}
+                    onSelect={onSelect}
+                    onRun={() => void run()}
+                    onLive={onLive}
+                    terminal={terminal}
+                    onTerminal={setTerminal}
+                    terminalFocus={0}
+                    api={api}
+                  />
+                </div>
+              )}
             </div>
-          )
-        })}
-      </div>
-    )}
+            <footer className="statusbar">
+              <span>
+                <i className={'dot ' + (error ? 'err' : eng.playing ? 'live' : '')}/>
+                {eng.loading ? 'Loading sounds…' : error ? <span className="err">Error</span> : eng.playing ? 'Playing' : eng.starting ? 'Starting…' : 'Stopped'}
+              </span>
+              {dirty && <span><kbd>⌘↵</kbd>to hear your changes</span>}
+              {status && <span>{status}</span>}
+              <span className="grow"/>
+              {canMessage && selectedTrack && (
+                <Button
+                  variant="plain"
+                  className="keysButton"
+                  onPress={() => postParent({type: '128:mcp-ask', prompt: `Refine the ${selectedTrack.name} track (${selectedTrack.id}) in "${meta.title}".`})}
+                >
+                  Ask AI about {selectedTrack.name}
+                </Button>
+              )}
+              <span className="songStats">
+                {tracks.length} {tracks.length === 1 ? 'track' : 'tracks'} · {meta.bars} {meta.bars === 1 ? 'bar' : 'bars'}
+              </span>
+              {meta.by && <ComposerCredit by={meta.by}/>}
+              <Button
+                variant="plain"
+                className="keysButton downloadSong"
+                onPress={() => downloadCode(code, meta.title || 'song')}
+                isDisabled={!code}
+                aria-label="Download .js"
+              >
+                <span>Download .js</span>
+              </Button>
+            </footer>
+          </div>
+          <PluginWindows song={slug}/>
+        </PluginRackProvider>
 
-    {viewMode !== 'tracks' && (
-      <section className={styles.editorSection} aria-label="Underlying Strudel code">
-        <div className={styles.editorBar}>
-          <span>
-            {selectedTrack
-              ? <>Selected: <span className={styles.editorFocus}>{selectedTrack.name}</span> · lines {lineOf(code, selectedTrack.start)}–{lineOf(code, selectedTrack.end)}</>
-              : 'Strudel code'}
-          </span>
-          {canMessage && selectedTrack && (
-            <button
-              type="button"
-              className={styles.smallBtn}
-              onClick={() => postParent({type: '128:mcp-ask', prompt: `Refine the ${selectedTrack.name} track (${selectedTrack.id}) in "${meta.title}".`})}
-            >
-              Ask AI about {selectedTrack.name}
-            </button>
-          )}
-          <span className={styles.editorSpacer}/>
-          {edited && (
-            <button
-              type="button"
-              className={styles.smallBtn}
-              onClick={() => {
-                setDraft(initialCode)
-                setCode(initialCode)
-                setError(null)
-                if (eng.playing) void loadIntoEngine(initialCode, true)
-              }}
-            >
-              Reset
-            </button>
-          )}
-          <button
-            type="button"
-            className={styles.smallBtn}
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(draft)
-                setCopied(true)
-                setTimeout(() => setCopied(false), 1400)
-              } catch {}
+        {dock === 'sounds' && (
+          <SoundsPanel
+            actions={actions}
+            onClose={() => toggleDock('sounds', false)}
+            onManage={() => setSheet('sounds')}
+          />
+        )}
+        {dock === 'plugins' && (
+          <PluginsPanel
+            onDemo={(id: string) => { if (eng.playing || eng.starting) engine.pause(); setDemoId(id) }}
+            onClose={() => toggleDock('plugins', false)}
+            code={code}
+            selected={selected}
+            onAdd={actions.addPlugin}
+          />
+        )}
+        {demoId && (
+          <DemoSheet
+            id={demoId}
+            add={demoId !== 'lesson' && !!tracks.length}
+            onClose={() => setDemoId('')}
+            onKeep={async (text: string) => {
+              if (demoId !== 'lesson' && tracks.length) {
+                const part = appendDemo(codeRef.current, text)
+                if (!await applyCode(part.code, {done: 'Added demo track', undo: true})) return
+                onSelect(part.id)
+              } else {
+                await applyCode(text, {done: 'Loaded demo', undo: true})
+              }
+              setDemoId('')
             }}
-          >
-            {copied ? 'Copied' : 'Copy'}
-          </button>
-          <button
-            type="button"
-            className={`${styles.smallBtn} ${styles.runBtn}`}
-            disabled={!dirty && !error}
-            onClick={() => void runDraft()}
-          >
-            Run ⌘↵
-          </button>
-        </div>
-        <textarea
-          ref={editorRef}
-          className={styles.codeArea}
-          aria-label="Strudel song code"
-          spellCheck={false}
-          value={draft}
-          onChange={e => setDraft(e.target.value)}
-          onKeyDown={e => {
-            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-              e.preventDefault()
-              void runDraft()
-            }
+          />
+        )}
+        {sheet === 'master' && (
+          <MasterSheet
+            key={slug}
+            code={code}
+            song={meta}
+            eng={eng}
+            onClose={() => setSheet(null)}
+            onApply={(next: string) => applyCode(next, {done: 'Master updated', undo: true})}
+          />
+        )}
+        {sheet === 'sounds' && <SoundsSheet onClose={() => setSheet(null)}/>}
+        <ContextMenuHost/>
+        <Toaster
+          position="bottom-right"
+          visibleToasts={3}
+          gap={6}
+          offset={{bottom: 34, right: 12}}
+          mobileOffset={{bottom: 34, left: 8, right: 8}}
+          toastOptions={{
+            unstyled: true,
+            classNames: {
+              toast: 'sToast',
+              title: 'sTitle',
+              description: 'sDesc',
+              actionButton: 'sAction',
+              cancelButton: 'sAction sCancel',
+              error: 'sError',
+              warning: 'sWarning',
+              success: 'sSuccess',
+            },
           }}
         />
-        {error && <div role="alert" className={styles.errorBanner}>{error}</div>}
-      </section>
-    )}
-  </div>
+      </div>
+      </SongTransfers>
+    </div>
+  )
 }

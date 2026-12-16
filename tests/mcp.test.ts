@@ -43,18 +43,19 @@ test('MCP handshake, version negotiation and notifications need no session', asy
   assert.equal(listed.length, 14)
   for (const uiTool of ['create_song', 'preview_song', 'show_song']) {
     const entry = listed.find(t => t.name === uiTool)
-    assert.equal(entry?._meta?.ui?.resourceUri, 'ui://128-computer/mini-studio-v1.html')
-    assert.equal(entry?._meta?.['openai/outputTemplate'], 'ui://128-computer/mini-studio-v1.html')
+    assert.equal(entry?._meta?.ui?.resourceUri, 'ui://128-computer/studio-v2.html')
+    assert.equal(entry?._meta?.['openai/outputTemplate'], 'ui://128-computer/studio-v2.html')
   }
   const resources = (await rpc('resources/list').then(r => r.json())).result.resources
   assert.equal(resources.length, 1)
-  assert.equal(resources[0].uri, 'ui://128-computer/mini-studio-v1.html')
+  assert.equal(resources[0].uri, 'ui://128-computer/studio-v2.html')
   assert.equal(resources[0].mimeType, 'text/html;profile=mcp-app')
-  const readRes = (await rpc('resources/read', {uri: 'ui://128-computer/mini-studio-v1.html'}).then(r => r.json())).result.contents[0]
+  const readRes = (await rpc('resources/read', {uri: 'ui://128-computer/studio-v2.html'}).then(r => r.json())).result.contents[0]
   assert.equal(readRes.mimeType, 'text/html;profile=mcp-app')
   assert.ok(readRes.text.includes('ui/initialize'))
   assert.ok(readRes.text.includes('https://play.128.computer'))
   assert.deepEqual(readRes._meta.ui.csp.frameDomains, ['https://play.128.computer'])
+  assert.equal((await rpc('resources/read', {uri: 'ui://128-computer/mini-studio-v1.html'}).then(r => r.json())).result.contents[0].mimeType, 'text/html;profile=mcp-app')
   assert.equal((await rpc('resources/read', {uri: 'ui://128-computer/missing.html'}).then(r => r.json())).error.code, -32002)
   const shown = (await call('show_song', {slug: 'demo'})).structuredContent
   assert.equal(shown.slug, 'demo')

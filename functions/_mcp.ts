@@ -2,7 +2,7 @@
 // Stateless transport. Only explicit studio connections use temporary storage.
 import {readJson} from './_request.ts'
 import {InputError, perform, record, tools, type Music} from './_music.ts'
-import {MINI_STUDIO_HTML, MINI_STUDIO_MIME, MINI_STUDIO_RESOURCE_META, MINI_STUDIO_URI, mcpResources} from './_mcpApp.ts'
+import {LEGACY_MINI_STUDIO_URI, MINI_STUDIO_HTML, MINI_STUDIO_MIME, MINI_STUDIO_RESOURCE_META, MINI_STUDIO_URI, mcpResources} from './_mcpApp.ts'
 
 const modern = '2026-07-28'
 const handshake = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
@@ -94,8 +94,8 @@ export async function handle(request: Request, music: Music, api = false): Promi
   if (method === 'resources/list') return result({resources: mcpResources})
   if (method === 'resources/read') {
     if (typeof params.uri !== 'string' || !params.uri) return error(200, -32602, 'Expected resource uri')
-    if (params.uri !== MINI_STUDIO_URI) return error(200, -32002, 'Resource not found')
-    return result({contents: [{uri: MINI_STUDIO_URI, mimeType: MINI_STUDIO_MIME, text: MINI_STUDIO_HTML, _meta: MINI_STUDIO_RESOURCE_META}]})
+    if (params.uri !== MINI_STUDIO_URI && params.uri !== LEGACY_MINI_STUDIO_URI) return error(200, -32002, 'Resource not found')
+    return result({contents: [{uri: params.uri, mimeType: MINI_STUDIO_MIME, text: MINI_STUDIO_HTML, _meta: MINI_STUDIO_RESOURCE_META}]})
   }
   if (method === 'tools/list') return result({tools})
   if (method === 'tools/call') {
