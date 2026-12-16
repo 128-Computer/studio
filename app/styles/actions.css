@@ -152,6 +152,54 @@ body:has([data-studio-tour]) .stickerBoard { visibility: hidden; }
 .agentPromptToggle > summary:hover { color: var(--label); }
 .agentPromptToggle[open] > summary { margin-bottom: 8px; }
 .agentPromptBody { display: flex; flex-direction: column; gap: 10px; }
+
+/* ─── Universal Storage & GitHub Sync control ────────────── */
+.saveSyncBtn { gap: 5px; max-width: 152px; }
+.saveSyncLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 90px; }
+.saveSyncChevron { opacity: .65; flex: none; margin-left: -1px; }
+.saveSyncDot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); flex: none; }
+.saveSyncBtn[data-sync="synced"] svg:first-child { color: var(--green); }
+.saveSplit { display: inline-flex; align-items: center; }
+.saveSplit > .button:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.saveSplitMenu { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid var(--sep-strong); padding: 0 7px; min-width: 24px; }
+.popover.saveSyncPopover { width: min(352px, calc(100vw - 24px)); max-width: none; padding: 12px 14px 12px; }
+.saveSyncDialog { outline: none; display: flex; flex-direction: column; gap: 10px; }
+.saveSyncDialog header h2 { margin: 0; font-size: 13.5px; font-weight: 650; color: var(--label); }
+.saveSyncCard {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px 10px; align-items: start;
+  padding: 10px; border-radius: 9px; background: var(--fill); border: .5px solid var(--sep);
+}
+.saveSyncIcon {
+  width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center;
+  background: var(--fill-2); color: var(--label);
+}
+.saveSyncInfo { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.saveSyncRow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.saveSyncRow b { font-size: 12.5px; font-weight: 600; color: var(--label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.saveSyncInfo small { font-size: 11.5px; line-height: 1.35; color: var(--label-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.saveSyncBadge {
+  font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 99px; flex: none;
+}
+.saveSyncBadge.ok { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--green); }
+.saveSyncBadge.warn { background: color-mix(in srgb, var(--orange) 18%, transparent); color: var(--orange); }
+.saveSyncBadge.muted { background: var(--fill-2); color: var(--label-3); }
+.saveSyncActions {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 2px;
+}
+.saveSyncActions .button { flex: 1; justify-content: center; }
+.saveSyncLink { font-size: 11.5px; color: var(--accent-text, var(--accent)); text-decoration: none; white-space: nowrap; }
+.saveSyncLink:hover { text-decoration: underline; }
+.saveSyncFull { width: 100%; justify-content: center; }
+.saveSyncFoot {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  border-top: .5px solid var(--sep); padding-top: 8px; margin-top: 2px;
+}
+.saveSyncFoot .button { color: var(--label-2); font-size: 11.5px; }
+.saveSyncFoot .button:hover { color: var(--label); }
+@media (max-width: 760px) {
+  .saveSyncLabel { display: none; }
+}
 .connectBrief { display: grid; gap: 6px; font-size: 12px; font-weight: 550; }
 .connectBrief input { min-width: 0; width: 100%; padding: 8px; background: var(--fill); border: 1px solid var(--sep-strong); border-radius: 7px; font: var(--brief-size, 13px) var(--font); color: var(--label); }
 .connectBlock { margin: 0; max-height: 230px; overflow: auto; padding: 10px 12px; border-radius: 8px; background: var(--code-bg); font: 11px/1.5 var(--mono); color: var(--label); white-space: pre-wrap; overflow-wrap: anywhere; outline: none; scrollbar-width: thin; }

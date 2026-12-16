@@ -78,6 +78,9 @@ a.sideRow:focus-visible, a.songCardText:focus-visible { outline: 2px solid var(-
 .songText .sub { font-size: 11px; color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .playingDot { margin-left: auto; color: var(--accent); display: flex; }
 .sideRow[aria-current="true"] .playingDot { color: #fff; }
+.syncMark { margin-left: auto; color: var(--label-3); display: inline-flex; align-items: center; flex: none; opacity: .8; }
+.syncMark + .playingDot { margin-left: 6px; }
+.sideRow[aria-current="true"] .syncMark { color: #ffffffcc; }
 .genreDot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; margin: 0 5px; }
 .sideAccount { border-top: 1px solid var(--sep); padding: 6px 8px; }
 .sideAccount:empty { display: none; }

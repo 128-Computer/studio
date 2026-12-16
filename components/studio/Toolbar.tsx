@@ -8,6 +8,7 @@ import {openStage} from '../../lib/stage/feed'
 import {Drummer} from '../stickers/Stickers'
 import {Button, IconButton, ToggleButton, SegmentedControl, MenuButton} from '../ui'
 import ConnectAgent from './ConnectAgent'
+import SaveSyncMenu from './SaveSyncMenu'
 import TitleBlock from './TitleBlock'
 import {DOWNLOAD_SHORTCUT} from './shortcutList'
 import {useNarrow} from '../../lib/useNarrow'
@@ -153,7 +154,7 @@ export default function Toolbar({onFolderCopy, code, librarySong, original, onOr
         ? <Button variant="primary" onPress={onRun} tooltip="Evaluate the code" shortcut="⌘ ↵"><Icon name="run" size={15}/><span>Update</span></Button>
         : librarySong && !edited
         ? <Button onPress={onDuplicate} tooltip="Make your own copy with credit to the original"><Icon name="remix" size={15}/><span>Remix</span></Button>
-        : <Button onPress={onSave} isDisabled={!edited} tooltip={!edited ? 'No unsaved changes' : saveTo ? `Save to ${saveTo}/` : canSave ? 'Save to songs/' : 'Download the song file'} shortcut="⌘ S"><Icon name={canSave || saveTo ? 'save' : 'download'} size={15}/><span>{edited ? 'Save' : 'Saved'}</span></Button>}
+        : <SaveSyncMenu slug={slug} code={code} edited={edited} canSave={canSave} saveTo={saveTo} onSave={onSave} onExport={onExport} onFolderCopy={onFolderCopy} onHistory={onHistory}/>}
     </div>
     <div className="toolGroup dockToggles" role="group" aria-label="Panels">
       <ToggleButton label="Sounds" tooltip="Sounds" isSelected={dock === 'sounds'} onChange={() => onDock?.('sounds')}><Icon name="wave2" size={17}/></ToggleButton>

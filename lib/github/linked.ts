@@ -74,3 +74,9 @@ export function useLink(id: string | null | undefined) {
   useEffect(() => { setState(linkFor(id)); return onLinksChange(() => setState(linkFor(id))) }, [id])
   return link
 }
+
+export function useAllLinks() {
+  const [links, setLinks] = useState<Record<string, Link>>({})
+  useEffect(() => { setLinks(allLinks()); return onLinksChange(() => setLinks(allLinks())) }, [])
+  return links
+}

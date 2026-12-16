@@ -12,6 +12,7 @@ import * as folder from '../../lib/storage/folder'
 import {useNarrow} from '../../lib/useNarrow'
 import {useCommunity} from '../community/useCommunity'
 import GitHubSongs from '../github/GitHubSongs'
+import {useAllLinks} from '../../lib/github/linked'
 import AccountButton from '../account/AccountButton'
 
 const GENRE_COLORS = ['#0a84ff', '#bf5af2', '#ff9f0a', '#30d158', '#ff375f', '#64d2ff', '#ffd60a', '#5e5ce6']
@@ -24,12 +25,19 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
   const dir = folder.useFolder()
   const narrow = useNarrow()
   const community = useCommunity()
+  const links = useAllLinks()
   // Previewing a song changes playback without changing the current page.
   const activeSlug = slug || cued
   const playingSlug = playing ? activeSlug : null
+  const syncBadge = (id: string) => {
+    const l = links[id]
+    if (!l) return null
+    return <span className="syncMark" title={`Linked to GitHub · ${l.owner}/${l.repo}`} aria-label={`Linked to GitHub ${l.owner}/${l.repo}`}><Icon name="github" size={12}/></span>
+  }
   const folderRow = s => <NavLink key={s.slug} className="sideRow songRow" href={songUrl(s.slug)} current={s.slug === slug} onOpen={() => onOpen(s.slug)} title={s.file} {...menu(s)} {...drag.source(s)}>
     <LiveCover song={s} playing={s.slug === playingSlug}/>
     <span className="songText"><b>{s.title}</b><span className="sub">{[s.genre, s.file].filter(Boolean).join(' · ')}</span></span>
+    {syncBadge(s.slug)}
     {s.slug === playingSlug && <span className="playingDot"><Icon name="wave2" size={14}/></span>}
   </NavLink>
   const {genres, recent, total, mine: personalSongs, folder: files, library: originals}: ReturnType<typeof browseProjects> = projects
@@ -86,6 +94,7 @@ export default function Sidebar({folderMenu, projects, homeQuery, mine = [], onN
         </div> : <NavLink key={s.slug} className="sideRow songRow" href={songUrl(s.slug)} current={s.slug === slug} onOpen={() => onOpen(s.slug)} {...menu(s)} {...drag.source(s)}>
           <LiveCover song={s} playing={s.slug === playingSlug}/>
           <span className="songText"><b>{s.title}</b><span className="sub">{[s.genre, 'In this browser'].filter(Boolean).join(' · ')}</span></span>
+          {syncBadge(s.slug)}
           {s.slug === playingSlug && <span className="playingDot"><Icon name="wave2" size={14}/></span>}
         </NavLink>)}
         <SongPages page={personal} label="your songs in sidebar"/>
