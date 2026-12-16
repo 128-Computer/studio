@@ -142,23 +142,93 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
   }
   const live = agent && Date.now() - agent.at < 90000
   const [browser, setBrowser] = useState('')
+  type FeedItem = {id: number, who: string, text: string, track?: string, at: number}
+  const [feed, setFeed] = useState<FeedItem[]>([])
+  const feedSeq = useRef(1)
+  const [, setNowTick] = useState(0)
+
+  const pushFeed = (whoName: string, text: string, track?: string) => {
+    const clean = text.trim()
+    if (!clean) return
+    setFeed(prev => {
+      const head = prev[0]
+      if (head && head.who === whoName && head.text === clean && head.track === track) return prev
+      return [{id: feedSeq.current++, who: whoName, text: clean, track, at: Date.now()}, ...prev].slice(0, 20)
+    })
+  }
+
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     const observed = (event: Event) => {
       if (!(event instanceof CustomEvent) || typeof event.detail !== 'string') return
       clearTimeout(timer)
       setBrowser(event.detail)
+      pushFeed(session?.who || agent?.who || 'Browser agent', event.detail)
       timer = setTimeout(() => setBrowser(''), 4000)
     }
     window.addEventListener('128:tool', observed)
     return () => { clearTimeout(timer); window.removeEventListener('128:tool', observed) }
-  }, [])
+  }, [session?.who, agent?.who])
+
+  useEffect(() => {
+    if (!live) return
+    const text = agent.note || (agent.via === 'tab' ? 'Active in another tab' : agent.connected ? 'Connected' : 'Working')
+    pushFeed(agent.who || 'Agent', text, agent.track || undefined)
+  }, [live, agent?.who, agent?.note, agent?.track, agent?.via, agent?.connected, agent?.at])
+
+  useEffect(() => {
+    if (!session?.connected) return
+    pushFeed(session.who || 'Agent', session.working || (session.asking ? 'Waiting for approval' : 'Connected to this song'))
+  }, [session?.connected, session?.who, session?.working, session?.asking])
+
+  useEffect(() => {
+    if (!open || (!live && !session?.connected)) return
+    const id = setInterval(() => setNowTick(t => t + 1), 15000)
+    return () => clearInterval(id)
+  }, [open, live, session?.connected])
+
+  const relativeTime = (ts: number) => {
+    const sec = Math.max(0, Math.round((Date.now() - ts) / 1000))
+    if (sec < 8) return 'now'
+    if (sec < 60) return `${sec}s ago`
+    const min = Math.round(sec / 60)
+    return min < 60 ? `${min}m ago` : `${Math.round(min / 60)}h ago`
+  }
+
   const task = session?.working || browser
   const who = session?.who || agent?.who || 'Browser agent'
   const message = session?.asking ? 'Needs approval' : task || (live ? agent.note || (agent.connected ? '' : 'Working') : '')
   const state = session?.asking ? 'ask' : message ? 'active' : session?.connected || live ? 'idle' : 'off'
-  const hint = message ? who + ' · ' + message : session?.connected || live ? who + ' connected' : 'Connect your agent'
+  const connected = !!(live || session?.connected)
+  const hint = message ? who + ' · ' + message : connected ? who + ' connected' : 'Connect your agent'
   const openFolder = () => (f.status === 'prompt' ? folder.reconnect() : folder.pick()).catch(e => toast.error("Couldn't open that folder", {description: String(e?.message ?? e)}))
+
+  const promptControls = <>
+    {!needsFile && <textarea className="connectRequest" aria-label="What should your AI make or change?" rows={2} value={brief}
+      onChange={e => setBrief(e.target.value)} placeholder={current.id === 'remote' && !session?.connected ? "Check this song for clipping and suggest one change." : "Keep the drums. Give the piano more space."}/>}
+    <p>{current.hint}</p>
+    {current.id === 'remote' && !session?.connected && <RemoteConnector/>}
+    {inFolder && (f.status === 'open'
+      ? !folderSong ? <Button variant="primary" isDisabled={copying} onPress={makeCopy}>Save and open folder copy</Button> : <details className="connectPath">
+        <summary>{f.path.trim() || f.name}</summary>
+        <input aria-label="Folder path" value={f.path} onChange={e => folder.setPath(e.target.value)}
+          placeholder={`~/Music/${f.name}`} spellCheck={false}/>
+      </details>
+      : <Button variant="primary" onPress={openFolder}><Icon name="folder" size={14}/>{f.status === 'prompt' ? `Reconnect ${f.name}` : 'Choose a folder…'}</Button>)}
+    {!needsFile && (() => {
+      const urls = current.id === 'remote' && !session?.connected ? chatLaunchUrls(prompt()) : null
+      return <footer>
+        <Button variant="quiet" aria-expanded={preview} onPress={() => setPreview(!preview)}>
+          {preview ? 'Hide prompt' : 'Preview'}</Button>
+        <span className="connectFooterRight">
+          {urls && <a className="connectLaunch" href={urls.claude} target="_blank" rel="noopener noreferrer" aria-label="Open prompt in Claude"><ProviderMark maker="Anthropic"/>Claude ↗</a>}
+          {urls && <a className="connectLaunch" href={urls.chatgpt} target="_blank" rel="noopener noreferrer" aria-label="Open prompt in ChatGPT"><ProviderMark maker="OpenAI"/>ChatGPT ↗</a>}
+          <Button variant="primary" onPress={copy}><Icon name="copy" size={14}/>{includeCode ? 'Copy with song' : 'Copy prompt'}</Button>
+        </span>
+      </footer>
+    })()}
+    {!needsFile && preview && <textarea ref={previewField} className="connectBlock" aria-label="Full prompt" readOnly spellCheck={false} value={prompt()}/>}
+  </>
 
   return <DialogTrigger isOpen={open} onOpenChange={value => { setOpen(value); setPreview(false) }}>
     <Tooltip content={hint} placement={placement}>
@@ -174,7 +244,7 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
     <Popover placement={placement} className="connectPopover">
       <Dialog className="connectDialog" aria-label="Connect your agent">
         <header>
-          <h2>Ask your AI <HelpLink to="agent" label="Connect your agent"/></h2>
+          <h2>{connected ? <>{who} <HelpLink to="agent" label="Connect your agent"/></> : <>Ask your AI <HelpLink to="agent" label="Connect your agent"/></>}</h2>
         </header>
         <SegmentedControl className="segmented connectTabs" label="Where your agent runs" value={current.id}
           onChange={id => { setMode(id); setPreview(false) }}
@@ -184,33 +254,25 @@ export default function ConnectAgent({code, open, setOpen, meta, slug, canSave, 
             {session.downloadClip && <Button small variant="quiet" onPress={session.downloadClip}>Download last clip</Button>}</span>
           <Button small onPress={() => { session.disconnect(); setOpen(false) }}>Disconnect</Button>
         </div>}
-        {live && <div className="connectStatus" role="status"><i aria-hidden="true"/>
-          <span><b>{agent.who || 'An agent'}</b> {agent.via === 'tab' ? 'in another tab' : 'is active'}{agent.note ? <> · {agent.note}</> : null}</span></div>}
-        {!needsFile && <textarea className="connectRequest" aria-label="What should your AI make or change?" rows={2} value={brief}
-          onChange={e => setBrief(e.target.value)} placeholder={current.id === 'remote' && !session?.connected ? "Check this song for clipping and suggest one change." : "Keep the drums. Give the piano more space."}/>}
-        <p>{current.hint}</p>
-        {current.id === 'remote' && !session?.connected && <RemoteConnector/>}
-        {inFolder && (f.status === 'open'
-          ? !folderSong ? <Button variant="primary" isDisabled={copying} onPress={makeCopy}>Save and open folder copy</Button> : <details className="connectPath">
-            <summary>{f.path.trim() || f.name}</summary>
-            <input aria-label="Folder path" value={f.path} onChange={e => folder.setPath(e.target.value)}
-              placeholder={`~/Music/${f.name}`} spellCheck={false}/>
+        {connected ? <>
+          {live && <div className="connectStatus" role="status"><i aria-hidden="true"/>
+            <span><b>{agent.who || 'An agent'}</b> {agent.via === 'tab' ? 'in another tab' : 'is active'}{agent.note ? <> · {agent.note}</> : null}</span></div>}
+          <ol className="agentFeed" aria-label="Agent activity" aria-live="polite">
+            {feed.map((item, i) => <li key={item.id} className={'agentFeedItem' + (i === 0 ? ' current' : '')}>
+              <i className="agentFeedDot" aria-hidden="true"/>
+              <span className="agentFeedBody">
+                <span><b>{item.who}</b> · {item.text}</span>
+                {item.track && <span className="agentFeedTrack">{item.track}</span>}
+              </span>
+              <time className="agentFeedTime">{relativeTime(item.at)}</time>
+            </li>)}
+          </ol>
+          <details className="agentPromptToggle">
+            <summary>Copy a prompt instead</summary>
+            <div className="agentPromptBody">{promptControls}</div>
           </details>
-          : <Button variant="primary" onPress={openFolder}><Icon name="folder" size={14}/>{f.status === 'prompt' ? `Reconnect ${f.name}` : 'Choose a folder…'}</Button>)}
-        {!needsFile && (() => {
-          const urls = current.id === 'remote' && !session?.connected ? chatLaunchUrls(prompt()) : null
-          return <footer>
-            <Button variant="quiet" aria-expanded={preview} onPress={() => setPreview(!preview)}>
-              {preview ? 'Hide prompt' : 'Preview'}</Button>
-            <span className="connectFooterRight">
-              {urls && <a className="connectLaunch" href={urls.claude} target="_blank" rel="noopener noreferrer" aria-label="Open prompt in Claude"><ProviderMark maker="Anthropic"/>Claude ↗</a>}
-              {urls && <a className="connectLaunch" href={urls.chatgpt} target="_blank" rel="noopener noreferrer" aria-label="Open prompt in ChatGPT"><ProviderMark maker="OpenAI"/>ChatGPT ↗</a>}
-              <Button variant="primary" onPress={copy}><Icon name="copy" size={14}/>{includeCode ? 'Copy with song' : 'Copy prompt'}</Button>
-            </span>
-          </footer>
-        })()}
+        </> : promptControls}
         {session?.connected && <a className="connectGithubGuide" href="/guide/github#github-mcp" target="_blank" rel="noopener noreferrer">Save and share with GitHub MCP ↗</a>}
-        {!needsFile && preview && <textarea ref={previewField} className="connectBlock" aria-label="Full prompt" readOnly spellCheck={false} value={prompt()}/>}
       </Dialog>
     </Popover>
   </DialogTrigger>
