@@ -50,6 +50,29 @@ export function boxesFor(entry, start, end) {
   return out
 }
 
+// Like boxesFor, but includes newline tails and blank lines for multi-card selection highlights.
+export function selectionBoxes(entry, start, end) {
+  const {text, lines, m} = entry
+  if (!m?.ch || !lines || end <= start) return []
+  const out = []
+  let a = Math.max(0, start)
+  const limit = Math.min(text.length, end)
+  while (a < limit) {
+    const line = lineAt(lines, a)
+    const lineEnd = (lines[line + 1] ?? text.length + 1) - 1
+    const b = Math.min(limit, lineEnd)
+    const spansNewline = limit > lineEnd
+    const cols = colOf(text, a, b)
+    const w = cols > 0 ? (cols + (spansNewline ? 0.5 : 0)) * m.ch : (spansNewline ? 0.65 * m.ch : 0)
+    if (w > 0) {
+      const x = m.left + colOf(text, lines[line], a) * m.ch
+      out.push({x, y: m.top + line * m.lh, w, h: m.lh})
+    }
+    a = lineEnd + 1
+  }
+  return out
+}
+
 // The text offset nearest a point in the layer.
 export function offsetAt(entry, x, y) {
   const {text, lines, m} = entry

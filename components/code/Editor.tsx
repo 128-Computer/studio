@@ -3,7 +3,7 @@ import {memo, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react
 import {toast} from 'sonner'
 import {callAt, tokenize, nudgeNumber, transposeNote} from '../../lib/song/tokenize'
 import {registerEditor, resetEditor} from '../../lib/editor/highlight'
-import {lineStarts, lineAt, pointAt, offsetAt} from '../../lib/editor/codeGeom'
+import {lineStarts, lineAt, pointAt, offsetAt, selectionBoxes} from '../../lib/editor/codeGeom'
 import {completionsAt, dropSound, loadReference, methodHelp} from '../../lib/editor/codeAssist'
 import {isSoundDrag, readSoundDrag} from '../../lib/extensions/sounds'
 import {playTrack, playSelection, stopAll, usePlayBlock} from '../../lib/audio/playBlock'
@@ -14,14 +14,26 @@ import {useShowWidgets} from '../../lib/storage/widgetPref'
 // A transparent textarea over a highlighted <pre>. `base` is where this text
 // starts in the evaluated song, so live hap locations can be mapped into it.
 // `track` and `song` ({sections, bars}) let it play its track or a selection.
+export type EditorSlice = {
+  base: number
+  length: number
+  getRoot: () => HTMLElement | null
+  getLayer: () => HTMLElement | null
+  getArea: () => HTMLTextAreaElement | null
+  getEntry: () => any
+}
+
 type EditorProps = {
   value: string, onChange(value: string): void, onRun?: () => void, onLive?: () => void
   base?: number, live?: boolean, gutter?: boolean, firstLine?: number, label: string
   onFocus?: React.FocusEventHandler<HTMLTextAreaElement>, className?: string, track?: string
   flash?: {id: number, lines: number[]}, song?: Pick<import('../../lib/contracts').Song, 'bars' | 'sections'>
+  globalSel?: {start: number, end: number} | null
+  onSelectAllSong?: () => void
+  onRegisterSlice?: (slice: EditorSlice | null) => void
 }
 
-const Editor = memo(function Editor({value, onChange, onRun, onLive, base = 0, live = false, gutter = true, firstLine = 1, label, onFocus, className = '', flash, track, song}: EditorProps) {
+const Editor = memo(function Editor({value, onChange, onRun, onLive, base = 0, live = false, gutter = true, firstLine = 1, label, onFocus, className = '', flash, track, song, globalSel = null, onSelectAllSong, onRegisterSlice}: EditorProps) {
   const root = useRef(null)
   const pre = useRef(null)
   const area = useRef(null)
@@ -29,7 +41,7 @@ const Editor = memo(function Editor({value, onChange, onRun, onLive, base = 0, l
   const hl = useRef(null)
   const meas = useRef(null)
   const entry = useRef({el: null, pre: null, base, length: value.length, text: value, lines: null, m: null, index: null, live: (): boolean => false})
-  const [, setGeom] = useState(0)
+  const [geom, setGeom] = useState(0)
   const [sel, setSel] = useState({a: 0, b: 0})
   const [focused, setFocused] = useState(false)
   const [ready, setReady] = useState(false)
@@ -86,6 +98,20 @@ const Editor = memo(function Editor({value, onChange, onRun, onLive, base = 0, l
     entry.current.el = root.current
     return registerEditor(entry.current)
   }, [])
+
+  useEffect(() => {
+    if (!onRegisterSlice) return
+    const slice: EditorSlice = {
+      base,
+      length: value.length,
+      getRoot: () => root.current,
+      getLayer: () => layer.current,
+      getArea: () => area.current,
+      getEntry: () => entry.current,
+    }
+    onRegisterSlice(slice)
+    return () => onRegisterSlice(null)
+  }, [onRegisterSlice, base, value.length])
 
   // Drag a number sideways or a note up and down to change it in place.
   // A click without movement just places the caret there.
@@ -191,6 +217,14 @@ const Editor = memo(function Editor({value, onChange, onRun, onLive, base = 0, l
       else if (track) playTrack(track, songOpts)
       return
     }
+    if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'a' && onSelectAllSong) {
+      const el = e.currentTarget
+      if (el.selectionStart === 0 && el.selectionEnd === value.length) {
+        e.preventDefault()
+        onSelectAllSong()
+        return
+      }
+    }
     if (mod && e.key === 'Enter') { e.preventDefault(); onRun?.(); return }
     if (e.key === 'Tab' && !e.metaKey) {
       e.preventDefault()
@@ -253,9 +287,13 @@ const Editor = memo(function Editor({value, onChange, onRun, onLive, base = 0, l
   const doc = ready && methodHelp(call)
   const pv = playing.preview
   const previewHere = pv && pv.at >= base && pv.end <= base + value.length
-  const selPoint = focused && selected.trim() && !comp ? asidePoint(entry.current, sel.a, sel.b) : null
+  const selPoint = !globalSel && focused && selected.trim() && !comp ? asidePoint(entry.current, sel.a, sel.b) : null
   const stopPoint = previewHere ? asidePoint(entry.current, pv.at - base, pv.end - base) : null
   const dropPoint = dropAt != null ? pointAt(entry.current, dropAt) : null
+  const globalBoxes = useMemo(() => {
+    if (!globalSel || globalSel.end <= base || globalSel.start >= base + value.length) return []
+    return selectionBoxes(entry.current, Math.max(0, globalSel.start - base), Math.min(value.length, globalSel.end - base))
+  }, [globalSel, base, value, geom])
 
   return <div ref={root} className={'editor ' + (gutter ? '' : 'noGutter ') + className} onPointerDown={pointerDown}
     onDragOverCapture={dragOver} onDragLeave={e => { if (!root.current.contains(e.relatedTarget)) setDropAt(null) }} onDropCapture={drop}>
@@ -264,6 +302,9 @@ const Editor = memo(function Editor({value, onChange, onRun, onLive, base = 0, l
       <span className="measure" ref={meas} aria-hidden="true">{'0'.repeat(64)}</span>
       {focused && sel.a === sel.b && m && caretLine >= 0 && <div className="curLine" aria-hidden="true" style={{top: m.top + caretLine * m.lh, height: m.lh}}/>}
       <div className="hlLayer" ref={hl} aria-hidden="true"/>
+      {globalBoxes.length > 0 && <div className="globalSelLayer" aria-hidden="true">
+        {globalBoxes.map((b, i) => <i key={i} className="globalSelBox" style={{left: b.x, top: b.y, width: b.w, height: b.h}}/>)}
+      </div>}
       {flash && <div className="editFlash" key={flash.id} aria-hidden="true">
         {flash.lines.map(l => l - firstLine + 1).filter(i => i >= 0 && i < lines.split('\n').length - 1).map(i => <i key={i} style={{top: 10 + i * 20}}/>)}
       </div>}

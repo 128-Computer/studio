@@ -1,5 +1,14 @@
 .editor .measure { position: absolute; top: 0; left: 0; visibility: hidden; white-space: pre; display: inline-block; pointer-events: none; }
 .editor .hlLayer { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.editor .globalSelLayer { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.globalSelBox { position: absolute; background: color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 2px; }
+.codeCard.allSelected { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent), 0 1px 2px #0000000a; }
+.songSelectProxy { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; margin: 0; }
+.codeWrap { position: relative; }
+.codeSelPill { position: absolute; top: 10px; right: 22px; z-index: 12; display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 0 10px; border-radius: 7px; font-size: 11.5px; color: var(--label); background: color-mix(in srgb, var(--code-bg) 88%, var(--accent)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: .5px solid color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: 0 2px 8px #00000026; }
+.codeSelPill kbd { font: 10.5px var(--mono); color: var(--label-2); }
+.codeSelPill button { border: 0; background: none; padding: 0 4px; color: var(--accent-text, var(--accent)); font: 600 11px var(--font); cursor: pointer; }
+.codeSelPill button:hover { text-decoration: underline; }
 .hlBox { position: absolute; box-sizing: border-box; border: 1px solid var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 13%, transparent); border-radius: 3px; }
 .hlBox[hidden] { display: none; }
 .editor .curLine { position: absolute; left: 0; right: 0; background: var(--fill); pointer-events: none; z-index: 0; }
@@ -45,7 +54,8 @@
 .callHelp p { margin: 0; }
 .callHelp div code { display: block; margin-top: 6px; background: var(--fill); padding: 6px 8px; border-radius: 6px; color: var(--label); white-space: pre-wrap; }
 .callHelp ul { margin: 6px 0 0; padding-left: 16px; }
-.codeTools { display: flex; justify-content: flex-end; margin: -8px 0 -4px; }
+.codeView.crossSelecting { user-select: none; -webkit-user-select: none; cursor: text; }
+.codeTools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: -8px 0 -4px; }
 .codeTools:empty { display: none; }
 .widgetToggle { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border: 0; border-radius: 6px; font-size: 11.5px; font-weight: 500; color: var(--label-3); background: none; align-self: flex-start; }
 .widgetToggle:hover { color: var(--label); background: var(--fill); }
