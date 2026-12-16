@@ -79,19 +79,25 @@ export async function prepareMcp(root: string, out: string) {
   assert.equal(link.origin, 'https://play.128.computer')
   assert.equal((await decodeShare(link.hash))?.code, data.example)
   const api = await import(pathToFileURL(resolve(dir, 'api/v1.ts')).href)
-  assert.equal((await (await api.GET(new Request('https://128.computer/api/v1'))).json()).tools.length, 14)
+  assert.equal((await (await api.GET(new Request('https://128.computer/api/v1'))).json()).tools.length, 16)
   const uiList = await route.POST(new Request('https://128.computer/mcp', {
     method: 'POST', headers: {'content-type': 'application/json'},
     body: JSON.stringify({jsonrpc: '2.0', id: 10, method: 'resources/list', params: {}}),
   }))
-  assert.equal((await uiList.json()).result.resources[0].uri, 'ui://128-computer/studio-v2.html')
+  const listedResources = (await uiList.json()).result.resources
+  assert.equal(listedResources.length, 3)
+  assert.deepEqual(listedResources.map((r: {uri: string}) => r.uri), [
+    'ui://128-computer/song-v1.html',
+    'ui://128-computer/plugin-v1.html',
+    'ui://128-computer/mix-v1.html',
+  ])
   const uiRead = await route.POST(new Request('https://128.computer/mcp', {
     method: 'POST', headers: {'content-type': 'application/json'},
-    body: JSON.stringify({jsonrpc: '2.0', id: 11, method: 'resources/read', params: {uri: 'ui://128-computer/studio-v2.html'}}),
+    body: JSON.stringify({jsonrpc: '2.0', id: 11, method: 'resources/read', params: {uri: 'ui://128-computer/plugin-v1.html'}}),
   }))
   const uiContent = (await uiRead.json()).result.contents[0]
   assert.equal(uiContent.mimeType, 'text/html;profile=mcp-app')
-  assert.ok(uiContent.text.includes('https://play.128.computer'))
+  assert.ok(uiContent.text.includes('/mcp-plugin'))
 
   // Verify that all three generated entry points share the deployment DB.
   const studio = await import(pathToFileURL(resolve(dir, 'api/studio.ts')).href)

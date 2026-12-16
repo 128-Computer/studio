@@ -1,14 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// MCP Apps (SEP-1865) UI resource served by https://128.computer/mcp.
-// Bridges the host chat (ChatGPT, Claude, Antigravity, VS Code) to the isolated
-// Mini Studio running on https://play.128.computer/mcp-studio, with an inline
-// fallback view for offline or frame-restricted clients.
+// Three focused MCP Apps (SEP-1865) served by https://128.computer/mcp and
+// isolated on https://play.128.computer:
+//   1. Song Card   (ui://128-computer/song-v1.html   -> /mcp-studio)
+//   2. Plugin Card (ui://128-computer/plugin-v1.html -> /mcp-plugin)
+//   3. Mix Card    (ui://128-computer/mix-v1.html    -> /mcp-mix)
 
-export const MINI_STUDIO_URI = 'ui://128-computer/studio-v2.html'
-export const LEGACY_MINI_STUDIO_URI = 'ui://128-computer/mini-studio-v1.html'
-export const MINI_STUDIO_MIME = 'text/html;profile=mcp-app'
+export const SONG_APP_URI = 'ui://128-computer/song-v1.html'
+export const PLUGIN_APP_URI = 'ui://128-computer/plugin-v1.html'
+export const MIX_APP_URI = 'ui://128-computer/mix-v1.html'
 
-export const MINI_STUDIO_CSP = {
+export const LEGACY_SONG_URIS = new Set([
+  'ui://128-computer/studio-v2.html',
+  'ui://128-computer/mini-studio-v1.html',
+])
+
+export const MCP_APP_MIME = 'text/html;profile=mcp-app'
+
+export const MCP_APP_CSP = {
   frameDomains: ['https://play.128.computer'],
   resourceDomains: [
     'https://play.128.computer',
@@ -26,40 +34,51 @@ export const MINI_STUDIO_CSP = {
   ],
 }
 
-export const MINI_STUDIO_RESOURCE_META = {
+export const MCP_APP_RESOURCE_META = {
   ui: {
     prefersBorder: false,
     domain: 'https://128.computer',
-    csp: MINI_STUDIO_CSP,
+    csp: MCP_APP_CSP,
   },
   'openai/widgetDomain': 'https://128.computer',
 }
 
-export const MINI_STUDIO_TOOL_META = {
-  ui: {
-    resourceUri: MINI_STUDIO_URI,
-    visibility: ['model', 'app'],
-  },
-  'openai/outputTemplate': MINI_STUDIO_URI,
+function inlineToolMeta(resourceUri: string) {
+  return {
+    ui: {
+      resourceUri,
+      visibility: ['model', 'app'],
+    },
+    'openai/outputTemplate': resourceUri,
+  }
 }
 
-export const MINI_STUDIO_PANE_META = {
-  ...MINI_STUDIO_TOOL_META,
-  'com.google.antigravity/ui': {
-    entrypoints: [
-      {type: 'aux_pane', title: '128 Mini Studio'},
-    ],
-  },
+export const SONG_TOOL_META = inlineToolMeta(SONG_APP_URI)
+export const PLUGIN_TOOL_META = inlineToolMeta(PLUGIN_APP_URI)
+export const MIX_TOOL_META = inlineToolMeta(MIX_APP_URI)
+
+export type McpCardKind = 'song' | 'plugin' | 'mix'
+
+const CARD_ROUTES: Record<McpCardKind, {route: string, height: number, title: string}> = {
+  song: {route: '/mcp-studio', height: 570, title: '128 Computer Song'},
+  plugin: {route: '/mcp-plugin', height: 420, title: '128 Computer Plugin Patch'},
+  mix: {route: '/mcp-mix', height: 540, title: '128 Computer Mixer'},
 }
 
-export function buildMiniStudioHtml(studioOrigin = 'https://play.128.computer'): string {
+export function buildMcpCardHtml(
+  kind: McpCardKind = 'song',
+  studioOrigin = 'https://play.128.computer',
+): string {
+  const spec = CARD_ROUTES[kind]
   const safeOrigin = JSON.stringify(studioOrigin.replace(/\/+$/, ''))
+  const safeRoute = JSON.stringify(spec.route)
+  const safeTitle = JSON.stringify(spec.title)
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>128 Computer Mini Studio</title>
+<title>${spec.title}</title>
 <style>
   :root {
     color-scheme: dark light;
@@ -79,21 +98,16 @@ export function buildMiniStudioHtml(studioOrigin = 'https://play.128.computer'):
     overflow: hidden;
   }
   #studioFrame {
-    display: block; width: 100%; height: 620px; border: 0;
+    display: block; width: 100%; height: ${spec.height}px; border: 0;
     border-radius: 13px; background: transparent;
   }
-  html[data-display="fullscreen"], html[data-display="fullscreen"] body {
-    height: 100%;
-  }
-  html[data-display="fullscreen"] #studioFrame {
-    height: 100vh; border-radius: 0;
-  }
-  #studioFrame[hidden] { display: none; }
+  html[data-display="fullscreen"], html[data-display="fullscreen"] body { height: 100%; }
+  html[data-display="fullscreen"] #studioFrame { height: 100vh; border-radius: 0; }
+  #studioFrame[hidden], #fallback[hidden] { display: none; }
   #fallback {
     border: 1px solid var(--sep); border-radius: 13px;
     background: var(--bg); overflow: hidden;
   }
-  #fallback[hidden] { display: none; }
   .fbHead {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 11px 13px; border-bottom: 1px solid var(--sep); flex-wrap: wrap;
@@ -106,40 +120,28 @@ export function buildMiniStudioHtml(studioOrigin = 'https://play.128.computer'):
     background: var(--accent); color: #fff; font: 600 12px/1 var(--font);
     cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
   }
-  .fbRack {
-    display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 13px;
-    border-bottom: 1px solid var(--sep); font-size: 11.5px;
-  }
-  .fbChip {
-    padding: 2px 8px; border-radius: 6px; background: var(--bg-2); border: 1px solid var(--sep);
-  }
-  .fbTracks { display: grid; }
-  .fbTrack {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 7px 13px; border-bottom: 1px solid var(--sep); font-size: 12.5px;
-  }
   .fbCode {
-    margin: 0; padding: 10px 13px; max-height: 210px; overflow: auto;
+    margin: 0; padding: 10px 13px; max-height: 220px; overflow: auto;
     font: 12px/1.5 var(--mono); background: rgba(0,0,0,0.18); white-space: pre-wrap;
   }
 </style>
 </head>
 <body>
-<iframe id="studioFrame" allow="autoplay; clipboard-write" title="128 Computer Mini Studio"></iframe>
+<iframe id="studioFrame" allow="autoplay; clipboard-write" title="${spec.title}"></iframe>
 <div id="fallback" hidden>
   <div class="fbHead">
     <div class="fbTitle">
-      <strong id="fbSongTitle">Loading 128 Mini Studio…</strong>
-      <span class="fbMeta" id="fbSongMeta">Preparing tracks and plugins</span>
+      <strong id="fbSongTitle">Loading ${spec.title}…</strong>
+      <span class="fbMeta" id="fbSongMeta">Preparing audio preview</span>
     </div>
     <button type="button" class="fbBtn" id="fbOpenBtn">Open in 128.computer ↗</button>
   </div>
-  <div class="fbRack" id="fbRack" hidden></div>
-  <div class="fbTracks" id="fbTracks"></div>
   <pre class="fbCode" id="fbCode"></pre>
 </div>
 <script type="module">
 const STUDIO_ORIGIN = ${safeOrigin};
+const ROUTE = ${safeRoute};
+const APP_TITLE = ${safeTitle};
 const ALLOWED_LINK = /^https:\\/\\/(?:play\\.)?128\\.computer(?:\\/|$|#)/;
 const frame = document.getElementById('studioFrame');
 const fallback = document.getElementById('fallback');
@@ -154,6 +156,7 @@ let usingFallback = false;
 
 const state = {
   code: '',
+  plugin: '',
   approvalUrl: '',
   previewUrl: '',
 };
@@ -208,55 +211,12 @@ function applyContext(ctx) {
   }
 }
 
-function parseQuick(code) {
-  const title = (code.match(/^\\/\\/\\s*@title\\s+(.+)$/m)?.[1] || 'Untitled').trim();
-  const bpm = (code.match(/^\\/\\/\\s*@bpm\\s+([\\d.]+)/m)?.[1] || code.match(/setcpm\\(\\s*([\\d.]+)\\s*\\/\\s*4/)?.[1] || '120').trim();
-  const genre = (code.match(/^\\/\\/\\s*@genre\\s+(.+)$/m)?.[1] || '').trim();
-  const bars = (code.match(/^\\/\\/\\s*@bars\\s+(\\d+)/m)?.[1] || '16').trim();
-  const uses = [...code.matchAll(/^\\/\\/\\s*@uses\\s+(.+)$/gm)].flatMap(m => m[1].trim().split(/[\\s,]+/)).filter(Boolean);
-  const tracks = [];
-  const lines = code.split('\\n');
-  for (let i = 0; i < lines.length; i++) {
-    const m = lines[i].match(/^(_?[A-Za-z]\\w*)\\s*:(?!:)/);
-    if (m && !/^(https?|const|let|var|return|default|case)$/.test(m[1])) {
-      const prev = i > 0 && /^\\/\\/\\s*(?!@)(.+)$/.exec(lines[i - 1]);
-      tracks.push({ id: m[1].replace(/^_/, ''), name: prev ? prev[1].trim() : m[1].replace(/^_/, '') });
-    }
-  }
-  return { title, bpm, genre, bars, uses, tracks };
-}
-
 function renderFallback() {
   if (!state.code) return;
-  const info = parseQuick(state.code);
-  document.getElementById('fbSongTitle').textContent = info.title;
-  document.getElementById('fbSongMeta').textContent = [info.genre, info.bpm + ' BPM', info.bars + ' bars', info.tracks.length + ' tracks'].filter(Boolean).join(' · ');
-  const rack = document.getElementById('fbRack');
-  rack.replaceChildren();
-  if (info.uses.length) {
-    rack.hidden = false;
-    for (const u of info.uses) {
-      const span = document.createElement('span');
-      span.className = 'fbChip';
-      span.textContent = u;
-      rack.appendChild(span);
-    }
-  } else {
-    rack.hidden = true;
-  }
-  const list = document.getElementById('fbTracks');
-  list.replaceChildren();
-  for (const t of info.tracks) {
-    const row = document.createElement('div');
-    row.className = 'fbTrack';
-    const b = document.createElement('strong');
-    b.textContent = t.name;
-    const tag = document.createElement('span');
-    tag.className = 'fbMeta';
-    tag.textContent = t.id;
-    row.append(b, tag);
-    list.appendChild(row);
-  }
+  const title = (state.code.match(/^\\/\\/\\s*@title\\s+(.+)$/m)?.[1] || state.plugin || 'Untitled').trim();
+  const bpm = (state.code.match(/^\\/\\/\\s*@bpm\\s+([\\d.]+)/m)?.[1] || '120').trim();
+  document.getElementById('fbSongTitle').textContent = title;
+  document.getElementById('fbSongMeta').textContent = [state.plugin, bpm + ' BPM'].filter(Boolean).join(' · ');
   document.getElementById('fbCode').textContent = state.code;
   if (usingFallback) {
     requestAnimationFrame(() => reportSize(fallback.getBoundingClientRect().height));
@@ -265,10 +225,11 @@ function renderFallback() {
 
 function flushToStudio() {
   renderFallback();
-  if (frameReady && frame.contentWindow && state.code) {
+  if (frameReady && frame.contentWindow && (state.code || state.plugin)) {
     frame.contentWindow.postMessage({
       type: '128:mcp-init',
-      code: state.code,
+      code: state.code || null,
+      plugin: state.plugin || null,
       approvalUrl: state.approvalUrl || null,
       previewUrl: state.previewUrl || null,
       theme: hostTheme,
@@ -279,10 +240,16 @@ function flushToStudio() {
 
 function ingestInput(args) {
   if (!args || typeof args !== 'object') return;
+  let changed = false;
+  if (typeof args.plugin === 'string' && args.plugin.trim()) {
+    state.plugin = args.plugin.trim();
+    changed = true;
+  }
   if (typeof args.code === 'string' && args.code.trim()) {
     state.code = args.code;
-    flushToStudio();
+    changed = true;
   }
+  if (changed) flushToStudio();
 }
 
 function ingestResult(result) {
@@ -290,6 +257,7 @@ function ingestResult(result) {
   const data = result.structuredContent && typeof result.structuredContent === 'object'
     ? result.structuredContent
     : result;
+  if (typeof data.plugin === 'string' && data.plugin.trim()) state.plugin = data.plugin.trim();
   if (typeof data.code === 'string' && data.code.trim()) state.code = data.code;
   if (typeof data.url === 'string') {
     if (data.url.includes('#connect=')) state.approvalUrl = data.url;
@@ -311,15 +279,13 @@ function openExternalUrl(url) {
 }
 
 document.getElementById('fbOpenBtn').addEventListener('click', () => {
-  const target = state.approvalUrl || state.previewUrl || 'https://128.computer';
-  openExternalUrl(target);
+  openExternalUrl(state.approvalUrl || state.previewUrl || 'https://128.computer');
 });
 
 window.addEventListener('message', (event) => {
   const data = event.data;
   if (!data || typeof data !== 'object') return;
 
-  // Messages from the isolated play.128.computer/mcp-studio guest frame
   if (event.source === frame.contentWindow && (event.origin === STUDIO_ORIGIN || event.origin === 'null')) {
     childTargetOrigin = event.origin === STUDIO_ORIGIN ? STUDIO_ORIGIN : '*';
     if (data.type === '128:mcp-ready') {
@@ -342,7 +308,7 @@ window.addEventListener('message', (event) => {
     }
     if (data.type === '128:mcp-context' && typeof data.track === 'string') {
       const label = (data.title ? data.title + ' · ' : '') + data.track;
-      const text = 'Focused on track "' + data.track + '" (' + (data.trackId || '') + ', lines ' + (data.lines || '') + ') in "' + (data.title || 'song') + '" (' + (data.bpm || 120) + ' BPM):\\n' + (data.snippet || '');
+      const text = 'Focused on "' + data.track + '" (' + (data.trackId || '') + ', lines ' + (data.lines || '') + ') in "' + (data.title || 'song') + '" (' + (data.bpm || 120) + ' BPM):\\n' + (data.snippet || '');
       sendRequest('ui/update-model-context', {
         content: [{
           type: 'text',
@@ -367,7 +333,6 @@ window.addEventListener('message', (event) => {
     return;
   }
 
-  // JSON-RPC 2.0 messages from the MCP Apps host
   if (data.jsonrpc !== '2.0') return;
   if (data.id !== undefined && ('result' in data || 'error' in data)) {
     const entry = pending.get(data.id);
@@ -379,11 +344,7 @@ window.addEventListener('message', (event) => {
     }
     return;
   }
-  if (data.method === 'ping') {
-    if (data.id !== undefined) postHost({ jsonrpc: '2.0', id: data.id, result: {} });
-    return;
-  }
-  if (data.method === 'ui/resource-teardown') {
+  if (data.method === 'ping' || data.method === 'ui/resource-teardown') {
     if (data.id !== undefined) postHost({ jsonrpc: '2.0', id: data.id, result: {} });
     return;
   }
@@ -400,8 +361,7 @@ window.addEventListener('message', (event) => {
   }
 });
 
-// Boot the isolated guest Mini Studio frame
-frame.src = STUDIO_ORIGIN + '/mcp-studio';
+frame.src = STUDIO_ORIGIN + ROUTE;
 setTimeout(() => {
   if (!frameReady) {
     usingFallback = true;
@@ -409,19 +369,17 @@ setTimeout(() => {
     fallback.hidden = false;
     renderFallback();
   }
-}, 3200);
+}, 4000);
 
-// ChatGPT window.openai immediate hydration if present
 if (window.openai) {
   if (window.openai.theme) applyContext({ theme: window.openai.theme });
   if (window.openai.toolInput) ingestInput(window.openai.toolInput);
   if (window.openai.toolOutput) ingestResult(window.openai.toolOutput);
 }
 
-// Standard MCP Apps handshake
 sendRequest('ui/initialize', {
   protocolVersion: '2025-11-21',
-  appInfo: { name: '128 Computer Mini Studio', version: '1.0.0' },
+  appInfo: { name: APP_TITLE, version: '1.0.0' },
   appCapabilities: {},
 }).then((res) => {
   if (res && typeof res === 'object') {
@@ -438,14 +396,43 @@ sendRequest('ui/initialize', {
 </html>`
 }
 
-export const MINI_STUDIO_HTML = buildMiniStudioHtml()
+export const SONG_APP_HTML = buildMcpCardHtml('song')
+export const PLUGIN_APP_HTML = buildMcpCardHtml('plugin')
+export const MIX_APP_HTML = buildMcpCardHtml('mix')
+
+export function readMcpResource(uri: string) {
+  if (uri === SONG_APP_URI || LEGACY_SONG_URIS.has(uri)) {
+    return {uri, mimeType: MCP_APP_MIME, text: SONG_APP_HTML, _meta: MCP_APP_RESOURCE_META}
+  }
+  if (uri === PLUGIN_APP_URI) {
+    return {uri, mimeType: MCP_APP_MIME, text: PLUGIN_APP_HTML, _meta: MCP_APP_RESOURCE_META}
+  }
+  if (uri === MIX_APP_URI) {
+    return {uri, mimeType: MCP_APP_MIME, text: MIX_APP_HTML, _meta: MCP_APP_RESOURCE_META}
+  }
+  return null
+}
 
 export const mcpResources = [
   {
-    uri: MINI_STUDIO_URI,
-    name: '128 Computer Mini Studio',
-    description: 'Interactive track rack, plugin strip, macro sliders, WebAudio preview and Strudel code editor.',
-    mimeType: MINI_STUDIO_MIME,
-    _meta: MINI_STUDIO_RESOURCE_META,
+    uri: SONG_APP_URI,
+    name: '128 Computer Song',
+    description: 'Conversational song card with clip arrangement, hardware plugin rack and Strudel code cards.',
+    mimeType: MCP_APP_MIME,
+    _meta: MCP_APP_RESOURCE_META,
+  },
+  {
+    uri: PLUGIN_APP_URI,
+    name: '128 Computer Plugin Patch',
+    description: 'Focused sound-design card showing one interactive hardware plugin face and its Strudel patch code.',
+    mimeType: MCP_APP_MIME,
+    _meta: MCP_APP_RESOURCE_META,
+  },
+  {
+    uri: MIX_APP_URI,
+    name: '128 Computer Mixer',
+    description: 'Focused mixer card with per-track faders, stereo meters, Pan/Verb/Delay sends and Master bus.',
+    mimeType: MCP_APP_MIME,
+    _meta: MCP_APP_RESOURCE_META,
   },
 ]

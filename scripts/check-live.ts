@@ -32,10 +32,12 @@ const sameOrigin = (headers: Headers, path: string) =>
 for (const path of ['/', '/my/my-local', '/folder/local', '/local/folder/local']) sameOrigin(await check(path, '/index.html'), path)
 sameOrigin(await check('/render', '/render.html'), '/render')
 for (const path of ['/stage', '/guide', '/about', '/stickers', '/plugins', '/sounds']) await check(path, path + '.html')
-const mcpHeaders = await check('/mcp-studio', '/mcp-studio.html')
-if (!locked) {
-  assert.equal(mcpHeaders.get('x-frame-options'), null, '/mcp-studio')
-  assert.ok(!["'none'", "'self'"].includes(ancestors(mcpHeaders) ?? ''), '/mcp-studio must allow MCP Apps hosts to frame it')
+for (const mcpPath of ['/mcp-studio', '/mcp-plugin', '/mcp-mix']) {
+  const mcpHeaders = await check(mcpPath, mcpPath + '.html')
+  if (!locked) {
+    assert.equal(mcpHeaders.get('x-frame-options'), null, mcpPath)
+    assert.ok(!["'none'", "'self'"].includes(ancestors(mcpHeaders) ?? ''), mcpPath + ' must allow MCP Apps hosts to frame it')
+  }
 }
 const library = JSON.parse(await readFile(join(release, 'library.json'), 'utf8'))
 for (const slug of catalog.songs) {

@@ -1,0 +1,238 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.card {
+  width: 100%;
+  height: 100%;
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--window);
+  box-shadow: inset 0 0 0 1px var(--sep-strong);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.header {
+  height: 48px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 11px;
+  background: var(--window);
+  border-bottom: 1px solid var(--sep);
+}
+
+.coverBox {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  overflow: hidden;
+  flex: none;
+  box-shadow: inset 0 0 0 .5px #ffffff1f, 0 1px 2px #00000033;
+}
+.coverBox :global(.cover) {
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.titleBox {
+  min-width: 80px;
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.titleLine strong {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -.25px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editedDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  flex: none;
+}
+
+.subtitleLine {
+  font-size: 11px;
+  color: var(--label-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clock {
+  font: 500 12px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--label-2);
+  white-space: nowrap;
+  flex: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.openBtn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ─── Song Card: Tracks + Code ─── */
+.songBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--content);
+  position: relative;
+}
+
+.arrangePane {
+  flex: none;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.splitHandle {
+  height: 7px;
+  flex: none;
+  cursor: row-resize;
+  touch-action: none;
+  background: var(--window);
+  border-top: 1px solid var(--sep-strong);
+  border-bottom: 1px solid var(--sep-strong);
+  display: grid;
+  place-items: center;
+  user-select: none;
+}
+.splitHandle::after {
+  content: "";
+  width: 30px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--label-3);
+  opacity: .55;
+  transition: opacity .15s, background .15s;
+}
+.splitHandle:hover::after,
+.splitHandle[data-dragging="true"]::after {
+  opacity: 1;
+  background: var(--accent);
+}
+
+.codePane {
+  flex: 1;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.codePane :global(.codeView) {
+  padding: 10px 0 18px;
+}
+.codePane :global(.codeColumn) {
+  padding: 0 12px;
+  gap: 9px;
+}
+.codePane :global(.terminalBar) {
+  display: none;
+}
+
+/* ─── Plugin / Patch Card: Hardware Face + Patch Code ─── */
+.pluginBody {
+  flex: none;
+  background: var(--content);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.faceStage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  border-radius: 11px;
+  background: var(--window);
+  box-shadow: inset 0 0 0 .5px var(--sep-strong);
+}
+
+.patchCodeCard {
+  border-radius: 11px;
+  background: var(--code-bg);
+  box-shadow: 0 0 0 .5px var(--sep-strong);
+  overflow: hidden;
+}
+
+/* ─── Mix Card: Channel Faders & Sends ─── */
+.mixBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--content);
+  overflow: hidden;
+}
+
+/* Keep desktop track swatches, S/M toggles & meters visible in 480px–760px chat columns */
+@media (min-width: 480px) and (max-width: 760px) {
+  .card :global(.glass .iconButton) {
+    width: 32px;
+    height: 28px;
+  }
+  .card :global(.glass .iconButton.play) {
+    width: 36px;
+  }
+  .card :global(.glass .iconButton[aria-label="Stop"]) {
+    display: inline-grid;
+  }
+  .card :global(.arrangeCanvas) {
+    --header-w: 196px;
+  }
+  .card :global(.trackHead) {
+    padding: 0 8px 0 4px;
+    gap: 5px;
+  }
+  .card :global(.trackHead .trackSwatch) {
+    display: grid;
+  }
+  .card :global(.trackHead .toggle) {
+    display: inline-block;
+  }
+  .card :global(.trackHead .meter) {
+    display: block;
+  }
+}
+
+@media (max-width: 520px) {
+  .clock {
+    display: none;
+  }
+}

@@ -40,21 +40,34 @@ test('MCP handshake, version negotiation and notifications need no session', asy
   assert.equal((await post({jsonrpc: '2.0', method: 'notifications/initialized'})).status, 202)
   assert.equal((await handle(new Request(endpoint), music)).status, 405)
   const listed = (await rpc('tools/list').then(r => r.json())).result.tools
-  assert.equal(listed.length, 14)
-  for (const uiTool of ['create_song', 'preview_song', 'show_song']) {
+  assert.equal(listed.length, 16)
+  for (const [uiTool, uri] of [
+    ['create_song', 'ui://128-computer/song-v1.html'],
+    ['preview_song', 'ui://128-computer/song-v1.html'],
+    ['show_song', 'ui://128-computer/song-v1.html'],
+    ['show_plugin', 'ui://128-computer/plugin-v1.html'],
+    ['show_mix', 'ui://128-computer/mix-v1.html'],
+  ] as const) {
     const entry = listed.find(t => t.name === uiTool)
-    assert.equal(entry?._meta?.ui?.resourceUri, 'ui://128-computer/studio-v2.html')
-    assert.equal(entry?._meta?.['openai/outputTemplate'], 'ui://128-computer/studio-v2.html')
+    assert.equal(entry?._meta?.ui?.resourceUri, uri)
+    assert.equal(entry?._meta?.['openai/outputTemplate'], uri)
+    assert.equal(entry?._meta?.['com.google.antigravity/ui'], undefined)
   }
   const resources = (await rpc('resources/list').then(r => r.json())).result.resources
-  assert.equal(resources.length, 1)
-  assert.equal(resources[0].uri, 'ui://128-computer/studio-v2.html')
-  assert.equal(resources[0].mimeType, 'text/html;profile=mcp-app')
-  const readRes = (await rpc('resources/read', {uri: 'ui://128-computer/studio-v2.html'}).then(r => r.json())).result.contents[0]
+  assert.equal(resources.length, 3)
+  assert.deepEqual(resources.map(r => r.uri), [
+    'ui://128-computer/song-v1.html',
+    'ui://128-computer/plugin-v1.html',
+    'ui://128-computer/mix-v1.html',
+  ])
+  const readRes = (await rpc('resources/read', {uri: 'ui://128-computer/song-v1.html'}).then(r => r.json())).result.contents[0]
   assert.equal(readRes.mimeType, 'text/html;profile=mcp-app')
   assert.ok(readRes.text.includes('ui/initialize'))
   assert.ok(readRes.text.includes('https://play.128.computer'))
   assert.deepEqual(readRes._meta.ui.csp.frameDomains, ['https://play.128.computer'])
+  assert.ok((await rpc('resources/read', {uri: 'ui://128-computer/plugin-v1.html'}).then(r => r.json())).result.contents[0].text.includes('/mcp-plugin'))
+  assert.ok((await rpc('resources/read', {uri: 'ui://128-computer/mix-v1.html'}).then(r => r.json())).result.contents[0].text.includes('/mcp-mix'))
+  assert.equal((await rpc('resources/read', {uri: 'ui://128-computer/studio-v2.html'}).then(r => r.json())).result.contents[0].mimeType, 'text/html;profile=mcp-app')
   assert.equal((await rpc('resources/read', {uri: 'ui://128-computer/mini-studio-v1.html'}).then(r => r.json())).result.contents[0].mimeType, 'text/html;profile=mcp-app')
   assert.equal((await rpc('resources/read', {uri: 'ui://128-computer/missing.html'}).then(r => r.json())).error.code, -32002)
   const shown = (await call('show_song', {slug: 'demo'})).structuredContent
@@ -63,6 +76,12 @@ test('MCP handshake, version negotiation and notifications need no session', asy
   assert.ok(shown.code.includes('First light'))
   const starterShown = (await call('show_song', {})).structuredContent
   assert.ok(starterShown.code.includes('First light'))
+  const pluginShown = (await call('show_plugin', {plugin: 'lofi'})).structuredContent
+  assert.equal(pluginShown.plugin, 'lofi')
+  assert.ok(pluginShown.code.includes('.lofi('))
+  assert.ok((await call('show_plugin', {plugin: 'nonexistent'})).isError)
+  const mixShown = (await call('show_mix', {slug: 'demo'})).structuredContent
+  assert.equal(mixShown.slug, 'demo')
   assert.equal((await rpc('unknown').then(r => r.json())).error.code, -32601)
 })
 
