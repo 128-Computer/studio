@@ -25,6 +25,7 @@ import dynamic from 'next/dynamic'
 import {VIEWS} from './views'
 import MixView from '../mixer/MixView'
 import {addSoundTrack, swapTrackSound} from '../../lib/song/soundEdits'
+import {addAudioDropTrack, classifyAudioClip, rewriteAudioDropTrack, type DroppedAudio} from '../../lib/song/audioDropEdits'
 import {addFreesound} from '../../lib/song/freesoundEdits'
 import {bundledPlugins} from '../../lib/extensions/pluginCatalog'
 import {appendDemo} from '../../lib/extensions/pluginDemo'
@@ -273,7 +274,6 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     addEventListener('storage', sync)
     return () => { removeEventListener('128-mysongs', sync); removeEventListener('storage', sync) }
   }, [])
-  useEffect(() => installAudioDrop(() => toggleSounds(true)), [toggleSounds])
   useEffect(() => {
     if (!canSave) return
     const t = setTimeout(() => fetch('/api/presence', {method: 'POST', body: JSON.stringify({role: 'person', who: 'You', song: slug, track: selected, view, playing: eng.playing,
@@ -866,6 +866,53 @@ export default function Studio({songs: initialSongs, initialOpening = false, ini
     return true
   }, [run])
   const editMeta = useCallback((key, value) => applyCode(setMetaField(codeRef.current, key, value)), [applyCode])
+  useEffect(() => installAudioDrop(async info => {
+    const clips: DroppedAudio[] = info?.result?.imported ?? []
+    if (!slugRef.current || !info?.inWorkspace || !clips.length) {
+      toggleSounds(true)
+      return
+    }
+    const bar = info.bar || 1
+    const placeClip = async (clip: DroppedAudio) => {
+      const prev = codeRef.current
+      const r = addAudioDropTrack(prev, clip, {bar})
+      if (!await applyCode(r.code)) return
+      setSelected(r.id)
+      const modeText = r.mode === 'loop' ? `${r.bars}-bar loop` : r.mode === 'stem' ? `${r.bars}-bar stem` : 'one-shot'
+      const altMode = r.mode === 'oneshot' ? 'loop' : 'slice'
+      const altLabel = altMode === 'slice' ? 'Slice' : 'Loop'
+      toast(`Added ${r.title} (${modeText}${bar > 1 ? ` at bar ${bar}` : ''})`, {
+        description: 'Converted to Strudel code. Switch how it plays or undo.',
+        action: {
+          label: altLabel,
+          onClick: () => {
+            const next = rewriteAudioDropTrack(codeRef.current, r.id, clip, {bar, mode: altMode})
+            if (next) void applyCode(next.code, {done: `${r.title} switched to ${altLabel.toLowerCase()}`, undo: true})
+          },
+        },
+        cancel: {
+          label: 'Undo',
+          onClick: () => { void applyCode(prev) },
+        },
+      })
+    }
+    if (clips.length === 1 && info.trackId) {
+      const clip = clips[0]
+      const metaNow = parseMeta(codeRef.current, slugRef.current)
+      const cls = classifyAudioClip(clip.duration, metaNow.bpm)
+      const targetTrack = splitTracks(codeRef.current).find(t => t.id === info.trackId)
+      const swapped = cls.mode === 'oneshot' && targetTrack ? swapTrackSound(codeRef.current, targetTrack, {name: clip.key}) : null
+      if (swapped && targetTrack) {
+        toast(`Use ${clip.name} on ${targetTrack.name}?`, {
+          description: 'Swap this track’s sound, or add it as a new Strudel track.',
+          action: {label: 'Swap track', onClick: () => { void applyCode(swapped, {done: `${targetTrack.name} now plays ${clip.name}`, undo: true}) }},
+          cancel: {label: 'New track', onClick: () => { void placeClip(clip) }},
+        })
+        return
+      }
+    }
+    for (const clip of clips) await placeClip(clip)
+  }), [toggleSounds, applyCode])
   useEffect(() => { if (slug && meta.title) document.title = meta.title + ' · 128.computer' }, [slug, meta.title])
   const actions = useMemo(() => ({
     renameTrack: (t, name) => applyCode(renameTrack(codeRef.current, t, name)),

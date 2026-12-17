@@ -208,10 +208,12 @@ export async function importEntries(entries, {pack: into}: {pack?: string} = {})
     }
     let files = 0
     const touchedPacks = new Set(), touchedSounds = new Set()
+    const droppedRefs: Array<{pack: string, sound: string}> = []
     for (const [packName, sounds] of groups) {
       let pack = S.packs.find(p => p.name === packName)
       const rows = []
       for (const [sound, list] of sounds) {
+        droppedRefs.push({pack: packName, sound})
         const existing = pack?.sounds.find(s => s.name === sound)?.files ?? []
         let order = existing.reduce((n, f) => Math.max(n, f.order + 1), 0)
         list.sort((a, b) => natural(a.path, b.path))
@@ -243,8 +245,20 @@ export async function importEntries(entries, {pack: into}: {pack?: string} = {})
     }
     await refresh()
     await registerUserSounds()
-    S.last = {packs: [...touchedPacks], sounds: [...touchedSounds], files, skipped}
-    if (!files) S.last.error = skipped.length ? `Couldn't import those files: ${skipped.slice(0, 3).map(s => `${s.name} (${s.reason})`).join(', ')}${skipped.length > 3 ? '…' : ''}` : 'Those sounds are already in your library.'
+    const imported = []
+    const seen = new Set()
+    for (const ref of droppedRefs) {
+      const p = S.packs.find(x => x.name === ref.pack)
+      const s = p?.sounds.find(x => x.name === ref.sound)
+      if (!p || !s) continue
+      const st = S.status[p.id + '/' + s.name]
+      const key = st?.key ?? (st?.plain ? s.name : `${p.name}_${s.name}`)
+      if (seen.has(key)) continue
+      seen.add(key)
+      imported.push({key, name: s.name, pack: p.name, duration: s.files[0]?.duration ?? 0})
+    }
+    S.last = {packs: [...touchedPacks], sounds: [...touchedSounds], imported, files, skipped}
+    if (!files && !imported.length) S.last.error = skipped.length ? `Couldn't import those files: ${skipped.slice(0, 3).map(s => `${s.name} (${s.reason})`).join(', ')}${skipped.length > 3 ? '…' : ''}` : 'Those sounds are already in your library.'
     return S.last
   } catch (err) {
     S.last = {error: /quota/i.test(err?.name + err?.message) ? 'The browser ran out of storage for this site. Delete a pack or free up disk space.' : `Import failed: ${err?.message ?? err}`, skipped}
@@ -473,20 +487,50 @@ export function stopPreview() { S.preview?.pause(); S.preview = null }
 export function installAudioDrop(onDrop) {
   const root = document.documentElement
   let depth = 0
+  let hovered: Element | null = null
+  const clearHover = () => { hovered?.classList.remove('soundDropTarget'); hovered = null }
+  const setHover = (target: EventTarget | null) => {
+    const el = target instanceof Element ? target.closest('[data-drop-track]') : null
+    if (el === hovered) return
+    clearHover()
+    if (el) { el.classList.add('soundDropTarget'); hovered = el }
+  }
   const over = e => {
     if (!dragHasAudio(e.dataTransfer)) return
     e.preventDefault()
     e.dataTransfer.dropEffect = 'copy'
+    setHover(e.target)
   }
-  const enter = e => { if (dragHasAudio(e.dataTransfer)) { depth++; root.classList.add('audioDropping') } }
-  const leave = () => { if (--depth <= 0) { depth = 0; root.classList.remove('audioDropping') } }
+  const enter = e => {
+    if (!dragHasAudio(e.dataTransfer)) return
+    depth++
+    root.classList.add('audioDropping')
+    setHover(e.target)
+  }
+  const leave = () => {
+    if (--depth <= 0) { depth = 0; root.classList.remove('audioDropping'); clearHover() }
+  }
   const drop = e => {
-    depth = 0; root.classList.remove('audioDropping')
+    depth = 0
+    root.classList.remove('audioDropping')
+    clearHover()
     if (!dragHasAudio(e.dataTransfer) || [...e.dataTransfer.files].some(f => /\.zip$/i.test(f.name))) return
     // Capture phase: keep the code editor from pasting the file in as text.
     e.preventDefault(); e.stopPropagation()
-    importDrop(e.dataTransfer).catch(() => {})
-    onDrop?.()
+    const target = e.target instanceof Element ? e.target : null
+    const trackId = target?.closest('[data-drop-track]')?.getAttribute('data-drop-track') ?? null
+    const inWorkspace = !!target?.closest('.arrange, .codeView, .mixer, .surface') && !target?.closest('.soundsPanel, .soundsSheet')
+    const lane = target?.closest('.lane') as HTMLElement | null
+    let bar = 1
+    if (lane) {
+      const canvas = lane.closest('.arrangeCanvas') as HTMLElement | null
+      const barW = parseFloat(getComputedStyle(canvas || lane).getPropertyValue('--bar')) || 56
+      const rect = lane.getBoundingClientRect()
+      bar = Math.max(1, Math.floor((e.clientX - rect.left) / barW) + 1)
+    }
+    importDrop(e.dataTransfer)
+      .then(result => onDrop?.({result, trackId, bar, inWorkspace}))
+      .catch(() => onDrop?.({result: null, trackId, bar, inWorkspace}))
   }
   addEventListener('dragenter', enter, true)
   addEventListener('dragleave', leave, true)
@@ -498,6 +542,7 @@ export function installAudioDrop(onDrop) {
     removeEventListener('dragover', over, true)
     removeEventListener('drop', drop, true)
     root.classList.remove('audioDropping')
+    clearHover()
   }
 }
 

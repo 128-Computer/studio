@@ -30,6 +30,7 @@
 .confirmDelete { color: var(--red); height: 24px; }
 .yourSoundsFoot { display: block; margin-top: 8px; color: var(--label-3); font-size: 11px; }
 html.audioDropping body::after { content: "Drop to add to Your sounds"; position: fixed; inset: 10px; z-index: 100; display: grid; place-items: center; border: 2px dashed var(--accent); border-radius: 16px; background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent-text); font-weight: 600; font-size: 15px; pointer-events: none; }
+html.audioDropping body:has(.surface:not(.welcomeSurface))::after { content: "Drop audio onto a track or bar to write Strudel"; }
 @media (max-width: 760px) {
   .soundsSheet { width: 100%; }
   .dropFolder { display: none; } /* phones: the file picker is the way in */

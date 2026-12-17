@@ -23,7 +23,7 @@
 }
 @media (min-width: 761px) and (max-width: 1080px) {
   .toolbar { gap: 5px; padding-inline: 6px; }
-  .toolbar .saveSlot { width: 76px; }
+  .toolbar .saveSlot { width: 76px; min-width: 0; }
   .toolbar .saveSlot .button { padding-inline: 5px; }
 }
 @media (min-width: 761px) {
@@ -35,8 +35,8 @@
   @container studio-bar (max-width: 635px) {
     .toolbar .lcd > div:first-child { display: none; }
     .toolbar .toolGroup .iconButton { width: 26px; }
-    .toolbar .saveSlot { width: 30px; }
-    .toolbar .saveSlot span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .toolbar .saveSlot { width: 30px; min-width: 0; }
+    .toolbar .saveSlot span, .toolbar .saveSlot .saveSyncChevron { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
 }
 @media (min-width: 761px) and (max-width: 890px) {
